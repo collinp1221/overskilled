@@ -40,6 +40,10 @@ Remove an entry when it's settled, and log the answer in `decisions.md`.
 - **In-combat action menu rework (queued by the user, 2026-12-12):** to discuss once the skills
   work is done. Today: a "YOUR TURN" box beside the hero listing 1–N actions (abilities, then
   consumables), a gold target arrow moved with W/S, F to flee (D-088).
+- **Field skills and exploration mechanics (queued by the user, 2026-12-12):** one later
+  discussion covering the remaining field skills (Scavenging, Foraging, Lockpicking, …) and
+  how exploration should work in general. Combat skills and combat mechanics come first,
+  since the user sees them as intertwined.
 - **Sneak milestones (ideas, for the milestone revisit):** less slowdown at higher Stealth;
   an ambush (the hero acts first) when a fight starts while sneaking. Light Step's −15%
   encounter rate on Footwork may move to Stealth.
