@@ -551,3 +551,7 @@ Implementation choices for step 1 (`design/systems/combat-rework.md`). The numbe
   or just after the impact.
 - Keys: S cycles speed, A toggles auto-battle. Auto-battle is kept for the session, not
   saved. Tab (skip to end) lands the waiting attack and plays the rest on auto.
+
+### D-085: Battle keys off the movement keys (2026-12-12)
+Auto-battle moves from A to **Q**, and the speed toggle from S to **E**, so the movement keys (WASD) never trigger them.
+Supersedes the keys in D-084.

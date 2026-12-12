@@ -80,7 +80,7 @@ telegraphed, and the player reacts. Full design: [combat-rework.md](combat-rewor
   block** parries any physical attack (no damage), gives Steady Guard Focus, and lets
   **Riposte** strike back. Without Guard, holding does nothing.
 - Dodge is judged before Block. Stamina and Guard refill by 1 each hero turn.
-- **Auto-battle** (A, kept for the session): attacks land at once with no reaction. Skipping
+- **Auto-battle** (Q, kept for the session): attacks land at once with no reaction. Skipping
   to the end (Tab) does the same for the rest of the fight.
 - Logic: `Battle.manual_reactions`. `step()` stops at an `incoming` event; the scene calls
   `begin_incoming(now)`, `press_dodge(now)`, `set_block(held, now)` and `update(now)`.

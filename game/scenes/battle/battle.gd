@@ -215,9 +215,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if key.keycode == KEY_SPACE:
 		_dodge()
-	elif key.keycode == KEY_S:
+	elif key.keycode == KEY_E:
 		_speed_index = (_speed_index + 1) % SPEEDS.size()
-	elif key.keycode == KEY_A:
+	elif key.keycode == KEY_Q:
 		Game.auto_battle = not Game.auto_battle
 		_battle.manual_reactions = not Game.auto_battle
 		_add_log("Auto-battle on: enemy attacks land without reactions." if Game.auto_battle
@@ -479,8 +479,8 @@ func _draw_hud(font: Font) -> void:
 	var flee := "F: Flee (%d%%)" % roundi(_battle.flee_chance() * 100.0) if _battle.can_flee() else "Can't Flee"
 	if _battle.flee_pending:
 		flee = "Fleeing Next Turn (F: Cancel)"
-	var react := "Auto-Battle (A: Off)" if Game.auto_battle else "Space: Dodge    Hold Shift: Block    A: Auto"
-	var hint := "%s    S: Speed x%d    Tab: Skip to End    1-%d: Focus Actions    %s" % [
+	var react := "Auto-Battle (Q: Off)" if Game.auto_battle else "Space: Dodge    Hold Shift: Block    Q: Auto"
+	var hint := "%s    E: Speed x%d    Tab: Skip to End    1-%d: Focus Actions    %s" % [
 		react, int(SPEEDS[_speed_index]), options.size(), flee]
 	if _battle.is_over():
 		_draw_result(font)
