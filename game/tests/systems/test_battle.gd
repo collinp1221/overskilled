@@ -796,7 +796,7 @@ func test_fast_forward_runs_the_real_fight_with_rewards() -> void:
 # --- timed strikes (D-089) ----------------------------------------------------------
 
 ## A manual battle (turns and reactions) at the hero's first turn, attack chosen on enemy 0
-## and its ring started at t = 0 (impact at STRIKE_WINDUP).
+## and its ring started at t = 0 (impact at b.strike_windup()).
 func _striking(seed: int = 4) -> Battle:
 	var b := Battle.new(_hero(), [_dummy({&"hp": 1000, &"def": 0, &"spd": 1})] as Array[EnemyDef], seed)
 	b.manual_reactions = true
@@ -811,10 +811,12 @@ func test_strikes_wait_for_their_ring() -> void:
 	var b := _striking()
 	assert_false(b.is_awaiting_hero())
 	assert_true(b.step().is_empty(), "nothing moves during the strike")
-	assert_almost_eq(b.strike_progress(Battle.STRIKE_WINDUP / 2.0), 0.5)
-	assert_true(b.update(Battle.STRIKE_WINDUP - 0.01).is_empty())
-	assert_true(b.update(Battle.STRIKE_WINDUP + b.strike_window() - 0.01).is_empty(), "late presses still count")
-	var e := b.update(Battle.STRIKE_WINDUP + b.strike_window())
+	var w := b.strike_windup()
+	assert_true(w >= Battle.STRIKE_WINDUP_MIN and w <= Battle.STRIKE_WINDUP_MAX)
+	assert_almost_eq(b.strike_progress(w / 2.0), 0.5)
+	assert_true(b.update(w - 0.01).is_empty())
+	assert_true(b.update(w + b.strike_window() - 0.01).is_empty(), "late presses still count")
+	var e := b.update(w + b.strike_window())
 	assert_true("hit" in _types(e))
 	assert_false("strike_good" in _types(e) or "strike_perfect" in _types(e), "no press, no bonus")
 	assert_false(b.has_outgoing())
@@ -822,7 +824,7 @@ func test_strikes_wait_for_their_ring() -> void:
 
 func test_strike_grades() -> void:
 	var b := _striking()
-	var impact := Battle.STRIKE_WINDUP
+	var impact := b.strike_windup()
 	assert_eq(b.grade_strike(impact + 0.03, impact), Battle.Strike.PERFECT)
 	assert_eq(b.grade_strike(impact + 0.05, impact), Battle.Strike.GOOD, "Perfect is tighter than a perfect block")
 	assert_eq(b.grade_strike(impact - 0.1, impact), Battle.Strike.GOOD)
@@ -834,13 +836,13 @@ func test_timed_strikes_multiply_damage() -> void:
 	var plain := _striking()
 	var base := _damage_dealt(plain.update(5.0))
 	var good := _striking()
-	good.press_strike(Battle.STRIKE_WINDUP - 0.1)
-	var g := good.update(Battle.STRIKE_WINDUP)
+	good.press_strike(good.strike_windup() - 0.1)
+	var g := good.update(good.strike_windup())
 	assert_true("strike_good" in _types(g))
 	assert_almost_eq(_damage_dealt(g), base * Battle.STRIKE_GOOD_MULT, 1.0)
 	var perfect := _striking()
-	perfect.press_strike(Battle.STRIKE_WINDUP)
-	var p := perfect.update(Battle.STRIKE_WINDUP)
+	perfect.press_strike(perfect.strike_windup())
+	var p := perfect.update(perfect.strike_windup())
 	assert_true("strike_perfect" in _types(p))
 	assert_almost_eq(_damage_dealt(p), base * Battle.STRIKE_PERFECT_MULT, 1.0)
 
@@ -848,9 +850,9 @@ func test_timed_strikes_multiply_damage() -> void:
 func test_a_mistimed_strike_is_a_normal_hit() -> void:
 	var b := _striking()
 	b.press_strike(0.3)
-	b.press_strike(Battle.STRIKE_WINDUP)  # only the first press counts
+	b.press_strike(b.strike_windup())  # only the first press counts
 	assert_true(b.update(0.5).is_empty(), "it still lands at the impact")
-	var e := b.update(Battle.STRIKE_WINDUP)
+	var e := b.update(b.strike_windup())
 	assert_true("hit" in _types(e))
 	assert_false("strike_good" in _types(e) or "strike_perfect" in _types(e))
 
@@ -871,3 +873,10 @@ func test_swordplay_widens_strike_windows() -> void:
 	hero.get_skill(&"swordplay").apply_to(hero)
 	assert_true(b.strike_window() > float(before[0]))
 	assert_true(b.perfect_strike_window() > float(before[1]))
+
+
+func test_strike_rings_vary_in_length() -> void:
+	var lengths := {}
+	for seed in range(1, 9):
+		lengths[snappedf(_striking(seed).strike_windup(), 0.01)] = true
+	assert_true(lengths.size() >= 4, "not a fixed beat: %s" % [lengths.keys()])

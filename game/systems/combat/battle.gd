@@ -32,8 +32,10 @@ const FLEE_MAX := 0.95  # TODO(tuning)
 ## Timed strikes (D-089): damage × these on a Good / Perfect press. Stacks with crits.
 const STRIKE_GOOD_MULT := 1.2  # TODO(tuning)
 const STRIKE_PERFECT_MULT := 1.5  # TODO(tuning)
-## Seconds the strike ring takes to close on the target.
-const STRIKE_WINDUP := 0.8  # TODO(tuning)
+## Seconds the strike ring takes to close on the target: random per strike in this range,
+## so a Perfect takes reading the ring, not counting a fixed beat (D-091).
+const STRIKE_WINDUP_MIN := 0.55  # TODO(tuning)
+const STRIKE_WINDUP_MAX := 1.05  # TODO(tuning)
 ## A hit at least this strong cracks a shell (D-081): Power Strike does, Attack doesn't.
 const SHELL_BREAK_POWER := 2.0  # TODO(tuning)
 
@@ -261,7 +263,8 @@ func hero_act(ability_id: StringName, target: int = -1) -> Array[Dictionary]:
 	if manual_reactions:
 		# Timed strike (D-089): wait for the ring and the press.
 		_awaiting_hero = false
-		outgoing = {"ability": ability, "target": t, "impact": -1.0, "press": -1.0}
+		outgoing = {"ability": ability, "target": t, "impact": -1.0, "press": -1.0,
+			"windup": _rng.randf_range(STRIKE_WINDUP_MIN, STRIKE_WINDUP_MAX)}
 		var e := _event("striking", "", HERO)
 		e["target_index"] = enemies.find(t) if t and t.is_alive() else enemies.find(_weakest_enemy())
 		events.append(e)
@@ -378,13 +381,18 @@ func perfect_strike_window() -> float:
 ## Starts the strike ring at scene time `now`.
 func begin_strike(now: float) -> void:
 	if has_outgoing() and float(outgoing["impact"]) < 0.0:
-		outgoing["impact"] = now + STRIKE_WINDUP
+		outgoing["impact"] = now + strike_windup()
+
+
+## This strike's ring time (0 if none waits).
+func strike_windup() -> float:
+	return float(outgoing.get("windup", 0.0))
 
 
 func strike_progress(now: float) -> float:
 	if not has_outgoing() or float(outgoing["impact"]) < 0.0:
 		return 0.0
-	return clampf(1.0 - (float(outgoing["impact"]) - now) / STRIKE_WINDUP, 0.0, 1.0)
+	return clampf(1.0 - (float(outgoing["impact"]) - now) / maxf(strike_windup(), 0.001), 0.0, 1.0)
 
 
 ## The strike key. Only the first press counts.

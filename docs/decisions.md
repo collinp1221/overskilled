@@ -626,3 +626,10 @@ From the playtest of D-089:
 
   That gives ±0.048 s at Swordplay 250 and ±0.064 s at 500.
 - **The Good window is unchanged** (±0.2 s at 250).
+
+### D-091: Strike rings vary in length (2026-12-12)
+After D-090, Perfects still came on almost every attack. A fixed 0.8 s ring that starts as
+the action is picked is a beat you can count. Each strike's ring now lasts a random
+0.55–1.05 s (placeholders), so a Perfect takes watching the ring. The window is unchanged
+this round, so the playtest shows which change matters. If Perfects are still easy,
+tightening the window is next.

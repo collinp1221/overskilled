@@ -49,7 +49,8 @@ targeted enemy; W/S or the arrows move the target; F tries to flee. Logic:
 `Battle.manual_turns`; `step()` stops at a `hero_turn` event, then `hero_act(id, target)`,
 `hero_use_item(id)` or `hero_flee()` ends the turn. `hero_auto_turn()` plays the default tactic.
 - **Timed strikes (D-089):** every attack the player picks waits for a gold ring that closes
-  on the target over `STRIKE_WINDUP` (0.8 s). Space as it meets the outline: within
+  on the target, its length random per strike between `STRIKE_WINDUP_MIN` and `_MAX`
+  (0.55–1.05 s, D-091), so it can't be hit by counting a fixed beat. Space as it meets the outline: within
   `perfect_strike_window` (0.035 s, D-090) **Perfect**, ×1.5 damage; within `strike_window` (0.12 s)
   **Good**, ×1.2. A miss or no press is a normal hit; only the first press counts. The
   multiplier applies to the ability's power (one press for Cleave) and stacks with crits.
@@ -249,6 +250,8 @@ across the top, and a combat log. Speed control x1 / x2 / x4. Full auto resolves
 
 ## Playtest log
 
+- **2026-12-12 (D-090):** Still a Perfect on almost every attack at Swordplay 250: with a fixed
+  0.8 s ring it's a beat to count, not a ring to read. Ring length now varies (D-091).
 - **2026-12-12 (timed strikes, D-089):** Timing on the basic Attack feels good; keep it.
   Perfects were too easy (±0.1 s at Swordplay 250), so the window was tightened (D-090).
 - **2026-12-12 (turn-based, D-088):** "Turn-based feels a lot better than the autobattle we
