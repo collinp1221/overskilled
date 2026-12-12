@@ -827,6 +827,7 @@ func test_strike_grades() -> void:
 	var impact := b.strike_windup()
 	assert_eq(b.grade_strike(impact + 0.01, impact), Battle.Strike.PERFECT)
 	assert_eq(b.grade_strike(impact - 0.03, impact), Battle.Strike.GREAT)
+	assert_eq(b.grade_strike(impact + 0.05, impact), Battle.Strike.NONE)
 	assert_eq(b.grade_strike(impact + 0.05, impact), Battle.Strike.NONE, "a clear miss is not a Great (D-094)")
 	assert_eq(b.grade_strike(impact - 0.1, impact), Battle.Strike.NONE)
 	assert_eq(b.grade_strike(impact - 0.3, impact), Battle.Strike.NONE)
@@ -868,8 +869,8 @@ func test_swordplay_widens_strike_windows() -> void:
 	var hero := _hero()
 	var b := Battle.new(hero, [_dummy()] as Array[EnemyDef], 1)
 	var before := [b.strike_window(), b.perfect_strike_window()]
-	assert_almost_eq(float(before[0]), 0.035)
-	assert_almost_eq(float(before[1]), 0.015)
+	assert_almost_eq(float(before[0]), 0.045)
+	assert_almost_eq(float(before[1]), 0.02)
 	hero.get_skill(&"swordplay").restore(250, 0.0, true)
 	hero.get_skill(&"swordplay").apply_to(hero)
 	assert_true(b.strike_window() > float(before[0]))
@@ -881,3 +882,13 @@ func test_strike_rings_vary_in_length() -> void:
 	for seed in range(1, 9):
 		lengths[snappedf(_striking(seed).strike_windup(), 0.01)] = true
 	assert_true(lengths.size() >= 4, "not a fixed beat: %s" % [lengths.keys()])
+
+
+func test_swordplay_barely_moves_strike_windows() -> void:
+	# D-096: Perfects never get easy. Even far past region 1, the windows stay near the base.
+	var hero := _hero()
+	var b := Battle.new(hero, [_dummy()] as Array[EnemyDef], 1)
+	hero.get_skill(&"swordplay").restore(100000, 0.0, true)
+	hero.get_skill(&"swordplay").apply_to(hero)
+	assert_true(b.perfect_strike_window() <= 0.03 + 0.0001, "Perfect is capped")
+	assert_true(b.strike_window() <= 0.06 + 0.0001, "Great is capped")

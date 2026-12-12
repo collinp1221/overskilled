@@ -680,3 +680,16 @@ At Swordplay 250 that's about twice the Perfect window, a few pixels of ring.
 With the window this tight (D-094), the lesser grade is still impressive, so it's called
 **Great** in the game ("GREAT" popup, "Great strike!" log line) and in code
 (`Strike.GREAT`, `STRIKE_GREAT_MULT`). Earlier entries say Good.
+
+### D-096: Swordplay barely widens the strike windows (2026-12-12)
+- **The D-094 timings feel right** against the Rootwarden (Swordplay 250).
+- **Swordplay's influence should be really subtle,** so Perfects never feel too easy.
+- **The feel at Swordplay 250 is kept:** Great ±0.048 s, Perfect ±0.022 s. The bases rise and the growth and caps fall around that point. New values, still placeholders:
+
+| | Base | Swordplay growth per level | Ceiling |
+|---|---|---|---|
+| Great | 0.035 → **0.045 s** | 0.00004 → **0.00001 s** | 0.08 → **0.06 s** |
+| Perfect | 0.015 → **0.02 s** | 0.00002 → **0.000005 s** | 0.05 → **0.03 s** |
+
+- **Result:** from Swordplay 0 to 1000, Perfect only goes from ±0.020 to ±0.028 s.
+- **Where power comes from instead:** getting much stronger stays with ATK and the damage multipliers, not easier timing.
