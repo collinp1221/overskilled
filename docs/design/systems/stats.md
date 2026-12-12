@@ -31,7 +31,9 @@ final = (base + Σ FLAT) × (1 + Σ PERCENT_ADD) × Π (1 + PERCENT_MULT)
 `remove_modifiers_from(source)` strips everything one source applied.
 
 **Ceilings (D-047):** a stat can have a hard `ceiling`: the final value is clamped to it.
-`dodge_chance` and `parry_chance` stop at 60% (placeholder, `HeroDef.stat_ceilings`).
+The hero's reaction stats have ceilings (placeholders, `HeroDef.stat_ceilings`): `dodge_window`
+0.3 s, `perfect_block_window` 0.15 s, `block_reduction` 90%. (The 60% dodge/parry chance
+ceilings went with the passive chances, D-083.)
 `get_uncapped_value()` gives the value before the ceiling, so the UI can show "(max)".
 
 A `StatBlock` is a named set of stats (e.g. the hero's), keyed by StringName id.
@@ -60,8 +62,9 @@ exact only up to ~9e15. See decision D-006.
 
 ## Data
 
-Starter stats (D-017): HP, ATK, DEF, MATK and MDEF (magic attack/defense, D-053), SPD, crit_chance (1%, D-051), crit_damage (+100%, D-052), plus trait stats parry_chance and
-dodge_chance. Trait chances and strengths are stats (D-016). Base values are in
+Starter stats (D-017): HP, ATK, DEF, MATK and MDEF (magic attack/defense, D-053), SPD, crit_chance (1%, D-051), crit_damage (+100%, D-052), plus the reaction stats
+stamina_max, dodge_window, guard_max, block_reduction and perfect_block_window (D-083; enemies
+still use dodge_chance and parry_chance). Trait chances and strengths are stats (D-016). Base values are in
 `game/data/hero/starting_hero.tres`. Every stat a skill references must exist there (enforced by a test).
 
 ## Interactions

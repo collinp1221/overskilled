@@ -4,7 +4,12 @@ extends RefCounted
 ## - Speed timeline (D-027): each unit's next turn comes `cost / SPD` after its last.
 ## - The hero acts by a fixed default tactic list. Focus triggers abilities manually (D-029).
 ##   Focus comes from the hero's focus_regen / focus_start / focus_max stats (D-060).
-## - Dodge / Parry / Riposte traits, elements and resistances, learn by doing (D-031).
+## - Reactions (D-081, D-083): every enemy attack on the hero is telegraphed. With
+##   manual_reactions on, step() stops at an "incoming" attack; the scene starts its ring
+##   (begin_incoming), forwards Dodge presses and the Block hold with explicit times, and
+##   update(now) resolves the hit when the ring closes. Off (auto-battle, tests, the balance
+##   script), a bot reacts with bot_reaction skill (0 = takes every hit). No passive chances.
+## - Riposte, elements and resistances, learn by doing (D-031).
 ## The scene calls step() once per turn (or run_to_end()) and shows the returned events.
 ## Event: {type: String, text: String, target: int (-1 = hero, else enemy index), ...}
 ## See docs/design/systems/combat.md.
@@ -34,6 +39,20 @@ var rewards: Dictionary = {}
 var allow_flee: bool = true
 ## The hero tries to flee on its next turn instead of acting (D-062).
 var flee_pending: bool = false
+## On: enemy attacks wait for the player's reaction in real time (the battle scene).
+var manual_reactions: bool = false
+## Off-manual reactions: the chance a reaction is timed well (0 = never reacts). For the
+## balance script's "player who reacts" model and recordings.
+var bot_reaction: float = 0.0
+## Dodge charges (Footwork, D-081): one per press, +1 back each hero turn.
+var stamina: int = 0
+## Block charges (Parry, D-081): one per blocked hit, +1 back each hero turn.
+var guard: int = 0
+## The attack waiting for a reaction: {attacker, attack, impact (-1 until begun), dodge: "" |
+## "ok" | "failed"}. Empty when none.
+var incoming: Dictionary = {}
+
+enum Reaction { NONE, DODGE, DODGE_FAILED, BLOCK, PERFECT_BLOCK }
 
 var _rng := RandomNumberGenerator.new()
 var _over := false
@@ -42,6 +61,10 @@ var _fled := false
 var _abilities: Dictionary[StringName, AbilityDef] = {}
 ## Learn-by-doing XP earned so far this fight. Given only on a victory (D-065).
 var _pending_xp: Dictionary[StringName, float] = {}
+## The Block key: held now, when it went down, when it came up (seconds, scene time).
+var _block_held := false
+var _block_down := -100.0
+var _block_up := -100.0
 
 
 ## seed 0 = random.
@@ -65,6 +88,31 @@ func _init(p_hero: Hero, enemy_defs: Array[EnemyDef], p_seed: int = 0) -> void:
 	for u: Combatant in _units():
 		u.next_time = _turn_delay(u, 100.0)
 	focus = minf(hero_unit.stat(&"focus_start"), max_focus())
+	stamina = max_stamina()
+	guard = max_guard()
+
+
+func max_stamina() -> int:
+	return floori(hero_unit.stat(&"stamina_max") + 0.0001)
+
+
+func max_guard() -> int:
+	return floori(hero_unit.stat(&"guard_max") + 0.0001)
+
+
+## Seconds either side of the impact that a Dodge press counts (Footwork widens it, D-083).
+func dodge_window() -> float:
+	return hero_unit.stat(&"dodge_window")
+
+
+## Seconds either side of the impact that starting a Block counts as perfect (Parry widens it).
+func perfect_block_window() -> float:
+	return hero_unit.stat(&"perfect_block_window")
+
+
+## Share of damage a block takes off.
+func block_reduction() -> float:
+	return clampf(hero_unit.stat(&"block_reduction"), 0.0, 0.95)
 
 
 ## Most Focus the hero can hold: the focus_max stat, whole points (D-060).
@@ -135,10 +183,11 @@ func preview(count: int) -> Array[Combatant]:
 	return out
 
 
-## Runs one turn of whoever is next. Returns what happened.
+## Runs one turn of whoever is next. Returns what happened. While an attack is incoming
+## (manual reactions), nothing happens until update() resolves it.
 func step() -> Array[Dictionary]:
 	var events: Array[Dictionary] = []
-	if _over:
+	if _over or has_incoming():
 		return events
 	var times: Dictionary[Combatant, float] = {}
 	for u: Combatant in _units():
@@ -149,6 +198,8 @@ func step() -> Array[Dictionary]:
 	var cost := 100.0
 	if actor.is_hero:
 		focus = minf(focus + hero_unit.stat(&"focus_regen"), max_focus())
+		stamina = mini(stamina + 1, max_stamina())
+		guard = mini(guard + 1, max_guard())
 		if flee_pending:
 			events.append_array(_try_flee())
 		else:
@@ -211,11 +262,159 @@ func enemy_hp_left() -> float:
 	return left / total if total > 0.0 else 0.0
 
 
+## Skipping to the end gives up reacting: a waiting attack lands, and the rest run on auto.
 func run_to_end(max_turns: int = 2000) -> Array[Dictionary]:
 	var events: Array[Dictionary] = []
+	manual_reactions = false
+	if has_incoming():
+		events.append_array(_land_incoming(Reaction.NONE))
 	while not _over and max_turns > 0:
 		events.append_array(step())
 		max_turns -= 1
+	return events
+
+
+# --- reactions (D-081, D-083) -------------------------------------------------
+
+func has_incoming() -> bool:
+	return not incoming.is_empty()
+
+
+## Starts the waiting attack's ring at scene time `now`. The hit lands at now + windup.
+func begin_incoming(now: float) -> void:
+	if has_incoming() and float(incoming["impact"]) < 0.0:
+		incoming["impact"] = now + (incoming["attack"] as AttackDef).windup
+
+
+## The ring's progress, 0 when it starts to 1 at the impact.
+func incoming_progress(now: float) -> float:
+	if not has_incoming() or float(incoming["impact"]) < 0.0:
+		return 0.0
+	var windup := (incoming["attack"] as AttackDef).windup
+	return clampf(1.0 - (float(incoming["impact"]) - now) / maxf(windup, 0.001), 0.0, 1.0)
+
+
+## The Dodge key. Costs 1 Stamina, timed or not. In the window around the impact the
+## attack misses; outside it the dodge fails and the hit lands in full (no second try).
+func press_dodge(now: float) -> Array[Dictionary]:
+	if not has_incoming() or float(incoming["impact"]) < 0.0 or incoming["dodge"] != "":
+		return []
+	if stamina < 1:
+		return [_event("no_stamina", "Out of Stamina!", HERO)]
+	if (incoming["attack"] as AttackDef).type == AttackDef.Type.MAGIC:
+		return [_event("no_stamina", "Magic can't be dodged!", HERO)]
+	stamina -= 1
+	incoming["dodge"] = "ok" if absf(now - float(incoming["impact"])) <= dodge_window() else "failed"
+	return []
+
+
+## The Block key, held or released at scene time `now`.
+func set_block(held: bool, now: float) -> void:
+	if held == _block_held:
+		return
+	_block_held = held
+	if held:
+		_block_down = now
+	else:
+		_block_up = now
+
+
+## True while the Block key is held.
+func is_blocking() -> bool:
+	return _block_held
+
+
+## Resolves the waiting attack once its ring has closed (plus the late-press grace).
+func update(now: float) -> Array[Dictionary]:
+	if not has_incoming() or float(incoming["impact"]) < 0.0:
+		return []
+	var impact: float = incoming["impact"]
+	var grace := 0.0 if incoming["dodge"] != "" else maxf(dodge_window(), perfect_block_window())
+	if now < impact + grace:
+		return []
+	return _land_incoming(_judge(impact))
+
+
+## What the player's input amounts to for an attack landing at `impact`.
+func _judge(impact: float) -> Reaction:
+	match String(incoming["dodge"]):
+		"ok":
+			return Reaction.DODGE
+		"failed":
+			return Reaction.DODGE_FAILED
+	if guard < 1:
+		return Reaction.NONE
+	var physical := (incoming["attack"] as AttackDef).type != AttackDef.Type.MAGIC
+	var started_near := absf(_block_down - impact) <= perfect_block_window()
+	var held_at_impact := _block_down <= impact and (_block_held or _block_up > impact)
+	if started_near and (held_at_impact or _block_down > impact):
+		return Reaction.PERFECT_BLOCK if physical else Reaction.BLOCK
+	if held_at_impact:
+		return Reaction.BLOCK
+	return Reaction.NONE
+
+
+func _land_incoming(reaction: Reaction) -> Array[Dictionary]:
+	var attacker: Combatant = incoming["attacker"]
+	var attack: AttackDef = incoming["attack"]
+	incoming = {}
+	var events := _resolve_attack(attacker, attack, reaction)
+	events.append_array(_check_end())
+	return events
+
+
+## Off-manual reactions: the bot dodges while it has Stamina, then blocks with Guard. Each
+## reaction is well timed with chance bot_reaction; a well-timed block is perfect 30% of the time.
+func _bot_reaction(attack: AttackDef) -> Reaction:
+	if bot_reaction <= 0.0:
+		return Reaction.NONE
+	if stamina >= 1 and attack.type != AttackDef.Type.MAGIC:
+		stamina -= 1
+		return Reaction.DODGE if _rng.randf() < bot_reaction else Reaction.DODGE_FAILED
+	if guard >= 1:
+		var good := _rng.randf() < bot_reaction
+		return Reaction.PERFECT_BLOCK if good and _rng.randf() < 0.3 and attack.type != AttackDef.Type.MAGIC \
+			else (Reaction.BLOCK if good else Reaction.NONE)
+	return Reaction.NONE
+
+
+## An enemy attack on the hero, after the reaction is known.
+func _resolve_attack(attacker: Combatant, attack: AttackDef, reaction: Reaction) -> Array[Dictionary]:
+	var events: Array[Dictionary] = []
+	var what := "%s's %s" % [attacker.display_name, attack.display_name]
+	match reaction:
+		Reaction.DODGE:
+			events.append(_event("dodge", "The hero dodges %s!" % what, HERO))
+			events.append_array(_learn("dodged", attack.element, 1.0))
+			return events
+		Reaction.PERFECT_BLOCK:
+			guard -= 1
+			events.append(_event("parry", "Perfect block! The hero parries %s!" % what, HERO))
+			events.append_array(_learn("parried", attack.element, 1.0))
+			# Steady Guard (Parry 50, D-079): a parry steadies you, giving Focus.
+			var steady := hero_unit.stat(&"parry_focus")
+			if steady > 0.0:
+				focus = minf(focus + steady, max_focus())
+			if hero.traits.has(&"riposte") and attacker.is_alive():
+				events.append(_event("riposte", "Riposte!", HERO))
+				var w := hero.inventory.weapon()
+				events.append_array(_hit(hero_unit, attacker, 1.0, AttackDef.Type.WEAPON,
+					w.def.element if w else &"", "riposte"))
+			return events
+		Reaction.BLOCK:
+			guard -= 1
+			var blocked := _hit(attacker, hero_unit, attack.power * (1.0 - block_reduction()), attack.type,
+				attack.element, attack.display_name)
+			for e: Dictionary in blocked:
+				if e["type"] == "hit":
+					e["type"] = "block"
+					e["text"] = "Blocked! " + String(e["text"])
+			events.append_array(blocked)
+			events.append_array(_learn("blocked", attack.element, 1.0))
+			return events
+		Reaction.DODGE_FAILED:
+			events.append(_event("dodge_failed", "Mistimed!", HERO))
+	events.append_array(_hit(attacker, hero_unit, attack.power, attack.type, attack.element, attack.display_name))
 	return events
 
 
@@ -264,7 +463,13 @@ func _enemy_act(actor: Combatant) -> Array[Dictionary]:
 	var attacks := actor.enemy_def.attacks
 	var attack: AttackDef = attacks[_rng.randi_range(0, attacks.size() - 1)] if not attacks.is_empty() \
 			else AttackDef.make("Attack", AttackDef.Type.NATURAL)
-	return _hit(actor, hero_unit, attack.power, attack.type, attack.element, attack.display_name)
+	if manual_reactions:
+		# Telegraphed (D-081): wait for the scene to run the ring and the player to react.
+		incoming = {"attacker": actor, "attack": attack, "impact": -1.0, "dodge": ""}
+		var e := _event("incoming", "%s's %s!" % [actor.display_name, attack.display_name], _index_of(actor))
+		e["windup"] = attack.windup
+		return [e]
+	return _resolve_attack(actor, attack, _bot_reaction(attack))
 
 
 func _should_summon(actor: Combatant) -> bool:
@@ -463,9 +668,9 @@ func _significance(damage: float, target: Combatant) -> float:
 	return clampf(damage / maxf(target.max_hp(), 1.0) / ORDINARY_HIT, 0.2, 5.0)  # TODO(tuning)
 
 
-## The hero needs the trait to dodge/parry. Enemies only need the stat.
-func _has_defense(target: Combatant, trait_id: StringName) -> bool:
-	return hero.traits.has(trait_id) if target.is_hero else true
+## Passive dodge/parry chances are enemy-only: the hero reacts instead (D-083).
+func _has_defense(target: Combatant, _trait_id: StringName) -> bool:
+	return not target.is_hero
 
 
 func _turn_delay(u: Combatant, cost: float) -> float:

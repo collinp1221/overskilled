@@ -12,16 +12,16 @@ min_level = 0
 
 [sub_resource type="Resource" id="Resource_ukxfi"]
 script = ExtResource("3_8mch7")
-stat = &"parry_chance"
-per_level = 0.01
-flat = 0.05
+stat = &"perfect_block_window"
+per_level = 0.004
+flat = 0.02
 min_level = 0
 
 [resource]
 script = ExtResource("4_kkuj1")
 id = &"duelists_ring"
 display_name = "Duelist's Ring"
-description = "Grants Riposte. Parry chance +5%."
+description = "Grants Riposte. Perfect Block Window +0.02 s."
 kind = 2
 value = 300
 effects = Array[ExtResource("1_psanb")]([SubResource("Resource_8yw8d"), SubResource("Resource_ukxfi")])

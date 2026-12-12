@@ -2,6 +2,7 @@ class_name StatFormat
 extends RefCounted
 ## Player-facing stat names and numbers, shared by the status screen and result screens.
 ## Chances and resistances are fractions (0.6 = 60%) and show as percentages.
+## Timing windows (*_window) are seconds: "0.12 s".
 
 const NAMES := {
 	&"hp": "HP", &"atk": "ATK", &"def": "DEF", &"matk": "MATK", &"mdef": "MDEF", &"spd": "SPD",
@@ -13,6 +14,9 @@ const NAMES := {
 	&"encounter_rate": "Encounter Rate",
 	&"parry_focus": "Focus per Parry",
 	&"victory_heal": "Heal after Victory",
+	&"stamina_max": "Max Stamina", &"guard_max": "Max Guard",
+	&"dodge_window": "Dodge Window", &"perfect_block_window": "Perfect Block Window",
+	&"block_reduction": "Block Reduction",
 }
 
 
@@ -22,13 +26,15 @@ static func stat_name(id: StringName) -> String:
 
 static func is_percent(id: StringName) -> bool:
 	var s := String(id)
-	return s.ends_with("_chance") or s.ends_with("_resist") or id in [&"crit_damage", &"encounter_rate", &"victory_heal"]
+	return s.ends_with("_chance") or s.ends_with("_resist") or id in [&"crit_damage", &"encounter_rate", &"victory_heal", &"block_reduction"]
 
 
 ## A stat's value: "27.6", "12.04%".
 static func value(id: StringName, v: float) -> String:
 	if is_percent(id):
 		return "%s%%" % num(v * 100.0)
+	if String(id).ends_with("_window"):
+		return "%s s" % num(v)
 	return num(v)
 
 

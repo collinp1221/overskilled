@@ -7,6 +7,8 @@ extends SceneTree
 ##   --builds=1/0/0/0,3/120/60/0     hero level / Swordplay / Footwork / Parry, comma-separated
 ##   --groups=wolf+wolf,stone_warden enemy ids joined by +, comma-separated
 ##   --seeds=200                     fights per build and group (seeded, so repeatable)
+##   --react=0,0.6,0.9               reaction models: the chance each dodge/block is well timed
+##                                   (0 = auto-battle, takes every hit). One column each.
 ##   --no-training                   skip the training part
 
 const HERO := "res://data/hero/starting_hero.tres"
@@ -23,8 +25,11 @@ func _init() -> void:
 			args[a.trim_prefix("--")] = ""
 	if not args.has("no-training"):
 		_training()
+	var reacts: Array[float] = []
+	for r: String in String(args.get("react", "0,0.6,0.9")).split(",", false):
+		reacts.append(float(r))
 	_fights(String(args.get("builds", DEFAULT_BUILDS)), String(args.get("groups", DEFAULT_GROUPS)),
-		int(args.get("seeds", "200")))
+		int(args.get("seeds", "200")), reacts)
 	quit()
 
 
@@ -63,18 +68,20 @@ func _training() -> void:
 
 # --- fights ---------------------------------------------------------------------
 
-func _fights(builds: String, groups: String, seeds: int) -> void:
-	print("== Fights: auto battle (no Focus, no items), %d seeds. win%% (hero HP left when won)" % seeds)
+func _fights(builds: String, groups: String, seeds: int, reacts: Array[float]) -> void:
+	print("== Fights (no Focus, no items), %d seeds. Per reaction model: win%% (hero HP left when won)" % seeds)
+	print("   Reaction model = chance each dodge/block is well timed (D-083); 0 = auto-battle.")
 	for build: String in builds.split(",", false):
 		var b := build.split("/")
 		var cfg: Array[int] = []
 		for i in 4:
 			cfg.append(int(b[i]) if i < b.size() else 0)
 		var h := _hero(cfg)
-		print("Hero Lv %d, Swordplay %d, Footwork %d, Parry %d:  ATK %s  DEF %s  SPD %s  HP %d  Dodge %s" % [
+		print("Hero Lv %d, Swordplay %d, Footwork %d, Parry %d:  ATK %s  DEF %s  SPD %s  HP %d  Stamina %d  Guard %d  Block %s" % [
 			cfg[0], cfg[1], cfg[2], cfg[3], StatFormat.num(h.stats.get_value(&"atk")),
 			StatFormat.num(h.stats.get_value(&"def")), StatFormat.num(h.stats.get_value(&"spd")),
-			int(h.max_hp()), StatFormat.value(&"dodge_chance", h.stats.get_value(&"dodge_chance"))])
+			int(h.max_hp()), int(h.stats.get_value(&"stamina_max")), int(h.stats.get_value(&"guard_max")),
+			StatFormat.value(&"block_reduction", h.stats.get_value(&"block_reduction"))])
 		for group: String in groups.split(",", false):
 			var defs: Array[EnemyDef] = []
 			for id: String in group.split("+", false):
@@ -83,21 +90,21 @@ func _fights(builds: String, groups: String, seeds: int) -> void:
 					push_error("Unknown enemy: %s" % id)
 					continue
 				defs.append(d)
-			var wins := 0
-			var hp_left := 0.0
-			var enemy_left := 0.0
-			for i in seeds:
-				var hero := _hero(cfg)
-				var battle := Battle.new(hero, defs, i + 1)
-				battle.run_to_end()
-				if battle.won():
-					wins += 1
-					hp_left += hero.hp / hero.max_hp()
-				else:
-					enemy_left += battle.enemy_hp_left()
-			var losses := seeds - wins
-			print("    %-24s %3d%%  (%d%%)%s" % [group, 100 * wins / seeds, int(100 * hp_left / maxf(wins, 1)),
-				"   losses leave the enemy %d%% HP" % int(100 * enemy_left / losses) if losses > 0 else ""])
+			var cols: PackedStringArray = []
+			for react: float in reacts:
+				var wins := 0
+				var hp_left := 0.0
+				for i in seeds:
+					var hero := _hero(cfg)
+					var battle := Battle.new(hero, defs, i + 1)
+					battle.bot_reaction = react
+					battle.run_to_end()
+					if battle.won():
+						wins += 1
+						hp_left += hero.hp / hero.max_hp()
+				cols.append("r%s %3d%% (%2d%%)" % [String.num(react, 1), 100 * wins / seeds,
+					int(100 * hp_left / maxf(wins, 1))])
+			print("    %-24s %s" % [group, "   ".join(cols)])
 
 
 func _hero(cfg: Array[int]) -> Hero:

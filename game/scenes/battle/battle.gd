@@ -1,7 +1,10 @@
 extends Control
 ## Battle scene: rough placeholder presentation (D-021). All rules live in Battle.
 ## Plays Game.pending_fight, then hands the result back via Game.fight_result.
+## Enemy attacks are telegraphed (D-081): a ring closes on the hero and the player reacts
+## with Space (Dodge) or by holding Shift (Block). The ring runs in real time at any speed.
 ## Debug args (when run directly): --enemies=wolf+bat (or "wolf,bat")  --autoreturn  --flee (try to flee on the first hero turn)
+##   --autoreact (dodge or block every attack on time, for recordings)  --auto (start in auto-battle)
 
 const TURN_TIME := 0.7  # seconds per turn at x1
 const SPEEDS: Array[float] = [1.0, 2.0, 4.0]
@@ -19,6 +22,8 @@ const LOG_COLORS := {
 	"defeat": Color(1.0, 0.4, 0.4), "focus": Color(0.5, 0.85, 1.0), "riposte": Color(0.5, 0.85, 1.0),
 	"dodge": Color(0.7, 0.9, 1.0), "parry": Color(0.7, 0.9, 1.0),
 	"fled": Color(0.7, 0.9, 1.0), "flee_failed": Color(1.0, 0.6, 0.4),
+	"block": Color(0.7, 0.9, 1.0), "dodge_failed": Color(1.0, 0.6, 0.4), "no_stamina": Color(1, 1, 1, 0.6),
+	"incoming": Color(1.0, 0.75, 0.45),
 	"item": Color(0.5, 0.85, 1.0), "summon": Color(1.0, 0.6, 0.4), "loot": Color(0.9, 0.8, 0.5), "absorb": Color(0.6, 1.0, 0.6), "heal": Color(0.6, 1.0, 0.6),
 }
 
@@ -37,6 +42,15 @@ var _result_rect := Rect2()
 ## where the enemy-HP block starts.
 var _prev_best := 1.0
 var _fight_key := ""
+## Real-time clock for the telegraph rings (seconds since the scene started). Frame time when
+## Movie Maker records, so recordings are deterministic.
+var _frame_clock := false
+var _elapsed := 0.0
+var _start_usec := 0
+var _auto_react := false
+## A short beat after a ring resolves, so the result reads before the next turn.
+const AFTER_RING := 0.35
+const RING_START := 110.0  # TODO(tuning) ring radius when it appears
 
 
 func _ready() -> void:
@@ -51,6 +65,10 @@ func _ready() -> void:
 			_auto_return = true
 		elif arg == "--flee":
 			flee = true
+		elif arg == "--autoreact":
+			_auto_react = true
+		elif arg == "--auto":
+			Game.auto_battle = true
 	if ids.is_empty():
 		ids = ["slime", "bat"]
 	var defs: Array[EnemyDef] = []
@@ -64,13 +82,23 @@ func _ready() -> void:
 	_battle = Battle.new(Game.hero, defs)
 	_battle.allow_flee = Game.pending_fight.get("kind", "") != "guardian"
 	_battle.request_flee(flee)
+	_battle.manual_reactions = not Game.auto_battle
+	_frame_clock = not Engine.get_write_movie_path().is_empty()
+	_start_usec = Time.get_ticks_usec()
 	var names: PackedStringArray = []
 	for e: Combatant in _battle.enemies:
 		names.append(e.display_name)
 	_add_log("Battle! %s" % ", ".join(names), Color.WHITE)
 
 
+func _now() -> float:
+	if _frame_clock:
+		return _elapsed
+	return (Time.get_ticks_usec() - _start_usec) / 1_000_000.0
+
+
 func _process(delta: float) -> void:
+	_elapsed += delta
 	for k: int in _flash.keys():
 		_flash[k] -= delta
 		if _flash[k] <= 0.0:
@@ -84,12 +112,41 @@ func _process(delta: float) -> void:
 		if _auto_return and _result_view.is_done():
 			_auto_return = false
 			get_tree().create_timer(2.0).timeout.connect(_finish)
+	elif _battle.has_incoming():
+		if _auto_react:
+			_react_automatically()
+		var resolved := _battle.update(_now())
+		if not resolved.is_empty():
+			if _auto_react:
+				_battle.set_block(false, _now())
+			_timer = TURN_TIME - AFTER_RING * SPEEDS[_speed_index]
+			_show(resolved)
 	else:
 		_timer += delta * SPEEDS[_speed_index]
 		if _timer >= TURN_TIME:
 			_timer = 0.0
 			_show(_battle.step())
+			if _battle.has_incoming():
+				_battle.begin_incoming(_now())
 	queue_redraw()
+
+
+## --autoreact: a perfect player for recordings. Dodges while it has Stamina, else blocks.
+func _react_automatically() -> void:
+	var impact := float(_battle.incoming.get("impact", -1.0))
+	if impact < 0.0 or _now() < impact - 0.02:
+		return
+	if _battle.stamina > 0 and String(_battle.incoming["dodge"]) == "":
+		_battle.press_dodge(_now())
+	elif _battle.stamina == 0:
+		_battle.set_block(true, _now())
+
+
+## Block is held, so it needs key releases too (and the focus loss of a held key).
+func _input(event: InputEvent) -> void:
+	var key := event as InputEventKey
+	if key and key.keycode == KEY_SHIFT and not key.echo and not _battle.is_over():
+		_battle.set_block(key.pressed, _now())
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -105,7 +162,14 @@ func _unhandled_input(event: InputEvent) -> void:
 			_finish()
 		return
 	if key.keycode == KEY_SPACE:
+		_show(_battle.press_dodge(_now()))
+	elif key.keycode == KEY_S:
 		_speed_index = (_speed_index + 1) % SPEEDS.size()
+	elif key.keycode == KEY_A:
+		Game.auto_battle = not Game.auto_battle
+		_battle.manual_reactions = not Game.auto_battle
+		_add_log("Auto-battle on: enemy attacks land without reactions." if Game.auto_battle
+			else "Auto-battle off: react to enemy attacks.", Color(1, 1, 1, 0.6))
 	elif key.keycode == KEY_TAB:
 		_show(_battle.run_to_end())
 	elif key.keycode == KEY_F:
@@ -215,7 +279,12 @@ func _show(events: Array[Dictionary]) -> void:
 			"dodge":
 				_popups.append({"target": target, "text": "Dodge", "age": 0.0, "color": Color(0.7, 0.9, 1.0)})
 			"parry":
-				_popups.append({"target": target, "text": "Parry", "age": 0.0, "color": Color(0.7, 0.9, 1.0)})
+				_popups.append({"target": target, "text": "PERFECT", "age": 0.0, "color": Color(1.0, 0.85, 0.3), "size": 32})
+			"block":
+				_flash[target] = 0.15
+				_popups.append({"target": target, "text": "%d" % int(e["damage"]), "age": 0.0, "color": Color(0.7, 0.9, 1.0)})
+			"dodge_failed":
+				_popups.append({"target": target, "text": "Mistimed", "age": 0.0, "color": Color(1.0, 0.6, 0.4), "size": 22})
 
 
 func _add_log(text: String, color: Color) -> void:
@@ -245,11 +314,31 @@ func _draw() -> void:
 		_draw_unit(font, i, e, ENEMY_COLORS.get(e.enemy_def.id, Color(0.8, 0.3, 0.3)), 28.0)
 	for p: Dictionary in _popups:
 		var age: float = p["age"]
-		var pos := _unit_pos(p["target"]) + Vector2(-40, -50 - age * 40.0)
+		var pos := _unit_pos(p["target"]) + Vector2(-90, -50 - age * 40.0)
 		var c: Color = p["color"]
 		c.a = 1.0 - age
-		draw_string(font, pos, p["text"], HORIZONTAL_ALIGNMENT_CENTER, 80, int(p.get("size", 26)), c)
+		draw_string(font, pos, p["text"], HORIZONTAL_ALIGNMENT_CENTER, 180, int(p.get("size", 26)), c)
+	_draw_ring()
 	_draw_hud(font)
+
+
+## The telegraph: a ring closing on the hero, in the attacker's color. The hit lands when it
+## meets the hero's outline. A line ties it to the attacker.
+func _draw_ring() -> void:
+	if not _battle.has_incoming():
+		return
+	var attacker: Combatant = _battle.incoming["attacker"]
+	var color: Color = ENEMY_COLORS.get(attacker.enemy_def.id, Color(0.8, 0.3, 0.3))
+	color = color.lightened(0.35)
+	var p := _battle.incoming_progress(_now())
+	var hero_pos := _unit_pos(Battle.HERO)
+	var from := _unit_pos(_battle.enemies.find(attacker))
+	draw_line(from, hero_pos, Color(color, 0.15 + 0.25 * p), 2.0)
+	draw_circle(from, 36.0, Color(color, 0.8), false, 3.0)
+	draw_arc(hero_pos, 34.0, 0, TAU, 48, Color(1, 1, 1, 0.5), 2.0)
+	draw_arc(hero_pos, lerpf(34.0 + RING_START, 34.0, p), 0, TAU, 64, Color(color, 0.4 + 0.6 * p), 5.0)
+	if _battle.is_blocking():
+		draw_arc(hero_pos, 42.0, -PI * 0.75, -PI * 0.25, 16, Color(0.7, 0.9, 1.0), 6.0)
 
 
 func _draw_unit(font: Font, index: int, u: Combatant, color: Color, radius: float) -> void:
@@ -288,7 +377,7 @@ func _draw_hud(font: Font) -> void:
 	draw_string(font, Vector2(hero_pos.x - 90, pip_y + 6), "Focus", HORIZONTAL_ALIGNMENT_LEFT, -1, 16)
 	for i in _battle.max_focus():
 		# Each pip fills like a pie as fractional Focus builds up (D-060).
-		var c := Vector2(hero_pos.x - 20 + i * 24, pip_y)
+		var c := Vector2(hero_pos.x - 5 + i * 24, pip_y)
 		var fill := clampf(_battle.focus - i, 0.0, 1.0)
 		draw_circle(c, 8, Color(0.25, 0.25, 0.3))
 		if fill >= 0.999:
@@ -299,6 +388,10 @@ func _draw_hud(font: Font) -> void:
 				var ang := -PI / 2.0 + TAU * fill * k / 24.0
 				pts.append(c + Vector2(cos(ang), sin(ang)) * 8.0)
 			draw_colored_polygon(pts, Color(0.4, 0.8, 1.0, 0.75))
+	_draw_pips(font, Vector2(hero_pos.x - 90, pip_y + 24), "Stamina", _battle.stamina, _battle.max_stamina(),
+		Color(0.55, 0.95, 0.55))
+	_draw_pips(font, Vector2(hero_pos.x - 90, pip_y + 48), "Guard", _battle.guard, _battle.max_guard(),
+		Color(0.95, 0.8, 0.45))
 	var abilities := _battle.hero_abilities()
 	var options: Array[Dictionary] = []
 	for a: AbilityDef in abilities:
@@ -307,7 +400,7 @@ func _draw_hud(font: Font) -> void:
 		options.append({"text": "%s ×%d (%d Focus)" % [item.display_name, Game.hero.inventory.count(item.id), Battle.ITEM_FOCUS_COST],
 			"usable": _battle.can_use_item(item.id)})
 	for i in options.size():
-		draw_string(font, Vector2(hero_pos.x - 90, pip_y + 34 + i * 22), "%d: %s" % [i + 1, options[i]["text"]],
+		draw_string(font, Vector2(hero_pos.x - 90, pip_y + 82 + i * 22), "%d: %s" % [i + 1, options[i]["text"]],
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(1, 1, 1, 1.0 if options[i]["usable"] else 0.4))
 	# Log.
 	var log_top := size.y - 24 * MAX_LOG - 20
@@ -319,12 +412,20 @@ func _draw_hud(font: Font) -> void:
 	var flee := "F: Flee (%d%%)" % roundi(_battle.flee_chance() * 100.0) if _battle.can_flee() else "Can't Flee"
 	if _battle.flee_pending:
 		flee = "Fleeing Next Turn (F: Cancel)"
-	var hint := "Space: Speed x%d    Tab: Skip to End    1-%d: Focus Actions    %s" % [
-		int(SPEEDS[_speed_index]), options.size(), flee]
+	var react := "Auto-Battle (A: Off)" if Game.auto_battle else "Space: Dodge    Hold Shift: Block    A: Auto"
+	var hint := "%s    S: Speed x%d    Tab: Skip to End    1-%d: Focus Actions    %s" % [
+		react, int(SPEEDS[_speed_index]), options.size(), flee]
 	if _battle.is_over():
 		_draw_result(font)
 		return
-	draw_string(font, Vector2(size.x - 16 - 760, 84), hint, HORIZONTAL_ALIGNMENT_RIGHT, 760, 15, Color(1, 1, 1, 0.7))
+	draw_string(font, Vector2(16, 84), hint, HORIZONTAL_ALIGNMENT_RIGHT, size.x - 32, 15, Color(1, 1, 1, 0.7))
+
+
+func _draw_pips(font: Font, at: Vector2, label: String, value: int, most: int, color: Color) -> void:
+	draw_string(font, at + Vector2(0, 6), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 16)
+	for i in most:
+		var c := at + Vector2(85 + i * 24, 0)
+		draw_circle(c, 8, color if i < value else Color(0.25, 0.25, 0.3))
 
 
 func _draw_result(font: Font) -> void:

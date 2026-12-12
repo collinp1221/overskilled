@@ -56,7 +56,7 @@ func test_stat_ceilings_name_known_stats() -> void:
 	for id: StringName in hero_def.stat_ceilings:
 		assert_true(hero_def.base_stats.has(id), "ceiling on unknown stat %s" % id)
 	var hero := hero_def.create_hero()
-	assert_almost_eq(hero.stats.get_stat(&"dodge_chance").ceiling, 0.6)
+	assert_almost_eq(hero.stats.get_stat(&"dodge_window").ceiling, 0.3)
 
 
 func test_starting_hero_has_all_skills() -> void:
@@ -215,11 +215,15 @@ func test_drops_shops_recipes_reference_items() -> void:
 			assert_true(ItemDef.load_by_id(id) != null, "%s: unknown input %s" % [r.id, id])
 
 
-func test_starter_parry_unlocks_trait_at_level_one() -> void:
+func test_hero_has_no_passive_dodge_or_parry() -> void:
+	# D-083: reactions are active only.
 	var hero := _hero_def().create_hero()
-	hero.train(&"parry", hero.get_skill(&"parry").def.xp_to_next(0))
-	assert_true(hero.traits.has(&"parry"))
-	assert_true(hero.stats.get_value(&"parry_chance") > 0.0)
+	assert_false(hero.stats.has_stat(&"dodge_chance"))
+	assert_false(hero.stats.has_stat(&"parry_chance"))
+	for id: StringName in [&"footwork", &"parry"]:
+		hero.get_skill(id).restore(1000, 0.0, true)
+		hero.get_skill(id).apply_to(hero)
+	assert_false(hero.traits.has(&"dodge") or hero.traits.has(&"parry"))
 
 
 func test_unlocks_sit_on_rank_rungs() -> void:

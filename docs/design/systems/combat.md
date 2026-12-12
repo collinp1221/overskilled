@@ -66,12 +66,26 @@ Magic arrives in a later area with its own skills to train: until then the hero 
 MATK 0 and MDEF 5 (placeholder), and no sample enemy casts (Ember Breath and Quake are
 NATURAL attacks now).
 
-### Traits (from skills, D-016)
-- **Dodge** (`dodge_chance`): avoid any non-magic attack completely.
-- **Parry** (`parry_chance`): deflect **weapon** attacks (not bites or magic), taking no damage.
-- **Riposte:** after a successful parry, an instant free counterattack.
-
-The order is dodge → parry → hit.
+### Reactions: Dodge and Block (D-081, D-083)
+The hero has **no passive dodge or parry chance.** Every enemy attack on the hero is
+telegraphed, and the player reacts. Full design: [combat-rework.md](combat-rework.md).
+- **The ring:** the attack is named in the log, and a ring closes on the hero over the
+  attack's `windup` (default 1.0 s, real time at any battle speed). The hit lands when it
+  closes. Late presses count up to the window's width after the impact.
+- **Dodge** (Space, 1 **Stamina**): pressed within `dodge_window` of the impact, the attack
+  misses. Outside it the dodge fails ("Mistimed!") and the hit lands in full; there's no second
+  try. Magic can't be dodged (no Stamina spent).
+- **Block** (hold Shift, 1 **Guard**): held at the impact, damage × (1 − `block_reduction`).
+  Started within `perfect_block_window` of the impact (just before or after): a **perfect
+  block** parries any physical attack (no damage), gives Steady Guard Focus, and lets
+  **Riposte** strike back. Without Guard, holding does nothing.
+- Dodge is judged before Block. Stamina and Guard refill by 1 each hero turn.
+- **Auto-battle** (A, kept for the session): attacks land at once with no reaction. Skipping
+  to the end (Tab) does the same for the rest of the fight.
+- Logic: `Battle.manual_reactions`. `step()` stops at an `incoming` event; the scene calls
+  `begin_incoming(now)`, `press_dodge(now)`, `set_block(held, now)` and `update(now)`.
+  Off-manual, `bot_reaction` (0–1) plays a reacting bot for the balance script.
+- Enemies keep their passive `dodge_chance` / `parry_chance` (dodge → parry → hit).
 
 ### Tactics
 An ordered list of rules: the first one whose condition holds is used.
@@ -121,7 +135,7 @@ trigger = <event> [filter] → chance, xp
 |---|---|---|
 | **Endurance** | `took_damage` → 30%, XP scales with damage as % of max HP | +HP, later damage reduction |
 | **Fire Resistance** | `took_damage element=fire` → 40%, scaled the same way | +`fire_resist` |
-| **Evasion Instinct** | `dodged` → 50% | +`dodge_chance` |
+| **Evasion Instinct** | `dodged` → 50% | +`dodge_window` |
 | **Battle Sense** | `won_fight` → 100%, more XP for harder fights | Focus gain, later starting Focus |
 
 - **Events** the combat system emits: `took_damage` (with element and attack type),

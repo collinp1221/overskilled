@@ -21,6 +21,8 @@ var exploration_log: PackedStringArray = []
 var last_announced_map: String = ""
 ## Explorer fight handed to the battle scene (see Explorer.fight_started).
 var pending_fight: Dictionary = {}
+## Auto-battle (D-081): enemy attacks land with no rings or reactions. Kept for the session.
+var auto_battle: bool = false
 ## Set by the battle scene when it ends: {won: bool, gold: int}.
 var fight_result: Dictionary = {}
 ## The shop/smith being visited: {kind: "shop"|"smith", arg: String}.

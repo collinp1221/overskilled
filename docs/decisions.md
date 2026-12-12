@@ -539,3 +539,15 @@ The user's answers to CR1–CR8 (`design/systems/combat-rework.md`):
 - **Abilities:** Focus abilities from level 1 (Power Strike). Cleave moves to Apprentice (100).
 - **Enemy mechanics:** the region 1 list as proposed.
 - **Keys:** Dodge = Space, Block = hold Shift. The speed toggle moves off Space.
+
+### D-084: Combat rework step 1, as built (2026-12-12)
+Implementation choices for step 1 (`design/systems/combat-rework.md`). The numbers are placeholders:
+- Dodge and Block are available from the start. The `dodge` and `parry` traits are gone.
+- Footwork: +0.00024 s dodge window per level, +1 Max Stamina at 100 and 500.
+- Parry: +0.00012 s perfect-block window and +0.06% block reduction per level, +1 Max Guard
+  at 100 and 500.
+- Duelist's Ring: Riposte, plus +0.02 s perfect-block window (it was +5% parry chance).
+- Rings run in real time at any battle speed. A perfect block can be started just before
+  or just after the impact.
+- Keys: S cycles speed, A toggles auto-battle. Auto-battle is kept for the session, not
+  saved. Tab (skip to end) lands the waiting attack and plays the rest on auto.

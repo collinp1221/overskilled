@@ -12,8 +12,9 @@ Remove an entry when it's settled, and log the answer in `decisions.md`.
   unlock (tiny trigger chance, unusual conditions), but once discovered they level faster
   than their unlock rate suggests. The hook exists: `SkillDef.xp_multiplier` (D-047).
   Still open: a split between "discovery chance" and "XP chance after discovery".
-- **Levels past a stat ceiling (D-047):** dodge and parry chance stop at 60%, so Footwork
-  and Parry levels past that add nothing to them. Ideas: (a) overflow converts into a
+- **Levels past a stat ceiling (D-047, D-083):** the reaction windows stop at their ceilings
+  (dodge window 0.3 s, perfect-block window 0.15 s, block reduction 90%; the 60% chances are
+  gone), so Footwork and Parry levels past that add nothing to them. Ideas: (a) overflow converts into a
   related stat (extra dodge → counter chance or SPD); (b) high-level milestones grant new
   behaviors instead (e.g. a perfect-dodge trait at Footwork 3000); (c) overflow reduces
   enemies' ways around it (e.g. a "true strike" attack that ignores dodge); (d) nothing,
@@ -21,7 +22,7 @@ Remove an entry when it's settled, and log the answer in `decisions.md`.
 - **Crit skills (user idea, D-051, D-052, D-055):** crit chance gets a skill trained by a
   precision minigame (agreed, a later wave), maybe plus a luck skill gained some other way.
   **Crit damage: the next wave's topic** (at least one skill; how it trains is undecided).
-  Also open: a ceiling for crit chance like dodge/parry.
+  Also open: a ceiling for crit chance.
 - **Magic (D-052, D-053):** MATK/MDEF exist; magic comes in a later area. The user expects
   other resources beside Focus, such as **mana** for magic (D-060). Open: which skills
   and minigames train magic, how the hero casts (abilities? a weapon type?), and the final

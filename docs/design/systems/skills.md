@@ -25,21 +25,20 @@ active at `min_level` (default 1), and it can scale with level from there. Kinds
 | Kind | Class | What it does | Example |
 |---|---|---|---|
 | **Stat bonus** | `StatGrant` | Adds a `StatModifier`: `flat + per_level × level` | Swordplay: +2 ATK per level |
-| **Trait** (passive) | `TraitUnlock` | Adds a trait id to `hero.traits`. Its chance or strength is a stat | Parry: may deflect melee weapon attacks, with odds from `parry_chance` |
+| **Trait** (passive) | `TraitUnlock` | Adds a trait id to `hero.traits`. Its chance or strength is a stat | Parry 250: Riposte, a counter after a perfect block |
 | **Ability** (active) | `AbilityUnlock` | Adds an ability id to `hero.abilities`, used through tactics or Focus (D-014) | Swordplay 20: "Cleave" |
 | **Field use** | (none needed) | Exploration checks read `hero.get_skill_level()` directly (D-012) | Climbing 10 scales a cliff |
 
-- **Trait chances and strengths are stats** (`parry_chance`, `counter_chance`,
-  `dodge_chance`, …). Items, buffs and other skills boost them through the same
+- **Trait chances and strengths are stats** (`perfect_block_window`, `block_reduction`, …). Items, buffs and other skills boost them through the same
   modifier pipeline, so Disgaea-style stacking works for behaviors too.
 - **Combat owns trait and ability rules.** Skills only unlock them and feed their numbers.
 - **Milestones:** a `StatGrant` with `per_level = 0`, `flat = X` and `min_level = N`
   is a one-off bonus at level N.
 
-Example, a **Parry** skill (placeholder numbers):
-- `StatGrant(parry_chance, +0.00025 per level)` (0.025%, D-047)
-- `TraitUnlock(parry, min_level 1)`
-- `TraitUnlock(riposte, min_level 200)`: counterattack after a successful parry.
+Example, the **Parry** skill (placeholder numbers):
+- `StatGrant(perfect_block_window, +0.00012 s per level)` (D-083)
+- `StatGrant(guard_max, flat 1, min_level 100)`: a milestone
+- `TraitUnlock(riposte, min_level 250)`: counterattack after a perfect block.
 
 ## Rules
 
@@ -61,8 +60,9 @@ Example, a **Parry** skill (placeholder numbers):
   - `def.xp_multiplier`: per-skill data, for rare skills that grow fast.
   Bonuses are `PERCENT_MULT` modifiers tagged with their source (`guardian:<key>`,
   `shrine:<key>`), granted once per source, saved with the hero (`xp_bonuses`).
-- **Chance stats have hard ceilings** (`dodge_chance`, `parry_chance`: 60%, placeholder,
-  see `stats.md`). Levels past it add nothing to that stat (open question).
+- **Some stats have hard ceilings** (`HeroDef.stat_ceilings`, placeholders): `dodge_window`
+  0.3 s, `perfect_block_window` 0.15 s, `block_reduction` 90%. The old 60% dodge/parry chance
+  ceilings (D-047) went with the passive chances (D-083).
 - Everything a skill grants is tagged with source `skill:<id>`. On level-up the Hero
   clears that source (stat modifiers, traits, abilities) and re-applies every
   active effect, so grants are replaced, never stacked.
@@ -83,14 +83,15 @@ the guardians' training XP multiplier. The data test enforces this. `HeroDef` (b
 
 ### Starter set (agreed, D-017)
 
-Stats: **HP, ATK, DEF, SPD**, plus trait stats **parry_chance, dodge_chance**.
+Stats: **HP, ATK, DEF, SPD**, plus the reaction stats **stamina_max, dodge_window,
+guard_max, block_reduction, perfect_block_window** (D-083).
 Base values are in `game/data/hero/starting_hero.tres` (HeroDef).
 
 | Skill | File | Effects (placeholder numbers) | Training minigame idea |
 |---|---|---|---|
 | Swordplay | `data/skills/swordplay.tres` | +0.075 ATK/level. Cleave ability at 250 | Strike Calls |
-| Parry | `data/skills/parry.tres` | +0.022% parry_chance/level (max 60%). Parry trait at 1, Steady Guard at 50, Riposte at 250 | not built (D-076) |
-| Footwork | `data/skills/footwork.tres` | +0.045 SPD and +0.018% dodge_chance/level (max 60%). Dodge trait at 1, Light Step at 50 | Swinging Sandbags |
+| Parry | `data/skills/parry.tres` | +0.00012 s perfect-block window and +0.06% block reduction per level. Steady Guard at 50, +1 Max Guard at 100 and 500, Riposte at 250 | Parry minigame (D-081, not built) |
+| Footwork | `data/skills/footwork.tres` | +0.045 SPD and +0.00024 s dodge window per level. Light Step at 50, +1 Max Stamina at 100 and 500 | Swinging Sandbags |
 
 **Ranks (D-078, D-079):** every skill climbs one shared ladder of named ranks (50, 100,
 250, 500, 1,000, …, D-080), and each rank multiplies its per-level effects by 1.1, compounding. See

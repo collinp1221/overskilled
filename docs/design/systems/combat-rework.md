@@ -1,6 +1,6 @@
 # Combat rework (M2): read, react, plan
 
-**Status:** Designed (D-081 to D-083, 2026-12-12). Building step 1. Changes [combat.md](combat.md) once agreed. The auto-battle + Focus core
+**Status:** Step 1 built (2026-12-12), waiting on a playtest. Steps 2–5 designed (D-081 to D-083). Changes [combat.md](combat.md) once agreed. The auto-battle + Focus core
 (D-014, D-029) stays.
 
 ## Why combat feels flat
@@ -142,8 +142,21 @@ Reactions stay manual (or passive on auto).
 
 ## Balance
 
-The balance script plays **auto** (passive chances only), so it measures the floor. Manual play
-should beat it.
+The balance script takes `--react=0,0.5,0.7,0.9`: a bot that dodges while it has Stamina, then
+blocks, with each reaction well timed at that chance (30% of good blocks are perfect). 0 =
+auto-battle. Step 1, 200 seeds, win% (each column a reaction model):
+
+| Build (Lv/Swordplay/Footwork/Parry) | Rootwarden r0 / .5 / .7 / .9 | Cinderhide | Alpha pack |
+|---|---|---|---|
+| 8/250/150/125 | 49 / 99 / 100 / 100 | 100 / 100 / 100 / 100 | 100 all |
+| 6/200/100/90 | 0 / 36 / 90 / 100 | 97 / 100 / 100 / 100 | 100 all |
+| 5/170/100/90 | 0 / 7 / 65 / 100 | 6 / 98 / 100 / 100 | 100 all |
+| 4/120/80/40 | 0 / 0 / 8 / 89 | 0 / 59 / 96 / 100 | 40 / 99 / 100 / 100 |
+| 3/90/60/30 | 0 / 0 / 0 / 68 | 0 / 6 / 60 / 100 | 0 / 54 / 96 / 100 |
+
+Auto-battle is weaker than before (the boss build was 63% with passive chances, now 49%), and
+reacting is worth a lot: two or three builds' worth of grinding. Step 2 (heavy and combo
+attacks, which drain Stamina and Guard faster) is where this gets tuned against CR5.
 
 ## Interactions
 

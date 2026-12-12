@@ -10,7 +10,7 @@ const PANEL := Rect2(450, 112, 782, 430)
 const PAD := 24.0
 const LINE := 26.0
 ## Stats in this order first, the rest after.
-const STAT_ORDER: Array[StringName] = [&"hp", &"atk", &"def", &"matk", &"mdef", &"spd", &"crit_chance", &"crit_damage", &"dodge_chance", &"parry_chance", &"fire_resist", &"focus_max", &"focus_start", &"focus_regen", &"notice_radius", &"sight_radius", &"encounter_rate", &"parry_focus", &"victory_heal"]
+const STAT_ORDER: Array[StringName] = [&"hp", &"atk", &"def", &"matk", &"mdef", &"spd", &"crit_chance", &"crit_damage", &"stamina_max", &"dodge_window", &"guard_max", &"block_reduction", &"perfect_block_window", &"fire_resist", &"focus_max", &"focus_start", &"focus_regen", &"notice_radius", &"sight_radius", &"encounter_rate", &"parry_focus", &"victory_heal"]
 const COLOR_BASE := Color(0.6, 0.6, 0.65)
 const COLOR_LEVEL := Color(1.0, 0.78, 0.3)
 const COLOR_SKILL := Color(0.35, 0.75, 1.0)

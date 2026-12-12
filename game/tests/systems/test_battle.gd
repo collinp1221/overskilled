@@ -163,38 +163,175 @@ func test_cleave_used_against_groups() -> void:
 
 # --- traits -----------------------------------------------------------------------
 
-func test_dodge_avoids_physical_but_not_magic() -> void:
-	var hero := _hero()
-	hero.train(&"footwork", 100)  # level 1 → dodge trait
-	_give(hero, &"dodge_chance", 1.0)
-	var bite := Battle.new(hero, [_dummy()] as Array[EnemyDef], 1)
-	var e := bite._hit(bite.enemies[0], bite.hero_unit, 1.0, AttackDef.Type.NATURAL, &"", "Bite")
-	assert_eq(e[0]["type"], "dodge")
-	var spell := Battle.new(hero, [_dummy()] as Array[EnemyDef], 1)
-	e = spell._hit(spell.enemies[0], spell.hero_unit, 1.0, AttackDef.Type.MAGIC, &"", "Spell")
-	assert_eq(e[0]["type"], "hit")
+# --- reactions (D-081, D-083) --------------------------------------------------
+
+## A manual battle against one fast dummy, stopped at its first incoming attack with the
+## ring started at t = 0 (so the hit lands at t = 1.0, the default windup).
+func _incoming(hero: Hero, attack: AttackDef = null, seed: int = 1) -> Battle:
+	var attacks: Array[AttackDef] = []
+	if attack:
+		attacks.append(attack)
+	var b := Battle.new(hero, [_dummy({&"spd": 20, &"hp": 400}, attacks)] as Array[EnemyDef], seed)
+	b.manual_reactions = true
+	for i in 5:
+		if b.has_incoming():
+			break
+		b.step()
+	assert_true(b.has_incoming(), "the dummy attacks first")
+	b.begin_incoming(0.0)
+	return b
 
 
-func test_no_dodge_without_the_trait() -> void:
+func _types(events: Array[Dictionary]) -> Array:
+	return events.map(func(x: Dictionary) -> String: return x["type"])
+
+
+func _damage_to_hero(events: Array[Dictionary]) -> float:
+	var total := 0.0
+	for e: Dictionary in events:
+		if e["target"] == Battle.HERO and e.has("damage"):
+			total += float(e["damage"])
+	return total
+
+
+func test_manual_attacks_wait_for_the_ring() -> void:
+	var b := _incoming(_hero())
+	var hp := b.hero_unit.hp
+	assert_true(b.step().is_empty(), "nothing happens while an attack is incoming")
+	assert_almost_eq(b.incoming_progress(0.5), 0.5)
+	assert_true(b.update(0.99).is_empty())
+	assert_true(b.update(1.0 + b.dodge_window() - 0.01).is_empty(), "late presses still count")
+	var e := b.update(1.2)
+	assert_true("hit" in _types(e))
+	assert_true(b.hero_unit.hp < hp)
+	assert_false(b.has_incoming())
+
+
+func test_timed_dodge_avoids_the_hit() -> void:
+	var b := _incoming(_hero())
+	var hp := b.hero_unit.hp
+	b.press_dodge(1.05)
+	var e := b.update(1.05)
+	assert_eq(_types(e), ["dodge"])
+	assert_almost_eq(b.hero_unit.hp, hp)
+	assert_eq(b.stamina, b.max_stamina() - 1)
+
+
+func test_mistimed_dodge_takes_the_full_hit() -> void:
+	var b := _incoming(_hero())
+	b.press_dodge(0.7)
+	b.press_dodge(1.0)  # no second try
+	assert_true(b.update(0.99).is_empty())
+	var e := b.update(1.0)
+	assert_eq(_types(e).slice(0, 2), ["dodge_failed", "hit"])
+	assert_eq(b.stamina, b.max_stamina() - 1)
+
+
+func test_dodge_needs_stamina_and_misses_magic() -> void:
+	var b := _incoming(_hero())
+	b.stamina = 0
+	assert_eq(_types(b.press_dodge(1.0)), ["no_stamina"])
+	assert_true("hit" in _types(b.update(1.5)))
+	var m := _incoming(_hero(), AttackDef.make("Spell", AttackDef.Type.MAGIC))
+	m.press_dodge(1.0)
+	assert_eq(m.stamina, m.max_stamina(), "no Stamina spent on an undodgeable attack")
+	assert_true("hit" in _types(m.update(1.5)))
+
+
+func test_held_block_halves_damage_and_spends_guard() -> void:
+	var plain := _incoming(_hero(), null, 7)
+	var full := _damage_to_hero(plain.update(2.0))
+	var b := _incoming(_hero(), null, 7)
+	b.set_block(true, 0.3)
+	var e := b.update(2.0)
+	assert_true("block" in _types(e))
+	assert_true(_damage_to_hero(e) <= ceilf(full * 0.5) + 1.0, "%s vs %s" % [_damage_to_hero(e), full])
+	assert_eq(b.guard, b.max_guard() - 1)
+
+
+func test_block_released_early_does_nothing() -> void:
+	var b := _incoming(_hero())
+	b.set_block(true, 0.3)
+	b.set_block(false, 0.6)
+	assert_true("hit" in _types(b.update(2.0)))
+	assert_eq(b.guard, b.max_guard())
+
+
+func test_no_guard_no_block() -> void:
+	var b := _incoming(_hero())
+	b.guard = 0
+	b.set_block(true, 0.3)
+	assert_true("hit" in _types(b.update(2.0)))
+
+
+func test_perfect_block_parries_any_physical_attack_and_ripostes() -> void:
 	var hero := _hero()
-	_give(hero, &"dodge_chance", 1.0)
+	hero.get_skill(&"parry").restore(250, 0.0, true)
+	hero.get_skill(&"parry").apply_to(hero)
+	for down: float in [0.97, 1.03]:
+		var b := _incoming(hero)  # a bite: natural attacks can be parried too
+		var hp := b.hero_unit.hp
+		b.set_block(true, down)
+		var e := b.update(2.0)
+		var types := _types(e)
+		assert_true("parry" in types, "block started at %s" % down)
+		assert_true("riposte" in types)
+		assert_almost_eq(b.hero_unit.hp, hp)
+		assert_true(b.enemies[0].hp < b.enemies[0].max_hp(), "riposte dealt damage")
+
+
+func test_perfect_block_on_magic_is_only_a_block() -> void:
+	var b := _incoming(_hero(), AttackDef.make("Spell", AttackDef.Type.MAGIC))
+	b.set_block(true, 1.0)
+	assert_true("block" in _types(b.update(2.0)))
+
+
+func test_hero_turns_refill_stamina_and_guard() -> void:
+	var b := Battle.new(_hero(), [_dummy({&"spd": 1})] as Array[EnemyDef], 1)
+	b.stamina = 0
+	b.guard = 0
+	b.step()  # the hero's turn
+	assert_eq(b.stamina, 1)
+	assert_eq(b.guard, 1)
+
+
+func test_auto_battle_takes_every_hit() -> void:
+	var b := Battle.new(_hero(), [_dummy({&"atk": 1, &"hp": 200})] as Array[EnemyDef], 3)
+	var types := _types(b.run_to_end())
+	assert_false("dodge" in types or "parry" in types or "block" in types)
+
+
+func test_bot_reactions_dodge_and_block() -> void:
+	var b := Battle.new(_hero(), [_dummy({&"atk": 1, &"hp": 400, &"spd": 30})] as Array[EnemyDef], 3)
+	b.bot_reaction = 1.0
+	var types := _types(b.run_to_end())
+	assert_true("dodge" in types)
+	assert_true("block" in types or "parry" in types)
+	assert_false("dodge_failed" in types)
+
+
+func test_skipping_lands_the_waiting_attack() -> void:
+	var b := _incoming(_hero())
+	b.press_dodge(0.2)
+	b.run_to_end()
+	assert_true(b.is_over())
+	assert_false(b.manual_reactions)
+
+
+func test_training_widens_windows_and_adds_charges() -> void:
+	var hero := _hero()
+	var base := Battle.new(hero, [_dummy()] as Array[EnemyDef], 1)
+	var before := [base.dodge_window(), base.perfect_block_window(), base.block_reduction(),
+		base.max_stamina(), base.max_guard()]
+	for id: StringName in [&"footwork", &"parry"]:
+		hero.get_skill(id).restore(100, 0.0, true)
+		hero.get_skill(id).apply_to(hero)
 	var b := Battle.new(hero, [_dummy()] as Array[EnemyDef], 1)
-	var e := b._hit(b.enemies[0], b.hero_unit, 1.0, AttackDef.Type.NATURAL, &"", "Bite")
-	assert_eq(e[0]["type"], "hit")
-
-
-func test_parry_only_weapons_and_riposte() -> void:
-	var hero := _hero()
-	hero.train(&"parry", 1_000_000)  # level 10 → parry + riposte
-	_give(hero, &"parry_chance", 1.0)
-	var b := Battle.new(hero, [_dummy()] as Array[EnemyDef], 1)
-	var e := b._hit(b.enemies[0], b.hero_unit, 1.0, AttackDef.Type.WEAPON, &"", "Sword")
-	var types: Array = e.map(func(x: Dictionary) -> String: return x["type"])
-	assert_true("parry" in types)
-	assert_true("riposte" in types)
-	assert_true(b.enemies[0].hp < b.enemies[0].max_hp(), "riposte dealt damage")
-	e = b._hit(b.enemies[0], b.hero_unit, 1.0, AttackDef.Type.NATURAL, &"", "Bite")
-	assert_eq(e[0]["type"], "hit", "bites can't be parried")
+	assert_true(b.dodge_window() > float(before[0]))
+	assert_true(b.perfect_block_window() > float(before[1]))
+	assert_true(b.block_reduction() > float(before[2]))
+	assert_eq(b.max_stamina(), int(before[3]) + 1)
+	assert_eq(b.max_guard(), int(before[4]) + 1)
 
 
 # --- focus ------------------------------------------------------------------------
@@ -447,10 +584,10 @@ func test_steady_guard_gives_focus_on_a_parry() -> void:
 	var hero := _hero()
 	hero.get_skill(&"parry").restore(50, 0.0, true)
 	hero.get_skill(&"parry").apply_to(hero)
-	_give(hero, &"parry_chance", 1.0)
-	var b := Battle.new(hero, [_dummy()] as Array[EnemyDef], 1)
+	var b := _incoming(hero)
 	b.focus = 0.0
-	b._hit(b.enemies[0], b.hero_unit, 1.0, AttackDef.Type.WEAPON, &"", "Sword")
+	b.set_block(true, 1.0)
+	b.update(2.0)
 	assert_almost_eq(b.focus, 0.25)
 
 

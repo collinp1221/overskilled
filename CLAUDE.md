@@ -44,10 +44,12 @@ Scenes that support it take debug flags: both minigames (Strike Calls, Swinging 
  and `--autofinish=<seconds>` (ends the session, showing the result screen).
 Exploration has `--autowalk=<U/D/L/R letters>`, a scripted walk
 (it also skips the title with a new game; `--newgame` does that alone).
-Battle (`res://scenes/battle/battle.tscn`) has `--enemies=wolf+bat`, `--flee` (try to flee on the first turn) and `--autoreturn`
-(leave the result screen after 2 s, so autowalk recordings continue through fights).
+Battle (`res://scenes/battle/battle.tscn`) has `--enemies=wolf+bat`, `--flee` (try to flee on the first turn), `--autoreturn`
+(leave the result screen after 2 s, so autowalk recordings continue through fights), `--autoreact` (dodge or block every
+attack on time) and `--auto` (auto-battle).
 Pass them as plain args: PowerShell strips a bare `--`, so scenes read both
-`OS.get_cmdline_args()` and `OS.get_cmdline_user_args()`.
+`OS.get_cmdline_args()` and `OS.get_cmdline_user_args()`. Quote args with commas
+(`'--groups=wolf,bat'`): unquoted, PowerShell splits them into separate args.
 
 Run the tests after any change to game logic, and before saying the work is done.
 
