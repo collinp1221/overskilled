@@ -167,7 +167,7 @@ func test_weapon_element_used_by_hero() -> void:
 	hero.inventory.equip(hero.inventory.add(_item(&"ember_blade")), hero)
 	var b := Battle.new(hero, [_dummy({&"fire_resist": -0.5})] as Array[EnemyDef], 1)
 	var hit := _first_hit(b.step())
-	assert_eq(hit["element"], &"fire")
+	assert_eq(hit["damage_type"], &"fire")
 	assert_true(float(hit["damage"]) > 15.0, "weak to fire: 1.5× damage, got %s" % hit["damage"])
 
 

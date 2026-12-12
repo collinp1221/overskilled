@@ -57,6 +57,8 @@ The real first region, designed and tuned, replacing the sample maps. Plan: `des
   - [x] Precision, learned by timed strikes; crits removed (D-100): 2026-12-12
   - [x] Evasion and Bulwark take the timing windows; Precision gets the strike windows;
         Parry renamed Shieldwork (D-101): 2026-12-12
+  - [x] Damage types (delivery + damage type) and a resistance skill per type: slash, pierce,
+        blunt (weaker), fire, poison (D-102): 2026-12-12
   - [ ] Next candidates (proposed): Breaker, Stealth, Scavenging
   - [ ] Revisit milestones once this wave's skills are in
 - [ ] Playtest and tuning

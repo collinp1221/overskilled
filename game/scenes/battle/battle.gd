@@ -68,6 +68,8 @@ var _anims: Dictionary[int, Dictionary] = {}
 var _bursts: Array[Dictionary] = []
 ## The targeted enemy (index into enemies) for single-target actions.
 var _target := 0
+## Hit number colors by damage type (elements only; physical hits stay white).
+const DAMAGE_COLORS := {&"fire": Color(1.0, 0.55, 0.2), &"poison": Color(0.6, 0.9, 0.35)}
 ## The enemy the current timed strike is aimed at (for its ring and popups).
 var _strike_target := -1
 
@@ -393,9 +395,9 @@ func _show(events: Array[Dictionary]) -> void:
 				_animate(target, "recoil", Vector2.LEFT if target == Battle.HERO else Vector2.RIGHT)
 				if target != Battle.HERO and not _anims.has(Battle.HERO):
 					_animate(Battle.HERO, "lunge", _toward(Battle.HERO, target))
-				var element: StringName = e.get("element", &"")
+				var damage_type: StringName = e.get("damage_type", &"")
 				_popups.append({"target": target, "text": str(int(e["damage"])), "age": 0.0,
-					"color": Color(1.0, 0.55, 0.2) if element == &"fire" else Color.WHITE})
+					"color": DAMAGE_COLORS.get(damage_type, Color.WHITE)})
 			"absorb", "item":
 				_popups.append({"target": target, "text": "+%d" % int(e["heal"]), "age": 0.0, "color": Color(0.5, 1.0, 0.5)})
 			"dodge":

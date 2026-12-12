@@ -7,10 +7,12 @@
 [sub_resource type="Resource" id="Resource_r1dq7"]
 script = ExtResource("1_k5acj")
 display_name = "Bite"
+damage_type = &"pierce"
 
 [sub_resource type="Resource" id="Resource_eb6ow"]
 script = ExtResource("1_k5acj")
 display_name = "Savage Maul"
+damage_type = &"slash"
 power = 2.2
 windup = 1.3
 heavy = true

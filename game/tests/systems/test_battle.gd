@@ -938,3 +938,43 @@ func test_precision_raises_perfect_faster_than_great() -> void:
 	var perfect := b.strike_mult(Battle.Strike.PERFECT) - 1.5
 	assert_true(great > 0.0)
 	assert_almost_eq(perfect / great, 2.5, 0.01)
+
+
+# --- damage types (D-102) -------------------------------------------------------------
+
+func test_physical_damage_never_heals() -> void:
+	var b := Battle.new(_hero(), [_dummy({&"hp": 1000, &"blunt_resist": 2.0, &"fire_resist": 2.0})] as Array[EnemyDef], 1)
+	assert_eq(b._damage(b.hero_unit, b.enemies[0], 1.0, &"blunt"), 0.0, "immune at most")
+	assert_true(b._damage(b.hero_unit, b.enemies[0], 1.0, &"fire") < 0.0, "elements absorb")
+
+
+func test_resistances_cut_their_damage_type() -> void:
+	var hero := _hero()
+	_give(hero, &"pierce_resist", 0.5)
+	var b := Battle.new(hero, [_dummy({&"atk": 50})] as Array[EnemyDef], 1)
+	var pierce := 0.0
+	var slash := 0.0
+	for i in 40:
+		pierce += b._damage(b.enemies[0], b.hero_unit, 1.0, &"pierce")
+		slash += b._damage(b.enemies[0], b.hero_unit, 1.0, &"slash")
+	assert_almost_eq(pierce / slash, 0.5, 0.08)
+
+
+func test_taking_a_damage_type_teaches_its_resistance() -> void:
+	var b := Battle.new(_hero(), [_dummy({&"atk": 30}, [AttackDef.make("Claw", AttackDef.Type.NATURAL, 1.0, &"slash")] as Array[AttackDef])] as Array[EnemyDef], 5)
+	for i in 40:
+		b._resolve_attack(b.enemies[0], b.enemies[0].enemy_def.attacks[0], Battle.Reaction.NONE)
+		b.hero_unit.hp = b.hero_unit.max_hp()
+	assert_true(float(b._pending_xp.get(&"slash_resistance", 0.0)) > 0.0)
+	assert_eq(float(b._pending_xp.get(&"pierce_resistance", 0.0)), 0.0)
+
+
+func test_unarmed_hits_are_blunt_and_physical_types_stay_out_of_the_log() -> void:
+	var hero := _hero()
+	hero.inventory.unequip(&"weapon", hero)
+	var b := Battle.new(hero, [_dummy({&"hp": 1000})] as Array[EnemyDef], 1)
+	var hits := b._hero_act(b._ability(&"attack"), b.enemies[0])
+	var hit: Dictionary = hits.filter(func(e: Dictionary) -> bool: return e["type"] == "hit")[0]
+	assert_eq(hit["damage_type"], &"blunt")
+	assert_false(String(hit["damage_type"]) in String(hit["text"]))
+

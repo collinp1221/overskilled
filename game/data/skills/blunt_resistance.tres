@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="SkillDef" format=3]
+
+[ext_resource type="Script" path="res://systems/skills/skill_effect.gd" id="1_skfx"]
+[ext_resource type="Script" path="res://systems/skills/stat_grant.gd" id="2_grant"]
+[ext_resource type="Script" path="res://systems/skills/skill_def.gd" id="3_sdef"]
+[ext_resource type="Script" path="res://systems/skills/xp_trigger.gd" id="4_xptr"]
+
+[sub_resource type="Resource" id="Resource_res"]
+script = ExtResource("2_grant")
+stat = &"blunt_resist"
+per_level = 0.0
+approach = 0.5
+half_level = 1000.0
+
+[sub_resource type="Resource" id="Resource_learn"]
+script = ExtResource("4_xptr")
+damage_type = &"blunt"
+chance = 0.4
+xp = 7.5
+
+[resource]
+script = ExtResource("3_sdef")
+id = &"blunt_resistance"
+display_name = "Blunt Resistance"
+effects = Array[ExtResource("1_skfx")]([SubResource("Resource_res")])
+source = 1
+starts_hidden = true
+xp_triggers = Array[ExtResource("4_xptr")]([SubResource("Resource_learn")])
+discovery_text = "You learn to roll with heavy blows..."

@@ -7,6 +7,7 @@
 [sub_resource type="Resource" id="Resource_hbrlh"]
 script = ExtResource("1_rgm1u")
 display_name = "Bite"
+damage_type = &"pierce"
 
 [sub_resource type="Resource" id="Resource_iaieg"]
 script = ExtResource("2_hbrlh")

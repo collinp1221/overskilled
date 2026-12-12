@@ -9,22 +9,22 @@ const EVENTS: PackedStringArray = ["took_damage", "dealt_damage", "dodged", "par
 
 ## One of EVENTS.
 @export var event: String = "took_damage"
-## Only count events with this element (&"" = any).
-@export var element: StringName = &""
+## Only count events with this damage_type (&"" = any).
+@export var damage_type: StringName = &""
 @export_range(0.0, 1.0) var chance: float = 0.3
 @export var xp: float = 20.0
 ## Scale XP by how big the moment was (e.g. damage as a share of max HP).
 @export var scale_with_significance: bool = true
 
 
-static func make(p_event: String, p_chance: float, p_xp: float, p_element: StringName = &"") -> XpTrigger:
+static func make(p_event: String, p_chance: float, p_xp: float, p_damage_type: StringName = &"") -> XpTrigger:
 	var t := XpTrigger.new()
 	t.event = p_event
 	t.chance = p_chance
 	t.xp = p_xp
-	t.element = p_element
+	t.damage_type = p_damage_type
 	return t
 
 
-func matches(p_event: String, p_element: StringName) -> bool:
-	return event == p_event and (element == &"" or element == p_element)
+func matches(p_event: String, p_damage_type: StringName) -> bool:
+	return event == p_event and (damage_type == &"" or damage_type == p_damage_type)

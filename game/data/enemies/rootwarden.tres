@@ -7,6 +7,7 @@
 [sub_resource type="Resource" id="Resource_a6qv0"]
 script = ExtResource("1_l4c2e")
 display_name = "Root Slam"
+damage_type = &"blunt"
 type = 0
 power = 2.4
 windup = 1.4
@@ -15,6 +16,7 @@ heavy = true
 [sub_resource type="Resource" id="Resource_j621f"]
 script = ExtResource("1_l4c2e")
 display_name = "Bramble Lash"
+damage_type = &"slash"
 power = 0.8
 windup = 1.8
 

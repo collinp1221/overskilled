@@ -12,6 +12,10 @@
 [ext_resource type="Resource" path="res://data/skills/precision.tres" id="13_prcsn"]
 [ext_resource type="Resource" path="res://data/skills/evasion.tres" id="14_evasn"]
 [ext_resource type="Resource" path="res://data/skills/bulwark.tres" id="15_bulwk"]
+[ext_resource type="Resource" path="res://data/skills/slash_resistance.tres" id="16_slashr"]
+[ext_resource type="Resource" path="res://data/skills/pierce_resistance.tres" id="17_piercer"]
+[ext_resource type="Resource" path="res://data/skills/blunt_resistance.tres" id="18_bluntr"]
+[ext_resource type="Resource" path="res://data/skills/poison_resistance.tres" id="19_poisonr"]
 [ext_resource type="Script" path="res://systems/items/item_def.gd" id="8_n6svq"]
 [ext_resource type="Resource" path="res://data/items/wooden_sword.tres" id="9_iwku1"]
 [ext_resource type="Resource" path="res://data/items/padded_vest.tres" id="10_5ma4k"]
@@ -20,14 +24,18 @@
 script = ExtResource("1_cwhsw")
 stat_ceilings = Dictionary[StringName, float]({
 &"block_reduction": 0.9,
+&"blunt_resist": 0.5,
 &"dodge_window": 0.27,
 &"perfect_block_window": 0.11,
 &"perfect_strike_window": 0.03,
+&"pierce_resist": 0.5,
+&"slash_resist": 0.5,
 &"strike_window": 0.06
 })
 base_stats = Dictionary[StringName, float]({
 &"atk": 10.0,
 &"block_reduction": 0.5,
+&"blunt_resist": 0.0,
 &"def": 5.0,
 &"encounter_rate": 1.0,
 &"dodge_window": 0.188,
@@ -44,14 +52,17 @@ base_stats = Dictionary[StringName, float]({
 &"perfect_block_window": 0.078,
 &"perfect_strike_bonus": 0.5,
 &"perfect_strike_window": 0.022,
+&"pierce_resist": 0.0,
+&"poison_resist": 0.0,
 &"parry_focus": 0.0,
 &"sight_radius": 4.5,
+&"slash_resist": 0.0,
 &"spd": 10.0,
 &"stamina_max": 2.0,
 &"strike_window": 0.048,
 &"victory_heal": 0.0
 })
-skills = Array[ExtResource("2_w3q10")]([ExtResource("3_dnwqs"), ExtResource("4_ekhyq"), ExtResource("5_2v1mn"), ExtResource("6_dnwqs"), ExtResource("7_ekhyq"), ExtResource("11_cmpsr"), ExtResource("12_prcpt"), ExtResource("13_prcsn"), ExtResource("14_evasn"), ExtResource("15_bulwk")])
+skills = Array[ExtResource("2_w3q10")]([ExtResource("3_dnwqs"), ExtResource("4_ekhyq"), ExtResource("5_2v1mn"), ExtResource("6_dnwqs"), ExtResource("7_ekhyq"), ExtResource("11_cmpsr"), ExtResource("12_prcpt"), ExtResource("13_prcsn"), ExtResource("14_evasn"), ExtResource("15_bulwk"), ExtResource("16_slashr"), ExtResource("17_piercer"), ExtResource("18_bluntr"), ExtResource("19_poisonr")])
 starting_equipment = Array[ExtResource("8_n6svq")]([ExtResource("9_iwku1"), ExtResource("10_5ma4k")])
 level_growth = Dictionary[StringName, float]({
 &"atk": 2.0,

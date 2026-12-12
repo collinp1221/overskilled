@@ -795,3 +795,33 @@ now names Shieldwork. The Parry minigame keeps its name and trains Shieldwork.
 
 **Reactions in auto-battle** (the user's idea) wait for the tactics discussion, which should
 settle how auto-battle works in general.
+
+### D-102: Damage types, each with a resistance skill (2026-12-12)
+The user asked for more resistance skills like Fire Resistance, and for the damage types to
+be scoped out, each with a matching resistance skill. Their answers:
+
+1. **Two properties per attack.** **Delivery** (weapon, natural, magic) decides how you react.
+   **Damage type** (exactly one per attack) decides what resists it. In code, `element` is
+   renamed `damage_type` (on AttackDef, ItemDef and XpTrigger).
+2. **Physical damage is split into slash, pierce and blunt.**
+3. **Elements:** fire and poison now (region 1); frost, lightning and arcane in region 2;
+   shadow and radiant later. More can be added as needed.
+4. **Physical resistances are inferior** (option B, all four limits):
+   - a 50% hero ceiling;
+   - diminishing growth, 50% × x / (x + 1000);
+   - they never absorb;
+   - a quarter of the XP (7.5 instead of 30).
+
+   Elements stay linear and can absorb past 100% (D-038). The reasoning: physical damage
+   already has DEF, dodging and blocking against it, while magic can't be dodged or
+   perfect-blocked.
+5. **Region 1 enemies are retagged.** The list is in region-1.md, for the user to check.
+
+As built:
+- Five new resist stats (slash, pierce, blunt, poison, plus the existing fire).
+- Four new hidden combat skills: Slash, Pierce, Blunt and Poison Resistance.
+- `StatGrant` gains diminishing growth (`approach`, `half_level`).
+- Weapons set the hero's damage type: Wooden Sword blunt, Iron Sword slash, Ember Blade fire,
+  unarmed blunt.
+- The log names elements but not physical types. Poison hits show green.
+- Enemies have no physical resistances or weaknesses yet (open question).

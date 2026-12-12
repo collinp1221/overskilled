@@ -6,7 +6,7 @@ extends RefCounted
 
 const NAMES := {
 	&"hp": "HP", &"atk": "ATK", &"def": "DEF", &"matk": "MATK", &"mdef": "MDEF", &"spd": "SPD",
-	&"great_strike_bonus": "Great Strike Bonus", &"perfect_strike_bonus": "Perfect Strike Bonus", &"dodge_chance": "Dodge Chance", &"parry_chance": "Parry Chance", &"fire_resist": "Fire Resist",
+	&"great_strike_bonus": "Great Strike Bonus", &"perfect_strike_bonus": "Perfect Strike Bonus", &"dodge_chance": "Dodge Chance", &"parry_chance": "Parry Chance", &"fire_resist": "Fire Resist", &"poison_resist": "Poison Resist", &"slash_resist": "Slash Resist", &"pierce_resist": "Pierce Resist", &"blunt_resist": "Blunt Resist",
 	&"training_xp": "Training XP", &"focus_max": "Max Focus", &"focus_start": "Starting Focus",
 	&"focus_regen": "Focus per Turn",
 	&"notice_radius": "Notice Range",

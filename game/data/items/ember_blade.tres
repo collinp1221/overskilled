@@ -19,5 +19,5 @@ description = "Its hits carry fire."
 kind = 0
 value = 160
 effects = Array[ExtResource("1_aktbm")]([SubResource("Resource_jffj4")])
-element = &"fire"
+damage_type = &"fire"
 upgrade_material = &"ember_scale"

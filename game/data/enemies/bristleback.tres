@@ -7,6 +7,7 @@
 [sub_resource type="Resource" id="Resource_lim8b"]
 script = ExtResource("1_4053d")
 display_name = "Gore"
+damage_type = &"pierce"
 type = 0
 power = 1.3
 windup = 1.4
@@ -14,6 +15,7 @@ windup = 1.4
 [sub_resource type="Resource" id="Resource_11lpq"]
 script = ExtResource("1_4053d")
 display_name = "Charge"
+damage_type = &"blunt"
 type = 0
 
 [sub_resource type="Resource" id="Resource_kjmr7"]

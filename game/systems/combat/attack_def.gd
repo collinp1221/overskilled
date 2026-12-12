@@ -8,8 +8,8 @@ enum Type { WEAPON, NATURAL, MAGIC }
 
 @export var display_name: String = "Attack"
 @export var type: Type = Type.NATURAL
-## &"" = no element. Otherwise e.g. &"fire": reduced by the target's "fire_resist" stat.
-@export var element: StringName = &""
+## &"" = no damage_type. Otherwise e.g. &"fire": reduced by the target's "fire_resist" stat.
+@export var damage_type: StringName = &""
 @export var power: float = 1.0
 ## Seconds the telegraph ring takes to close on the hero (D-081). A long windup is a
 ## "delayed" attack, made to catch early presses. For a combo, the time per hit.
@@ -21,10 +21,10 @@ enum Type { WEAPON, NATURAL, MAGIC }
 @export var hits: int = 1
 
 
-static func make(p_name: String, p_type: Type, p_power: float = 1.0, p_element: StringName = &"") -> AttackDef:
+static func make(p_name: String, p_type: Type, p_power: float = 1.0, p_damage_type: StringName = &"") -> AttackDef:
 	var a := AttackDef.new()
 	a.display_name = p_name
 	a.type = p_type
 	a.power = p_power
-	a.element = p_element
+	a.damage_type = p_damage_type
 	return a

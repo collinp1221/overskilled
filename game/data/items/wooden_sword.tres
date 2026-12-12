@@ -16,6 +16,7 @@ id = &"wooden_sword"
 display_name = "Wooden Sword"
 description = "A training sword."
 kind = 0
+damage_type = &"blunt"
 value = 10
 effects = Array[ExtResource("1_q4h6c")]([SubResource("Resource_5exox")])
 upgrade_material = &"slime_gel"

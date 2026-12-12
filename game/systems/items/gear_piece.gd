@@ -19,8 +19,8 @@ func display_name() -> String:
 ## Human-readable effects at the current upgrade level, e.g. ["ATK +4", "Grants Riposte"].
 func describe_effects() -> PackedStringArray:
 	var out: PackedStringArray = []
-	if def.kind == ItemDef.Kind.WEAPON and not def.element.is_empty():
-		out.append("Attacks deal %s damage" % def.element)
+	if def.kind == ItemDef.Kind.WEAPON and not def.damage_type.is_empty():
+		out.append("Attacks deal %s damage" % def.damage_type)
 	for effect: SkillEffect in def.effects:
 		if not effect.is_active(upgrade):
 			continue

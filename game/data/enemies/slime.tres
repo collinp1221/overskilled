@@ -7,6 +7,7 @@
 [sub_resource type="Resource" id="Resource_n28aa"]
 script = ExtResource("1_f5jfp")
 display_name = "Slam"
+damage_type = &"blunt"
 
 [sub_resource type="Resource" id="Resource_nl3q0"]
 script = ExtResource("2_n28aa")

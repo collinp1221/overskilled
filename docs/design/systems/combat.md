@@ -175,7 +175,8 @@ trigger = <event> [filter] → chance, xp
 | **Evasion** (D-101) | `dodged` → 100%, 6 XP; `dodge_failed` → 100%, 2 XP | +`dodge_window` 0.000044 s/level |
 | **Bulwark** (D-101) | `parried` (perfect block) → 100%, 6 XP; `blocked` → 100%, 2 XP | +`perfect_block_window` 0.000021 s/level |
 | **Endurance** | `took_damage` → 30%, XP scales with damage as % of max HP | +HP, later damage reduction |
-| **Fire Resistance** | `took_damage element=fire` → 40%, scaled the same way | +`fire_resist` |
+| **Fire / Poison Resistance** | `took_damage` of that type → 40%, 30 XP, scaled the same way | +`<type>_resist`, linear (D-102) |
+| **Slash / Pierce / Blunt Resistance** | `took_damage` of that type → 40%, 7.5 XP (D-102) | +`<type>_resist`, diminishing toward 50% |
 | **Battle Sense** | `won_fight` → 100%, more XP for harder fights | Focus gain, later starting Focus |
 
 - **Events** the combat system emits: `took_damage` (with element and attack type),
@@ -191,14 +192,39 @@ trigger = <event> [filter] → chance, xp
 - A `source` field on `SkillDef` (training / combat) keeps the two kinds apart, and
   `xp_triggers` is just more data on the skill.
 
-### Elements and resistances
-Attacks can carry an **element** (none, fire, ice, ... added as needed).
-Resistances are stats (`fire_resist`, …) fed by skills and gear through the modifier pipeline:
+### Damage types and resistances (D-102)
+Every attack has two separate properties:
+- **Delivery** (`AttackDef.type`: weapon, natural, magic) decides how you react: magic can't
+  be dodged, and only physical attacks can be perfect-blocked.
+- **Damage type** (`damage_type`, exactly one) decides what resists it. The list lives in
+  `DamageTypes` (`game/systems/combat/damage_types.gd`):
+  - **Physical:** slash, pierce, blunt.
+  - **Elements:** fire and poison (region 1); frost, lightning and arcane (region 2, with
+    magic); shadow and radiant later. More can be added as needed.
+
+The hero's weapon sets the hero's damage type (unarmed and untyped weapons hit blunt).
+Resistances are `<type>_resist` stats, fed by skills and gear through the modifier pipeline:
 ```
-damage × (1 − resist)        # resist 0.3 = 30% less fire damage
+damage × (1 − resist)        # resist 0.3 = 30% less of that damage type
 ```
-Resist below 0 is a weakness (more damage). Resist above 100% **absorbs** the element and heals,
-for the hero and enemies alike, and must be very rare (D-038, see `items.md`).
+- **Below 0** is a weakness (more damage).
+- **Above 100%:** an **element** is absorbed and heals, for the hero and enemies alike. It must
+  be very rare (D-038, see `items.md`).
+- **Physical resist never absorbs:** above 100% it counts as 100%.
+
+Each damage type has a hidden **resistance skill**, learned by taking that damage (below).
+**Physical resistances are deliberately weaker** (D-102): physical damage already has DEF,
+dodging and blocking against it, while magic can't be dodged or perfect-blocked.
+
+| | Physical (Slash, Pierce, Blunt Resistance) | Elements (Fire, Poison Resistance) |
+|---|---|---|
+| Hero ceiling | 50% | none, can absorb past 100% |
+| Growth | diminishing: 50% × x / (x + 1000), x = level × rank bonus | linear, 0.0621% per level |
+| Learning | `took_damage` of that type → 40%, 7.5 XP | `took_damage` of that type → 40%, 30 XP |
+| Level 250 / 1000 | 12.5% / 30.8% | 20.7% / 100% |
+
+Enemies don't have physical resistances or weaknesses yet. That's for when the offence side
+is designed.
 
 ### HP and defeat
 - **HP carries over between fights.** Inns restore it, which gives towns and inns a purpose.
@@ -261,6 +287,9 @@ across the top, and a combat log. Speed control x1 / x2 / x4. Full auto resolves
 
 ## Playtest log
 
+- **2026-12-12 (D-102):** Damage types. Each attack has a delivery and a damage type; each
+  type has a resistance skill. Physical ones are weaker (50% cap, diminishing, no absorbing,
+  slower learning).
 - **2026-12-12 (D-101):** Timing windows move to the combat skills (Evasion, Bulwark,
   Precision); training skills give raw power. Parry renamed Shieldwork.
 - **2026-12-12 (D-100):** Crits removed now that Great/Perfect strikes exist; Precision

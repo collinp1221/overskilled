@@ -595,12 +595,12 @@ func _resolve_attack(attacker: Combatant, attack: AttackDef, reaction: Reaction)
 	match reaction:
 		Reaction.DODGE:
 			events.append(_event("dodge", "The hero dodges %s!" % what, HERO))
-			events.append_array(_learn("dodged", attack.element, 1.0))
+			events.append_array(_learn("dodged", attack.damage_type, 1.0))
 			return events
 		Reaction.PERFECT_BLOCK:
 			guard -= 1
 			events.append(_event("parry", "Perfect block! The hero parries %s!" % what, HERO))
-			events.append_array(_learn("parried", attack.element, 1.0))
+			events.append_array(_learn("parried", attack.damage_type, 1.0))
 			# Steady Guard (Parry 50, D-079): a parry steadies you, giving Focus.
 			var steady := hero_unit.stat(&"parry_focus")
 			if steady > 0.0:
@@ -609,27 +609,27 @@ func _resolve_attack(attacker: Combatant, attack: AttackDef, reaction: Reaction)
 				events.append(_event("riposte", "Riposte!", HERO))
 				var w := hero.inventory.weapon()
 				events.append_array(_hit(hero_unit, attacker, 1.0, AttackDef.Type.WEAPON,
-					w.def.element if w else &"", "riposte"))
+					w.def.damage_type if w else &"", "riposte"))
 			return events
 		Reaction.BLOCK:
 			guard -= 1
 			var blocked := _hit(attacker, hero_unit, attack.power * (1.0 - block_reduction()), attack.type,
-				attack.element, attack.display_name)
+				attack.damage_type, attack.display_name)
 			for e: Dictionary in blocked:
 				if e["type"] == "hit":
 					e["type"] = "block"
 					e["text"] = "Blocked! " + String(e["text"])
 			events.append_array(blocked)
-			events.append_array(_learn("blocked", attack.element, 1.0))
+			events.append_array(_learn("blocked", attack.damage_type, 1.0))
 			return events
 		Reaction.DODGE_FAILED:
 			events.append(_event("dodge_failed", "Mistimed!", HERO))
 			# Every attempt teaches Evasion a little (D-101). Rolled after the hit below.
-			var after := _hit(attacker, hero_unit, attack.power, attack.type, attack.element, attack.display_name)
-			after.append_array(_learn("dodge_failed", attack.element, 1.0))
+			var after := _hit(attacker, hero_unit, attack.power, attack.type, attack.damage_type, attack.display_name)
+			after.append_array(_learn("dodge_failed", attack.damage_type, 1.0))
 			events.append_array(after)
 			return events
-	events.append_array(_hit(attacker, hero_unit, attack.power, attack.type, attack.element, attack.display_name))
+	events.append_array(_hit(attacker, hero_unit, attack.power, attack.type, attack.damage_type, attack.display_name))
 	return events
 
 
@@ -669,9 +669,10 @@ func _hero_act(ability: AbilityDef, target: Combatant = null, mult: float = 1.0)
 		events.append(_event("ability", "Hero uses %s!" % ability.display_name, HERO))
 	var weapon := hero.inventory.weapon()
 	var type := weapon.def.attack_type if weapon else AttackDef.Type.NATURAL
-	var element := weapon.def.element if weapon else &""
+	# Unarmed (and a weapon without a type) hits blunt (D-102).
+	var damage_type := weapon.def.damage_type if weapon and not weapon.def.damage_type.is_empty() else &"blunt"
 	for t: Combatant in targets:
-		events.append_array(_hit(hero_unit, t, ability.power * mult, type, element, ability.display_name))
+		events.append_array(_hit(hero_unit, t, ability.power * mult, type, damage_type, ability.display_name))
 		if ability.stagger > 0.0 and t.is_alive():
 			# Staggered (D-081): its next turn comes later. A windup is delayed too.
 			t.next_time += _turn_delay(t, 100.0 * ability.stagger)
@@ -756,7 +757,7 @@ func _summon(actor: Combatant) -> Array[Dictionary]:
 
 ## One attack from `attacker` on `target`: dodge, then parry (+ riposte), then damage.
 func _hit(attacker: Combatant, target: Combatant, power: float, type: AttackDef.Type,
-		element: StringName, attack_name: String) -> Array[Dictionary]:
+		damage_type: StringName, attack_name: String) -> Array[Dictionary]:
 	var events: Array[Dictionary] = []
 	var what := "%s's %s" % [attacker.display_name, attack_name]
 	var ti := _index_of(target)
@@ -764,13 +765,13 @@ func _hit(attacker: Combatant, target: Combatant, power: float, type: AttackDef.
 			and _rng.randf() < target.stat(&"dodge_chance"):
 		events.append(_event("dodge", "%s dodges %s!" % [target.display_name, what], ti))
 		if target.is_hero:
-			events.append_array(_learn("dodged", element, 1.0))
+			events.append_array(_learn("dodged", damage_type, 1.0))
 		return events
 	if type == AttackDef.Type.WEAPON and _has_defense(target, &"parry") \
 			and _rng.randf() < target.stat(&"parry_chance"):
 		events.append(_event("parry", "%s parries %s!" % [target.display_name, what], ti))
 		if target.is_hero:
-			events.append_array(_learn("parried", element, 1.0))
+			events.append_array(_learn("parried", damage_type, 1.0))
 			# Steady Guard (Parry 50, D-079): a parry steadies you, giving Focus.
 			var steady := hero_unit.stat(&"parry_focus")
 			if steady > 0.0:
@@ -779,9 +780,9 @@ func _hit(attacker: Combatant, target: Combatant, power: float, type: AttackDef.
 				events.append(_event("riposte", "Riposte!", HERO))
 				var w := hero.inventory.weapon()
 				events.append_array(_hit(hero_unit, attacker, 1.0, AttackDef.Type.WEAPON,
-					w.def.element if w else &"", "riposte"))
+					w.def.damage_type if w else &"", "riposte"))
 		return events
-	var damage := _damage(attacker, target, power, element, type == AttackDef.Type.MAGIC)
+	var damage := _damage(attacker, target, power, damage_type, type == AttackDef.Type.MAGIC)
 	if target.has_status(&"shelled"):
 		if power >= SHELL_BREAK_POWER - 0.0001:
 			# The cracking hit lands in full.
@@ -795,22 +796,23 @@ func _hit(attacker: Combatant, target: Combatant, power: float, type: AttackDef.
 		var healed := minf(-damage, target.max_hp() - target.hp)
 		target.hp += healed
 		var absorb := _event("absorb", "%s absorbs %s's %s and recovers %d HP!" % [
-			target.display_name, attacker.display_name, element, int(healed)], ti)
+			target.display_name, attacker.display_name, damage_type, int(healed)], ti)
 		absorb["heal"] = healed
 		events.append(absorb)
 		return events
 	target.hp = maxf(target.hp - damage, 0.0)
 	var hit_text := "%s hits %s for %d." % [what, target.display_name, int(damage)]
-	if not element.is_empty():
-		hit_text = "%s hits %s for %d %s damage." % [what, target.display_name, int(damage), element]
+	if not damage_type.is_empty() and not DamageTypes.is_physical(damage_type):
+		# Elements are named in the log; physical types would only clutter it.
+		hit_text = "%s hits %s for %d %s damage." % [what, target.display_name, int(damage), damage_type]
 	var hit := _event("hit", hit_text, ti)
 	hit["damage"] = damage
-	hit["element"] = element
+	hit["damage_type"] = damage_type
 	events.append(hit)
 	if target.is_hero:
-		events.append_array(_learn("took_damage", element, _significance(damage, target)))
+		events.append_array(_learn("took_damage", damage_type, _significance(damage, target)))
 	elif attacker.is_hero:
-		events.append_array(_learn("dealt_damage", element, _significance(damage, target)))
+		events.append_array(_learn("dealt_damage", damage_type, _significance(damage, target)))
 	if not target.is_alive():
 		events.append(_event("defeated", "%s is defeated!" % target.display_name, ti))
 	elif not target.is_hero:
@@ -828,19 +830,22 @@ func _check_enrage(u: Combatant) -> Array[Dictionary]:
 	return [_event("enraged", "%s is enraged!" % u.display_name, _index_of(u))]
 
 
-## Ratio damage: ATK × power × ATK/(ATK+DEF) × ±DAMAGE_SPREAD, then × (1 − resist) for elements.
+## Ratio damage: ATK × power × ATK/(ATK+DEF) × ±DAMAGE_SPREAD, then × (1 − resist) for the
+## damage type (D-102). Physical resist never goes past 100% (no absorbing).
 ## Magic attacks use MATK and MDEF instead of ATK and DEF (D-053).
 ## Works the same at any scale (Disgaea-style numbers). TODO(tuning)
 ## resist < 0 = weakness (more damage), 1 = immune, > 1 = absorbs: returns a negative
 ## number, the HP the target heals (D-038).
-func _damage(attacker: Combatant, target: Combatant, power: float, element: StringName,
+func _damage(attacker: Combatant, target: Combatant, power: float, damage_type: StringName,
 		magic: bool = false) -> float:
 	var atk := attacker.stat(&"matk" if magic else &"atk")
 	var def := target.stat(&"mdef" if magic else &"def")
 	var dmg := atk * power * atk / maxf(atk + def, 0.001) * _rng.randf_range(1.0 - DAMAGE_SPREAD, 1.0 + DAMAGE_SPREAD)
 	var resist := 0.0
-	if not element.is_empty():
-		resist = target.stat(StringName("%s_resist" % element))
+	if not damage_type.is_empty():
+		resist = target.stat(DamageTypes.resist_stat(damage_type))
+		if DamageTypes.is_physical(damage_type):
+			resist = minf(resist, 1.0)
 		dmg *= 1.0 - resist
 	if resist > 1.0:
 		return -maxf(roundf(-dmg), 1.0)
@@ -908,8 +913,8 @@ func _give_rewards() -> Array[Dictionary]:
 # --- helpers ------------------------------------------------------------------
 
 ## Rolls learn-by-doing XP and holds it until the fight is won (D-065). No events yet.
-func _learn(event: String, element: StringName, significance: float) -> Array[Dictionary]:
-	var rolled := CombatLearning.roll(hero, event, element, significance, _rng)
+func _learn(event: String, damage_type: StringName, significance: float) -> Array[Dictionary]:
+	var rolled := CombatLearning.roll(hero, event, damage_type, significance, _rng)
 	for id: StringName in rolled:
 		_pending_xp[id] = _pending_xp.get(id, 0.0) + rolled[id]
 	return []

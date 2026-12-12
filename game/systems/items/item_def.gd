@@ -18,9 +18,9 @@ const DIR := "res://data/items"
 @export var value: int = 1
 ## Gear only: what equipping grants, scaled by upgrade level.
 @export var effects: Array[SkillEffect] = []
-## Weapons only: the hero's attacks use this type and element.
+## Weapons only: the hero's attacks use this type and damage_type.
 @export var attack_type: AttackDef.Type = AttackDef.Type.WEAPON
-@export var element: StringName = &""
+@export var damage_type: StringName = &""
 ## Consumables only: HP restored.
 @export var heal: float = 0.0
 ## Gear only: material the smith uses to upgrade it.

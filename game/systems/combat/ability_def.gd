@@ -17,7 +17,7 @@ const DIR := "res://data/abilities"
 @export var focus_cost: int = 1
 ## Staggers each target hit: pushes its next turn back by this share of a turn (D-081).
 @export var stagger: float = 0.0
-## Attack type and element come from the equipped weapon (D-034); unarmed is NATURAL.
+## Attack type and damage_type come from the equipped weapon (D-034); unarmed is NATURAL.
 
 
 static func load_by_id(p_id: StringName) -> AbilityDef:

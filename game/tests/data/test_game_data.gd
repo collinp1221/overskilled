@@ -234,6 +234,7 @@ func test_enemy_attacks_are_valid() -> void:
 		for a: AttackDef in def.attacks:
 			assert_true(a.windup >= 0.3, "%s: %s windup too short" % [def.id, a.display_name])
 			assert_true(a.hits >= 1, "%s: %s hits" % [def.id, a.display_name])
+			assert_true(DamageTypes.is_known(a.damage_type), "%s: %s needs a damage type, has '%s'" % [def.id, a.display_name, a.damage_type])
 		assert_true(def.shell_reduction >= 0.0 and def.shell_reduction < 1.0, "%s shell" % def.id)
 		assert_true(def.enrage_at >= 0.0 and def.enrage_at < 1.0, "%s enrage" % def.id)
 
@@ -259,3 +260,38 @@ func test_unlocks_sit_on_rank_rungs() -> void:
 				continue
 			assert_true(e.min_level <= 1 or ranks.is_rung(e.min_level),
 				"%s: effect at level %d is not on a rank rung" % [def.id, e.min_level])
+
+
+func test_every_damage_type_has_a_resistance_skill() -> void:
+	# D-102: each damage type is resisted by a stat, and the hero can learn a skill for it.
+	var hero := _hero_def().create_hero()
+	for t: StringName in DamageTypes.all():
+		assert_true(hero.stats.has_stat(DamageTypes.resist_stat(t)), "%s_resist stat" % t)
+		var skill := hero.get_skill(StringName("%s_resistance" % t))
+		assert_true(skill != null, "%s resistance skill" % t)
+		assert_true(skill.def.starts_hidden and skill.def.source == SkillDef.Source.COMBAT)
+
+
+func test_physical_resistances_are_weaker() -> void:
+	# D-102: physical resistances cap at 50% and grow with diminishing returns; elements don't.
+	var hero := _hero_def().create_hero()
+	for t: StringName in DamageTypes.PHYSICAL:
+		var skill := hero.get_skill(StringName("%s_resistance" % t))
+		skill.restore(100000, 0.0, true)
+		skill.apply_to(hero)
+		var v := hero.stats.get_value(DamageTypes.resist_stat(t))
+		assert_true(v > 0.45 and v <= 0.5, "%s resist near but under its cap: %s" % [t, v])
+	var slash := _hero_def().create_hero()
+	var s := slash.get_skill(&"slash_resistance")
+	var at := func(level: int) -> float:
+		s.restore(level, 0.0, true)
+		s.apply_to(slash)
+		return slash.stats.get_value(&"slash_resist")
+	var gain_early: float = at.call(100) - at.call(0)
+	var gain_late: float = at.call(1100) - at.call(1000)
+	assert_true(gain_early > gain_late * 2.0, "diminishing: %s vs %s" % [gain_early, gain_late])
+	var fire := _hero_def().create_hero()
+	var f := fire.get_skill(&"fire_resistance")
+	f.restore(2000, 0.0, true)
+	f.apply_to(fire)
+	assert_true(fire.stats.get_value(&"fire_resist") > 1.0, "elements can pass 100% and absorb")

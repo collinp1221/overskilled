@@ -95,6 +95,25 @@ targets around the current sample enemies.
 | Ember bat *(exists)* | Fire breath | Fire Resistance | Caves only |
 | Cinderhide *(new, cave 2 elite)* | Tough, mixes hits and fire | Everything so far | End of cave 2, guards a chest |
 
+**Damage types (D-102, built; for the user to check).** Every attack has one; taking it can
+teach its resistance skill:
+
+| Enemy | Attack → damage type |
+|---|---|
+| Wolf, Bat | Bite → pierce |
+| Alpha Wolf | Bite → pierce; Savage Maul → slash |
+| Bristleback | Gore → pierce; Charge → blunt |
+| Sporeling | Spore Puff → poison |
+| Shellback | Snap → pierce |
+| Slime | Slam → blunt |
+| Ember bat | Bite → pierce; Ember Breath → fire |
+| Cinderhide | Claw → slash; Cinder Breath → fire |
+| Rootwarden | Root Slam → blunt; Bramble Lash → slash |
+| Stone Warden | Stone Sword → slash; Quake → blunt |
+
+The hero's weapon sets its damage type: Wooden Sword blunt, Iron Sword slash, Ember Blade fire,
+unarmed blunt. Enemies have no physical resistances or weaknesses yet.
+
 **Guardian: the Rootwarden** (at Wardens' Gap): slow, heavy slams that reward Shieldwork, and it calls in
 two sporelings mid-fight, which rewards Cleave. Beating it: training XP ×2 (D-047) and the
 pass opens.
