@@ -24,4 +24,5 @@ min_level = 1
 script = ExtResource("4_n1ivc")
 id = &"swordplay"
 display_name = "Swordplay"
+starts_hidden = true
 effects = Array[ExtResource("1_05dtj")]([SubResource("Resource_jefyd"), SubResource("Resource_pwrst"), SubResource("Resource_y7ljg")])

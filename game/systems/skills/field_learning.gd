@@ -6,6 +6,7 @@ extends RefCounted
 
 
 ## Trains every field skill with a trigger for `event`: its xp × `count`, plus `bonus`.
+## A hidden skill is discovered by its first XP, or waits on its discovery condition (D-107).
 static func learn(hero: Hero, event: String, count: float = 1.0, bonus: float = 0.0) -> Array[String]:
 	var lines: Array[String] = []
 	if count <= 0.0:
@@ -14,8 +15,14 @@ static func learn(hero: Hero, event: String, count: float = 1.0, bonus: float = 
 		var skill := hero.get_skill(id)
 		if skill.def.source != SkillDef.Source.EXPLORATION:
 			continue
+		if skill.is_locked():
+			if skill.def.counts_for_discovery(event, &"", &"") and hero.count_discovery(id):
+				lines.append(skill.discovery_line())
+			continue
 		for t: XpTrigger in skill.def.xp_triggers:
 			if t.matches(event, &""):
+				if hero.discover(id):
+					lines.append(skill.discovery_line())
 				var before := skill.level
 				hero.train(id, t.xp * count + bonus)
 				if skill.level > before:

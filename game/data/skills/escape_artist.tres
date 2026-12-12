@@ -24,6 +24,10 @@ chance = 1.0
 xp = 2.0
 scale_with_significance = false
 
+[sub_resource type="Resource" id="Resource_disc0"]
+script = ExtResource("4_xptr")
+event = "fled"
+
 [resource]
 script = ExtResource("3_sdef")
 id = &"escape_artist"
@@ -31,5 +35,7 @@ display_name = "Escape Artist"
 effects = Array[ExtResource("1_skfx")]([SubResource("Resource_grant")])
 source = 1
 starts_hidden = true
+discovery = Array[ExtResource("4_xptr")]([SubResource("Resource_disc0")])
+discovery_count = 3
 xp_triggers = Array[ExtResource("4_xptr")]([SubResource("Resource_t0"), SubResource("Resource_t1")])
 discovery_text = "You learn to read the gaps a fight leaves open..."

@@ -10,7 +10,20 @@ extends RefCounted
 ## {skill: StringName, name: String, xp: float, levels: int, discovered: bool, text: String}
 static func on_event(hero: Hero, event: String, damage_type: StringName, significance: float,
 		rng: RandomNumberGenerator, family: StringName = &"") -> Array[Dictionary]:
-	return apply(hero, roll(hero, event, damage_type, significance, rng, family))
+	return apply(hero, roll(hero, event, damage_type, significance, rng, family),
+		count(hero, event, damage_type, family))
+
+
+## Which locked skills (D-107) this event counts toward. Returns skill id → 1.
+static func count(hero: Hero, event: String, damage_type: StringName,
+		family: StringName = &"") -> Dictionary[StringName, int]:
+	var out: Dictionary[StringName, int] = {}
+	for id: StringName in hero.skill_ids():
+		var skill := hero.get_skill(id)
+		if skill.def.source == SkillDef.Source.COMBAT and skill.is_locked() \
+				and skill.def.counts_for_discovery(event, damage_type, family):
+			out[id] = 1
+	return out
 
 
 ## Rolls every matching XP trigger on the hero's combat skills, without applying it.
@@ -21,8 +34,8 @@ static func roll(hero: Hero, event: String, damage_type: StringName, significanc
 	var out: Dictionary[StringName, float] = {}
 	for id: StringName in hero.skill_ids():
 		var skill := hero.get_skill(id)
-		if skill.def.source != SkillDef.Source.COMBAT:
-			continue
+		if skill.def.source != SkillDef.Source.COMBAT or skill.is_locked():
+			continue  # a locked skill learns nothing until its condition is met (D-107)
 		var xp := 0.0
 		for t: XpTrigger in skill.def.xp_triggers:
 			if t.matches(event, damage_type, family) and rng.randf() < t.chance:
@@ -32,9 +45,16 @@ static func roll(hero: Hero, event: String, damage_type: StringName, significanc
 	return out
 
 
-## Gives the rolled XP: discovers skills, levels them up, describes what happened.
-static func apply(hero: Hero, xp_by_skill: Dictionary[StringName, float]) -> Array[Dictionary]:
+## Counts discovery conditions (`counts`: skill id → events), then gives the rolled XP:
+## discovers skills, levels them up, describes what happened.
+static func apply(hero: Hero, xp_by_skill: Dictionary[StringName, float],
+		counts: Dictionary[StringName, int] = {}) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
+	for id: StringName in counts:
+		if hero.count_discovery(id, counts[id]):
+			var s := hero.get_skill(id)
+			out.append({"skill": id, "name": s.def.display_name, "xp": 0.0, "levels": 0,
+				"discovered": true, "text": s.discovery_line()})
 	for id: StringName in xp_by_skill:
 		var skill := hero.get_skill(id)
 		var xp := xp_by_skill[id]
@@ -51,8 +71,7 @@ static func apply(hero: Hero, xp_by_skill: Dictionary[StringName, float]) -> Arr
 static func _describe(skill: Skill, discovered_now: bool, levels: int) -> String:
 	var parts: PackedStringArray = []
 	if discovered_now:
-		var flavor := skill.def.discovery_text
-		parts.append(("%s " % flavor if not flavor.is_empty() else "") + "%s discovered!" % skill.def.display_name)
+		parts.append(skill.discovery_line())
 	if levels > 0:
 		parts.append("%s rose to Lv %d!" % [skill.def.display_name, skill.level])
 	return " ".join(parts)

@@ -77,6 +77,8 @@ var _fled := false
 var _abilities: Dictionary[StringName, AbilityDef] = {}
 ## Learn-by-doing XP earned so far this fight. Given only on a victory (D-065).
 var _pending_xp: Dictionary[StringName, float] = {}
+## Discovery-condition counts held the same way (D-107): skill id → events.
+var _pending_counts: Dictionary[StringName, int] = {}
 ## The hero's turn has come and waits for a choice (manual_turns).
 var _awaiting_hero := false
 ## The Block key: held now, when it went down, when it came up (seconds, scene time).
@@ -930,14 +932,18 @@ func _learn(event: String, damage_type: StringName, significance: float,
 	var rolled := CombatLearning.roll(hero, event, damage_type, significance, _rng, family)
 	for id: StringName in rolled:
 		_pending_xp[id] = _pending_xp.get(id, 0.0) + rolled[id]
+	var counted := CombatLearning.count(hero, event, damage_type, family)
+	for id: StringName in counted:
+		_pending_counts[id] = _pending_counts.get(id, 0) + counted[id]
 	return []
 
 
 ## On a victory: gives the held skill XP and reports discoveries and level-ups.
 func _apply_learning() -> Array[Dictionary]:
 	var events: Array[Dictionary] = []
-	var results := CombatLearning.apply(hero, _pending_xp)
+	var results := CombatLearning.apply(hero, _pending_xp, _pending_counts)
 	_pending_xp = {}
+	_pending_counts = {}
 	hero_unit.hp = hero.hp  # Endurance levels raise current HP too
 	for r: Dictionary in results:
 		if not String(r["text"]).is_empty():

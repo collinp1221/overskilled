@@ -77,6 +77,32 @@ The **Hero** (solo, D-013) owns a `StatBlock`, its skills, and two `GrantedSet`s
 (`traits`, `abilities`). An id in a `GrantedSet` stays present while *any* source
 grants it, so a trait from both a skill and an item survives losing one of them.
 
+## Discovery (D-107)
+
+Every skill starts hidden and appears on the status screen once discovered:
+- **Training skills:** when you first enter their minigame (or use one of their shrines).
+  Shieldwork stays hidden until its minigame exists, unless a shrine reveals it.
+- **First-XP skills** (no condition): with their first XP. Evasion, Bulwark, Composure,
+  Endurance; the field skills Perception (in practice at once), Stealth, Bartering.
+- **Condition-gated skills:** after a counted number of events (`SkillDef.discovery`, a list of
+  event + filter triggers, and `discovery_count`). Until then they gain **no XP**, and the
+  player sees no progress. Placeholder counts:
+
+  | Skill | Discovered after |
+  |---|---|
+  | Field Medicine | 5 healing items used in fights |
+  | Escape Artist | 3 successful escapes |
+  | Beast / Plant / Ooze / Construct Slayer | 20 defeats of that family |
+  | Slash / Pierce / Blunt Resistance | 25 hits of that type taken |
+  | Fire / Poison Resistance | 10 hits of that type taken |
+  | Precision | 10 Great-or-better strikes |
+
+  In fights the counts are held like XP: kept on a win or an escape, lost on a defeat. The
+  discovering fight teaches nothing yet; learning starts with the next.
+
+Code: `Hero.discover`, `Hero.count_discovery` (progress saved under `discovery`),
+`Skill.is_locked`, `CombatLearning.count`, `FieldLearning.learn`.
+
 ## Data
 
 `SkillDef` resources (id, name, effects, XP curve, `xp_multiplier`) in

@@ -43,6 +43,14 @@ event = "struck_perfect"
 chance = 1.0
 xp = 9.0
 
+[sub_resource type="Resource" id="Resource_disc0"]
+script = ExtResource("4_xptr")
+event = "struck_great"
+
+[sub_resource type="Resource" id="Resource_disc1"]
+script = ExtResource("4_xptr")
+event = "struck_perfect"
+
 [resource]
 script = ExtResource("3_sdef")
 id = &"precision"
@@ -50,5 +58,7 @@ display_name = "Precision"
 effects = Array[ExtResource("1_skfx")]([SubResource("Resource_great"), SubResource("Resource_perfect"), SubResource("Resource_stwin"), SubResource("Resource_stprf")])
 source = 1
 starts_hidden = true
+discovery = Array[ExtResource("4_xptr")]([SubResource("Resource_disc0"), SubResource("Resource_disc1")])
+discovery_count = 10
 xp_triggers = Array[ExtResource("4_xptr")]([SubResource("Resource_xpgreat"), SubResource("Resource_xpperf"), SubResource("Resource_xpmiss")])
 discovery_text = "Your blade begins to find the gaps on its own..."

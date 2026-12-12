@@ -16,6 +16,11 @@ damage_type = &"fire"
 chance = 0.4
 xp = 30.0
 
+[sub_resource type="Resource" id="Resource_disc0"]
+script = ExtResource("4_p2cjk")
+event = "took_damage"
+damage_type = &"fire"
+
 [resource]
 script = ExtResource("3_0i7y2")
 id = &"fire_resistance"
@@ -23,5 +28,7 @@ display_name = "Fire Resistance"
 effects = Array[ExtResource("1_hxben")]([SubResource("Resource_sgrh6")])
 source = 1
 starts_hidden = true
+discovery = Array[ExtResource("4_p2cjk")]([SubResource("Resource_disc0")])
+discovery_count = 10
 xp_triggers = Array[ExtResource("4_p2cjk")]([SubResource("Resource_qnira")])
 discovery_text = "Your skin hardens against the flames..."

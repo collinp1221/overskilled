@@ -5,6 +5,14 @@ func _hero() -> Hero:
 	return (load("res://data/hero/starting_hero.tres") as HeroDef).create_hero()
 
 
+## A hero who has discovered every skill, so learning tests skip discovery conditions (D-107).
+func _found_hero() -> Hero:
+	var hero := _hero()
+	for id: StringName in hero.skill_ids():
+		hero.discover(id)
+	return hero
+
+
 func _enemy(id: StringName, stats: Dictionary, attacks: Array[AttackDef] = []) -> EnemyDef:
 	var e := EnemyDef.new()
 	e.id = id
@@ -616,7 +624,7 @@ func test_combat_skills_start_hidden() -> void:
 	var hero := _hero()
 	assert_false(hero.get_skill(&"endurance").discovered)
 	assert_false(hero.get_skill(&"fire_resistance").discovered)
-	assert_true(hero.get_skill(&"swordplay").discovered)
+	assert_false(hero.get_skill(&"swordplay").discovered, "trained skills wait for their minigame (D-107)")
 
 
 func test_fire_damage_teaches_fire_resistance() -> void:
@@ -786,7 +794,7 @@ func test_recovery_heals_after_a_won_fight() -> void:
 ## A manual battle (turns and reactions) at the hero's first turn, attack chosen on enemy 0
 ## and its ring started at t = 0 (impact at b.strike_windup()).
 func _striking(seed: int = 4) -> Battle:
-	var b := Battle.new(_hero(), [_dummy({&"hp": 1000, &"def": 0, &"spd": 1})] as Array[EnemyDef], seed)
+	var b := Battle.new(_found_hero(), [_dummy({&"hp": 1000, &"def": 0, &"spd": 1})] as Array[EnemyDef], seed)
 	b.manual_reactions = true
 	_to_hero_turn(b)
 	b.hero_act(&"attack", 0)
@@ -924,7 +932,7 @@ func test_resistances_cut_their_damage_type() -> void:
 
 
 func test_taking_a_damage_type_teaches_its_resistance() -> void:
-	var b := Battle.new(_hero(), [_dummy({&"atk": 30}, [AttackDef.make("Claw", AttackDef.Type.NATURAL, 1.0, &"slash")] as Array[AttackDef])] as Array[EnemyDef], 5)
+	var b := Battle.new(_found_hero(), [_dummy({&"atk": 30}, [AttackDef.make("Claw", AttackDef.Type.NATURAL, 1.0, &"slash")] as Array[AttackDef])] as Array[EnemyDef], 5)
 	for i in 40:
 		b._resolve_attack(b.enemies[0], b.enemies[0].enemy_def.attacks[0], Battle.Reaction.NONE)
 		b.hero_unit.hp = b.hero_unit.max_hp()
@@ -951,7 +959,7 @@ func _family(f: StringName, stats: Dictionary = {}) -> EnemyDef:
 
 
 func test_defeating_a_family_teaches_its_slayer_skill() -> void:
-	var b := Battle.new(_hero(), [_family(&"beast", {&"hp": 1})] as Array[EnemyDef], 1)
+	var b := Battle.new(_found_hero(), [_family(&"beast", {&"hp": 1})] as Array[EnemyDef], 1)
 	b._hit(b.hero_unit, b.enemies[0], 1.0, AttackDef.Type.WEAPON, &"slash", "Attack")
 	assert_false(b.enemies[0].is_alive())
 	assert_true(float(b._pending_xp.get(&"beast_slayer", 0.0)) > 0.0)
@@ -981,7 +989,7 @@ func test_field_medicine_boosts_healing_everywhere() -> void:
 
 
 func test_healing_in_a_fight_teaches_field_medicine() -> void:
-	var hero := _hero()
+	var hero := _found_hero()
 	hero.inventory.add(ItemDef.load_by_id(&"potion"), 1)
 	hero.hp = 10.0
 	var b := Battle.new(hero, [_dummy({&"hp": 1000, &"spd": 1})] as Array[EnemyDef], 1)
@@ -1006,7 +1014,70 @@ func test_fled_fights_teach_but_lost_ones_do_not() -> void:
 	b._pending_xp[&"endurance"] = 50.0
 	var events := b._try_flee()
 	assert_true(b.fled())
-	assert_true(hero.get_skill(&"escape_artist").discovered, "Escape Artist found on the escape")
+	assert_eq(hero.discovery_progress(&"escape_artist"), 1, "the escape counts toward Escape Artist")
 	assert_true(hero.get_skill(&"endurance").xp > 0.0 or hero.get_skill(&"endurance").level > 0, "the fight's XP is kept")
 	assert_true(events.any(func(e: Dictionary) -> bool: return e["type"] == "learn"))
+
+
+# --- skill discovery (D-107) -----------------------------------------------------------
+
+func test_a_locked_skill_learns_nothing_until_its_condition_is_met() -> void:
+	var hero := _hero()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1
+	var fm := hero.get_skill(&"field_medicine")
+	assert_true(fm.is_locked())
+	for i in fm.def.discovery_count - 1:
+		var r := CombatLearning.on_event(hero, "healed", &"", 1.0, rng)
+		assert_true(r.is_empty(), "no XP and no discovery yet")
+	assert_false(fm.discovered)
+	assert_eq(fm.xp, 0.0)
+	var found := CombatLearning.on_event(hero, "healed", &"", 1.0, rng)
+	assert_true(fm.discovered)
+	assert_eq(found.size(), 1)
+	assert_true(String(found[0]["text"]).ends_with("Field Medicine discovered!"))
+	assert_eq(fm.xp, 0.0, "the discovering event teaches nothing yet")
+	CombatLearning.on_event(hero, "healed", &"", 1.0, rng)
+	assert_true(fm.xp > 0.0 or fm.level > 0, "learning starts after discovery")
+
+
+func test_conditions_respect_their_filters() -> void:
+	var hero := _hero()
+	var rng := RandomNumberGenerator.new()
+	CombatLearning.on_event(hero, "took_damage", &"pierce", 1.0, rng)
+	CombatLearning.on_event(hero, "defeated", &"", 1.0, rng, &"plant")
+	assert_eq(hero.discovery_progress(&"pierce_resistance"), 1)
+	assert_eq(hero.discovery_progress(&"slash_resistance"), 0)
+	assert_eq(hero.discovery_progress(&"plant_slayer"), 1)
+	assert_eq(hero.discovery_progress(&"beast_slayer"), 0)
+
+
+func test_first_xp_skills_appear_with_their_first_xp() -> void:
+	var hero := _hero()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 2
+	assert_false(hero.get_skill(&"evasion").is_locked(), "no condition")
+	var r := CombatLearning.on_event(hero, "dodged", &"", 1.0, rng)
+	assert_true(hero.get_skill(&"evasion").discovered)
+	assert_true(r.any(func(e: Dictionary) -> bool: return e["discovered"]))
+
+
+func test_lost_fights_count_nothing_toward_discovery() -> void:
+	var hero := _hero()
+	var b := Battle.new(hero, [_dummy({&"hp": 1000})] as Array[EnemyDef], 1)
+	b._learn("healed", &"", 1.0)
+	assert_eq(hero.discovery_progress(&"field_medicine"), 0, "held until the fight is won or fled")
+	b._apply_learning()
+	assert_eq(hero.discovery_progress(&"field_medicine"), 1)
+
+
+func test_discovery_progress_is_saved() -> void:
+	var hero := _hero()
+	hero.count_discovery(&"beast_slayer", 7)
+	hero.discover(&"swordplay")
+	var loaded := _hero()
+	loaded.load_save(hero.to_save())
+	assert_eq(loaded.discovery_progress(&"beast_slayer"), 7)
+	assert_true(loaded.get_skill(&"swordplay").discovered)
+	assert_false(loaded.get_skill(&"footwork").discovered)
 

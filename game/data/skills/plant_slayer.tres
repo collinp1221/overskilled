@@ -17,6 +17,11 @@ family = &"plant"
 chance = 1.0
 xp = 5.0
 
+[sub_resource type="Resource" id="Resource_disc0"]
+script = ExtResource("4_xptr")
+event = "defeated"
+family = &"plant"
+
 [resource]
 script = ExtResource("3_sdef")
 id = &"plant_slayer"
@@ -24,5 +29,7 @@ display_name = "Plant Slayer"
 effects = Array[ExtResource("1_skfx")]([SubResource("Resource_grant")])
 source = 1
 starts_hidden = true
+discovery = Array[ExtResource("4_xptr")]([SubResource("Resource_disc0")])
+discovery_count = 20
 xp_triggers = Array[ExtResource("4_xptr")]([SubResource("Resource_t0")])
 discovery_text = "You learn where roots and stems give way..."

@@ -44,4 +44,5 @@ milestone_text = "Steady Guard: +0.25 Focus per parry"
 script = ExtResource("4_6a1ic")
 id = &"shieldwork"
 display_name = "Shieldwork"
+starts_hidden = true
 effects = Array[ExtResource("1_ml1n2")]([SubResource("Resource_roi5u"), SubResource("Resource_uha00"), SubResource("Resource_6pb5w"), SubResource("Resource_gd100"), SubResource("Resource_gd500")])

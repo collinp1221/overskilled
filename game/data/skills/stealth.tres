@@ -23,6 +23,7 @@ scale_with_significance = false
 script = ExtResource("3_sdef")
 id = &"stealth"
 display_name = "Stealth"
+starts_hidden = true
 effects = Array[ExtResource("1_skfx")]([SubResource("Resource_grant")])
 source = 2
 xp_triggers = Array[ExtResource("4_xptr")]([SubResource("Resource_step")])

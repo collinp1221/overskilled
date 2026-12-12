@@ -54,6 +54,7 @@ scale_with_significance = false
 script = ExtResource("3_t66l7")
 id = &"perception"
 display_name = "Perception"
+starts_hidden = true
 effects = Array[ExtResource("1_tp2th")]([SubResource("Resource_tp2th"), SubResource("Resource_7nht3"), SubResource("Resource_t66l7")])
 source = 2
 xp_triggers = Array[ExtResource("4_ph7np")]([SubResource("Resource_mt388"), SubResource("Resource_7jrsu"), SubResource("Resource_y7y6c")])

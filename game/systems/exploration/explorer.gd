@@ -233,6 +233,7 @@ func _use_shrine(m: MapMarker) -> void:
 		message.emit("The %s shrine is quiet now." % skill.def.display_name)
 		return
 	world.set_flag("opened:" + _key(m))
+	hero.discover(skill.def.id)  # a shrine names its skill (D-107)
 	# A shrine multiplies one skill's XP for good (D-047).
 	var factor := m.arg(1, "2").to_float()
 	hero.grant_xp_bonus(StringName("shrine:" + _key(m)), Hero.skill_xp_stat(skill.def.id), factor)

@@ -476,3 +476,12 @@ func test_stealth_never_removes_every_fight() -> void:
 	s.apply_to(hero)
 	assert_true(hero.stats.get_value(&"stealth") < 0.8, "diminishing toward 80%")
 
+
+func test_field_skills_appear_with_their_first_xp() -> void:
+	var hero := (load("res://data/hero/starting_hero.tres") as HeroDef).create_hero()
+	assert_false(hero.get_skill(&"bartering").discovered)
+	var lines := FieldLearning.learn(hero, "traded", 10.0)
+	assert_true(hero.get_skill(&"bartering").discovered)
+	assert_true("Bartering discovered!" in lines)
+	assert_false(hero.get_skill(&"stealth").discovered, "other field skills stay hidden")
+

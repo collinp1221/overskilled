@@ -51,6 +51,17 @@ func add_xp(amount: float) -> int:
 	return gained
 
 
+## True while the skill waits on its discovery condition and so can't learn (D-107).
+func is_locked() -> bool:
+	return not discovered and def.has_discovery_condition()
+
+
+## Discovery text: "<flavor> <Name> discovered!"
+func discovery_line() -> String:
+	var flavor := def.discovery_text
+	return ("%s " % flavor if not flavor.is_empty() else "") + "%s discovered!" % def.display_name
+
+
 ## Sets saved progress directly (save/load). Re-apply with apply_to() afterwards.
 func restore(p_level: int, p_xp: float, p_discovered: bool) -> void:
 	level = maxi(p_level, 0)

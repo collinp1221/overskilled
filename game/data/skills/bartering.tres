@@ -30,6 +30,7 @@ scale_with_significance = false
 script = ExtResource("3_sdef")
 id = &"bartering"
 display_name = "Bartering"
+starts_hidden = true
 effects = Array[ExtResource("1_skfx")]([SubResource("Resource_buy"), SubResource("Resource_sell")])
 source = 2
 xp_triggers = Array[ExtResource("4_xptr")]([SubResource("Resource_trade")])

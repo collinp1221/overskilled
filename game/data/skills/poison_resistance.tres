@@ -16,6 +16,11 @@ damage_type = &"poison"
 chance = 0.4
 xp = 30.0
 
+[sub_resource type="Resource" id="Resource_disc0"]
+script = ExtResource("4_xptr")
+event = "took_damage"
+damage_type = &"poison"
+
 [resource]
 script = ExtResource("3_sdef")
 id = &"poison_resistance"
@@ -23,5 +28,7 @@ display_name = "Poison Resistance"
 effects = Array[ExtResource("1_skfx")]([SubResource("Resource_res")])
 source = 1
 starts_hidden = true
+discovery = Array[ExtResource("4_xptr")]([SubResource("Resource_disc0")])
+discovery_count = 10
 xp_triggers = Array[ExtResource("4_xptr")]([SubResource("Resource_learn")])
 discovery_text = "Your body learns to fight off the poison..."

@@ -63,6 +63,7 @@ The real first region, designed and tuned, replacing the sample maps. Plan: `des
   - [x] Slayer skills (enemy families), Field Medicine, Escape Artist; fled fights teach (D-103): 2026-12-12
   - [x] Sneak mode (C toggle) and the Stealth field skill (D-104): 2026-12-12
   - [x] Bartering field skill (D-106): 2026-12-12
+  - [x] Skill discovery: conditions, first XP, trained skills via their minigame (D-107): 2026-12-12
   - [ ] Next candidates (proposed): Breaker, Insight, Momentum, Vitality; field: Scavenging,
         Foraging, Lockpicking
   - [ ] Revisit milestones once this wave's skills are in

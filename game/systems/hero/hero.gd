@@ -30,6 +30,8 @@ const TRAINING_XP := &"training_xp"
 var _skills: Dictionary[StringName, Skill] = {}
 ## Permanent XP bonuses, source → {stat, factor}. Saved, re-applied on load.
 var _xp_bonuses: Dictionary[StringName, Dictionary] = {}
+## Progress toward hidden skills' discovery conditions (D-107): skill id → events counted.
+var _discovery_progress: Dictionary[StringName, int] = {}
 
 
 func _init() -> void:
@@ -82,6 +84,31 @@ func skill_ids() -> Array[StringName]:
 
 
 ## Gives XP to a skill, times its XP multiplier. Returns levels gained.
+## Reveals a hidden skill. Returns true if it was hidden until now (D-107).
+func discover(skill_id: StringName) -> bool:
+	var skill := get_skill(skill_id)
+	if skill == null or skill.discovered:
+		return false
+	skill.discovered = true
+	_discovery_progress.erase(skill_id)
+	return true
+
+
+## Counts `n` events toward a skill's discovery condition. Returns true if that discovers it.
+func count_discovery(skill_id: StringName, n: int = 1) -> bool:
+	var skill := get_skill(skill_id)
+	if skill == null or not skill.is_locked():
+		return false
+	_discovery_progress[skill_id] = _discovery_progress.get(skill_id, 0) + n
+	if _discovery_progress[skill_id] >= skill.def.discovery_count:
+		return discover(skill_id)
+	return false
+
+
+func discovery_progress(skill_id: StringName) -> int:
+	return _discovery_progress.get(skill_id, 0)
+
+
 func train(skill_id: StringName, xp: float) -> int:
 	var skill := get_skill(skill_id)
 	assert(skill != null, "Unknown skill: %s" % skill_id)
@@ -188,8 +215,11 @@ func to_save() -> Dictionary:
 	var bonuses := {}
 	for source: StringName in _xp_bonuses:
 		bonuses[String(source)] = _xp_bonuses[source].duplicate()
+	var progress := {}
+	for id: StringName in _discovery_progress:
+		progress[String(id)] = _discovery_progress[id]
 	return {"hp": hp, "level": level, "combat_xp": combat_xp, "skills": skills,
-		"xp_bonuses": bonuses, "inventory": inventory.to_save()}
+		"xp_bonuses": bonuses, "discovery": progress, "inventory": inventory.to_save()}
 
 
 ## Applies saved progress to a fresh hero (from HeroDef.create_hero()). Skills in the
@@ -207,6 +237,9 @@ func load_save(data: Dictionary) -> void:
 		var s: Dictionary = skills[key]
 		skill.restore(int(s.get("level", 0)), float(s.get("xp", 0.0)), bool(s.get("discovered", true)))
 		skill.apply_to(self)
+	var progress: Dictionary = data.get("discovery", {})
+	for key: String in progress:
+		_discovery_progress[StringName(key)] = int(progress[key])
 	var bonuses: Dictionary = data.get("xp_bonuses", {})
 	for source: String in bonuses:
 		var b: Dictionary = bonuses[source]

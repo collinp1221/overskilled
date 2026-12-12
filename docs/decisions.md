@@ -894,3 +894,20 @@ Agreed with the user as proposed. Numbers are placeholders.
   level, so selling an item always pays less than buying it.
 - **Code:** field learning moved into a shared `FieldLearning` helper, used by exploration
   (Perception, Stealth) and `Trade`. The trade screen shows Bartering prices and level-ups.
+
+### D-107: How skills are discovered (2026-12-12)
+The user's direction: discovery was mostly random chance. Now there are two kinds for
+combat and field skills, and trained skills are discovered on entering their minigame.
+- **Condition-gated:** discovered after a counted number of events (placeholder counts):
+  Field Medicine 5 heals in fights, Escape Artist 3 escapes, each Slayer 20 defeats of its
+  family, physical resistances 25 hits of their type, Fire/Poison Resistance 10, Precision 10
+  Great-or-better strikes.
+- **First XP:** Evasion, Bulwark, Composure, Endurance, Perception, Stealth, Bartering appear
+  with their first XP. Field skills now start hidden too.
+- **No XP before discovery** (user's answer): a condition-gated skill learns nothing until its
+  condition is met, and the discovering event itself teaches nothing.
+- **No visible progress** toward a hidden condition (user's answer). Hints may come later.
+- **Fights:** counts are held like XP, kept on a win or escape, dropped on a defeat.
+- **Shrines** reveal the skill they belong to.
+- **Saves:** the user's saves were wiped (moved to a backup) instead of migrated, at their
+  request. Progress is stored under `discovery` in the hero save.
