@@ -61,8 +61,9 @@ The real first region, designed and tuned, replacing the sample maps. Plan: `des
   - [x] Damage types (delivery + damage type) and a resistance skill per type: slash, pierce,
         blunt (weaker), fire, poison (D-102): 2026-12-12
   - [x] Slayer skills (enemy families), Field Medicine, Escape Artist; fled fights teach (D-103): 2026-12-12
-  - [ ] Next candidates (proposed): Breaker, Insight, Momentum, Vitality; field: Stealth,
-        Scavenging, Foraging, Bartering, Lockpicking
+  - [x] Sneak mode (C toggle) and the Stealth field skill (D-104): 2026-12-12
+  - [ ] Next candidates (proposed): Breaker, Insight, Momentum, Vitality; field: Scavenging,
+        Foraging, Bartering, Lockpicking
   - [ ] Revisit milestones once this wave's skills are in
 - [ ] Playtest and tuning
 

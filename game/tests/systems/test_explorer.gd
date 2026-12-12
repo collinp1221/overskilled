@@ -435,3 +435,44 @@ func test_light_step_makes_encounters_rarer() -> void:
 	ex.hero.get_skill(&"footwork").restore(50, 0.0, true)
 	ex.hero.get_skill(&"footwork").apply_to(ex.hero)
 	assert_almost_eq(ex.hero.stats.get_value(&"encounter_rate"), 0.85)
+
+
+# --- sneaking (D-104) -----------------------------------------------------------------
+
+func test_sneaking_lowers_the_encounter_chance() -> void:
+	var ex := _explorer()
+	var normal := ex.encounter_factor()
+	ex.sneaking = true
+	assert_almost_eq(ex.encounter_factor(), normal * Explorer.SNEAK_RATE)
+	ex.hero.stats.get_stat(&"stealth").add_modifier(StatModifier.new(StatModifier.Type.FLAT, 0.5, &"test"))
+	assert_almost_eq(ex.encounter_factor(), normal * Explorer.SNEAK_RATE * 0.5)
+
+
+## Walks back and forth on map b (rate 1.0) for `steps`, winning any fight at once.
+func _pace(ex: Explorer, steps: int) -> void:
+	ex._enter_map("b", Vector2i(2, 1), "@")
+	for i in steps:
+		ex.try_move(Vector2i.RIGHT if i % 2 == 0 else Vector2i.LEFT)
+		if ex.is_fighting():
+			ex.resolve_fight(true)
+
+
+func test_sneaking_steps_teach_stealth() -> void:
+	var ex := _explorer()
+	ex.sneaking = true
+	_pace(ex, 200)
+	var stealth := ex.hero.get_skill(&"stealth")
+	assert_true(stealth.level > 0 or stealth.xp > 0.0, "sneaking teaches Stealth")
+	var walker := _explorer()
+	_pace(walker, 200)
+	var s2 := walker.hero.get_skill(&"stealth")
+	assert_true(s2.level == 0 and s2.xp == 0.0, "walking normally doesn't")
+
+
+func test_stealth_never_removes_every_fight() -> void:
+	var hero := (load("res://data/hero/starting_hero.tres") as HeroDef).create_hero()
+	var s := hero.get_skill(&"stealth")
+	s.restore(1000000, 0.0, true)
+	s.apply_to(hero)
+	assert_true(hero.stats.get_value(&"stealth") < 0.8, "diminishing toward 80%")
+

@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="SkillDef" format=3]
+
+[ext_resource type="Script" path="res://systems/skills/skill_effect.gd" id="1_skfx"]
+[ext_resource type="Script" path="res://systems/skills/stat_grant.gd" id="2_grant"]
+[ext_resource type="Script" path="res://systems/skills/skill_def.gd" id="3_sdef"]
+[ext_resource type="Script" path="res://systems/skills/xp_trigger.gd" id="4_xptr"]
+
+[sub_resource type="Resource" id="Resource_grant"]
+script = ExtResource("2_grant")
+stat = &"stealth"
+per_level = 0.0
+approach = 0.8
+half_level = 500.0
+
+[sub_resource type="Resource" id="Resource_step"]
+script = ExtResource("4_xptr")
+event = "sneaked"
+chance = 1.0
+xp = 0.2
+scale_with_significance = false
+
+[resource]
+script = ExtResource("3_sdef")
+id = &"stealth"
+display_name = "Stealth"
+effects = Array[ExtResource("1_skfx")]([SubResource("Resource_grant")])
+source = 2
+xp_triggers = Array[ExtResource("4_xptr")]([SubResource("Resource_step")])

@@ -1,10 +1,13 @@
 extends Control
 ## Exploration scene: rough placeholder presentation (D-021). All rules live in
 ## Explorer. This draws the map, forwards input and switches scenes.
-## Debug args: --autowalk=<letters> walks a path of U/D/L/R steps (for recordings).
+## Debug args: --autowalk=<letters> walks a path of U/D/L/R steps (for recordings); --sneak
+## starts in sneak mode.
 
 const TILE := 32
 const STEP_DELAY := 0.13
+## Walking speed while sneaking (D-104): 70% of normal.
+const SNEAK_SPEED := 0.7  # TODO(tuning)
 const STATUS_SCENE := "res://scenes/main/main.tscn"
 const BATTLE_SCENE := "res://scenes/battle/battle.tscn"
 const MINIGAME_SCENES := {
@@ -44,6 +47,7 @@ func _ready() -> void:
 	Game.return_scene = scene_file_path
 	_ff_rng.randomize()
 	_explorer = Explorer.new(Game.world, Game.hero)
+	_explorer.sneaking = Game.sneaking
 	_explorer.message.connect(_on_message)
 	_explorer.fight_started.connect(_on_fight_started)
 	_explorer.minigame_requested.connect(_on_minigame_requested)
@@ -55,6 +59,9 @@ func _ready() -> void:
 		for arg: String in OS.get_cmdline_user_args() + OS.get_cmdline_args():
 			if arg.begins_with("--autowalk="):
 				_autowalk = arg.trim_prefix("--autowalk=").to_upper()
+			elif arg == "--sneak":
+				Game.sneaking = true
+				_explorer.sneaking = true
 	_explorer.start()
 	if not Game.fight_result.is_empty() and not Game.pending_fight.is_empty():
 		_explorer.resume_fight(Game.pending_fight)
@@ -70,7 +77,7 @@ func _process(delta: float) -> void:
 		var dir := _held_direction()
 		if dir != Vector2i.ZERO:
 			_explorer.try_move(dir)
-			_step_timer = STEP_DELAY
+			_step_timer = STEP_DELAY / (SNEAK_SPEED if Game.sneaking else 1.0)
 	queue_redraw()
 
 
@@ -100,6 +107,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		Game.fast_forward = not Game.fast_forward
 		_on_message("Fast-forward on: easy random fights resolve on the map." if Game.fast_forward
 			else "Fast-forward off: every random fight plays out.")
+	elif key.keycode == KEY_C:
+		Game.sneaking = not Game.sneaking
+		_explorer.sneaking = Game.sneaking
+		_on_message("You move quietly: fewer random fights, a slower walk." if Game.sneaking
+			else "You stop sneaking.")
 	elif key.keycode == KEY_I:
 		get_tree().change_scene_to_file(Game.INVENTORY_SCENE)
 	elif key.keycode == KEY_TAB or key.keycode == KEY_ESCAPE:
@@ -182,8 +194,10 @@ func _draw() -> void:
 			else:
 				_draw_sensed(p, rect, font)
 	# Hero
-	draw_circle(center, TILE * 0.36, Color.WHITE)
-	draw_circle(center, TILE * 0.36, Color.BLACK, false, 2.0)
+	# Sneaking (D-104): a dimmer, smaller hero.
+	var hero_r := TILE * (0.3 if Game.sneaking else 0.36)
+	draw_circle(center, hero_r, Color(0.75, 0.8, 0.9, 0.6) if Game.sneaking else Color.WHITE)
+	draw_circle(center, hero_r, Color.BLACK, false, 2.0)
 	_draw_hud(font, map)
 
 
@@ -260,8 +274,8 @@ func _draw_hud(font: Font, map: MapData) -> void:
 	var hero := Game.hero
 	draw_string(font, Vector2(16, 27), "%s    Lv %d    HP %d/%d    Gold %d" % [
 		map.display_name, hero.level, ceili(hero.hp), ceili(hero.max_hp()), Game.world.gold], HORIZONTAL_ALIGNMENT_LEFT, -1, 18)
-	draw_string(font, Vector2(size.x - 716, 27), "Move: WASD / Arrows   I: Items   Tab: Status   F: Fast-Forward %s" % (
-		"On" if Game.fast_forward else "Off"), HORIZONTAL_ALIGNMENT_RIGHT, 700, 16, Color(1, 1, 1, 0.7))
+	draw_string(font, Vector2(size.x - 816, 27), "Move: WASD / Arrows   I: Items   Tab: Status   F: Fast-Forward %s   C: Sneak %s" % [
+		"On" if Game.fast_forward else "Off", "On" if Game.sneaking else "Off"], HORIZONTAL_ALIGNMENT_RIGHT, 800, 16, Color(1, 1, 1, 0.7))
 	# Long messages (NPC lines) wrap; the oldest lines drop off past MAX_LOG_LINES.
 	var lines: Array[Dictionary] = []  # {text, alpha}
 	for i in _log.size():

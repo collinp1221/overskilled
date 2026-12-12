@@ -23,12 +23,17 @@ const DEFAULT_NOTICE := 1.0
 const PERCEPTION := &"perception"
 ## Steps with no random encounter after a fight or entering a map, so fights never chain (D-054).
 const ENCOUNTER_GRACE_STEPS := 6  # TODO(tuning)
+## Sneaking (D-104): the encounter chance × this × (1 − the stealth stat).
+const SNEAK_RATE := 0.6  # TODO(tuning)
 ## Share of carried gold lost on defeat.
 const DEFEAT_GOLD_LOSS := 0.1  # TODO(tuning)
 
 var world: WorldState
 var hero: Hero
 var map: MapData
+## Sneak mode (D-104), toggled by the player: fewer random encounters, and each step in an
+## encounter area teaches Stealth. The scene also slows the walk.
+var sneaking := false
 
 var _load_map: Callable
 var _rng := RandomNumberGenerator.new()
@@ -289,12 +294,15 @@ func _roll_encounter() -> void:
 	if table.is_empty() or _steps_since_encounter <= ENCOUNTER_GRACE_STEPS:
 		return
 	# Light Step (Footwork 50, D-079) and anything else on encounter_rate scale the chance.
-	if _rng.randf() < float(table["rate"]) * _stat(&"encounter_rate", 1.0):
+	if _rng.randf() < float(table["rate"]) * encounter_factor():
 		var groups: Array[PackedStringArray] = table["groups"]
 		var group: Array[String] = []
 		group.assign(groups[_rng.randi_range(0, groups.size() - 1)])
 		_steps_since_encounter = 0
 		_start_fight(group, "random", "")
+	elif sneaking:
+		# A step slipped through an encounter area unseen teaches Stealth (D-104).
+		_learn("sneaked")
 
 
 ## Clears fog around the hero. Returns how many tiles were seen for the first time.
@@ -377,6 +385,15 @@ func _report_levels(skill: Skill, before: int) -> void:
 	for e: SkillEffect in skill.def.effects:
 		if e.min_level > before and e.min_level <= skill.level and not e.milestone_text.is_empty():
 			message.emit("%s: %s!" % [name, e.milestone_text])
+
+
+## How the hero scales the random-encounter chance: encounter_rate (Light Step), and while
+## sneaking SNEAK_RATE × (1 − stealth) (D-104).
+func encounter_factor() -> float:
+	var f := _stat(&"encounter_rate", 1.0)
+	if sneaking:
+		f *= SNEAK_RATE * (1.0 - clampf(_stat(&"stealth", 0.0), 0.0, 0.95))
+	return f
 
 
 func _stat(id: StringName, fallback: float) -> float:

@@ -114,7 +114,8 @@ diminishing toward a 50% ceiling (`StatGrant.approach` / `half_level`), a quarte
 **Precision (D-100, D-101):** learned by Great (3 XP), Perfect (9 XP) and mistimed (1 XP) strikes; +0.00048 Great and +0.0012 Perfect strike bonus per level (Perfect ×1.9 at 250, ×3.4 at 1000), plus +0.00001 / +0.000005 s strike windows. **Evasion (D-101):** learned by dodges (6 XP) and mistimed dodges (2 XP); +0.000044 s dodge window per level. **Bulwark (D-101):** learned by perfect blocks (6 XP) and blocks (2 XP); +0.000021 s perfect-block window per level. Endurance +0.24 HP/level and Recovery at 50, Fire Resistance +0.0621% fire_resist/level (100% at
 level 1000 with its ranks; past that it absorbs, D-038). **Composure (D-060):** learned by spending Focus
 (6 XP per point); +0.00087 Focus per turn/level, +1 Starting Focus at 50, +1 Max Focus at 100
-and 250. **Perception (D-077, field skill):** learned by exploring; notice range +1 at 50 and 250, sight +1 at 100 (D-080, see `perception.md`). All numbers are placeholders (D-047: ~20x the
+and 250. **Stealth (D-104, field skill):** learned by sneaking through encounter areas (0.2 XP a
+step); cuts the encounter chance while sneaking, diminishing toward 80%. **Perception (D-077, field skill):** learned by exploring; notice range +1 at 50 and 250, sight +1 at 100 (D-080, see `perception.md`). All numbers are placeholders (D-047: ~20x the
 levels of the first version, each worth 1/20).
 
 ## Interactions

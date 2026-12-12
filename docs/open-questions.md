@@ -40,6 +40,9 @@ Remove an entry when it's settled, and log the answer in `decisions.md`.
 - **In-combat action menu rework (queued by the user, 2026-12-12):** to discuss once the skills
   work is done. Today: a "YOUR TURN" box beside the hero listing 1–N actions (abilities, then
   consumables), a gold target arrow moved with W/S, F to flee (D-088).
+- **Sneak milestones (ideas, for the milestone revisit):** less slowdown at higher Stealth;
+  an ambush (the hero acts first) when a fight starts while sneaking. Light Step's −15%
+  encounter rate on Footwork may move to Stealth.
 - **Magic (D-052, D-053):** MATK/MDEF exist; magic comes in a later area. The user expects
   other resources beside Focus, such as **mana** for magic (D-060). Open: which skills
   and minigames train magic, how the hero casts (abilities? a weapon type?), and the final

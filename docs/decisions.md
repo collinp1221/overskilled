@@ -852,3 +852,21 @@ discovered. Numbers are placeholders.
 
 **Fled fights now teach.** An escape keeps the skill XP the fight taught. Lost fights still
 teach nothing. This changes D-065, which held fled fights back too.
+
+### D-104: Sneak mode and the Stealth field skill (2026-12-12)
+The user's concern: a lower encounter rate generally helps, but works against grinding.
+Their answers:
+- **A sneak mode, toggled rather than held:** C on the map.
+- **Sneaking walks at 70% speed.**
+- **Light Step stays on Footwork** until the milestone revisit.
+
+As built (placeholders):
+- **While sneaking,** the encounter chance is × 0.6 × (1 − `stealth`). The hero is drawn
+  smaller and dimmer, and the top bar shows "C: Sneak On/Off".
+- **Stealth is a field skill,** learned by sneaking. Each step in an encounter area that
+  doesn't start a fight gives 0.2 XP.
+- **Stealth's growth** is diminishing, toward 80% (half of that at level 500 after ranks), so
+  sneaking never removes every fight.
+- **It's opt-in,** so grinding (walking normally) keeps the full rate, and Stealth only
+  trains when it's used.
+- **Saving:** the toggle lasts for the session and isn't saved.

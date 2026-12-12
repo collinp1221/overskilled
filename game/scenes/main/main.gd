@@ -10,7 +10,7 @@ const PANEL := Rect2(450, 112, 782, 430)
 const PAD := 24.0
 const LINE := 26.0
 ## Stats in this order first, the rest after.
-const STAT_ORDER: Array[StringName] = [&"hp", &"atk", &"def", &"matk", &"mdef", &"spd", &"stamina_max", &"dodge_window", &"guard_max", &"block_reduction", &"perfect_block_window", &"strike_window", &"perfect_strike_window", &"great_strike_bonus", &"perfect_strike_bonus", &"slash_resist", &"pierce_resist", &"blunt_resist", &"fire_resist", &"poison_resist", &"beast_slayer", &"plant_slayer", &"ooze_slayer", &"construct_slayer", &"item_heal_bonus", &"flee_bonus", &"focus_max", &"focus_start", &"focus_regen", &"notice_radius", &"sight_radius", &"encounter_rate", &"parry_focus", &"victory_heal"]
+const STAT_ORDER: Array[StringName] = [&"hp", &"atk", &"def", &"matk", &"mdef", &"spd", &"stamina_max", &"dodge_window", &"guard_max", &"block_reduction", &"perfect_block_window", &"strike_window", &"perfect_strike_window", &"great_strike_bonus", &"perfect_strike_bonus", &"slash_resist", &"pierce_resist", &"blunt_resist", &"fire_resist", &"poison_resist", &"beast_slayer", &"plant_slayer", &"ooze_slayer", &"construct_slayer", &"item_heal_bonus", &"flee_bonus", &"focus_max", &"focus_start", &"focus_regen", &"notice_radius", &"sight_radius", &"encounter_rate", &"stealth", &"parry_focus", &"victory_heal"]
 const COLOR_BASE := Color(0.6, 0.6, 0.65)
 const COLOR_LEVEL := Color(1.0, 0.78, 0.3)
 const COLOR_SKILL := Color(0.35, 0.75, 1.0)

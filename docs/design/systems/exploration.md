@@ -35,7 +35,14 @@ fights. See [../core-loop.md](../core-loop.md).
 - **Dungeons and wild zones** (deep forest, caves): random encounters too, which
   bring the classic "push deeper" tension. Each area has a danger level that sets enemy strength.
 - **Light Step (Footwork 50, D-079):** the hero's `encounter_rate` stat (base 1.0, −0.15
-  from Light Step) multiplies every encounter chance.
+  from Light Step) multiplies every encounter chance. (Its place is up for the milestone revisit.)
+- **Sneak mode (D-104):** **C** toggles it (kept for the session, `Game.sneaking`). While
+  sneaking the hero walks at 70% speed and is drawn smaller and dimmer, and the encounter
+  chance is × `SNEAK_RATE` (0.6) × (1 − `stealth`). It's opt-in, so grinding (walking
+  normally) keeps the full rate. Each step in an encounter area that doesn't start a fight
+  teaches **Stealth**, a field skill (0.2 XP a step): `stealth` grows with diminishing returns
+  toward 80% (half of that at level 500 after ranks), so sneaking never removes every fight.
+  Code: `Explorer.sneaking`, `Explorer.encounter_factor()`.
 - **Pacing (placeholder):** after a fight or on entering a map, 6 grace steps with no
   encounters; then each step rolls the table's rate (5% grass, 8% forest on the sample
   overworld). Measured: about one fight per 24 steps on grass, per 20 in woods.
