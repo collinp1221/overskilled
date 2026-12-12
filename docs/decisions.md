@@ -581,3 +581,20 @@ Step 3 of `design/systems/combat-rework.md` (D-082). The numbers are placeholder
 - **On the map:** the log shows one line, plus loot, level-up and learning lines. No XP
   screen is shown.
 - **The switch:** on by default. Exploration's F key toggles it for the session. It isn't saved.
+
+### D-088: Turn-based hero turns; Focus as an ability resource (2026-12-12)
+Playtesting steps 2–3 felt overwhelming: the hero's turns kept coming every 0.7 s while rings
+chained. The user chose option 2: turn-based choices with real-time reactions.
+- **Hero turns wait** for the player's action: 1–9 for abilities then items, W/S to target,
+  F to flee. Enemy turns stay short real-time reaction moments. The speed turn order stays.
+  This replaces D-014's auto-resolving fights for manual play.
+- **Focus is a resource only** (replaces D-029). Abilities cost Focus on the hero's own turn.
+  Attack is free. Nothing acts out of turn.
+- **Items** take the turn and cost no Focus (this changes D-037).
+- **Auto-battle (Q)** is the grinding mode. The hero uses the default tactic: Cleave when 2+
+  enemies stand and Focus allows, else Attack. Power Strike is left to the player, so auto
+  stays weaker. Attacks land unreacted.
+- **Pacing** (placeholders): 0.9 s between turns, 0.6 s after a ring resolves.
+- **Balance:** unchanged from D-086 (Rootwarden at the target build: 10% on auto, 84% at
+  half-good reactions, without Power Strike).
+- **Attack timing** (user idea) is to be tried after this is playtested. See open-questions.md.

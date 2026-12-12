@@ -1,12 +1,14 @@
 extends Control
 ## Battle scene: rough placeholder presentation (D-021). All rules live in Battle.
 ## Plays Game.pending_fight, then hands the result back via Game.fight_result.
-## Enemy attacks are telegraphed (D-081): a ring closes on the hero and the player reacts
-## with Space (Dodge) or by holding Shift (Block). The ring runs in real time at any speed.
+## Turn-based hero turns (D-088): the fight waits on the hero's turn for an action (1-9) on
+## the targeted enemy (Up/Down or W/S). Enemy attacks are telegraphed (D-081): a ring
+## closes on the hero and the player reacts with Space (Dodge) or by holding Shift (Block).
+## The ring runs in real time at any speed.
 ## Debug args (when run directly): --enemies=wolf+bat (or "wolf,bat")  --autoreturn  --flee (try to flee on the first hero turn)
 ##   --autoreact (dodge or block every attack on time, for recordings)  --auto (start in auto-battle)
 
-const TURN_TIME := 0.7  # seconds per turn at x1
+const TURN_TIME := 0.9  # seconds between turns at x1  # TODO(tuning)
 const SPEEDS: Array[float] = [1.0, 2.0, 4.0]
 const MAX_LOG := 7
 const TIMELINE_LEN := 8
@@ -50,7 +52,7 @@ var _elapsed := 0.0
 var _start_usec := 0
 var _auto_react := false
 ## A short beat after a ring resolves, so the result reads before the next turn.
-const AFTER_RING := 0.35
+const AFTER_RING := 0.6  # TODO(tuning)
 const RING_START := 110.0  # TODO(tuning) ring radius when it appears
 ## Placeholder motion (presentation only): unit index → {kind, age, dir}. Kinds and their
 ## length in seconds. Only the body moves; HP bars and names stay put.
@@ -64,6 +66,8 @@ const ANIM_TIME := {"dodge": 0.4, "lunge": 0.22, "recoil": 0.25, "block": 0.2}
 var _anims: Dictionary[int, Dictionary] = {}
 ## Expanding rings (perfect blocks): {pos, age}.
 var _bursts: Array[Dictionary] = []
+## The targeted enemy (index into enemies) for single-target actions.
+var _target := 0
 
 
 func _ready() -> void:
@@ -96,6 +100,7 @@ func _ready() -> void:
 	_battle.allow_flee = Game.pending_fight.get("kind", "") != "guardian"
 	_battle.request_flee(flee)
 	_battle.manual_reactions = not Game.auto_battle
+	_battle.manual_turns = not Game.auto_battle
 	_frame_clock = not Engine.get_write_movie_path().is_empty()
 	_start_usec = Time.get_ticks_usec()
 	var names: PackedStringArray = []
@@ -143,6 +148,13 @@ func _process(delta: float) -> void:
 				_battle.set_block(false, _now())
 			_timer = TURN_TIME - AFTER_RING * SPEEDS[_speed_index]
 			_show(resolved)
+	elif _battle.is_awaiting_hero():
+		# Turn-based (D-088): nothing moves until the player picks an action.
+		if _auto_react:
+			_timer += delta
+			if _timer >= TURN_TIME:
+				_timer = 0.0
+				_show(_battle.hero_auto_turn())
 	else:
 		_timer += delta * SPEEDS[_speed_index]
 		if _timer >= TURN_TIME:
@@ -150,7 +162,54 @@ func _process(delta: float) -> void:
 			_show(_battle.step())
 			if _battle.has_incoming():
 				_battle.begin_incoming(_now())
+	_fix_target()
 	queue_redraw()
+
+
+## Keeps the target on a standing enemy.
+func _fix_target() -> void:
+	if _target < _battle.enemies.size() and _battle.enemies[_target].is_alive():
+		return
+	for i in _battle.enemies.size():
+		if _battle.enemies[i].is_alive():
+			_target = i
+			return
+
+
+func _cycle_target(step: int) -> void:
+	var n := _battle.enemies.size()
+	for k in range(1, n + 1):
+		var i := posmod(_target + step * k, n)
+		if _battle.enemies[i].is_alive():
+			_target = i
+			return
+
+
+## The actions on the hero's turn, in key order: abilities, then consumables.
+func _actions() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for a: AbilityDef in _battle.hero_abilities():
+		out.append({"ability": a, "usable": _battle.can_use(a.id),
+			"text": a.display_name if a.focus_cost <= 0 else "%s (%d Focus)" % [a.display_name, a.focus_cost]})
+	for item: ItemDef in Game.hero.inventory.consumables():
+		out.append({"item": item, "usable": _battle.can_use_item(item.id),
+			"text": "%s ×%d" % [item.display_name, Game.hero.inventory.count(item.id)]})
+	return out
+
+
+func _take_action(i: int) -> void:
+	var actions := _actions()
+	if not _battle.is_awaiting_hero() or i >= actions.size():
+		return
+	var a: Dictionary = actions[i]
+	if not a["usable"]:
+		_add_log("Not enough Focus for %s." % a["text"].get_slice(" (", 0), Color(1, 1, 1, 0.6))
+		return
+	_timer = TURN_TIME * 0.4
+	if a.has("ability"):
+		_show(_battle.hero_act((a["ability"] as AbilityDef).id, _target))
+	else:
+		_show(_battle.hero_use_item((a["item"] as ItemDef).id))
 
 
 ## The Dodge key: the hero hops back as soon as Stamina is spent, timed or not, so an early
@@ -227,35 +286,24 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif key.keycode == KEY_Q:
 		Game.auto_battle = not Game.auto_battle
 		_battle.manual_reactions = not Game.auto_battle
-		_add_log("Auto-battle on: enemy attacks land without reactions." if Game.auto_battle
-			else "Auto-battle off: react to enemy attacks.", Color(1, 1, 1, 0.6))
+		_battle.manual_turns = not Game.auto_battle
+		_add_log("Auto-battle on: the hero acts alone and attacks land without reactions." if Game.auto_battle
+			else "Auto-battle off: choose your actions and react to attacks.", Color(1, 1, 1, 0.6))
+		if Game.auto_battle and _battle.is_awaiting_hero():
+			_show(_battle.hero_auto_turn())
 	elif key.keycode == KEY_TAB:
 		_show(_battle.run_to_end())
-	elif key.keycode == KEY_F:
-		if not _battle.can_flee():
-			_add_log("There's no running from this fight.", Color(1, 1, 1, 0.6))
-		elif _battle.flee_pending:
-			_battle.request_flee(false)
-			_add_log("The hero stands and fights.", Color(1, 1, 1, 0.6))
+	elif key.keycode in [KEY_UP, KEY_W, KEY_LEFT, KEY_A]:
+		_cycle_target(-1)
+	elif key.keycode in [KEY_DOWN, KEY_S, KEY_RIGHT, KEY_D]:
+		_cycle_target(1)
+	elif key.keycode == KEY_F and _battle.is_awaiting_hero():
+		if _battle.can_flee():
+			_show(_battle.hero_flee())
 		else:
-			_battle.request_flee()
-			_add_log("The hero will try to flee next turn (%d%% chance)." % roundi(_battle.flee_chance() * 100.0),
-				Color(0.7, 0.9, 1.0))
+			_add_log("There's no running from this fight.", Color(1, 1, 1, 0.6))
 	elif key.keycode >= KEY_1 and key.keycode <= KEY_9:
-		var abilities := _battle.hero_abilities()
-		var items := Game.hero.inventory.consumables()
-		var i := key.keycode - KEY_1
-		if i < abilities.size():
-			if _battle.can_use_focus(abilities[i].id):
-				_show(_battle.use_focus(abilities[i].id))
-			else:
-				_add_log("Not enough Focus for %s." % abilities[i].display_name, Color(1, 1, 1, 0.6))
-		elif i - abilities.size() < items.size():
-			var item := items[i - abilities.size()]
-			if _battle.can_use_item(item.id):
-				_show(_battle.use_item(item.id))
-			else:
-				_add_log("Not enough Focus to use a %s." % item.display_name, Color(1, 1, 1, 0.6))
+		_take_action(key.keycode - KEY_1)
 
 
 func _finish() -> void:
@@ -321,7 +369,8 @@ static func _pct(share: float) -> String:
 func _show(events: Array[Dictionary]) -> void:
 	for e: Dictionary in events:
 		var type: String = e["type"]
-		_add_log(e["text"], LOG_COLORS.get(type, Color.WHITE))
+		if not String(e["text"]).is_empty():
+			_add_log(e["text"], LOG_COLORS.get(type, Color.WHITE))
 		var target: int = e["target"]
 		match type:
 			"hit":
@@ -491,16 +540,18 @@ func _draw_hud(font: Font) -> void:
 		Color(0.55, 0.95, 0.55))
 	_draw_pips(font, Vector2(hero_pos.x - 90, pip_y + 48), "Guard", _battle.guard, _battle.max_guard(),
 		Color(0.95, 0.8, 0.45))
-	var abilities := _battle.hero_abilities()
-	var options: Array[Dictionary] = []
-	for a: AbilityDef in abilities:
-		options.append({"text": "%s (%d Focus)" % [a.display_name, a.focus_cost], "usable": _battle.can_use_focus(a.id)})
-	for item: ItemDef in Game.hero.inventory.consumables():
-		options.append({"text": "%s ×%d (%d Focus)" % [item.display_name, Game.hero.inventory.count(item.id), Battle.ITEM_FOCUS_COST],
-			"usable": _battle.can_use_item(item.id)})
-	for i in options.size():
-		draw_string(font, Vector2(hero_pos.x - 90, pip_y + 82 + i * 22), "%d: %s" % [i + 1, options[i]["text"]],
-			HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(1, 1, 1, 1.0 if options[i]["usable"] else 0.4))
+	var actions := _actions()
+	var my_turn := _battle.is_awaiting_hero()
+	# The action menu, right of the resource pips.
+	var menu := Vector2(hero_pos.x + 110, pip_y - 14)
+	if my_turn:
+		draw_rect(Rect2(menu + Vector2(-12, -22), Vector2(230, 34 + actions.size() * 22)), Color(1.0, 0.86, 0.35, 0.08))
+		draw_string(font, menu, "YOUR TURN", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(1.0, 0.86, 0.35))
+	for i in actions.size():
+		var alpha := 1.0 if my_turn and actions[i]["usable"] else (0.4 if my_turn else 0.25)
+		draw_string(font, menu + Vector2(0, 24 + i * 22), "%d: %s" % [i + 1, actions[i]["text"]],
+			HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(1, 1, 1, alpha))
+	_draw_target_marker()
 	# Log.
 	var log_top := size.y - 24 * MAX_LOG - 20
 	draw_rect(Rect2(0, log_top, size.x, size.y - log_top), Color(0, 0, 0, 0.55))
@@ -509,15 +560,22 @@ func _draw_hud(font: Font) -> void:
 			size.x - 32, 17, _log[i]["color"])
 	# Controls / result.
 	var flee := "F: Flee (%d%%)" % roundi(_battle.flee_chance() * 100.0) if _battle.can_flee() else "Can't Flee"
-	if _battle.flee_pending:
-		flee = "Fleeing Next Turn (F: Cancel)"
-	var react := "Auto-Battle (Q: Off)" if Game.auto_battle else "Space: Dodge    Hold Shift: Block    Q: Auto"
-	var hint := "%s    E: Speed x%d    Tab: Skip to End    1-%d: Focus Actions    %s" % [
-		react, int(SPEEDS[_speed_index]), options.size(), flee]
+	var react := "Auto-Battle (Q: Off)" if Game.auto_battle \
+		else "1-%d: Act    W/S: Target    Space: Dodge    Hold Shift: Block    Q: Auto" % actions.size()
+	var hint := "%s    E: Speed x%d    Tab: Skip to End    %s" % [react, int(SPEEDS[_speed_index]), flee]
 	if _battle.is_over():
 		_draw_result(font)
 		return
 	draw_string(font, Vector2(16, 84), hint, HORIZONTAL_ALIGNMENT_RIGHT, size.x - 32, 15, Color(1, 1, 1, 0.7))
+
+
+## A pointer at the targeted enemy (brighter on the hero's turn).
+func _draw_target_marker() -> void:
+	if Game.auto_battle or _target >= _battle.enemies.size() or not _battle.enemies[_target].is_alive():
+		return
+	var pos := _unit_pos(_target) + Vector2(-52, 0)
+	var c := Color(1.0, 0.86, 0.35, 1.0 if _battle.is_awaiting_hero() else 0.35)
+	draw_colored_polygon(PackedVector2Array([pos + Vector2(-14, -10), pos + Vector2(0, 0), pos + Vector2(-14, 10)]), c)
 
 
 func _draw_pips(font: Font, at: Vector2, label: String, value: int, most: int, color: Color) -> void:

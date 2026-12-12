@@ -202,19 +202,21 @@ func test_hero_absorbs_fire() -> void:
 	assert_true(b.hero_unit.hp > 50.0)
 
 
-func test_potion_as_focus_action() -> void:
+func test_potion_takes_the_hero_turn() -> void:
 	var hero := _hero()
 	hero.inventory.add(_item(&"potion"))
-	var b := Battle.new(hero, [_dummy({&"hp": 1000})] as Array[EnemyDef], 1)
-	assert_false(b.can_use_item(&"potion"), "needs Focus")
-	b.focus = 1.0
+	var b := Battle.new(hero, [_dummy({&"hp": 1000, &"spd": 1})] as Array[EnemyDef], 1)
+	b.manual_turns = true
+	while not b.is_awaiting_hero():
+		b.step()
+	b.focus = 0.0
+	assert_true(b.can_use_item(&"potion"), "no Focus needed (D-088)")
 	b.hero_unit.hp = 30.0
-	var turn := b.turn_count
-	var events := b.use_item(&"potion")
+	var events := b.hero_use_item(&"potion")
 	assert_eq(events[0]["type"], "item")
 	assert_almost_eq(b.hero_unit.hp, 80.0)
 	assert_eq(hero.inventory.count(&"potion"), 0)
-	assert_eq(b.turn_count, turn, "outside the timeline")
+	assert_false(b.is_awaiting_hero(), "it used the turn")
 
 
 func test_drops_go_to_inventory() -> void:

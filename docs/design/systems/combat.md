@@ -15,13 +15,16 @@ gold, loot, hero levels, training XP multipliers (D-047), and XP for combat-only
 
 ## Agreed
 
-- **Turn-based, auto-resolving.** The player shapes fights through pre-fight
-  **tactics**, a limited **Focus** resource, and a **full-auto** toggle (D-014).
+- **Turn-based hero turns, real-time reactions (D-088, replaces auto-resolving D-014).** On the
+  hero's turn the fight waits for the player's action. Enemy attacks are short real-time
+  moments (Dodge and Block, D-081). **Auto-battle** (Q) is the grinding mode: the hero acts
+  on its default tactic (later the tactics editor) and attacks land unreacted. Easy random
+  fights fast-forward (D-082).
 - **Solo hero** (D-013) **vs groups** of 1–3 enemies, larger later (D-028).
 - **Speed timeline turn order (D-027):** a visible queue of upcoming turns. Higher
   SPD means more frequent turns (like FF10's CTB).
-- **Focus = trigger abilities manually (D-029):** spend Focus to make the hero use
-  a chosen ability right away, overriding tactics.
+- **Focus is the ability resource (D-088, replaces D-029):** abilities cost Focus on the
+  hero's own turn, like MP. Attack is free. Items take the turn and cost no Focus.
 - **Rewards (D-030):** gold and loot, **hero level** (the grinding path), and **training XP
   multipliers** from guardians (D-047, formerly cap progress).
 - **Combat-only skills (D-030):** some skills gain XP *only* from combat and
@@ -41,8 +44,15 @@ The next ~8 turns are previewed, so a speed difference is visible at a glance.
 Ties go to the hero.
 
 ### Actions
-- **Attack:** single target, power 1.0.
-- **Abilities** from `hero.abilities` (D-016). Example: **Cleave** hits every enemy at power 0.7, cost 130.
+On the hero's turn (manual): 1–9 picks an action (abilities, then consumables) on the
+targeted enemy; W/S or the arrows move the target; F tries to flee. Logic:
+`Battle.manual_turns`; `step()` stops at a `hero_turn` event, then `hero_act(id, target)`,
+`hero_use_item(id)` or `hero_flee()` ends the turn. `hero_auto_turn()` plays the default tactic.
+- **Attack:** single target, power 1.0, free.
+- **Power Strike** (Swordplay 1): 2 Focus, power 2.0, staggers.
+- **Cleave** (Swordplay 100): 2 Focus, every enemy at power 0.7, timeline cost 130.
+- **Default tactic (auto-battle):** Cleave if 2+ enemies stand and Focus allows, else Attack
+  the weakest. Power Strike is left to the player, so auto stays the weaker mode.
 - Enemies have their own attacks, each tagged with a **type**: `weapon`, `natural`
   (claws, bites) or `magic`. Traits care about this.
 
@@ -115,8 +125,8 @@ partway; actions cost whole points. Spending Focus trains **Composure** (below).
 **Steady Guard (Parry 50, D-079):** each parry adds the `parry_focus` stat (+0.25) to Focus.
 **Recovery (Endurance 50, D-079):** after a won fight the hero heals `victory_heal` (5%) of
 max HP, logged as "Recovery: +N HP.".
-Spending 1 to 3 Focus triggers a chosen ability immediately, as an extra action
-outside the timeline. Rough version: a number key per ability.
+Focus is spent on the hero's own turn (D-088): an ability costs its `focus_cost`. (Before
+D-088 it triggered an ability at once, outside the timeline.)
 
 ### Fleeing (D-062)
 Press F to flee: the hero's **next turn** is a flee attempt instead of an action (press F

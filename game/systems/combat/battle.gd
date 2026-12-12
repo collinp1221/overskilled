@@ -2,8 +2,10 @@ class_name Battle
 extends RefCounted
 ## One fight: the solo hero vs a group of enemies (D-013, D-028). Pure logic.
 ## - Speed timeline (D-027): each unit's next turn comes `cost / SPD` after its last.
-## - The hero acts by a fixed default tactic list. Focus triggers abilities manually (D-029).
-##   Focus comes from the hero's focus_regen / focus_start / focus_max stats (D-060).
+## - Hero turns are turn-based (D-088): with manual_turns on, step() stops at a "hero_turn"
+##   event and waits for hero_act / hero_use_item / hero_flee. Off (auto-battle), the hero
+##   follows its default tactic. Focus is a resource spent on abilities on the hero's own
+##   turn; it comes from focus_regen / focus_start / focus_max (D-060).
 ## - Reactions (D-081, D-083): every enemy attack on the hero is telegraphed. With
 ##   manual_reactions on, step() stops at an "incoming" attack; the scene starts its ring
 ##   (begin_incoming), forwards Dodge presses and the Block hold with explicit times, and
@@ -17,8 +19,6 @@ extends RefCounted
 const HERO := -1
 ## A hit taking this share of max HP counts as an ordinary (1.0) learning moment.
 const ORDINARY_HIT := 0.1  # TODO(tuning)
-## Focus spent to use a consumable in battle (D-037).
-const ITEM_FOCUS_COST := 1  # TODO(tuning)
 ## Damage rolls ±25%, so fights near a hero's limit go either way (D-051).
 const DAMAGE_SPREAD := 0.25  # TODO(tuning)
 ## Fleeing (D-062): chance = FLEE_BASE × hero SPD / fastest enemy SPD, clamped.
@@ -44,6 +44,8 @@ var flee_pending: bool = false
 ## A trial run (fast-forward's check, D-082): the hero isn't changed at all. No HP written
 ## back, no rewards, no learning.
 var dry_run: bool = false
+## On: the hero's turns wait for the player's choice (the battle scene, D-088).
+var manual_turns: bool = false
 ## On: enemy attacks wait for the player's reaction in real time (the battle scene).
 var manual_reactions: bool = false
 ## Off-manual reactions: the chance a reaction is timed well (0 = never reacts). For the
@@ -66,6 +68,8 @@ var _fled := false
 var _abilities: Dictionary[StringName, AbilityDef] = {}
 ## Learn-by-doing XP earned so far this fight. Given only on a victory (D-065).
 var _pending_xp: Dictionary[StringName, float] = {}
+## The hero's turn has come and waits for a choice (manual_turns).
+var _awaiting_hero := false
 ## The Block key: held now, when it went down, when it came up (seconds, scene time).
 var _block_held := false
 var _block_down := -100.0
@@ -169,9 +173,15 @@ func hero_abilities() -> Array[AbilityDef]:
 	return out
 
 
-func can_use_focus(ability_id: StringName) -> bool:
+## The hero has the ability and enough Focus for it.
+func can_use(ability_id: StringName) -> bool:
 	var a := _ability(ability_id)
-	return not _over and a != null and focus >= a.focus_cost and (ability_id == &"attack" or hero.abilities.has(ability_id))
+	return not _over and a != null and focus >= a.focus_cost - 0.0001 \
+		and (ability_id == &"attack" or hero.abilities.has(ability_id))
+
+
+func is_awaiting_hero() -> bool:
+	return _awaiting_hero and not _over
 
 
 ## Units in turn order for the next `count` turns (the timeline preview).
@@ -192,7 +202,7 @@ func preview(count: int) -> Array[Combatant]:
 ## (manual reactions), nothing happens until update() resolves it.
 func step() -> Array[Dictionary]:
 	var events: Array[Dictionary] = []
-	if _over or has_incoming():
+	if _over or has_incoming() or _awaiting_hero:
 		return events
 	var times: Dictionary[Combatant, float] = {}
 	for u: Combatant in _units():
@@ -207,9 +217,14 @@ func step() -> Array[Dictionary]:
 		guard = mini(guard + 1, max_guard())
 		if flee_pending:
 			events.append_array(_try_flee())
+		elif manual_turns:
+			# Turn-based (D-088): wait for the player's choice.
+			_awaiting_hero = true
+			return [_event("hero_turn", "", HERO)]
 		else:
 			var ability := _choose_hero_ability()
 			cost = ability.cost
+			events.append_array(_spend_focus(ability))
 			events.append_array(_hero_act(ability))
 	else:
 		actor.statuses.erase(&"staggered")
@@ -220,41 +235,67 @@ func step() -> Array[Dictionary]:
 	return events
 
 
-## Spends Focus to use an ability right now, outside the timeline (D-029).
-func use_focus(ability_id: StringName) -> Array[Dictionary]:
-	var events: Array[Dictionary] = []
-	if not can_use_focus(ability_id):
-		return events
+## The hero's turn (manual_turns): uses an ability on the enemy at `target` (an index into
+## enemies; -1 or a defeated one = the weakest). Focus is spent here (D-088).
+func hero_act(ability_id: StringName, target: int = -1) -> Array[Dictionary]:
+	if not is_awaiting_hero() or not can_use(ability_id):
+		return []
 	var ability := _ability(ability_id)
-	focus -= ability.focus_cost
-	events.append(_event("focus", "Focus! Hero unleashes %s!" % ability.display_name, HERO))
-	events.append_array(_hero_act(ability))
-	events.append_array(_learn("spent_focus", &"", ability.focus_cost))
-	events.append_array(_check_end())
+	var t: Combatant = enemies[target] if target >= 0 and target < enemies.size() else null
+	var events := _spend_focus(ability)
+	events.append_array(_hero_act(ability, t))
+	events.append_array(_end_hero_turn(ability.cost))
 	return events
+
+
+## The hero's turn on its default tactic (auto-battle switched on mid-turn, recordings).
+func hero_auto_turn() -> Array[Dictionary]:
+	if not is_awaiting_hero():
+		return []
+	return hero_act(_choose_hero_ability().id)
 
 
 func can_use_item(item_id: StringName) -> bool:
-	return not _over and focus >= ITEM_FOCUS_COST and hero.inventory.count(item_id) > 0
+	return not _over and hero.inventory.count(item_id) > 0
 
 
-## Spends Focus to use a consumable right now, outside the timeline (D-037).
-func use_item(item_id: StringName) -> Array[Dictionary]:
-	var events: Array[Dictionary] = []
-	if not can_use_item(item_id):
-		return events
+## The hero's turn: uses a consumable. It takes the turn and costs no Focus (D-088).
+func hero_use_item(item_id: StringName) -> Array[Dictionary]:
+	if not is_awaiting_hero() or not can_use_item(item_id):
+		return []
 	hero.hp = hero_unit.hp
 	var healed := hero.inventory.use(item_id, hero)
 	if healed < 0.0:
-		return events
-	focus -= ITEM_FOCUS_COST
+		return []
 	hero_unit.hp = hero.hp
 	var def := ItemDef.load_by_id(item_id)
-	var e := _event("item", "Focus! Hero uses a %s and recovers %d HP." % [def.display_name, int(healed)], HERO)
+	var e := _event("item", "Hero uses a %s and recovers %d HP." % [def.display_name, int(healed)], HERO)
 	e["heal"] = healed
-	events.append(e)
-	events.append_array(_learn("spent_focus", &"", ITEM_FOCUS_COST))
+	var events: Array[Dictionary] = [e]
+	events.append_array(_end_hero_turn(100.0))
 	return events
+
+
+## The hero's turn: a flee attempt (D-062). On a failure the turn is spent.
+func hero_flee() -> Array[Dictionary]:
+	if not is_awaiting_hero() or not can_flee():
+		return []
+	var events := _try_flee()
+	events.append_array(_end_hero_turn(100.0))
+	return events
+
+
+func _end_hero_turn(cost: float) -> Array[Dictionary]:
+	_awaiting_hero = false
+	hero_unit.next_time += _turn_delay(hero_unit, cost)
+	return _check_end()
+
+
+func _spend_focus(ability: AbilityDef) -> Array[Dictionary]:
+	if ability.focus_cost <= 0:
+		return []
+	focus -= ability.focus_cost
+	return _learn("spent_focus", &"", ability.focus_cost)
 
 
 ## Steps until the fight ends (full auto). Returns all events.
@@ -273,8 +314,11 @@ func enemy_hp_left() -> float:
 func run_to_end(max_turns: int = 2000) -> Array[Dictionary]:
 	var events: Array[Dictionary] = []
 	manual_reactions = false
+	manual_turns = false
 	if has_incoming():
 		events.append_array(_land_incoming(Reaction.NONE))
+	if is_awaiting_hero():
+		events.append_array(hero_auto_turn())
 	while not _over and max_turns > 0:
 		events.append_array(step())
 		max_turns -= 1
@@ -454,18 +498,21 @@ func _try_flee() -> Array[Dictionary]:
 	return [_event("flee_failed", "The hero tries to flee, but can't get away!", HERO)]
 
 
-## Default tactics (rough slice): Cleave if 2+ enemies stand, else Attack the weakest.
+## Default tactic (auto-battle, until the tactics editor): Cleave if 2+ enemies stand and
+## Focus allows, else Attack, on the weakest. Power Strike is left to the player (D-088).
 func _choose_hero_ability() -> AbilityDef:
-	if _alive_enemies().size() >= 2 and hero.abilities.has(&"cleave") and _ability(&"cleave"):
+	if _alive_enemies().size() >= 2 and can_use(&"cleave"):
 		return _ability(&"cleave")
 	return _ability(&"attack")
 
 
-func _hero_act(ability: AbilityDef) -> Array[Dictionary]:
+func _hero_act(ability: AbilityDef, target: Combatant = null) -> Array[Dictionary]:
 	var events: Array[Dictionary] = []
 	var targets: Array[Combatant] = []
 	if ability.target == AbilityDef.Target.ALL:
 		targets = _alive_enemies()
+	elif target and target.is_alive():
+		targets.append(target)
 	else:
 		var weakest := _weakest_enemy()
 		if weakest:

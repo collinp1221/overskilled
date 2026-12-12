@@ -156,9 +156,11 @@ func test_cleave_used_against_groups() -> void:
 	hero.train(&"swordplay", 1_000_000)  # level 10 → Cleave
 	assert_true(hero.abilities.has(&"cleave"))
 	var b := Battle.new(hero, [_dummy(), _dummy()] as Array[EnemyDef], 1)
+	b.focus = 2.0  # the auto tactic Cleaves when it can pay for it (D-088)
 	var events := b.step()
 	var hits := events.filter(func(e: Dictionary) -> bool: return e["type"] == "hit")
 	assert_eq(hits.size(), 2, "one turn hits both enemies")
+	assert_almost_eq(b.focus, 0.5, 0.001, "2 spent, 0.5 regained")
 
 
 # --- traits -----------------------------------------------------------------------
@@ -430,9 +432,10 @@ func test_power_strike_staggers() -> void:
 	hero.train(&"swordplay", hero.get_skill(&"swordplay").def.xp_to_next(0))
 	assert_true(hero.abilities.has(&"power_strike"), "Power Strike at Swordplay 1")
 	var b := Battle.new(hero, [_dummy({&"hp": 1000})] as Array[EnemyDef], 1)
+	_to_hero_turn(b)
 	b.focus = 2.0
 	var before := b.enemies[0].next_time
-	var e := b.use_focus(&"power_strike")
+	var e := b.hero_act(&"power_strike", 0)
 	assert_true("staggered" in _types(e))
 	assert_almost_eq(b.enemies[0].next_time, before + 5.0, 0.001, "half a turn at SPD 10")
 	assert_true(b.enemies[0].has_status(&"staggered"))
@@ -441,27 +444,69 @@ func test_power_strike_staggers() -> void:
 
 # --- focus ------------------------------------------------------------------------
 
-func test_focus_builds_and_triggers_abilities() -> void:
+## Turns on manual hero turns and steps until the hero's turn waits for a choice.
+func _to_hero_turn(b: Battle) -> void:
+	b.manual_turns = true
+	for i in 20:
+		if b.is_awaiting_hero():
+			return
+		b.step()
+	assert_true(b.is_awaiting_hero(), "reached the hero's turn")
+
+
+func test_hero_turns_wait_for_a_choice() -> void:
+	var b := Battle.new(_hero(), [_dummy({&"hp": 1000, &"spd": 1})] as Array[EnemyDef], 1)
+	_to_hero_turn(b)
+	var turns := b.turn_count
+	assert_true(b.step().is_empty(), "nothing moves while the hero decides")
+	assert_eq(b.turn_count, turns)
+	var hp := b.enemies[0].hp
+	b.hero_act(&"attack", 0)
+	assert_false(b.is_awaiting_hero())
+	assert_true(b.enemies[0].hp < hp)
+	assert_true(b.hero_act(&"attack", 0).is_empty(), "one action per turn")
+
+
+func test_hero_picks_the_target() -> void:
+	var b := Battle.new(_hero(), [_dummy({&"hp": 500, &"spd": 1}), _dummy({&"hp": 50, &"spd": 1})] as Array[EnemyDef], 1)
+	_to_hero_turn(b)
+	b.hero_act(&"attack", 0)
+	assert_true(b.enemies[0].hp < 500.0, "not the weakest: the one targeted")
+	assert_almost_eq(b.enemies[1].hp, 50.0)
+
+
+func test_abilities_cost_focus_on_the_hero_turn() -> void:
 	var hero := _hero()
 	hero.train(&"swordplay", 1_000_000)
-	var b := Battle.new(hero, [_dummy({&"hp": 1000})] as Array[EnemyDef], 1)
-	assert_false(b.can_use_focus(&"cleave"), "no focus yet")
-	while b.focus < 2.0:
-		b.step()
-	var hp_before := b.enemies[0].hp
-	var turn := b.turn_count
-	var events := b.use_focus(&"cleave")
-	assert_eq(events[0]["type"], "focus")
-	assert_true(b.enemies[0].hp < hp_before)
-	assert_eq(b.turn_count, turn, "focus actions are outside the timeline")
-	assert_true(b.focus <= b.max_focus())
+	var b := Battle.new(hero, [_dummy({&"hp": 1000, &"spd": 1})] as Array[EnemyDef], 1)
+	_to_hero_turn(b)
+	b.focus = 1.0
+	assert_false(b.can_use(&"cleave"), "Cleave needs 2 Focus")
+	assert_true(b.can_use(&"attack"), "Attack is free")
+	assert_true(b.hero_act(&"cleave").is_empty())
+	b.focus = 2.0
+	var hp := b.enemies[0].hp
+	b.hero_act(&"cleave")
+	assert_true(b.enemies[0].hp < hp)
+	assert_almost_eq(b.focus, 0.0)
 
 
 func test_focus_needs_the_ability() -> void:
 	var b := Battle.new(_hero(), [_dummy()] as Array[EnemyDef], 1)
 	b.focus = 3
-	assert_false(b.can_use_focus(&"cleave"))
-	assert_true(b.can_use_focus(&"attack"))
+	assert_false(b.can_use(&"cleave"))
+	assert_true(b.can_use(&"attack"))
+
+
+func test_auto_tactic_leaves_power_strike_to_the_player() -> void:
+	var hero := _hero()
+	hero.train(&"swordplay", 1_000_000)
+	var b := Battle.new(hero, [_dummy({&"hp": 100000, &"spd": 1})] as Array[EnemyDef], 1)
+	var types: Array = []
+	for i in 12:
+		types.append_array(_types(b.step()))
+	assert_false("staggered" in types, "auto-battle is the weaker grinding mode (D-088)")
+	assert_almost_eq(b.focus, 3.0, 0.001, "Focus builds up unspent against one enemy")
 
 
 func test_focus_comes_from_stats_not_hits() -> void:
@@ -493,8 +538,10 @@ func test_focus_stats_raise_start_cap_and_regen() -> void:
 func test_spending_focus_trains_composure() -> void:
 	var hero := _hero()
 	var b := Battle.new(hero, [_dummy({&"hp": 100000})] as Array[EnemyDef], 1)
+	hero.train(&"swordplay", hero.get_skill(&"swordplay").def.xp_to_next(0))
+	_to_hero_turn(b)
 	b.focus = 3.0
-	b.use_focus(&"attack")
+	b.hero_act(&"power_strike", 0)
 	assert_false(hero.get_skill(&"composure").discovered, "held until the fight is won (D-065)")
 	b.enemies[0].hp = 1.0
 	var events := b.run_to_end()

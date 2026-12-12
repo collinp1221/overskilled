@@ -6,3 +6,4 @@
 script = ExtResource("1_wn2lr")
 id = &"attack"
 display_name = "Attack"
+focus_cost = 0
