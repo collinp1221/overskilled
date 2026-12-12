@@ -26,7 +26,8 @@ static func load_by_id(p_id: StringName) -> StageDef:
 ## Every stage, in board order.
 static func load_all() -> Array[StageDef]:
 	var out: Array[StageDef] = []
-	for file: String in DirAccess.get_files_at(DIR):
+	for f: String in DirAccess.get_files_at(DIR):
+		var file := f.trim_suffix(".remap")  # exported builds list "x.tres.remap"
 		if file.ends_with(".tres"):
 			var s := load(DIR.path_join(file)) as StageDef
 			if s:
