@@ -992,3 +992,7 @@ learn-by-doing skills (D-027 onward) the game's identity, not one system among m
 Renamed in the title screen, the Godot project name and the build scripts. The repo folder
 keeps its name. Progression that isn't a skill yet (hero level, gear, gold) is listed in
 open-questions.md.
+
+### D-116: The repo is `overskilled`, at `C:\dev\overskilled` (2026-12-12)
+Follows the name (D-115). The GitHub repo is now `collinp1221/overskilled`, and the local
+checkout moved to `C:\dev\overskilled` (supersedes D-007's path; still outside OneDrive).
