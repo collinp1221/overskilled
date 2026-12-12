@@ -44,10 +44,23 @@ The next ~8 turns are previewed, so a speed difference is visible at a glance.
 Ties go to the hero.
 
 ### Actions
-On the hero's turn (manual): 1–9 picks an action (abilities, then consumables) on the
-targeted enemy; W/S or the arrows move the target; F tries to flee. Logic:
-`Battle.manual_turns`; `step()` stops at a `hero_turn` event, then `hero_act(id, target)`,
-`hero_use_item(id)` or `hero_flee()` ends the turn. `hero_auto_turn()` plays the default tactic.
+On the hero's turn (manual), an early-Final-Fantasy-style **command menu** (D-109):
+
+| Command | Does |
+|---|---|
+| Attack | The basic attack, on a target |
+| Abilities | Submenu: Power Strike, Cleave, … with Focus costs; unaffordable ones greyed |
+| Magic | Greyed out until magic exists |
+| Items | Submenu: consumables with counts; using one takes the turn |
+| Wait | Skips the turn, nothing else (`hero_wait()`) |
+| Flee | Shows the chance; greyed where you can't flee |
+
+W/S or the arrows move the cursor, Space or Enter confirms, Esc or Backspace goes back.
+Single-target actions then pick a target (W/S, the pointer remembers the last one); the step
+is skipped when one enemy is left. Space only means Strike or Dodge while an attack is in
+motion, never during the menu. Logic: `Battle.manual_turns`; `step()` stops at a `hero_turn`
+event, then `hero_act(id, target)`, `hero_use_item(id)`, `hero_wait()` or `hero_flee()` ends
+the turn. The menu itself is presentation only (`scenes/battle/battle.gd`). `hero_auto_turn()` plays the default tactic.
 - **Timed strikes (D-089):** every attack the player picks waits for a gold ring that closes
   on the target, its length random per strike between `STRIKE_WINDUP_MIN` and `_MAX`
   (0.55–1.05 s, D-091), so it can't be hit by counting a fixed beat. Space as it meets the outline: within
@@ -144,8 +157,7 @@ Focus is spent on the hero's own turn (D-088): an ability costs its `focus_cost`
 D-088 it triggered an ability at once, outside the timeline.)
 
 ### Fleeing (D-062)
-Press F to flee: the hero's **next turn** is a flee attempt instead of an action (press F
-again to cancel). Chance = 50% × hero SPD / SPD of the fastest enemy still standing,
+Choose Flee from the command menu (D-109); the attempt is the hero's turn. Chance = 50% × hero SPD / SPD of the fastest enemy still standing,
 clamped to 10–95% (same SPD 50%, twice as fast 95%). A failed attempt spends the turn.
 A successful one ends the fight: no rewards, but the skill XP the fight taught is kept
 (D-103; only lost fights teach nothing). **Escape Artist** multiplies the chance before the

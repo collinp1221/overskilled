@@ -1,12 +1,13 @@
 extends Control
 ## Battle scene: rough placeholder presentation (D-021). All rules live in Battle.
 ## Plays Game.pending_fight, then hands the result back via Game.fight_result.
-## Turn-based hero turns (D-088): the fight waits on the hero's turn for an action (1-9) on
-## the targeted enemy (Up/Down or W/S). Enemy attacks are telegraphed (D-081): a ring
+## Turn-based hero turns (D-088): the fight waits on the hero's turn for a command from the
+## menu (D-109): W/S move, Space/Enter confirm, Esc/Backspace go back. Enemy attacks are telegraphed (D-081): a ring
 ## closes on the hero and the player reacts with Space (Dodge) or by holding Shift (Block).
 ## The ring runs in real time at any speed.
 ## Debug args (when run directly): --enemies=wolf+bat (or "wolf,bat")  --autoreturn  --flee (try to flee on the first hero turn)
 ##   --autoreact (dodge or block every attack on time, for recordings)  --auto (start in auto-battle)
+##   --menu=<keys> (menu keys on the first hero turn, one every 0.5 s: U/D move, E confirm, B back)
 
 const TURN_TIME := 0.9  # seconds between turns at x1  # TODO(tuning)
 const SPEEDS: Array[float] = [1.0, 2.0, 4.0]
@@ -66,12 +67,22 @@ const ANIM_TIME := {"dodge": 0.4, "lunge": 0.22, "recoil": 0.25, "block": 0.2}
 var _anims: Dictionary[int, Dictionary] = {}
 ## Expanding rings (perfect blocks): {pos, age}.
 var _bursts: Array[Dictionary] = []
-## The targeted enemy (index into enemies) for single-target actions.
+## The targeted enemy (index into enemies) for single-target actions. Kept between turns.
 var _target := 0
+## The command menu (D-109): which list the cursor is in, the cursor in each, and the
+## ability waiting for a target (TARGET mode) and the list to go back to from it.
+enum Menu { ROOT, ABILITIES, ITEMS, TARGET }
+var _menu := Menu.ROOT
+var _cursor := {Menu.ROOT: 0, Menu.ABILITIES: 0, Menu.ITEMS: 0}
+var _pending_ability: AbilityDef
+var _target_back := Menu.ROOT
 ## Hit number colors by damage type (elements only; physical hits stay white).
 const DAMAGE_COLORS := {&"fire": Color(1.0, 0.55, 0.2), &"poison": Color(0.6, 0.9, 0.35)}
 ## The enemy the current timed strike is aimed at (for its ring and popups).
 var _strike_target := -1
+## Debug: scripted menu keys for recordings (--menu=).
+var _menu_keys := ""
+var _menu_key_timer := 0.0
 
 
 func _ready() -> void:
@@ -90,6 +101,8 @@ func _ready() -> void:
 			_auto_react = true
 		elif arg == "--auto":
 			Game.auto_battle = true
+		elif arg.begins_with("--menu="):
+			_menu_keys = arg.trim_prefix("--menu=").to_upper()
 	if ids.is_empty():
 		ids = ["slime", "bat"]
 	var defs: Array[EnemyDef] = []
@@ -164,7 +177,18 @@ func _process(delta: float) -> void:
 			_show(resolved)
 	elif _battle.is_awaiting_hero():
 		# Turn-based (D-088): nothing moves until the player picks an action.
-		if _auto_react:
+		if not _menu_keys.is_empty():
+			_menu_key_timer += delta
+			if _menu_key_timer >= 0.5:
+				_menu_key_timer = 0.0
+				var k := _menu_keys[0]
+				_menu_keys = _menu_keys.substr(1)
+				match k:
+					"U": _move_cursor(-1)
+					"D": _move_cursor(1)
+					"E": _menu_confirm()
+					"B": _menu_back()
+		elif _auto_react:
 			_timer += delta
 			if _timer >= TURN_TIME:
 				_timer = 0.0
@@ -199,31 +223,95 @@ func _cycle_target(step: int) -> void:
 			return
 
 
-## The actions on the hero's turn, in key order: abilities, then consumables.
-func _actions() -> Array[Dictionary]:
+# --- command menu (D-109) ------------------------------------------------------
+
+## The entries of a menu list: {text, usable, kind, ability?, item?}.
+func _entries(menu: Menu) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	for a: AbilityDef in _battle.hero_abilities():
-		out.append({"ability": a, "usable": _battle.can_use(a.id),
-			"text": a.display_name if a.focus_cost <= 0 else "%s (%d Focus)" % [a.display_name, a.focus_cost]})
-	for item: ItemDef in Game.hero.inventory.consumables():
-		out.append({"item": item, "usable": _battle.can_use_item(item.id),
-			"text": "%s ×%d" % [item.display_name, Game.hero.inventory.count(item.id)]})
+	match menu:
+		Menu.ROOT:
+			out.append({"text": "Attack", "usable": _battle.can_use(&"attack"), "kind": "attack"})
+			out.append({"text": "Abilities", "usable": not _entries(Menu.ABILITIES).is_empty(), "kind": "abilities"})
+			out.append({"text": "Magic", "usable": false, "kind": "magic"})
+			out.append({"text": "Items", "usable": not Game.hero.inventory.consumables().is_empty(), "kind": "items"})
+			out.append({"text": "Wait", "usable": true, "kind": "wait"})
+			out.append({"text": "Flee  %d%%" % roundi(_battle.flee_chance() * 100.0) if _battle.can_flee() else "Flee",
+				"usable": _battle.can_flee(), "kind": "flee"})
+		Menu.ABILITIES:
+			for a: AbilityDef in _battle.hero_abilities():
+				if a.id != &"attack":
+					out.append({"text": "%s  %d Focus" % [a.display_name, a.focus_cost] if a.focus_cost > 0 else a.display_name,
+						"usable": _battle.can_use(a.id), "kind": "ability", "ability": a})
+		Menu.ITEMS:
+			for item: ItemDef in Game.hero.inventory.consumables():
+				out.append({"text": "%s  ×%d" % [item.display_name, Game.hero.inventory.count(item.id)],
+					"usable": _battle.can_use_item(item.id), "kind": "item", "item": item})
 	return out
 
 
-func _take_action(i: int) -> void:
-	var actions := _actions()
-	if not _battle.is_awaiting_hero() or i >= actions.size():
+func _move_cursor(step: int) -> void:
+	if _menu == Menu.TARGET:
+		_cycle_target(step)
 		return
-	var a: Dictionary = actions[i]
-	if not a["usable"]:
-		_add_log("Not enough Focus for %s." % a["text"].get_slice(" (", 0), Color(1, 1, 1, 0.6))
+	var n := _entries(_menu).size()
+	if n > 0:
+		_cursor[_menu] = posmod(int(_cursor[_menu]) + step, n)
+
+
+func _menu_back() -> void:
+	match _menu:
+		Menu.TARGET:
+			_menu = _target_back
+		Menu.ABILITIES, Menu.ITEMS:
+			_menu = Menu.ROOT
+
+
+func _menu_confirm() -> void:
+	if _menu == Menu.TARGET:
+		_act(_pending_ability)
 		return
+	var entries := _entries(_menu)
+	if entries.is_empty():
+		return
+	var e: Dictionary = entries[clampi(int(_cursor[_menu]), 0, entries.size() - 1)]
+	if not e["usable"]:
+		match e["kind"]:
+			"magic": _add_log("Magic comes later.", Color(1, 1, 1, 0.6))
+			"flee": _add_log("There's no running from this fight.", Color(1, 1, 1, 0.6))
+			"ability": _add_log("Not enough Focus for %s." % (e["ability"] as AbilityDef).display_name, Color(1, 1, 1, 0.6))
+		return
+	match e["kind"]:
+		"attack": _choose_target(_battle.hero_abilities()[0], Menu.ROOT)
+		"abilities":
+			_menu = Menu.ABILITIES
+		"items":
+			_menu = Menu.ITEMS
+		"ability": _choose_target(e["ability"], Menu.ABILITIES)
+		"item": _do(_battle.hero_use_item((e["item"] as ItemDef).id))
+		"wait": _do(_battle.hero_wait())
+		"flee": _do(_battle.hero_flee())
+
+
+## Single-target actions pick a target first, unless only one enemy is left.
+func _choose_target(ability: AbilityDef, back: Menu) -> void:
+	var alive := _battle.enemies.filter(func(u: Combatant) -> bool: return u.is_alive()).size()
+	if ability.target != AbilityDef.Target.SINGLE or alive <= 1:
+		_act(ability)
+		return
+	_pending_ability = ability
+	_target_back = back
+	_menu = Menu.TARGET
+
+
+func _act(ability: AbilityDef) -> void:
+	_do(_battle.hero_act(ability.id, _target))
+
+
+## Shows an action's events and returns the menu to its top for the next turn.
+func _do(events: Array[Dictionary]) -> void:
+	_menu = Menu.ROOT
 	_timer = TURN_TIME * 0.4
-	if a.has("ability"):
-		_show(_battle.hero_act((a["ability"] as AbilityDef).id, _target))
-	else:
-		_show(_battle.hero_use_item((a["item"] as ItemDef).id))
+	_show(events)
 
 
 ## The Dodge key: the hero hops back as soon as Stamina is spent, timed or not, so an early
@@ -296,6 +384,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if key.keycode == KEY_SPACE:
 		if _battle.has_outgoing():
 			_battle.press_strike(_now())
+		elif _battle.is_awaiting_hero() and not Game.auto_battle:
+			_menu_confirm()  # nothing is in motion on the hero's turn, so Space confirms
 		else:
 			_dodge()
 	elif key.keycode == KEY_E:
@@ -310,17 +400,17 @@ func _unhandled_input(event: InputEvent) -> void:
 			_show(_battle.hero_auto_turn())
 	elif key.keycode == KEY_TAB:
 		_show(_battle.run_to_end())
+	elif not _battle.is_awaiting_hero() or Game.auto_battle:
+		return
+	# The command menu (D-109), only on the hero's turn.
 	elif key.keycode in [KEY_UP, KEY_W, KEY_LEFT, KEY_A]:
-		_cycle_target(-1)
+		_move_cursor(-1)
 	elif key.keycode in [KEY_DOWN, KEY_S, KEY_RIGHT, KEY_D]:
-		_cycle_target(1)
-	elif key.keycode == KEY_F and _battle.is_awaiting_hero():
-		if _battle.can_flee():
-			_show(_battle.hero_flee())
-		else:
-			_add_log("There's no running from this fight.", Color(1, 1, 1, 0.6))
-	elif key.keycode >= KEY_1 and key.keycode <= KEY_9:
-		_take_action(key.keycode - KEY_1)
+		_move_cursor(1)
+	elif key.keycode == KEY_ENTER or key.keycode == KEY_KP_ENTER:
+		_menu_confirm()
+	elif key.keycode == KEY_ESCAPE or key.keycode == KEY_BACKSPACE:
+		_menu_back()
 
 
 func _finish() -> void:
@@ -575,41 +665,65 @@ func _draw_hud(font: Font) -> void:
 		Color(0.55, 0.95, 0.55))
 	_draw_pips(font, Vector2(hero_pos.x - 90, pip_y + 48), "Guard", _battle.guard, _battle.max_guard(),
 		Color(0.95, 0.8, 0.45))
-	var actions := _actions()
-	var my_turn := _battle.is_awaiting_hero()
-	# The action menu, right of the resource pips.
-	var menu := Vector2(hero_pos.x + 110, pip_y - 14)
-	if my_turn:
-		draw_rect(Rect2(menu + Vector2(-12, -22), Vector2(230, 34 + actions.size() * 22)), Color(1.0, 0.86, 0.35, 0.08))
-		draw_string(font, menu, "YOUR TURN", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(1.0, 0.86, 0.35))
-	for i in actions.size():
-		var alpha := 1.0 if my_turn and actions[i]["usable"] else (0.4 if my_turn else 0.25)
-		draw_string(font, menu + Vector2(0, 24 + i * 22), "%d: %s" % [i + 1, actions[i]["text"]],
-			HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(1, 1, 1, alpha))
-	_draw_target_marker()
 	# Log.
 	var log_top := size.y - 24 * MAX_LOG - 20
 	draw_rect(Rect2(0, log_top, size.x, size.y - log_top), Color(0, 0, 0, 0.55))
 	for i in _log.size():
 		draw_string(font, Vector2(16, log_top + 26 + i * 24), _log[i]["text"], HORIZONTAL_ALIGNMENT_LEFT,
 			size.x - 32, 17, _log[i]["color"])
+	_draw_command_menu(font, Vector2(hero_pos.x + 110, pip_y - 40), log_top)
 	# Controls / result.
-	var flee := "F: Flee (%d%%)" % roundi(_battle.flee_chance() * 100.0) if _battle.can_flee() else "Can't Flee"
 	var react := "Auto-Battle (Q: Off)" if Game.auto_battle \
-		else "1-%d: Act    W/S: Target    Space: Strike / Dodge    Hold Shift: Block    Q: Auto" % actions.size()
-	var hint := "%s    E: Speed x%d    Tab: Skip to End    %s" % [react, int(SPEEDS[_speed_index]), flee]
+		else "W/S: Choose    Space / Enter: Confirm    Esc: Back    Space: Strike / Dodge    Hold Shift: Block    Q: Auto"
+	var hint := "%s    E: Speed x%d    Tab: Skip to End" % [react, int(SPEEDS[_speed_index])]
 	if _battle.is_over():
 		_draw_result(font)
 		return
 	draw_string(font, Vector2(16, 84), hint, HORIZONTAL_ALIGNMENT_RIGHT, size.x - 32, 15, Color(1, 1, 1, 0.7))
 
 
-## A pointer at the targeted enemy (brighter on the hero's turn).
+## The command menu (D-109), right of the resource pips on the hero's turn, kept above the log.
+func _draw_command_menu(font: Font, at: Vector2, log_top: float) -> void:
+	if not _battle.is_awaiting_hero() or Game.auto_battle:
+		return
+	var root := _entries(Menu.ROOT)
+	at.y = minf(at.y, log_top - (16 + root.size() * 26.0) - 10)
+	var root_active := _menu == Menu.ROOT or (_menu == Menu.TARGET and _target_back == Menu.ROOT)
+	_draw_menu_window(font, at, 170, root, int(_cursor[Menu.ROOT]), root_active)
+	var sub := Menu.ABILITIES if _menu == Menu.ABILITIES or (_menu == Menu.TARGET and _target_back == Menu.ABILITIES) \
+		else (Menu.ITEMS if _menu == Menu.ITEMS else Menu.ROOT)
+	if sub != Menu.ROOT:
+		_draw_menu_window(font, at + Vector2(180, 0), 240, _entries(sub), int(_cursor[sub]), _menu == sub)
+	if _menu == Menu.TARGET:
+		_draw_target_marker()
+
+
+## One command window: a box, its entries (greyed when unusable) and a cursor when active.
+func _draw_menu_window(font: Font, at: Vector2, width: float, entries: Array[Dictionary],
+		cursor: int, active: bool) -> void:
+	const ROW := 26.0
+	var rect := Rect2(at, Vector2(width, 16 + maxi(entries.size(), 1) * ROW))
+	draw_rect(rect, Color(0.08, 0.1, 0.22, 0.92))
+	draw_rect(rect, Color(1, 1, 1, 0.85 if active else 0.4), false, 2.0)
+	if entries.is_empty():
+		draw_string(font, at + Vector2(28, 8 + ROW * 0.72), "Nothing", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(1, 1, 1, 0.35))
+	for i in entries.size():
+		var y := at.y + 8 + i * ROW
+		var alpha := (1.0 if entries[i]["usable"] else 0.35) * (1.0 if active else 0.6)
+		draw_string(font, Vector2(at.x + 28, y + ROW * 0.72), entries[i]["text"], HORIZONTAL_ALIGNMENT_LEFT,
+			width - 34, 16, Color(1, 1, 1, alpha))
+		if i == clampi(cursor, 0, entries.size() - 1):
+			var c := Vector2(at.x + 16, y + ROW * 0.5)
+			draw_colored_polygon(PackedVector2Array([c + Vector2(-6, -6), c + Vector2(4, 0), c + Vector2(-6, 6)]),
+				Color(1.0, 0.86, 0.35, 1.0 if active else 0.5))
+
+
+## A pointer at the enemy being targeted (TARGET mode).
 func _draw_target_marker() -> void:
-	if Game.auto_battle or _target >= _battle.enemies.size() or not _battle.enemies[_target].is_alive():
+	if _target >= _battle.enemies.size() or not _battle.enemies[_target].is_alive():
 		return
 	var pos := _unit_pos(_target) + Vector2(-52, 0)
-	var c := Color(1.0, 0.86, 0.35, 1.0 if _battle.is_awaiting_hero() else 0.35)
+	var c := Color(1.0, 0.86, 0.35)
 	draw_colored_polygon(PackedVector2Array([pos + Vector2(-14, -10), pos + Vector2(0, 0), pos + Vector2(-14, 10)]), c)
 
 

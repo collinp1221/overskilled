@@ -918,3 +918,13 @@ number of levels. A trainer in Ashford (`trainer shieldwork_placeholder`, next t
 two) opens a screen where Space, Enter or the button gives Shieldwork +10 levels
 (placeholder), ignoring XP multipliers. Entering it discovers Shieldwork (D-107). Logic:
 `PlaceholderTraining` in `game/systems/minigames/`. It's removed when the real minigame lands.
+
+### D-109: An early-Final-Fantasy-style command menu (2026-12-12)
+The user's spec, with Claude's defaults agreed:
+- **Commands:** Attack, Abilities (the non-magic abilities; "Skills" would clash with the
+  skill system), Magic (greyed out until magic exists), Items, Wait, Flee (kept over "Run",
+  to match the battle text and Escape Artist).
+- **Wait** only skips the turn for now (`Battle.hero_wait`). A payoff is for the tactics discussion.
+- **Controls:** W/S or arrows move, Space or Enter confirm, Esc or Backspace back. Single-
+  target actions then pick a target, skipped with one enemy left. The number keys and F are gone.
+- **Layout:** a command window right of the hero's resource pips, submenus beside it.

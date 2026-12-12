@@ -37,9 +37,8 @@ Remove an entry when it's settled, and log the answer in `decisions.md`.
   matter there. Later elements (frost, lightning, arcane, shadow, radiant) come with their regions.
 - **Endurance and the physical resistances:** if Endurance's +HP moves elsewhere (D-101
   guideline), the physical resistances may already cover the meta side of taking hits.
-- **In-combat action menu rework (queued by the user, 2026-12-12):** to discuss once the skills
-  work is done. Today: a "YOUR TURN" box beside the hero listing 1–N actions (abilities, then
-  consumables), a gold target arrow moved with W/S, F to flee (D-088).
+- **Wait's payoff (D-109):** Wait only skips the turn for now. It could later restore some
+  Stamina or Guard, or build Focus; for the tactics discussion.
 - **Field skills and exploration mechanics (queued by the user, 2026-12-12):** one later
   discussion covering the remaining field skills (Scavenging, Foraging, Lockpicking, …) and
   how exploration should work in general. Combat skills and combat mechanics come first,

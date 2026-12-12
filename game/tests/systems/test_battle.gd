@@ -1081,3 +1081,18 @@ func test_discovery_progress_is_saved() -> void:
 	assert_true(loaded.get_skill(&"swordplay").discovered)
 	assert_false(loaded.get_skill(&"footwork").discovered)
 
+
+# --- command menu (D-109) --------------------------------------------------------------
+
+func test_wait_skips_the_turn() -> void:
+	var b := Battle.new(_hero(), [_dummy({&"hp": 1000, &"spd": 1})] as Array[EnemyDef], 1)
+	_to_hero_turn(b)
+	var hp := b.enemies[0].hp
+	var focus := b.focus
+	var events := b.hero_wait()
+	assert_eq(events[0]["type"], "wait")
+	assert_false(b.is_awaiting_hero(), "the turn is over")
+	assert_almost_eq(b.enemies[0].hp, hp)
+	assert_almost_eq(b.focus, focus)
+	assert_true(b.hero_wait().is_empty(), "only on the hero's turn")
+

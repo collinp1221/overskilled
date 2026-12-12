@@ -46,7 +46,7 @@ Exploration has `--autowalk=<U/D/L/R letters>`, a scripted walk, and `--sneak` (
 (it also skips the title with a new game; `--newgame` does that alone).
 Battle (`res://scenes/battle/battle.tscn`) has `--enemies=wolf+bat`, `--flee` (try to flee on the first turn), `--autoreturn`
 (leave the result screen after 2 s, so autowalk recordings continue through fights), `--autoreact` (dodge or block every
-attack on time) and `--auto` (auto-battle).
+attack on time), `--auto` (auto-battle) and `--menu=<U/D/E/B keys>` (scripted command-menu keys).
 Pass them as plain args: PowerShell strips a bare `--`, so scenes read both
 `OS.get_cmdline_args()` and `OS.get_cmdline_user_args()`. Quote args with commas
 (`'--groups=wolf,bat'`): unquoted, PowerShell splits them into separate args.

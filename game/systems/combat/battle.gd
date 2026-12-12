@@ -300,6 +300,15 @@ func hero_use_item(item_id: StringName) -> Array[Dictionary]:
 	return events
 
 
+## The hero's turn: Wait (D-109). Skips the turn and does nothing else.
+func hero_wait() -> Array[Dictionary]:
+	if not is_awaiting_hero():
+		return []
+	var events: Array[Dictionary] = [_event("wait", "The hero waits.", HERO)]
+	events.append_array(_end_hero_turn(100.0))
+	return events
+
+
 ## The hero's turn: a flee attempt (D-062). On a failure the turn is spent.
 func hero_flee() -> Array[Dictionary]:
 	if not is_awaiting_hero() or not can_flee():
