@@ -21,6 +21,13 @@ const REQUIRED_STATS: Array[StringName] = [&"hp", &"atk", &"def", &"spd"]
 @export var summon_id: StringName = &""
 @export var summon_count: int = 2
 @export var summon_at: Array[float] = []
+## Shelled (D-081): damage taken is cut by this share (0.75 = takes 25%) until a hit of
+## power ≥ SHELL_BREAK_POWER cracks the shell for `shell_crack_turns` of its turns.
+@export var shell_reduction: float = 0.0
+@export var shell_crack_turns: int = 2
+## Enraged (D-081): when HP first drops to this share, SPD × (1 + enrage_spd). 0 = never.
+@export var enrage_at: float = 0.0
+@export var enrage_spd: float = 0.5
 
 
 static func load_by_id(p_id: StringName) -> EnemyDef:

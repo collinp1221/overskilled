@@ -44,8 +44,9 @@ The real first region, designed and tuned, replacing the sample maps. Plan: `des
 - [x] Sample maps removed: 2026-12-10
 - [ ] Combat rework: manual Dodge/Block, telegraphs, fast-forward (D-081 to D-083; `design/systems/combat-rework.md`)
   - [x] Step 1, the core: rings, Dodge + Stamina, Block + Guard, perfect block, auto toggle: 2026-12-12
-  - [ ] Playtest the feel
-  - [ ] Step 2: elite/guardian patterns, statuses, Power Strike, Cleave at 100, balance
+  - [x] Playtest the feel (dodge window good; motion added; keys off WASD): 2026-12-12
+  - [x] Step 2: elite/guardian patterns, statuses, Power Strike, Cleave at 100, balance: 2026-12-12
+  - [ ] Playtest step 2
   - [ ] Step 3: fast-forward
 - [ ] Parry minigame, back in M2 (D-081), after the new combat is playtested
 - [ ] More skills from combat and exploration (added 2026-12-10, discussion first)

@@ -226,6 +226,29 @@ func test_hero_has_no_passive_dodge_or_parry() -> void:
 	assert_false(hero.traits.has(&"dodge") or hero.traits.has(&"parry"))
 
 
+func test_enemy_attacks_are_valid() -> void:
+	for file: String in DirAccess.get_files_at(EnemyDef.DIR):
+		if not file.ends_with(".tres"):
+			continue
+		var def := load(EnemyDef.DIR.path_join(file)) as EnemyDef
+		for a: AttackDef in def.attacks:
+			assert_true(a.windup >= 0.3, "%s: %s windup too short" % [def.id, a.display_name])
+			assert_true(a.hits >= 1, "%s: %s hits" % [def.id, a.display_name])
+		assert_true(def.shell_reduction >= 0.0 and def.shell_reduction < 1.0, "%s shell" % def.id)
+		assert_true(def.enrage_at >= 0.0 and def.enrage_at < 1.0, "%s enrage" % def.id)
+
+
+func test_swordplay_abilities() -> void:
+	var hero := _hero_def().create_hero()
+	var s := hero.get_skill(&"swordplay")
+	for level: int in [1, 100]:
+		s.restore(level, 0.0, true)
+		s.apply_to(hero)
+	assert_true(hero.abilities.has(&"power_strike"))
+	assert_true(hero.abilities.has(&"cleave"), "Cleave at Apprentice (D-083)")
+	assert_true(AbilityDef.load_by_id(&"power_strike").stagger > 0.0)
+
+
 func test_unlocks_sit_on_rank_rungs() -> void:
 	# D-078: authored unlocks and milestones sit on the shared ladder (or start at level 1).
 	var ranks := SkillRanks.get_default()

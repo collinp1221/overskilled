@@ -334,6 +334,111 @@ func test_training_widens_windows_and_adds_charges() -> void:
 	assert_eq(b.max_guard(), int(before[4]) + 1)
 
 
+# --- attack patterns and statuses (D-081, step 2) ---------------------------
+
+## Steps until the first enemy turn has happened; returns that turn's events.
+func _first_enemy_turn(b: Battle) -> Array[Dictionary]:
+	for i in 10:
+		var hero_turns := b.turn_count
+		var e := b.step()
+		for x: Dictionary in e:
+			if x["type"] in ["hit", "winding_up", "incoming", "block", "dodge", "parry"] and x["target"] == Battle.HERO \
+					or x["type"] == "winding_up":
+				return e
+		assert_true(b.turn_count > hero_turns)
+	return []
+
+
+func test_heavy_attacks_wind_up_first() -> void:
+	var slam := AttackDef.make("Slam", AttackDef.Type.NATURAL, 2.0)
+	slam.heavy = true
+	var b := Battle.new(_hero(), [_dummy({&"spd": 30, &"hp": 400}, [slam] as Array[AttackDef])] as Array[EnemyDef], 1)
+	var hp := b.hero_unit.hp
+	var e := _first_enemy_turn(b)
+	assert_eq(_types(e), ["winding_up"])
+	assert_almost_eq(b.hero_unit.hp, hp, 0.01, "no damage on the windup turn")
+	assert_true(b.enemies[0].has_status(&"winding_up"))
+	assert_true(b.preview(1)[0].winding_attack == slam, "the turn order knows it's coming")
+	e = b.step()
+	assert_true("hit" in _types(e))
+	assert_false(b.enemies[0].has_status(&"winding_up"))
+	assert_true(b.enemies[0].winding_attack == null)
+
+
+func test_combo_hits_need_a_reaction_each() -> void:
+	var claw := AttackDef.make("Claw", AttackDef.Type.NATURAL, 0.5)
+	claw.hits = 3
+	claw.windup = 0.5
+	var auto := Battle.new(_hero(), [_dummy({&"spd": 30, &"hp": 400}, [claw] as Array[AttackDef])] as Array[EnemyDef], 1)
+	assert_eq(_types(_first_enemy_turn(auto)).count("hit"), 3)
+	var b := _incoming(_hero(), claw)
+	var impact := 0.5
+	for hit in 2:
+		assert_true(b.has_incoming(), "hit %d waits" % hit)
+		b.press_dodge(impact)
+		assert_eq(_types(b.update(impact)).count("dodge"), 1)
+		impact += 0.5
+	assert_eq(b.stamina, 0, "two dodges drain the Stamina")
+	assert_eq(_types(b.press_dodge(impact)), ["no_stamina"])
+	assert_true("hit" in _types(b.update(impact + 0.5)), "the third hit lands")
+	assert_false(b.has_incoming())
+
+
+func test_shell_cuts_damage_until_a_strong_hit_cracks_it() -> void:
+	var def := _dummy({&"hp": 1000, &"def": 0})
+	def.shell_reduction = 0.75
+	def.shell_crack_turns = 2
+	var plain := Battle.new(_hero(), [_dummy({&"hp": 1000, &"def": 0})] as Array[EnemyDef], 5)
+	var full := _damage_dealt(plain._hit(plain.hero_unit, plain.enemies[0], 1.0, AttackDef.Type.WEAPON, &"", "Attack"))
+	var b := Battle.new(_hero(), [def] as Array[EnemyDef], 5)
+	var shell := b.enemies[0]
+	assert_true(shell.has_status(&"shelled"))
+	var cut := _damage_dealt(b._hit(b.hero_unit, shell, 1.0, AttackDef.Type.WEAPON, &"", "Attack"))
+	assert_true(cut <= ceilf(full * 0.25) + 1.0, "%s vs %s" % [cut, full])
+	b._hit(b.hero_unit, shell, 2.0, AttackDef.Type.WEAPON, &"", "Power Strike")
+	assert_false(shell.has_status(&"shelled"))
+	assert_eq(shell.statuses.get(&"cracked", 0), 2)
+	b._end_enemy_turn(shell)
+	assert_true(shell.has_status(&"cracked"))
+	b._end_enemy_turn(shell)
+	assert_true(shell.has_status(&"shelled"), "the shell grows back")
+
+
+func _damage_dealt(events: Array[Dictionary]) -> float:
+	var total := 0.0
+	for e: Dictionary in events:
+		if e["type"] == "hit":
+			total += float(e["damage"])
+	return total
+
+
+func test_enemies_enrage_below_their_hp_share() -> void:
+	var def := _dummy({&"hp": 100, &"def": 0, &"spd": 10})
+	def.enrage_at = 0.5
+	var b := Battle.new(_hero(), [def] as Array[EnemyDef], 1)
+	var e := b.enemies[0]
+	b._hit(b.hero_unit, e, 0.1, AttackDef.Type.WEAPON, &"", "Poke")
+	assert_false(e.has_status(&"enraged"))
+	e.hp = 51.0
+	assert_true("enraged" in _types(b._hit(b.hero_unit, e, 0.1, AttackDef.Type.WEAPON, &"", "Poke")))
+	assert_almost_eq(e.stat(&"spd"), 15.0)
+	assert_false("enraged" in _types(b._hit(b.hero_unit, e, 0.1, AttackDef.Type.WEAPON, &"", "Poke")), "once")
+
+
+func test_power_strike_staggers() -> void:
+	var hero := _hero()
+	hero.train(&"swordplay", hero.get_skill(&"swordplay").def.xp_to_next(0))
+	assert_true(hero.abilities.has(&"power_strike"), "Power Strike at Swordplay 1")
+	var b := Battle.new(hero, [_dummy({&"hp": 1000})] as Array[EnemyDef], 1)
+	b.focus = 2.0
+	var before := b.enemies[0].next_time
+	var e := b.use_focus(&"power_strike")
+	assert_true("staggered" in _types(e))
+	assert_almost_eq(b.enemies[0].next_time, before + 5.0, 0.001, "half a turn at SPD 10")
+	assert_true(b.enemies[0].has_status(&"staggered"))
+	assert_almost_eq(b.focus, 0.0)
+
+
 # --- focus ------------------------------------------------------------------------
 
 func test_focus_builds_and_triggers_abilities() -> void:

@@ -26,6 +26,8 @@ const DAMAGE_SPREAD := 0.25  # TODO(tuning)
 const FLEE_BASE := 0.5  # TODO(tuning)
 const FLEE_MIN := 0.1  # TODO(tuning)
 const FLEE_MAX := 0.95  # TODO(tuning)
+## A hit at least this strong cracks a shell (D-081): Power Strike does, Attack doesn't.
+const SHELL_BREAK_POWER := 2.0  # TODO(tuning)
 
 var hero: Hero
 var hero_unit: Combatant
@@ -207,7 +209,9 @@ func step() -> Array[Dictionary]:
 			cost = ability.cost
 			events.append_array(_hero_act(ability))
 	else:
+		actor.statuses.erase(&"staggered")
 		events.append_array(_enemy_act(actor))
+		events.append_array(_end_enemy_turn(actor))
 	actor.next_time += _turn_delay(actor, cost)
 	events.append_array(_check_end())
 	return events
@@ -357,9 +361,25 @@ func _judge(impact: float) -> Reaction:
 func _land_incoming(reaction: Reaction) -> Array[Dictionary]:
 	var attacker: Combatant = incoming["attacker"]
 	var attack: AttackDef = incoming["attack"]
+	var hits_left: int = incoming.get("hits_left", 0)
+	var impact: float = incoming["impact"]
 	incoming = {}
 	var events := _resolve_attack(attacker, attack, reaction)
 	events.append_array(_check_end())
+	if hits_left > 0 and not _over and attacker.is_alive():
+		if manual_reactions:
+			# A combo's next hit: its ring starts as the last one closes.
+			incoming = {"attacker": attacker, "attack": attack, "impact": maxf(impact, 0.0) + attack.windup,
+				"dodge": "", "hits_left": hits_left - 1}
+			var e := _event("incoming", "%s's %s again!" % [attacker.display_name, attack.display_name], _index_of(attacker))
+			e["windup"] = attack.windup
+			events.append(e)
+		else:
+			for i in hits_left:
+				if _over:
+					break
+				events.append_array(_resolve_attack(attacker, attack, _bot_reaction(attack)))
+				events.append_array(_check_end())
 	return events
 
 
@@ -454,22 +474,56 @@ func _hero_act(ability: AbilityDef) -> Array[Dictionary]:
 	var element := weapon.def.element if weapon else &""
 	for t: Combatant in targets:
 		events.append_array(_hit(hero_unit, t, ability.power, type, element, ability.display_name))
+		if ability.stagger > 0.0 and t.is_alive():
+			# Staggered (D-081): its next turn comes later. A windup is delayed too.
+			t.next_time += _turn_delay(t, 100.0 * ability.stagger)
+			t.statuses[&"staggered"] = -1
+			events.append(_event("staggered", "%s is staggered!" % t.display_name, _index_of(t)))
 	return events
 
 
 func _enemy_act(actor: Combatant) -> Array[Dictionary]:
 	if _should_summon(actor):
 		return _summon(actor)
-	var attacks := actor.enemy_def.attacks
-	var attack: AttackDef = attacks[_rng.randi_range(0, attacks.size() - 1)] if not attacks.is_empty() \
-			else AttackDef.make("Attack", AttackDef.Type.NATURAL)
+	var attack: AttackDef
+	if actor.winding_attack:
+		# The heavy attack it wound up last turn.
+		attack = actor.winding_attack
+		actor.winding_attack = null
+		actor.statuses.erase(&"winding_up")
+	else:
+		var attacks := actor.enemy_def.attacks
+		attack = attacks[_rng.randi_range(0, attacks.size() - 1)] if not attacks.is_empty() \
+				else AttackDef.make("Attack", AttackDef.Type.NATURAL)
+		if attack.heavy:
+			# Heavy (D-081): this turn is the windup, next turn the hit.
+			actor.winding_attack = attack
+			actor.statuses[&"winding_up"] = -1
+			return [_event("winding_up", "%s gathers itself for %s!" % [actor.display_name, attack.display_name],
+				_index_of(actor))]
+	var hits_left := maxi(attack.hits, 1) - 1
 	if manual_reactions:
 		# Telegraphed (D-081): wait for the scene to run the ring and the player to react.
-		incoming = {"attacker": actor, "attack": attack, "impact": -1.0, "dodge": ""}
+		incoming = {"attacker": actor, "attack": attack, "impact": -1.0, "dodge": "", "hits_left": hits_left}
 		var e := _event("incoming", "%s's %s!" % [actor.display_name, attack.display_name], _index_of(actor))
 		e["windup"] = attack.windup
 		return [e]
-	return _resolve_attack(actor, attack, _bot_reaction(attack))
+	var events := _resolve_attack(actor, attack, _bot_reaction(attack))
+	for i in hits_left:
+		if not hero_unit.is_alive():
+			break
+		events.append_array(_resolve_attack(actor, attack, _bot_reaction(attack)))
+	return events
+
+
+## End of an enemy's turn: timed statuses count down. A cracked shell grows back.
+func _end_enemy_turn(actor: Combatant) -> Array[Dictionary]:
+	var events: Array[Dictionary] = []
+	for id: StringName in actor.tick_statuses():
+		if id == &"cracked" and actor.enemy_def.shell_reduction > 0.0:
+			actor.statuses[&"shelled"] = -1
+			events.append(_event("status", "%s's shell hardens again." % actor.display_name, _index_of(actor)))
+	return events
 
 
 func _should_summon(actor: Combatant) -> bool:
@@ -530,6 +584,14 @@ func _hit(attacker: Combatant, target: Combatant, power: float, type: AttackDef.
 					w.def.element if w else &"", "riposte"))
 		return events
 	var damage := _damage(attacker, target, power, element, type == AttackDef.Type.MAGIC)
+	if target.has_status(&"shelled"):
+		if power >= SHELL_BREAK_POWER - 0.0001:
+			# The cracking hit lands in full.
+			target.statuses.erase(&"shelled")
+			target.statuses[&"cracked"] = target.enemy_def.shell_crack_turns
+			events.append(_event("status", "%s's shell cracks!" % target.display_name, ti))
+		elif damage > 0.0:
+			damage = maxf(roundf(damage * (1.0 - target.enemy_def.shell_reduction)), 1.0)
 	# A critical hit: chance from the attacker's crit_chance stat (D-051), extra damage
 	# from its crit_damage stat (1.0 = +100%, so x2) (D-052).
 	var crit := damage > 0.0 and _rng.randf() < attacker.stat(&"crit_chance")
@@ -561,7 +623,19 @@ func _hit(attacker: Combatant, target: Combatant, power: float, type: AttackDef.
 		events.append_array(_learn("dealt_damage", element, _significance(damage, target)))
 	if not target.is_alive():
 		events.append(_event("defeated", "%s is defeated!" % target.display_name, ti))
+	elif not target.is_hero:
+		events.append_array(_check_enrage(target))
 	return events
+
+
+## Enraged (D-081): below its HP share, an enemy speeds up, as a status:enraged modifier.
+func _check_enrage(u: Combatant) -> Array[Dictionary]:
+	var def := u.enemy_def
+	if def.enrage_at <= 0.0 or u.has_status(&"enraged") or u.hp > u.max_hp() * def.enrage_at:
+		return []
+	u.statuses[&"enraged"] = -1
+	u.stats.get_stat(&"spd").add_modifier(StatModifier.new(StatModifier.Type.PERCENT_ADD, def.enrage_spd, &"status:enraged"))
+	return [_event("enraged", "%s is enraged!" % u.display_name, _index_of(u))]
 
 
 ## Ratio damage: ATK × power × ATK/(ATK+DEF) × ±DAMAGE_SPREAD, then × (1 − resist) for elements.

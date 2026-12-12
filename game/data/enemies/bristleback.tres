@@ -9,6 +9,7 @@ script = ExtResource("1_4053d")
 display_name = "Gore"
 type = 0
 power = 1.3
+windup = 1.4
 
 [sub_resource type="Resource" id="Resource_11lpq"]
 script = ExtResource("1_4053d")

@@ -555,3 +555,19 @@ Implementation choices for step 1 (`design/systems/combat-rework.md`). The numbe
 ### D-085: Battle keys off the movement keys (2026-12-12)
 Auto-battle moves from A to **Q**, and the speed toggle from S to **E**, so the movement keys (WASD) never trigger them.
 Supersedes the keys in D-084.
+
+### D-086: Combat rework step 2, as built (2026-12-12)
+Step 2 of `design/systems/combat-rework.md`. The numbers are placeholders:
+- **Heavy attacks:** a windup turn first, then the hit.
+  - Savage Maul (Alpha Wolf): power 2.2, ring 1.3 s.
+  - Cinder Breath (Cinderhide): 2.0, fire, 1.3 s. This keeps the existing name instead of "Ember Breath".
+  - Root Slam (Rootwarden): 2.4, 1.4 s.
+- **Combo:** the Cinderhide's Claw is 3 hits of 0.5 power, each with a 0.55 s ring.
+- **Delayed:** Bramble Lash has a 1.8 s ring. Bristleback's Gore has a slower 1.4 s ring.
+- **Shellback:** shell 0.75 (takes 25% damage). A power ≥ 2 hit cracks it for 2 of its turns.
+- **Enrage:** Alpha Wolf below 50% HP, Cinderhide below 30%, +50% SPD each.
+- **Power Strike:** Swordplay 1, Focus 2, power 2.0, staggers half a turn.
+- **Cleave:** moves to Swordplay 100.
+- **Rootwarden ATK 30 → 36:** winning at the target build now needs reactions (CR5): 11% on
+  auto, 88% at half-good reactions.
+- **Not built:** the Alpha pack's "quick succession" bites.

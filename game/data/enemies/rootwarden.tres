@@ -8,12 +8,15 @@
 script = ExtResource("1_l4c2e")
 display_name = "Root Slam"
 type = 0
-power = 1.3
+power = 2.4
+windup = 1.4
+heavy = true
 
 [sub_resource type="Resource" id="Resource_j621f"]
 script = ExtResource("1_l4c2e")
 display_name = "Bramble Lash"
 power = 0.8
+windup = 1.8
 
 [sub_resource type="Resource" id="Resource_3jn01"]
 script = ExtResource("2_18gtp")
@@ -26,7 +29,7 @@ script = ExtResource("3_q371c")
 id = &"rootwarden"
 display_name = "The Rootwarden"
 stats = Dictionary[StringName, float]({
-&"atk": 30,
+&"atk": 36,
 &"crit_chance": 0.01,
 &"crit_damage": 1.0,
 &"def": 22,

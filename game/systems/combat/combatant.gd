@@ -13,6 +13,11 @@ var enemy_def: EnemyDef
 var next_time: float = 0.0
 ## Enemies only: how many of its summon thresholds it has already used (D-058).
 var summons_done: int = 0
+## Statuses (D-081): id → turns left, -1 = until something removes it. Ids: winding_up,
+## staggered, shelled, cracked, enraged. Turn counts tick down at the end of its own turns.
+var statuses: Dictionary[StringName, int] = {}
+## The heavy attack it's winding up (with the winding_up status).
+var winding_attack: AttackDef
 
 
 static func for_hero(hero: Hero) -> Combatant:
@@ -33,7 +38,25 @@ static func for_enemy(def: EnemyDef, p_name: String = "") -> Combatant:
 	for id: StringName in def.stats:
 		c.stats.add_stat(id, def.stats[id])
 	c.hp = c.max_hp()
+	if def.shell_reduction > 0.0:
+		c.statuses[&"shelled"] = -1
 	return c
+
+
+func has_status(id: StringName) -> bool:
+	return statuses.has(id)
+
+
+## Ends this unit's own turn: counts down timed statuses. Returns ids that ran out.
+func tick_statuses() -> Array[StringName]:
+	var ended: Array[StringName] = []
+	for id: StringName in statuses.keys():
+		if statuses[id] > 0:
+			statuses[id] -= 1
+			if statuses[id] == 0:
+				statuses.erase(id)
+				ended.append(id)
+	return ended
 
 
 func max_hp() -> float:

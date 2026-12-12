@@ -176,13 +176,30 @@ for the hero and enemies alike, and must be very rare (D-038, see `items.md`).
 ### Enemies as data
 `EnemyDef` resources (`data/enemies/<id>.tres`): name, stats (`hp`, `atk`, `def`, `spd`
 required; optional `dodge_chance`, `<element>_resist`, ...), attacks (`AttackDef`: name,
-type, element, power), XP and a gold range. Drops come with items.
+type, element, power, `windup`, `heavy`, `hits`), XP and a gold range. Drops come with items.
 - Map `enemy` markers can list a group: `1 = enemy slime slime`.
 - Random encounters pick a group from the tile's encounter table (D-054, see exploration.md).
 - **Summons (D-058):** `summon_id`, `summon_count`, `summon_at` (HP shares, e.g. `[0.6, 0.3]`).
   The first time the enemy's HP is at or below each share, its next turn calls in
   `summon_count` of `summon_id` instead of attacking. They join the timeline a normal
   turn later and must be beaten too. The Rootwarden uses it (2 sporelings at 60% and 30%).
+- **Attack patterns (D-081, step 2):** elites and guardians only. Normal enemies have plain attacks.
+  - **Heavy** (`heavy = true`): the turn it's picked, the enemy winds up ("gathers itself for
+    …", a red **!** on its next turn in the turn order and over it). Its next turn is that
+    attack, with a big red ring.
+  - **Combo** (`hits = 3`): one turn, several hits; each has its own ring (`windup` per hit)
+    and its own reaction. In manual mode each ring starts as the last one closes.
+  - **Delayed:** just a long `windup` (1.8 s), to catch early presses.
+- **Statuses** (`Combatant.statuses`, id → turns left, -1 = until removed; shown as tags
+  under the name):
+  - **Winding up**: holds the heavy attack.
+  - **Staggered**: from Power Strike (`AbilityDef.stagger` 0.5): the next turn comes half a
+    turn later, a windup included. Cleared when it acts.
+  - **Shelled** (`shell_reduction`, e.g. 0.75): takes 25% damage until a hit of power ≥ 2
+    (`SHELL_BREAK_POWER`) cracks it; the cracking hit lands in full. **Cracked** lasts
+    `shell_crack_turns` (2) of its turns, then the shell grows back.
+  - **Enraged** (`enrage_at`): when HP first drops to that share, SPD × (1 + `enrage_spd`),
+    as a `status:enraged` stat modifier.
 
 ### How the rough slice plays
 - Exploration hands the fight to the battle scene (`Game.pending_fight`), which
@@ -207,6 +224,8 @@ across the top, and a combat log. Speed control x1 / x2 / x4. Full auto resolves
 
 ## Playtest log
 
+- **2026-12-12 (combat rework step 1):** The dodge window feels good. Placeholder motion
+  (dodge hop, lunges) helped a lot. Auto-battle and speed moved off WASD (D-085).
 - **2026-12-09 (rough slice):** "A good start." The hybrid auto/manual battle works:
   Focus turned out more interesting than expected. Keep it central as combat grows.
 - **2026-12-09:** The user really likes randomly discovering a rare skill while exploring.

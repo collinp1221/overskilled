@@ -89,7 +89,7 @@ targets around the current sample enemies.
 | Bat *(exists)* | Fast, dodges 10% | SPD, crits later | Annoying, low HP |
 | Wolf *(exists)* | Fast, hits often | Footwork (dodge), Endurance | Comes in pairs in the woods |
 | Bristleback *(new, boar)* | Slow, very heavy single hits | **Parry** (a parried big hit is a big swing) | The first enemy that makes the Parry minigame feel needed |
-| Sporeling *(new)* | Tiny, comes in swarms of 3–5 | **Cleave** (Swordplay 200) | Many weak targets; single-target fights drag |
+| Sporeling *(new)* | Tiny, comes in swarms of 3–5 | **Cleave** (Swordplay 100, D-083) | Many weak targets; single-target fights drag |
 | Shellback *(new)* | High DEF, low SPD | High ATK; crits later | Teaches "train ATK up" |
 | Alpha Wolf *(new, D-064)* | Leads the elite pack in the plains nook (with two wolves) | Training: a mid-region target | Placeholder name |
 | Ember bat *(exists)* | Fire breath | Fire Resistance | Caves only |

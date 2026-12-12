@@ -11,7 +11,9 @@ display_name = "Bite"
 [sub_resource type="Resource" id="Resource_eb6ow"]
 script = ExtResource("1_k5acj")
 display_name = "Savage Maul"
-power = 1.4
+power = 2.2
+windup = 1.3
+heavy = true
 
 [sub_resource type="Resource" id="Resource_keto2"]
 script = ExtResource("2_7lidp")
@@ -32,6 +34,7 @@ stats = Dictionary[StringName, float]({
 &"spd": 15.0
 })
 attacks = Array[ExtResource("1_k5acj")]([SubResource("Resource_r1dq7"), SubResource("Resource_eb6ow")])
+enrage_at = 0.5
 xp = 70.0
 gold_min = 25
 gold_max = 40

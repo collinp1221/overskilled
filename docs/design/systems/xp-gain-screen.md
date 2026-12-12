@@ -33,7 +33,7 @@ moment the game's core promise (absurd, stacking growth) pays off, so it gets ju
   The rings are throttled so fast rushes stay readable.
 - **Live effect line** under the bar: what the levels so far grant (e.g. "+1.35 SPD
   +0.54% dodge chance", hero levels: "+2 ATK ..."). It counts up with the bar.
-- **Milestones** crossed (ability or trait unlocks, e.g. Cleave at Swordplay 250) appear
+- **Milestones** crossed (ability or trait unlocks, e.g. Cleave at Swordplay 100) appear
   in gold under the bar with a fanfare when the bar reaches that level.
 - A fanfare plays when a bar that gained levels finishes.
 - **Skip:** Space / Enter during the animation jumps every bar to its end. Pressing again

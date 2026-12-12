@@ -13,10 +13,15 @@ per_level = 0.075
 [sub_resource type="Resource" id="Resource_y7ljg"]
 script = ExtResource("3_s64ky")
 ability_id = &"cleave"
-min_level = 250
+min_level = 100
+
+[sub_resource type="Resource" id="Resource_pwrst"]
+script = ExtResource("3_s64ky")
+ability_id = &"power_strike"
+min_level = 1
 
 [resource]
 script = ExtResource("4_n1ivc")
 id = &"swordplay"
 display_name = "Swordplay"
-effects = Array[ExtResource("1_05dtj")]([SubResource("Resource_jefyd"), SubResource("Resource_y7ljg")])
+effects = Array[ExtResource("1_05dtj")]([SubResource("Resource_jefyd"), SubResource("Resource_pwrst"), SubResource("Resource_y7ljg")])

@@ -23,7 +23,8 @@ const LOG_COLORS := {
 	"dodge": Color(0.7, 0.9, 1.0), "parry": Color(0.7, 0.9, 1.0),
 	"fled": Color(0.7, 0.9, 1.0), "flee_failed": Color(1.0, 0.6, 0.4),
 	"block": Color(0.7, 0.9, 1.0), "dodge_failed": Color(1.0, 0.6, 0.4), "no_stamina": Color(1, 1, 1, 0.6),
-	"incoming": Color(1.0, 0.75, 0.45),
+	"incoming": Color(1.0, 0.75, 0.45), "winding_up": Color(1.0, 0.4, 0.3), "staggered": Color(0.5, 0.85, 1.0),
+	"enraged": Color(1.0, 0.4, 0.3), "status": Color(0.85, 0.85, 0.7),
 	"item": Color(0.5, 0.85, 1.0), "summon": Color(1.0, 0.6, 0.4), "loot": Color(0.9, 0.8, 0.5), "absorb": Color(0.6, 1.0, 0.6), "heal": Color(0.6, 1.0, 0.6),
 }
 
@@ -53,6 +54,12 @@ const AFTER_RING := 0.35
 const RING_START := 110.0  # TODO(tuning) ring radius when it appears
 ## Placeholder motion (presentation only): unit index → {kind, age, dir}. Kinds and their
 ## length in seconds. Only the body moves; HP bars and names stay put.
+## Status tags under a unit's name (D-081): id → [label, color].
+const STATUS_TAGS := {
+	&"winding_up": ["Winding Up", Color(1.0, 0.4, 0.3)], &"staggered": ["Staggered", Color(0.5, 0.85, 1.0)],
+	&"shelled": ["Shelled", Color(0.6, 0.8, 0.7)], &"cracked": ["Cracked", Color(1.0, 0.85, 0.4)],
+	&"enraged": ["Enraged", Color(1.0, 0.4, 0.3)],
+}
 const ANIM_TIME := {"dodge": 0.4, "lunge": 0.22, "recoil": 0.25, "block": 0.2}
 var _anims: Dictionary[int, Dictionary] = {}
 ## Expanding rings (perfect blocks): {pos, age}.
@@ -390,13 +397,20 @@ func _draw_ring() -> void:
 	var attacker: Combatant = _battle.incoming["attacker"]
 	var color: Color = ENEMY_COLORS.get(attacker.enemy_def.id, Color(0.8, 0.3, 0.3))
 	color = color.lightened(0.35)
+	var attack: AttackDef = _battle.incoming["attack"]
+	var start := RING_START
+	var width := 5.0
+	if attack.heavy:
+		color = Color(1.0, 0.35, 0.3)
+		start *= 1.4
+		width = 9.0
 	var p := _battle.incoming_progress(_now())
 	var hero_pos := _unit_pos(Battle.HERO)
 	var from := _unit_pos(_battle.enemies.find(attacker))
 	draw_line(from, hero_pos, Color(color, 0.15 + 0.25 * p), 2.0)
 	draw_circle(from, 36.0, Color(color, 0.8), false, 3.0)
 	draw_arc(hero_pos, 34.0, 0, TAU, 48, Color(1, 1, 1, 0.5), 2.0)
-	draw_arc(hero_pos, lerpf(34.0 + RING_START, 34.0, p), 0, TAU, 64, Color(color, 0.4 + 0.6 * p), 5.0)
+	draw_arc(hero_pos, lerpf(34.0 + start, 34.0, p), 0, TAU, 64, Color(color, 0.4 + 0.6 * p), width)
 	if _battle.is_blocking():
 		hero_pos += _anim_offset(Battle.HERO)
 		draw_arc(hero_pos, 42.0, -PI * 0.75, -PI * 0.25, 16, Color(0.7, 0.9, 1.0), 6.0)
@@ -421,6 +435,18 @@ func _draw_unit(font: Font, index: int, u: Combatant, color: Color, radius: floa
 	draw_rect(Rect2(bar.position, Vector2(bar.size.x * clampf(u.hp / u.max_hp(), 0.0, 1.0), bar.size.y)), Color(0.3, 0.85, 0.35))
 	draw_string(font, pos + Vector2(-90, radius + 40), "%s  %d/%d" % [u.display_name, ceili(u.hp), ceili(u.max_hp())],
 		HORIZONTAL_ALIGNMENT_CENTER, 180, 16)
+	if u.winding_attack and u.is_alive():
+		draw_string(font, body + Vector2(-20, -radius - 8), "!", HORIZONTAL_ALIGNMENT_CENTER, 40, 34, Color(1.0, 0.35, 0.3))
+	if not u.is_hero and u.is_alive():
+		var tags: PackedStringArray = []
+		var tag_color := Color.WHITE
+		for id: StringName in u.statuses:
+			if STATUS_TAGS.has(id):
+				tags.append(STATUS_TAGS[id][0])
+				tag_color = STATUS_TAGS[id][1]
+		if not tags.is_empty():
+			draw_string(font, pos + Vector2(-110, radius + 60), ", ".join(tags), HORIZONTAL_ALIGNMENT_CENTER, 220, 14,
+				tag_color if tags.size() == 1 else Color(1, 0.85, 0.6))
 
 
 func _draw_timeline(font: Font) -> void:
@@ -429,11 +455,17 @@ func _draw_timeline(font: Font) -> void:
 		return
 	draw_string(font, Vector2(16, 34), "Next", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(1, 1, 1, 0.6))
 	var x := 70.0
+	var marked: Dictionary[Combatant, bool] = {}
 	for u: Combatant in _battle.preview(TIMELINE_LEN):
 		var c: Color = Color.WHITE if u.is_hero else ENEMY_COLORS.get(u.enemy_def.id, Color(0.8, 0.3, 0.3))
 		draw_rect(Rect2(x, 12, 110, 32), c.darkened(0.5))
 		draw_rect(Rect2(x, 12, 110, 32), c, false, 2.0)
 		draw_string(font, Vector2(x, 34), u.display_name, HORIZONTAL_ALIGNMENT_CENTER, 110, 15)
+		if u.winding_attack and not marked.has(u):
+			# Its next turn is the heavy attack (D-081).
+			marked[u] = true
+			draw_rect(Rect2(x, 12, 110, 32), Color(1.0, 0.3, 0.25), false, 3.0)
+			draw_string(font, Vector2(x + 92, 36), "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color(1.0, 0.35, 0.3))
 		x += 118.0
 
 

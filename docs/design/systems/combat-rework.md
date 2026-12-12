@@ -1,6 +1,7 @@
 # Combat rework (M2): read, react, plan
 
-**Status:** Step 1 built (2026-12-12), waiting on a playtest. Steps 2–5 designed (D-081 to D-083). Changes [combat.md](combat.md) once agreed. The auto-battle + Focus core
+**Status:** Steps 1 and 2 built (2026-12-12). Step 1 playtested (dodge window feels good).
+Steps 3–5 designed (D-081 to D-083). Rules as built: [combat.md](combat.md). Changes [combat.md](combat.md) once agreed. The auto-battle + Focus core
 (D-014, D-029) stays.
 
 ## Why combat feels flat
@@ -155,8 +156,22 @@ auto-battle. Step 1, 200 seeds, win% (each column a reaction model):
 | 3/90/60/30 | 0 / 0 / 0 / 68 | 0 / 6 / 60 / 100 | 0 / 54 / 96 / 100 |
 
 Auto-battle is weaker than before (the boss build was 63% with passive chances, now 49%), and
-reacting is worth a lot: two or three builds' worth of grinding. Step 2 (heavy and combo
-attacks, which drain Stamina and Guard faster) is where this gets tuned against CR5.
+reacting is worth a lot: two or three builds' worth of grinding.
+
+**After step 2** (heavy, combo and delayed attacks, shells, enrage, Cleave at 100, and the
+Rootwarden's ATK 30 → 36 for CR5, D-086). The script doesn't use Focus, so Power Strike isn't
+counted:
+
+| Build | Rootwarden r0 / .5 / .7 / .9 | Cinderhide | Alpha pack |
+|---|---|---|---|
+| 8/250/150/125 (target) | 11 / 88 / 98 / 100 | 100 all | 100 all |
+| 6/200/100/90 | 0 / 27 / 65 / 96 | 22 / 98 / 100 / 100 | 100 all |
+| 5/170/100/90 | 0 / 9 / 48 / 94 | 0 / 80 / 97 / 100 | 100 all |
+| 4/120/80/40 | 0 / 0 / 15 / 77 | 0 / 17 / 72 / 99 | 87 / 99 / 100 / 100 |
+| 3/90/60/30 | 0 / 0 / 1 / 53 | 0 / 0 / 17 / 91 | 0 / 58 / 95 / 100 |
+
+At the target build the guardian now needs reactions: 11% on auto, 88% when half are well
+timed. The Alpha pack stays easy from level 4 up. Its "quick succession" bites aren't built.
 
 ## Interactions
 

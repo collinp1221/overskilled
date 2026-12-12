@@ -26,6 +26,7 @@ stats = Dictionary[StringName, float]({
 &"spd": 5.0
 })
 attacks = Array[ExtResource("1_roriq")]([SubResource("Resource_1y2fo")])
+shell_reduction = 0.75
 xp = 20.0
 gold_min = 4
 gold_max = 9
