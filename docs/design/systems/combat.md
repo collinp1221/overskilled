@@ -97,8 +97,9 @@ telegraphed, and the player reacts. Full design: [combat-rework.md](combat-rewor
 - **The ring:** the attack is named in the log, and a ring closes on the hero over the
   attack's `windup` (default 1.0 s, real time at any battle speed). The hit lands when it
   closes. Late presses count up to the window's width after the impact.
-- **Dodge** (Space, 1 **Stamina**): pressed within `dodge_window` of the impact (0.138 s base,
-  +0.000276 s per Footwork level, D-097), the attack misses. Outside it the dodge fails ("Mistimed!") and the hit lands in full; there's no second
+- **Dodge** (Space, 1 **Stamina**): pressed within `dodge_window` of the impact (0.18 s base,
+  +0.000044 s per Footwork level, cap 0.27 s, D-098: Footwork barely widens it, so dodging
+  stays a skill check; 0.188 s at Footwork 150, 0.25 s at 1000), the attack misses. Outside it the dodge fails ("Mistimed!") and the hit lands in full; there's no second
   try. Magic can't be dodged (no Stamina spent).
 - **Block** (hold Shift, 1 **Guard**): held at the impact, damage × (1 − `block_reduction`).
   Started within `perfect_block_window` of the impact (just before or after): a **perfect
@@ -255,6 +256,8 @@ across the top, and a combat log. Speed control x1 / x2 / x4. Full auto resolves
 
 ## Playtest log
 
+- **2026-12-12 (D-097):** Footwork should widen the dodge window only subtly, like Swordplay
+  and the strike windows (D-098).
 - **2026-12-12 (D-096):** The dodge window should be a little longer, about 15% (D-097).
 - **2026-12-12 (D-095):** These timings feel right against the Rootwarden (Swordplay 250).
   Swordplay's effect on them should be really subtle: Perfects must never feel easy (D-096).

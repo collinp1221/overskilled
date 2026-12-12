@@ -61,7 +61,7 @@ Example, the **Parry** skill (placeholder numbers):
   Bonuses are `PERCENT_MULT` modifiers tagged with their source (`guardian:<key>`,
   `shrine:<key>`), granted once per source, saved with the hero (`xp_bonuses`).
 - **Some stats have hard ceilings** (`HeroDef.stat_ceilings`, placeholders): `dodge_window`
-  0.345 s, `perfect_block_window` 0.15 s, `block_reduction` 90%. The old 60% dodge/parry chance
+  0.27 s, `perfect_block_window` 0.15 s, `block_reduction` 90%. The old 60% dodge/parry chance
   ceilings (D-047) went with the passive chances (D-083).
 - Everything a skill grants is tagged with source `skill:<id>`. On level-up the Hero
   clears that source (stat modifiers, traits, abilities) and re-applies every
@@ -91,7 +91,7 @@ Base values are in `game/data/hero/starting_hero.tres` (HeroDef).
 |---|---|---|---|
 | Swordplay | `data/skills/swordplay.tres` | +0.075 ATK, +0.00001 s strike window and +0.000005 s perfect-strike window per level, deliberately subtle (D-089, D-096). Power Strike at 1, Cleave at 100 (D-083) | Strike Calls |
 | Parry | `data/skills/parry.tres` | +0.00012 s perfect-block window and +0.06% block reduction per level. Steady Guard at 50, +1 Max Guard at 100 and 500, Riposte at 250 | Parry minigame (D-081, not built) |
-| Footwork | `data/skills/footwork.tres` | +0.045 SPD and +0.000276 s dodge window per level (D-097). Light Step at 50, +1 Max Stamina at 100 and 500 | Swinging Sandbags |
+| Footwork | `data/skills/footwork.tres` | +0.045 SPD and +0.000044 s dodge window per level, deliberately subtle (D-098). Light Step at 50, +1 Max Stamina at 100 and 500 | Swinging Sandbags |
 
 **Ranks (D-078, D-079):** every skill climbs one shared ladder of named ranks (50, 100,
 250, 500, 1,000, …, D-080), and each rank multiplies its per-level effects by 1.1, compounding. See

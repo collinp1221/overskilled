@@ -32,7 +32,7 @@ final = (base + Σ FLAT) × (1 + Σ PERCENT_ADD) × Π (1 + PERCENT_MULT)
 
 **Ceilings (D-047):** a stat can have a hard `ceiling`: the final value is clamped to it.
 The hero's reaction stats have ceilings (placeholders, `HeroDef.stat_ceilings`): `dodge_window`
-0.345 s, `perfect_block_window` 0.15 s, `block_reduction` 90%. (The 60% dodge/parry chance
+0.27 s, `perfect_block_window` 0.15 s, `block_reduction` 90%. (The 60% dodge/parry chance
 ceilings went with the passive chances, D-083.)
 `get_uncapped_value()` gives the value before the ceiling, so the UI can show "(max)".
 

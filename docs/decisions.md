@@ -706,3 +706,18 @@ are all ×1.15, so it's 15% longer at every Footwork level:
 | At Footwork 150 | | 0.188 s |
 
 The block windows are unchanged.
+
+### D-098: Footwork barely widens the dodge window (2026-12-12)
+The user chose to flatten Footwork's effect on dodging, like Swordplay's on strikes (D-096).
+Dodging stays a skill check. The feel at Footwork 150 (the playtest saves) is kept at 0.188 s.
+
+| | Before (D-097) | Now |
+|---|---|---|
+| Base | 0.138 s | **0.18 s** |
+| Footwork growth per level | 0.000276 s | **0.000044 s** |
+| Ceiling | 0.345 s | **0.27 s** |
+| At Footwork 500 | 0.34 s | 0.21 s |
+| At Footwork 1000 | | 0.25 s |
+
+A new hero dodges a little more easily (0.18 s, up from 0.138 s). The rank bonus (D-078) still
+compounds the growth. The block windows (Parry) are unchanged.
