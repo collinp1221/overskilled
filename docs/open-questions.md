@@ -42,6 +42,9 @@ Remove an entry when it's settled, and log the answer in `decisions.md`.
 - **Setting / story / tone:** the start is set (D-056: amnesiac hero wakes in a starter
   town; intro sequence in a later wave). The rest is open.
 - **Items are placeholders (D-057):** today's items get reworked later.
+  When items are revisited: the Duelist's Ring adds +0.02 s (+0.004 s per level) to the
+  perfect-block window, more than Parry adds by level 500 now that skills barely widen timing
+  windows (D-096, D-098, D-099). The user left it as is until then (2026-12-12).
 - **The mentor and the trainers (D-057):** is the mentor the only trainer (running all three
   minigames), or one trainer among several in town?
 - **One continuous overworld (D-055) is tentative:** revisit when region 2 is built.
