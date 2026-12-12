@@ -71,8 +71,11 @@ Remove an entry when it's settled, and log the answer in `decisions.md`.
 - **Perspective:** top-down is implied by the tile world map (D-022, D-023). Confirm, including for towns and dungeons?
 - **Stats:** primary vs derived stats? (starter set agreed in D-017)
 - **Number ceiling:** how big should numbers get? (affects D-006)
-- **Setting / story / tone:** the start is set (D-056: amnesiac hero wakes in a starter
-  town; intro sequence in a later wave). The rest is open.
+- **Story and setting details (D-120: System Fantasy, sincere tone, plot later):** what the hub
+  is (not a town); how the hero arrived and how crossing works; whether any amnesia from D-056
+  stays; who else can see skills ("mostly" unique); the worlds and which stages share one; how
+  the current Ashford trainers fit (people from a world? the System?); the plot, characters and
+  ending (later, once more is built).
 - **Items are placeholders (D-057):** today's items get reworked later.
   When items are revisited: the Duelist's Ring adds +0.02 s (+0.004 s per level) to the
   perfect-block window, more than Bulwark adds by level 500 now that skills barely widen timing

@@ -43,11 +43,30 @@ The game is built on three pillars. How they connect is in [core-loop.md](core-l
 - **Swords & Souls**: training minigames where your score becomes stat XP.
 - **Cauldron**: minigames feeding a central incremental game.
 - **Early Final Fantasy**: tile-based world map with towns and dungeons (candidate for exploration).
+- **System / LitRPG fantasy**: a person from Earth in worlds run by visible skills and levels (D-120).
 
 _(Add more as they come up.)_
 
-## Not decided yet
+## Setting: System Fantasy (D-120)
 
-The story's start is set (D-056): the hero wakes in a small starter town with no memories.
-Setting, the rest of the story, and tone are open. See
-[../open-questions.md](../open-questions.md).
+- **The hero is a human from Earth**, dropped into a strange in-between space: the hub. It
+  will be reworked into something that is **not a town**.
+- From the hub the hero can **cross into fantasy worlds**, plural. Some stages share a world,
+  some are in different worlds.
+- **These worlds are governed by Skills** (the System). The hero is (mostly) unique in being
+  able to **see and fully understand** skills, and exceptional in that their **growth rate is
+  far beyond** that of the worlds' inhabitants. This is the story reason for "everything is a
+  skill" and for the absurd numbers.
+- **Enemy arc:** weaker fantasy creatures (slimes, bats) → stronger fantasy creatures (dragons)
+  → demons and angels → eventually, **figments of the System itself**.
+
+## Tone (D-120)
+
+**A sincere adventure that turns absurd as the numbers grow.** Not a comedy or a parody
+(not Disgaea's tone, even though its escalation is an inspiration). The absurdity comes from
+the scale the hero reaches, played straight.
+
+## Story (D-120)
+
+A real plot, with characters and an ending. It gets written later, once more of the game is
+built. Open points are in [../open-questions.md](../open-questions.md).

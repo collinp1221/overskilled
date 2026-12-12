@@ -1034,3 +1034,16 @@ XP) multipliers stay as they are: one-time milestone rewards, given on the first
 skills of their own. Replays don't grant them again (already the case: each is granted once per
 source). How these rewards are handed out (which stages give what, how big, how they stack) is
 to be fleshed out later.
+
+### D-120: Setting is System Fantasy; tone is sincere, turning absurd (2026-12-12)
+The user's direction, close to Claude's "rifts" pitch:
+- **Setting:** the hero is a human from Earth, dropped into a strange in-between space (the
+  hub, to be reworked into something that isn't a town), who can cross into several fantasy
+  worlds. Stages are in those worlds (some share one). The worlds are governed by **Skills**;
+  the hero is (mostly) unique in seeing and fully understanding them, and grows far faster than
+  the worlds' inhabitants.
+- **Enemy arc:** weak fantasy creatures (slimes, bats) → strong ones (dragons) → demons and
+  angels → figments of the System itself.
+- **Tone:** a sincere adventure that turns absurd as the numbers grow. No comedy or parody.
+- **Story:** a real plot with characters and an ending, written later once more is built.
+Supersedes D-056's setting (waking in a starter town); whether any amnesia stays is open.
