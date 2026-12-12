@@ -31,6 +31,7 @@ count = 2
 script = ExtResource("2_ffeb2")
 id = &"stone_warden"
 display_name = "Stone Warden"
+family = &"construct"
 stats = Dictionary[StringName, float]({
 &"atk": 14.0,
 &"def": 10.0,

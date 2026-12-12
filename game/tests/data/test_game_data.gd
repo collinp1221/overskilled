@@ -235,6 +235,7 @@ func test_enemy_attacks_are_valid() -> void:
 			assert_true(a.windup >= 0.3, "%s: %s windup too short" % [def.id, a.display_name])
 			assert_true(a.hits >= 1, "%s: %s hits" % [def.id, a.display_name])
 			assert_true(DamageTypes.is_known(a.damage_type), "%s: %s needs a damage type, has '%s'" % [def.id, a.display_name, a.damage_type])
+		assert_true(def.family in EnemyDef.FAMILIES, "%s needs a family, has '%s'" % [def.id, def.family])
 		assert_true(def.shell_reduction >= 0.0 and def.shell_reduction < 1.0, "%s shell" % def.id)
 		assert_true(def.enrage_at >= 0.0 and def.enrage_at < 1.0, "%s enrage" % def.id)
 
@@ -295,3 +296,12 @@ func test_physical_resistances_are_weaker() -> void:
 	f.restore(2000, 0.0, true)
 	f.apply_to(fire)
 	assert_true(fire.stats.get_value(&"fire_resist") > 1.0, "elements can pass 100% and absorb")
+
+
+func test_every_family_has_a_slayer_skill() -> void:
+	var hero := _hero_def().create_hero()
+	for f: StringName in EnemyDef.FAMILIES:
+		var skill := hero.get_skill(StringName("%s_slayer" % f))
+		assert_true(skill != null and skill.def.starts_hidden and skill.def.source == SkillDef.Source.COMBAT, "%s slayer" % f)
+		assert_true(hero.stats.has_stat(StringName("%s_slayer" % f)))
+

@@ -114,6 +114,9 @@ teach its resistance skill:
 The hero's weapon sets its damage type: Wooden Sword blunt, Iron Sword slash, Ember Blade fire,
 unarmed blunt. Enemies have no physical resistances or weaknesses yet.
 
+**Families (D-103):** Beast: Wolf, Alpha Wolf, Bristleback, Bat, Ember Bat, Shellback,
+Cinderhide. Plant: Sporeling, Rootwarden. Ooze: Slime. (Construct: the unused Stone Warden.)
+
 **Guardian: the Rootwarden** (at Wardens' Gap): slow, heavy slams that reward Shieldwork, and it calls in
 two sporelings mid-fight, which rewards Cleave. Beating it: training XP ×2 (D-047) and the
 pass opens.

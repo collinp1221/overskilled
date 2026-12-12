@@ -66,8 +66,8 @@ Later: an item-world-style dungeon *inside* an item as the deep upgrade path (P6
 - **Chests:** `chest item <item id>` (the current placeholder becomes real).
 
 ### Consumables in combat
-Potions can be used from the status screen, or in battle **as a Focus action**
-(1 Focus: drink now, outside the timeline). This ties items to the Focus mechanic.
+Potions can be used from the status screen, or in battle on the hero's turn (it takes the
+turn, no Focus, D-088). **Field Medicine** (D-103) raises how much they heal, everywhere.
 
 ### Inventory
 No weight or size limit for now. Gear pieces are individual (each has its own upgrade

@@ -23,6 +23,7 @@ chance = 0.1
 script = ExtResource("2_c2i3q")
 id = &"wolf"
 display_name = "Wolf"
+family = &"beast"
 stats = Dictionary[StringName, float]({
 &"atk": 10.0,
 &"def": 4.0,

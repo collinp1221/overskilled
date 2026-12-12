@@ -18,6 +18,7 @@ chance = 0.1
 script = ExtResource("3_rjqww")
 id = &"shellback"
 display_name = "Shellback"
+family = &"beast"
 stats = Dictionary[StringName, float]({
 &"atk": 14.0,
 &"def": 24.0,

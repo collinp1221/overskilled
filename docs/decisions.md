@@ -825,3 +825,30 @@ As built:
   unarmed blunt.
 - The log names elements but not physical types. Poison hits show green.
 - Enemies have no physical resistances or weaknesses yet (open question).
+
+### D-103: Slayer skills, Field Medicine, Escape Artist; fled fights teach (2026-12-12)
+Picked by the user from the skill ideas. All three are combat-only skills, hidden until
+discovered. Numbers are placeholders.
+
+**Slayer skills**
+- **Enemy families:** each enemy belongs to one (new `EnemyDef.family`).
+  - **Beast:** Wolf, Alpha Wolf, Bristleback, Bat, Ember Bat, Shellback, Cinderhide.
+  - **Plant:** Sporeling, Rootwarden.
+  - **Ooze:** Slime.
+  - **Construct:** the unused Stone Warden.
+
+  "Winged" and "Reptile" were turned down as less evocative, and those enemies folded into Beast.
+- **The skills:** Beast, Plant, Ooze and Construct Slayer.
+- **Learning:** by defeating an enemy of that family, 5 XP × its size (max HP vs the hero's, 0.5–5).
+- **Effect:** +0.2% damage to that family per level, linear and uncapped. Damage only.
+
+**Field Medicine**
+- **Learning:** by healing with an item in a fight, 6 XP × the heal's size.
+- **Effect:** +0.2% item healing per level (stat `item_heal_bonus`). It applies in and out of fights.
+
+**Escape Artist**
+- **Learning:** by fleeing (6 XP) and by failed attempts (2 XP).
+- **Effect:** +0.2% per level to a multiplier on the flee chance (stat `flee_bonus`), applied before the clamp.
+
+**Fled fights now teach.** An escape keeps the skill XP the fight taught. Lost fights still
+teach nothing. This changes D-065, which held fled fights back too.

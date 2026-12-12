@@ -978,3 +978,72 @@ func test_unarmed_hits_are_blunt_and_physical_types_stay_out_of_the_log() -> voi
 	assert_eq(hit["damage_type"], &"blunt")
 	assert_false(String(hit["damage_type"]) in String(hit["text"]))
 
+
+# --- Slayer, Field Medicine, Escape Artist (D-103) ------------------------------------------
+
+func _family(f: StringName, stats: Dictionary = {}) -> EnemyDef:
+	var d := _dummy(stats)
+	d.family = f
+	return d
+
+
+func test_defeating_a_family_teaches_its_slayer_skill() -> void:
+	var b := Battle.new(_hero(), [_family(&"beast", {&"hp": 1})] as Array[EnemyDef], 1)
+	b._hit(b.hero_unit, b.enemies[0], 1.0, AttackDef.Type.WEAPON, &"slash", "Attack")
+	assert_false(b.enemies[0].is_alive())
+	assert_true(float(b._pending_xp.get(&"beast_slayer", 0.0)) > 0.0)
+	assert_eq(float(b._pending_xp.get(&"plant_slayer", 0.0)), 0.0)
+
+
+func test_slayer_raises_damage_against_its_family_only() -> void:
+	var hero := _hero()
+	_give(hero, &"beast_slayer", 1.0)
+	var b := Battle.new(hero, [_family(&"beast", {&"hp": 100000}), _family(&"plant", {&"hp": 100000})] as Array[EnemyDef], 1)
+	var beast := 0.0
+	var plant := 0.0
+	for i in 40:
+		beast += b._damage(b.hero_unit, b.enemies[0], 1.0, &"slash")
+		plant += b._damage(b.hero_unit, b.enemies[1], 1.0, &"slash")
+	assert_almost_eq(beast / plant, 2.0, 0.15)
+
+
+func test_field_medicine_boosts_healing_everywhere() -> void:
+	var hero := _hero()
+	hero.inventory.add(ItemDef.load_by_id(&"potion"), 2)
+	hero.hp = 1.0
+	var plain := hero.inventory.use(&"potion", hero)
+	_give(hero, &"item_heal_bonus", 0.5)
+	hero.hp = 1.0
+	assert_almost_eq(hero.inventory.use(&"potion", hero), plain * 1.5, 0.01, "out of combat too")
+
+
+func test_healing_in_a_fight_teaches_field_medicine() -> void:
+	var hero := _hero()
+	hero.inventory.add(ItemDef.load_by_id(&"potion"), 1)
+	hero.hp = 10.0
+	var b := Battle.new(hero, [_dummy({&"hp": 1000, &"spd": 1})] as Array[EnemyDef], 1)
+	_to_hero_turn(b)
+	b.hero_use_item(&"potion")
+	assert_true(float(b._pending_xp.get(&"field_medicine", 0.0)) > 0.0)
+
+
+func test_escape_artist_raises_flee_chance() -> void:
+	var hero := _hero()
+	var b := Battle.new(hero, [_dummy({&"spd": 40})] as Array[EnemyDef], 1)
+	var before := b.flee_chance()
+	_give(hero, &"flee_bonus", 0.5)
+	assert_true(b.flee_chance() > before)
+
+
+func test_fled_fights_teach_but_lost_ones_do_not() -> void:
+	# D-103: an escape keeps what the fight taught (and teaches Escape Artist).
+	var hero := _hero()
+	var b := Battle.new(hero, [_dummy({&"spd": 1, &"hp": 1000})] as Array[EnemyDef], 1)
+	_give(hero, &"flee_bonus", 100.0)
+	b._pending_xp[&"endurance"] = 50.0
+	var events := b._try_flee()
+	assert_true(b.fled())
+	assert_true(hero.get_skill(&"escape_artist").discovered, "Escape Artist found on the escape")
+	assert_true(hero.get_skill(&"endurance").xp > 0.0 or hero.get_skill(&"endurance").level > 0, "the fight's XP is kept")
+	assert_true(events.any(func(e: Dictionary) -> bool: return e["type"] == "learn"))
+

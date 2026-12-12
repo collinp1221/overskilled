@@ -164,7 +164,8 @@ func flee_chance() -> float:
 		fastest = maxf(fastest, e.stat(&"spd"))
 	if fastest <= 0.0:
 		return FLEE_MAX
-	return clampf(FLEE_BASE * hero_unit.stat(&"spd") / fastest, FLEE_MIN, FLEE_MAX)
+	# Escape Artist (D-103) multiplies the chance before the cap.
+	return clampf(FLEE_BASE * hero_unit.stat(&"spd") / fastest * (1.0 + hero_unit.stat(&"flee_bonus")), FLEE_MIN, FLEE_MAX)
 
 
 ## Asks the hero to try to flee on its next turn (or cancels the request).
@@ -293,6 +294,9 @@ func hero_use_item(item_id: StringName) -> Array[Dictionary]:
 	var e := _event("item", "Hero uses a %s and recovers %d HP." % [def.display_name, int(healed)], HERO)
 	e["heal"] = healed
 	var events: Array[Dictionary] = [e]
+	# Field Medicine (D-103): healing in a fight teaches it; a bigger heal teaches more.
+	if healed > 0.0:
+		events.append_array(_learn("healed", &"", _significance(healed, hero_unit)))
 	events.append_array(_end_hero_turn(100.0))
 	return events
 
@@ -642,8 +646,15 @@ func _try_flee() -> Array[Dictionary]:
 	if _rng.randf() < chance:
 		_over = true
 		_fled = true
-		return [_event("fled", "The hero escapes!", HERO)]
-	return [_event("flee_failed", "The hero tries to flee, but can't get away!", HERO)]
+		var events: Array[Dictionary] = [_event("fled", "The hero escapes!", HERO)]
+		# Escape Artist (D-103), and a fled fight teaches like a won one; only losses don't.
+		events.append_array(_learn("fled", &"", 1.0))
+		if not dry_run:
+			events.append_array(_apply_learning())
+		return events
+	var failed: Array[Dictionary] = [_event("flee_failed", "The hero tries to flee, but can't get away!", HERO)]
+	failed.append_array(_learn("flee_failed", &"", 1.0))
+	return failed
 
 
 ## Default tactic (auto-battle, until the tactics editor): Cleave if 2+ enemies stand and
@@ -815,6 +826,10 @@ func _hit(attacker: Combatant, target: Combatant, power: float, type: AttackDef.
 		events.append_array(_learn("dealt_damage", damage_type, _significance(damage, target)))
 	if not target.is_alive():
 		events.append(_event("defeated", "%s is defeated!" % target.display_name, ti))
+		if not target.is_hero and target.enemy_def:
+			# Slayer skills (D-103): bigger enemies (elites, guardians) teach more.
+			var size := clampf(target.max_hp() / maxf(hero_unit.max_hp(), 1.0), 0.5, 5.0)  # TODO(tuning)
+			events.append_array(_learn("defeated", &"", size, target.enemy_def.family))
 	elif not target.is_hero:
 		events.append_array(_check_enrage(target))
 	return events
@@ -847,6 +862,9 @@ func _damage(attacker: Combatant, target: Combatant, power: float, damage_type: 
 		if DamageTypes.is_physical(damage_type):
 			resist = minf(resist, 1.0)
 		dmg *= 1.0 - resist
+	# Slayer skills (D-103): the hero deals more damage to an enemy family.
+	if attacker.is_hero and target.enemy_def and not target.enemy_def.family.is_empty():
+		dmg *= 1.0 + attacker.stat(StringName("%s_slayer" % target.enemy_def.family))
 	if resist > 1.0:
 		return -maxf(roundf(-dmg), 1.0)
 	if resist == 1.0:
@@ -913,8 +931,9 @@ func _give_rewards() -> Array[Dictionary]:
 # --- helpers ------------------------------------------------------------------
 
 ## Rolls learn-by-doing XP and holds it until the fight is won (D-065). No events yet.
-func _learn(event: String, damage_type: StringName, significance: float) -> Array[Dictionary]:
-	var rolled := CombatLearning.roll(hero, event, damage_type, significance, _rng)
+func _learn(event: String, damage_type: StringName, significance: float,
+		family: StringName = &"") -> Array[Dictionary]:
+	var rolled := CombatLearning.roll(hero, event, damage_type, significance, _rng, family)
 	for id: StringName in rolled:
 		_pending_xp[id] = _pending_xp.get(id, 0.0) + rolled[id]
 	return []

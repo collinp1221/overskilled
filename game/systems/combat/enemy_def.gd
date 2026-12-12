@@ -7,6 +7,12 @@ const REQUIRED_STATS: Array[StringName] = [&"hp", &"atk", &"def", &"spd"]
 
 @export var id: StringName
 @export var display_name: String
+## Enemy family (D-103): beast, plant, ooze, construct. Slayer skills are learned by defeating
+## a family and deal more damage to it.
+@export var family: StringName = &""
+
+## Every family, for data checks (more come with later regions).
+const FAMILIES: Array[StringName] = [&"beast", &"plant", &"ooze", &"construct"]
 ## Stat id → value. Needs hp, atk, def, spd. Optional: dodge_chance, fire_resist, ...
 @export var stats: Dictionary[StringName, float] = {}
 @export var attacks: Array[AttackDef] = []

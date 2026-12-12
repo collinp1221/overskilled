@@ -9,15 +9,15 @@ extends RefCounted
 ## Returns one entry per skill that gained XP:
 ## {skill: StringName, name: String, xp: float, levels: int, discovered: bool, text: String}
 static func on_event(hero: Hero, event: String, damage_type: StringName, significance: float,
-		rng: RandomNumberGenerator) -> Array[Dictionary]:
-	return apply(hero, roll(hero, event, damage_type, significance, rng))
+		rng: RandomNumberGenerator, family: StringName = &"") -> Array[Dictionary]:
+	return apply(hero, roll(hero, event, damage_type, significance, rng, family))
 
 
 ## Rolls every matching XP trigger on the hero's combat skills, without applying it.
 ## `significance` scales XP for triggers that use it (1.0 = an ordinary moment).
 ## Returns skill id → XP (only skills that gained some).
 static func roll(hero: Hero, event: String, damage_type: StringName, significance: float,
-		rng: RandomNumberGenerator) -> Dictionary[StringName, float]:
+		rng: RandomNumberGenerator, family: StringName = &"") -> Dictionary[StringName, float]:
 	var out: Dictionary[StringName, float] = {}
 	for id: StringName in hero.skill_ids():
 		var skill := hero.get_skill(id)
@@ -25,7 +25,7 @@ static func roll(hero: Hero, event: String, damage_type: StringName, significanc
 			continue
 		var xp := 0.0
 		for t: XpTrigger in skill.def.xp_triggers:
-			if t.matches(event, damage_type) and rng.randf() < t.chance:
+			if t.matches(event, damage_type, family) and rng.randf() < t.chance:
 				xp += t.xp * (significance if t.scale_with_significance else 1.0)
 		if xp > 0.0:
 			out[id] = xp

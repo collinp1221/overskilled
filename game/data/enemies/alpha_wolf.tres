@@ -27,6 +27,7 @@ count = 2
 script = ExtResource("3_kwvys")
 id = &"alpha_wolf"
 display_name = "Alpha Wolf"
+family = &"beast"
 stats = Dictionary[StringName, float]({
 &"atk": 15.0,
 &"def": 8.0,

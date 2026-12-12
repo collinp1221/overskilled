@@ -18,6 +18,7 @@ chance = 0.03
 script = ExtResource("3_fq6ym")
 id = &"sporeling"
 display_name = "Sporeling"
+family = &"plant"
 stats = Dictionary[StringName, float]({
 &"atk": 6.0,
 &"def": 1.0,

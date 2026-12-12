@@ -151,7 +151,9 @@ D-088 it triggered an ability at once, outside the timeline.)
 Press F to flee: the hero's **next turn** is a flee attempt instead of an action (press F
 again to cancel). Chance = 50% × hero SPD / SPD of the fastest enemy still standing,
 clamped to 10–95% (same SPD 50%, twice as fast 95%). A failed attempt spends the turn.
-A successful one ends the fight: no rewards and no skill XP (D-065);
+A successful one ends the fight: no rewards, but the skill XP the fight taught is kept
+(D-103; only lost fights teach nothing). **Escape Artist** multiplies the chance before the
+clamp;
 on the map nothing is recorded, the enemy stays, the hero keeps HP and position, and
 random encounters get their grace steps again. **Guardian fights can't be fled** (D-063). Numbers TODO(tuning).
 
@@ -162,9 +164,9 @@ path, separate from capped skills.
 
 ### Combat-only skills and learning by doing (D-030, D-031)
 Same skill system (uncapped levels, effects, D-047), but XP comes from **combat events**.
-**Only won fights teach (D-065):** XP rolled during a fight is held and given at the
-victory, with the discovery and level-up messages. A lost or fled fight gives no skill
-XP, so mid-fight level-ups don't happen.
+**Won and fled fights teach; lost fights don't (D-065, D-103):** XP rolled during a fight
+is held and given when you win or escape, with the discovery and level-up messages. A lost
+fight gives no skill XP, so mid-fight level-ups don't happen.
 Each combat-only skill lists **XP triggers**:
 ```
 trigger = <event> [filter] → chance, xp
@@ -175,6 +177,9 @@ trigger = <event> [filter] → chance, xp
 | **Evasion** (D-101) | `dodged` → 100%, 6 XP; `dodge_failed` → 100%, 2 XP | +`dodge_window` 0.000044 s/level |
 | **Bulwark** (D-101) | `parried` (perfect block) → 100%, 6 XP; `blocked` → 100%, 2 XP | +`perfect_block_window` 0.000021 s/level |
 | **Endurance** | `took_damage` → 30%, XP scales with damage as % of max HP | +HP, later damage reduction |
+| **Beast / Plant / Ooze / Construct Slayer** (D-103) | `defeated` an enemy of that family → 100%, 5 XP × its size (max HP vs the hero's, 0.5–5) | +`<family>_slayer`: +0.2% damage to that family per level, linear, uncapped |
+| **Field Medicine** (D-103) | `healed` with an item in a fight → 100%, 6 XP × the heal's size | +`item_heal_bonus` 0.2% per level; applies in and out of fights |
+| **Escape Artist** (D-103) | `fled` → 100%, 6 XP; `flee_failed` → 100%, 2 XP | +`flee_bonus` 0.2% per level, multiplies the flee chance before the clamp |
 | **Fire / Poison Resistance** | `took_damage` of that type → 40%, 30 XP, scaled the same way | +`<type>_resist`, linear (D-102) |
 | **Slash / Pierce / Blunt Resistance** | `took_damage` of that type → 40%, 7.5 XP (D-102) | +`<type>_resist`, diminishing toward 50% |
 | **Battle Sense** | `won_fight` → 100%, more XP for harder fights | Focus gain, later starting Focus |
@@ -222,6 +227,9 @@ dodging and blocking against it, while magic can't be dodged or perfect-blocked.
 | Growth | diminishing: 50% × x / (x + 1000), x = level × rank bonus | linear, 0.0621% per level |
 | Learning | `took_damage` of that type → 40%, 7.5 XP | `took_damage` of that type → 40%, 30 XP |
 | Level 250 / 1000 | 12.5% / 30.8% | 20.7% / 100% |
+
+**Enemy families (D-103):** each enemy has one `family` (`EnemyDef.family`): beast, plant, ooze
+or construct; more come with later regions. Slayer skills deal more damage to a family.
 
 Enemies don't have physical resistances or weaknesses yet. That's for when the offence side
 is designed.
@@ -287,6 +295,8 @@ across the top, and a combat log. Speed control x1 / x2 / x4. Full auto resolves
 
 ## Playtest log
 
+- **2026-12-12 (D-103):** Slayer skills per enemy family, Field Medicine, Escape Artist; fled
+  fights now teach (lost fights still don't).
 - **2026-12-12 (D-102):** Damage types. Each attack has a delivery and a damage type; each
   type has a resistance skill. Physical ones are weaker (50% cap, diminishing, no absorbing,
   slower learning).

@@ -37,6 +37,7 @@ count = 2
 script = ExtResource("3_rchf3")
 id = &"cinderhide"
 display_name = "Cinderhide"
+family = &"beast"
 stats = Dictionary[StringName, float]({
 &"atk": 22,
 &"def": 18,

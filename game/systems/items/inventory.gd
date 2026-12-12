@@ -46,7 +46,9 @@ func use(id: StringName, hero: Hero) -> float:
 	if def == null or def.kind != ItemDef.Kind.CONSUMABLE or not remove(id):
 		return -1.0
 	var before := hero.hp
-	hero.hp = minf(hero.hp + def.heal, hero.max_hp())
+	# Field Medicine (D-103) raises item_heal_bonus; it works in and out of fights.
+	var heal := def.heal * (1.0 + hero.stats.get_value(&"item_heal_bonus"))
+	hero.hp = minf(hero.hp + heal, hero.max_hp())
 	return hero.hp - before
 
 

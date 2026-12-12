@@ -23,6 +23,7 @@ chance = 0.05
 script = ExtResource("2_s20qs")
 id = &"slime"
 display_name = "Slime"
+family = &"ooze"
 stats = Dictionary[StringName, float]({
 &"atk": 6.0,
 &"def": 2.0,
