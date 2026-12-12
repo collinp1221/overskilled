@@ -497,3 +497,19 @@ per rank (the user chose it over +15%).
   Measured: the Rootwarden at the target build is 63% (was 54%), Cinderhide 19% (24%), and
   the Alpha pack 40% (55%).
 Supersedes D-078's rungs and Perception milestones, and D-079's per-level numbers.
+
+### D-081: Combat reactions are manual Block and Dodge (2026-12-12)
+User's direction for the combat rework (replaces the proposal's Guard and Sidestep Focus actions):
+- **Dodge** (Footwork) and **Block** (Parry) are manual actions against incoming enemy
+  attacks. Each has its **own resource**, keyed off its skill (not Focus).
+- **Dodge needs timing:** press at impact for no damage. Bad timing fails and takes the
+  full hit.
+- **Block is held:** if it's held when the attack connects, damage is reduced (not
+  avoided). A **perfect block** (tighter timing than a dodge) parries outright.
+- **Every enemy attack is telegraphed** and readable. Only elites and guardians get heavy
+  or patterned attacks (the user may revisit this after testing).
+- Focus stays offensive. Passive dodge and parry chances stay as the floor for
+  presses that miss and for auto-battle (proposed, to confirm in the rewrite).
+- **The Parry minigame comes back into M2** (partly reverses D-076), after the new combat
+  is playtested and feels good.
+Still open: instant wins for outclassed fights, and how they fit with learning by doing.
