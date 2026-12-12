@@ -9,6 +9,7 @@ E = door overworld T
 I = inn
 R = trainer strike_calls
 F = trainer swinging_sandbags
+W = trainer shieldwork_placeholder
 P = shop general
 K = smith
 B = npc Bran: Up already? Good. You remember nothing, I know. Doesn't matter. What matters is what you do next: train. Strike the post, dodge the bags. The Rootwarden at Wardens' Gap won't wait for you to remember your name.
@@ -22,7 +23,7 @@ k = npc Child: You can see the Lone Spire from the north road! Ma says nobody's 
 ######################
 #____________###_____#
 #____________###_n___#
-#__R__F_______I_@____#
+#__R__F__W____I_@____#
 #____________________#
 #___B____"""_________#
 #________"___________#

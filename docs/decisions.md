@@ -911,3 +911,10 @@ combat and field skills, and trained skills are discovered on entering their min
 - **Shrines** reveal the skill they belong to.
 - **Saves:** the user's saves were wiped (moved to a backup) instead of migrated, at their
   request. Progress is stored under `discovery` in the hero save.
+
+### D-108: A placeholder Shieldwork minigame (2026-12-12)
+The user asked for a stand-in until the Parry minigame is built: a button that gives a set
+number of levels. A trainer in Ashford (`trainer shieldwork_placeholder`, next to the other
+two) opens a screen where Space, Enter or the button gives Shieldwork +10 levels
+(placeholder), ignoring XP multipliers. Entering it discovers Shieldwork (D-107). Logic:
+`PlaceholderTraining` in `game/systems/minigames/`. It's removed when the real minigame lands.

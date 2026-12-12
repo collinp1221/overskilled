@@ -81,7 +81,8 @@ grants it, so a trait from both a skill and an item survives losing one of them.
 
 Every skill starts hidden and appears on the status screen once discovered:
 - **Training skills:** when you first enter their minigame (or use one of their shrines).
-  Shieldwork stays hidden until its minigame exists, unless a shrine reveals it.
+  Shieldwork's minigame is a placeholder for now (D-108): a trainer in Ashford (`W`) where a
+  button gives +10 levels (`PlaceholderTraining`).
 - **First-XP skills** (no condition): with their first XP. Evasion, Bulwark, Composure,
   Endurance; the field skills Perception (in practice at once), Stealth, Bartering.
 - **Condition-gated skills:** after a counted number of events (`SkillDef.discovery`, a list of

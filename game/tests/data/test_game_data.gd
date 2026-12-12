@@ -66,7 +66,7 @@ func test_starting_hero_has_all_skills() -> void:
 
 
 const MAPS_DIR := "res://data/maps"
-const KNOWN_MINIGAMES: PackedStringArray = ["strike_calls", "swinging_sandbags"]
+const KNOWN_MINIGAMES: PackedStringArray = ["strike_calls", "swinging_sandbags", "shieldwork_placeholder"]
 
 
 func _all_maps() -> Dictionary[String, MapData]:

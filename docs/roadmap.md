@@ -54,6 +54,7 @@ The real first region, designed and tuned, replacing the sample maps. Plan: `des
   - [x] Playtest timed strikes (Attack keeps timing; Perfect tightened, D-090): 2026-12-12
 - [ ] Rework the in-combat action menu (queued by the user 2026-12-12; discussion first, after skills)
 - [ ] Parry minigame, back in M2 (D-081), after the new combat is playtested
+  - [x] Placeholder: a button in Ashford gives +10 Shieldwork levels (D-108): 2026-12-12
 - [ ] More skills from combat and exploration (added 2026-12-10, discussion first)
   - [x] Precision, learned by timed strikes; crits removed (D-100): 2026-12-12
   - [x] Evasion and Bulwark take the timing windows; Precision gets the strike windows;
