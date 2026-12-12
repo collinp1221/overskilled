@@ -882,3 +882,15 @@ D-087) is gone:
 
 Every random fight now opens the battle scene. To avoid fights, sneak (D-104). Auto-battle (Q)
 stays for grinding.
+
+### D-106: Bartering, a field skill for better prices (2026-12-12)
+Agreed with the user as proposed. Numbers are placeholders.
+- **Learning:** buying and selling teach it, 0.1 XP per gold traded (the price actually paid
+  or received). Crafting and upgrades don't.
+- **Effect:** two stats from the one skill, both diminishing (half at level 500 after ranks):
+  - `buy_discount` toward 30%: buy price = value × (1 − discount), at least 1 gold.
+  - `sell_bonus` toward +15%: the sell rate goes from 50% toward 65%.
+- **No money loop:** both grow together, and 50% + 15%·f stays below 100% − 30%·f at every
+  level, so selling an item always pays less than buying it.
+- **Code:** field learning moved into a shared `FieldLearning` helper, used by exploration
+  (Perception, Stealth) and `Trade`. The trade screen shows Bartering prices and level-ups.

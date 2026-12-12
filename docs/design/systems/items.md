@@ -61,6 +61,8 @@ Later: an item-world-style dungeon *inside* an item as the deep upgrade path (P6
 
 ### Shops, drops, crafting
 - **Shop** marker in towns: `shop <shop id>`. A `ShopDef` lists items and prices. Selling pays 50%.
+  **Bartering (D-106)** changes both: buy price = value × (1 − `buy_discount`), at least 1;
+  sell rate = 50% + `sell_bonus`. Code: `Trade.buy_price`, `Trade.sell_price(def, upgrade, hero)`.
 - **Drops:** `EnemyDef.drops = [{item, chance}]`. Materials are common, gear is rare.
 - **Crafting** at the smith: `RecipeDef` = materials + gold → item. The smith also upgrades.
 - **Chests:** `chest item <item id>` (the current placeholder becomes real).

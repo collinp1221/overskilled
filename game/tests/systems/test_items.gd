@@ -248,3 +248,52 @@ func test_bag_excludes_equipped_gear() -> void:
 	hero.inventory.equip(iron, hero)
 	assert_eq(hero.inventory.bag_gear().size(), 1, "the wooden sword moved to the bag")
 	assert_eq(hero.inventory.bag_gear()[0].def.id, &"wooden_sword")
+
+
+# --- Bartering (D-106) ----------------------------------------------------------------
+
+func _trader() -> Hero:
+	return (load("res://data/hero/starting_hero.tres") as HeroDef).create_hero()
+
+
+func test_trading_teaches_bartering_by_gold() -> void:
+	var hero := _trader()
+	var world := WorldState.new()
+	world.gold = 1000
+	var skill := hero.get_skill(&"bartering")
+	assert_eq(Trade.buy(_item(&"iron_sword"), hero, world), "")
+	var after_sword := skill.xp + skill.level * 1000.0
+	assert_true(after_sword > 0.0, "buying teaches")
+	assert_eq(Trade.buy(_item(&"potion"), hero, world), "")
+	assert_eq(Trade.sell_stack(&"potion", hero, world), "")
+	assert_true(skill.xp + skill.level * 1000.0 > after_sword, "selling teaches too")
+
+
+func test_bartering_improves_prices_but_selling_stays_below_buying() -> void:
+	var hero := _trader()
+	var sword := _item(&"iron_sword")
+	assert_eq(Trade.buy_price(sword, hero), sword.value)
+	assert_eq(Trade.sell_price(sword, 0, hero), int(sword.value * Trade.SELL_RATE))
+	var skill := hero.get_skill(&"bartering")
+	for level: int in [250, 1000, 100000]:
+		skill.restore(level, 0.0, true)
+		skill.apply_to(hero)
+		var buy := Trade.buy_price(sword, hero)
+		var sell := Trade.sell_price(sword, 0, hero)
+		assert_true(buy < sword.value, "cheaper at %d" % level)
+		assert_true(sell > int(sword.value * Trade.SELL_RATE), "sells for more at %d" % level)
+		assert_true(sell < buy, "no buy-sell loop at %d" % level)
+	assert_true(hero.stats.get_value(&"buy_discount") <= 0.3 + 0.0001)
+	assert_true(hero.stats.get_value(&"sell_bonus") <= 0.15 + 0.0001)
+
+
+func test_trade_reports_bartering_level_ups() -> void:
+	var hero := _trader()
+	var world := WorldState.new()
+	world.gold = 100000
+	var learned: Array[String] = []
+	for i in 40:
+		Trade.buy(_item(&"iron_sword"), hero, world, learned)
+	assert_true(hero.get_skill(&"bartering").level > 0)
+	assert_true(learned.size() > 0 and learned[0].begins_with("Bartering"))
+

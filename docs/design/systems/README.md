@@ -15,6 +15,7 @@ For how the systems fit together, see [../core-loop.md](../core-loop.md).
 | Hero level (grinding) | Combat | Prototype | [combat.md](combat.md) | Combat XP → uncapped hero level → stat modifiers |
 | XP gain screen | All | Prototype | [xp-gain-screen.md](xp-gain-screen.md) | Training and combat result screens fill every XP bar that moved, one fill per level (D-048) |
 | Save / load | n/a | Prototype | [save-load.md](save-load.md) | 3 slots, world map only, JSON, progress-only (D-033) |
+| Bartering | Items | Prototype | [items.md](items.md) | Trading teaches it; better buy and sell prices, sell always below buy (D-106) |
 | Sneak mode and Stealth | Exploration | Prototype | [exploration.md](exploration.md) | C toggles sneaking: slower walk, fewer random fights, trains Stealth (D-104) |
 | Combat rework | Combat | Prototype (steps 1–3) | [combat-rework.md](combat-rework.md) | Telegraphed attacks with manual Dodge (Stamina) and Block (Guard), perfect blocks, no passive chances, heavy/combo/delayed attacks, statuses, Power Strike, turn-based hero turns (D-081 to D-088; fast-forward removed in D-105). Next: the Parry minigame |
 | Significant skill levels | All | Prototype | [significant-levels.md](significant-levels.md) | A shared ladder of named ranks, +10%/rank bonus, rank-up banners; Light Step, Steady Guard, Recovery (D-078, D-079) |

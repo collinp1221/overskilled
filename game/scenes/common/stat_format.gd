@@ -6,7 +6,7 @@ extends RefCounted
 
 const NAMES := {
 	&"hp": "HP", &"atk": "ATK", &"def": "DEF", &"matk": "MATK", &"mdef": "MDEF", &"spd": "SPD",
-	&"great_strike_bonus": "Great Strike Bonus", &"perfect_strike_bonus": "Perfect Strike Bonus", &"dodge_chance": "Dodge Chance", &"parry_chance": "Parry Chance", &"fire_resist": "Fire Resist", &"poison_resist": "Poison Resist", &"slash_resist": "Slash Resist", &"pierce_resist": "Pierce Resist", &"blunt_resist": "Blunt Resist", &"beast_slayer": "Beast Slayer", &"plant_slayer": "Plant Slayer", &"ooze_slayer": "Ooze Slayer", &"construct_slayer": "Construct Slayer", &"item_heal_bonus": "Item Healing", &"flee_bonus": "Flee Bonus", &"stealth": "Stealth",
+	&"great_strike_bonus": "Great Strike Bonus", &"perfect_strike_bonus": "Perfect Strike Bonus", &"dodge_chance": "Dodge Chance", &"parry_chance": "Parry Chance", &"fire_resist": "Fire Resist", &"poison_resist": "Poison Resist", &"slash_resist": "Slash Resist", &"pierce_resist": "Pierce Resist", &"blunt_resist": "Blunt Resist", &"beast_slayer": "Beast Slayer", &"plant_slayer": "Plant Slayer", &"ooze_slayer": "Ooze Slayer", &"construct_slayer": "Construct Slayer", &"item_heal_bonus": "Item Healing", &"flee_bonus": "Flee Bonus", &"stealth": "Stealth", &"buy_discount": "Shop Discount", &"sell_bonus": "Sell Bonus",
 	&"training_xp": "Training XP", &"focus_max": "Max Focus", &"focus_start": "Starting Focus",
 	&"focus_regen": "Focus per Turn",
 	&"notice_radius": "Notice Range",
@@ -27,7 +27,7 @@ static func stat_name(id: StringName) -> String:
 
 static func is_percent(id: StringName) -> bool:
 	var s := String(id)
-	return s.ends_with("_chance") or s.ends_with("_resist") or s.ends_with("_slayer") or id in [&"stealth", &"item_heal_bonus", &"flee_bonus", &"great_strike_bonus", &"perfect_strike_bonus", &"encounter_rate", &"victory_heal", &"block_reduction"]
+	return s.ends_with("_chance") or s.ends_with("_resist") or s.ends_with("_slayer") or id in [&"stealth", &"buy_discount", &"sell_bonus", &"item_heal_bonus", &"flee_bonus", &"great_strike_bonus", &"perfect_strike_bonus", &"encounter_rate", &"victory_heal", &"block_reduction"]
 
 
 ## A stat's value: "27.6", "12.04%".

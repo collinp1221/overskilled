@@ -353,36 +353,11 @@ static func _clue(m: MapMarker) -> String:
 	return "something hidden"
 
 
-## Exploration learn-by-doing (D-077): skills with source EXPLORATION get XP from their
-## triggers for `event`, times `count`, plus `bonus` (a secret's level when noticed).
+## Exploration learn-by-doing (D-077): field skills get XP from their triggers for `event`,
+## times `count`, plus `bonus` (a secret's level when noticed). See FieldLearning.
 func _learn(event: String, count: int = 1, bonus: float = 0.0) -> void:
-	if count <= 0:
-		return
-	for id: StringName in hero.skill_ids():
-		var skill := hero.get_skill(id)
-		if skill.def.source != SkillDef.Source.EXPLORATION:
-			continue
-		for t: XpTrigger in skill.def.xp_triggers:
-			if t.matches(event, &""):
-				var before := skill.level
-				hero.train(id, t.xp * count + bonus)
-				if skill.level > before:
-					_report_levels(skill, before)
-
-
-## Level-up lines for the log: the new level, a rank reached (D-078) and milestones crossed.
-func _report_levels(skill: Skill, before: int) -> void:
-	var ranks := SkillRanks.get_default()
-	var name := skill.def.display_name
-	var old_rank := ranks.rank_at(before)
-	if skill.rank() > old_rank:
-		message.emit("%s reaches %s rank (Lv %d)! Its effects grow stronger." % [
-			name, ranks.rank_name(skill.rank()), skill.level])
-	else:
-		message.emit("%s rises to %d." % [name, skill.level])
-	for e: SkillEffect in skill.def.effects:
-		if e.min_level > before and e.min_level <= skill.level and not e.milestone_text.is_empty():
-			message.emit("%s: %s!" % [name, e.milestone_text])
+	for line: String in FieldLearning.learn(hero, event, count, bonus):
+		message.emit(line)
 
 
 ## How the hero scales the random-encounter chance: encounter_rate (Light Step), and while

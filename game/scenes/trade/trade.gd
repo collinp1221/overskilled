@@ -13,6 +13,8 @@ var _info: Label
 var _status: Label
 ## One entry per list row: {label, detail, action: Callable → String (error or "")}.
 var _rows: Array[Dictionary] = []
+## Bartering level-up lines from the last trade (D-106), filled by Trade.
+var _learned: Array[String] = []
 
 
 func _ready() -> void:
@@ -82,8 +84,9 @@ func _on_selected(index: int) -> void:
 
 
 func _activate(index: int) -> void:
+	_learned.clear()
 	var err: String = (_rows[index]["action"] as Callable).call()
-	_status.text = "Done." if err.is_empty() else err
+	_status.text = ("Done." if err.is_empty() else err) + "".join(_learned.map(func(l: String) -> String: return "\n" + l))
 	_refresh(index)
 
 
@@ -94,18 +97,18 @@ func _build_rows() -> Array[Dictionary]:
 	match _pages[_page]:
 		"Buy":
 			for item: ItemDef in _shop.stock:
-				rows.append(_row("%s  —  %d gold" % [item.display_name, item.value], _describe(item, 0),
-					Trade.buy.bind(item, hero, world)))
+				rows.append(_row("%s  —  %d gold" % [item.display_name, Trade.buy_price(item, hero)], _describe(item, 0),
+					Trade.buy.bind(item, hero, world, _learned)))
 		"Sell":
 			for piece: GearPiece in hero.inventory.gear:
 				if not hero.inventory.is_equipped(piece):
-					rows.append(_row("%s  —  %d gold" % [piece.display_name(), Trade.sell_price(piece.def, piece.upgrade)],
-						_describe(piece.def, piece.upgrade), Trade.sell_piece.bind(piece, hero, world)))
+					rows.append(_row("%s  —  %d gold" % [piece.display_name(), Trade.sell_price(piece.def, piece.upgrade, hero)],
+						_describe(piece.def, piece.upgrade), Trade.sell_piece.bind(piece, hero, world, _learned)))
 			for id: StringName in hero.inventory.stacks:
 				var def := ItemDef.load_by_id(id)
 				if def:
-					rows.append(_row("%s ×%d  —  %d gold each" % [def.display_name, hero.inventory.count(id), Trade.sell_price(def)],
-						_describe(def, 0), Trade.sell_stack.bind(id, hero, world)))
+					rows.append(_row("%s ×%d  —  %d gold each" % [def.display_name, hero.inventory.count(id), Trade.sell_price(def, 0, hero)],
+						_describe(def, 0), Trade.sell_stack.bind(id, hero, world, _learned)))
 		"Craft":
 			for r: RecipeDef in RecipeDef.load_all():
 				var needs: PackedStringArray = []

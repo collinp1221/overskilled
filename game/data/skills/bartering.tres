@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="SkillDef" format=3]
+
+[ext_resource type="Script" path="res://systems/skills/skill_effect.gd" id="1_skfx"]
+[ext_resource type="Script" path="res://systems/skills/stat_grant.gd" id="2_grant"]
+[ext_resource type="Script" path="res://systems/skills/skill_def.gd" id="3_sdef"]
+[ext_resource type="Script" path="res://systems/skills/xp_trigger.gd" id="4_xptr"]
+
+[sub_resource type="Resource" id="Resource_buy"]
+script = ExtResource("2_grant")
+stat = &"buy_discount"
+per_level = 0.0
+approach = 0.3
+half_level = 500.0
+
+[sub_resource type="Resource" id="Resource_sell"]
+script = ExtResource("2_grant")
+stat = &"sell_bonus"
+per_level = 0.0
+approach = 0.15
+half_level = 500.0
+
+[sub_resource type="Resource" id="Resource_trade"]
+script = ExtResource("4_xptr")
+event = "traded"
+chance = 1.0
+xp = 0.1
+scale_with_significance = false
+
+[resource]
+script = ExtResource("3_sdef")
+id = &"bartering"
+display_name = "Bartering"
+effects = Array[ExtResource("1_skfx")]([SubResource("Resource_buy"), SubResource("Resource_sell")])
+source = 2
+xp_triggers = Array[ExtResource("4_xptr")]([SubResource("Resource_trade")])
