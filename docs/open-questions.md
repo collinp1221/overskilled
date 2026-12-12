@@ -4,7 +4,7 @@ Remove an entry when it's settled, and log the answer in `decisions.md`.
 
 ## Design
 
-- **Combat rework (proposal, 2026-12-10):** questions CR1–CR6 in [design/systems/combat-rework.md](design/systems/combat-rework.md). The user finds combat not engaging enough.
+- **Combat rework (direction agreed D-081, D-082):** detail questions CR1–CR8 in [design/systems/combat-rework.md](design/systems/combat-rework.md).
 
 
 - **Core loop leftovers:** P6 (escalation layers) in `design/core-loop.md`, for later.

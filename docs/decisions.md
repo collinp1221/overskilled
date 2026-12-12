@@ -513,3 +513,14 @@ User's direction for the combat rework (replaces the proposal's Guard and Sidest
 - **The Parry minigame comes back into M2** (partly reverses D-076), after the new combat
   is playtested and feels good.
 Still open: instant wins for outclassed fights, and how they fit with learning by doing.
+
+### D-082: Easy fights fast-forward, and learning still happens (2026-12-12)
+User agreed: when the hero vastly outclasses a fight, it is **fast-forwarded, not skipped**.
+- The whole battle still runs in logic on auto-battle (passive dodge and parry chances),
+  so every combat event fires and learning by doing works as usual.
+- XP already scales with how big each moment is (D-031), so trivial fights teach almost
+  nothing. Skills that need manual play (e.g. perfect blocks) can't grow there at all.
+  Farming stays fast, and growing means fighting enemies that still test you.
+- Details proposed in `design/systems/combat-rework.md`: a quick pre-fight sim decides
+  "outclassed", a player toggle, never for elites or guardians, and a one-line result on
+  the map.

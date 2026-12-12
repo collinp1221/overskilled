@@ -1,126 +1,177 @@
 # Combat rework (M2): read, react, plan
 
-**Status:** Idea (proposal for review, 2026-12-10). Nothing here is agreed yet.
-Changes [combat.md](combat.md) once agreed. The auto-battle + Focus core (D-014, D-029)
-stays: the user liked it, and this gives it more to work with.
+**Status:** Idea. The direction is agreed (D-081, D-082, 2026-12-12); the details below are a
+proposal for review. Changes [combat.md](combat.md) once agreed. The auto-battle + Focus core
+(D-014, D-029) stays.
 
 ## Why combat feels flat
 
 - **There's almost nothing to decide.** For most of region 1 the hero has Attack, and Focus only
   makes it happen sooner. Cleave arrives at Swordplay 250, right at the boss (D-080).
 - **There's nothing to react to.** Enemies attack at random, and nothing warns you a big hit
-  is coming. So the best time to spend Focus is "whenever it's full".
-- **Enemies all play alike.** A Shellback is a slow wall of HP and a wolf a fast one. Their
-  differences ask nothing of you.
-- **The turn order is shown but doesn't matter.** Nothing you do can move a turn.
+  is coming.
+- **Enemies all play alike,** and the visible turn order doesn't matter.
 
-User's direction (2026-12-10): develop all four answers below.
+## Agreed (D-081, D-082)
 
-## 1. Telegraphs: big attacks wind up
+- **Manual Dodge** (Footwork) and **Block** (Parry) against incoming attacks, each with its own
+  resource keyed off its skill. Dodge needs timing and avoids the hit. Block is held, reduces
+  damage, and a perfect block (tighter timing than a dodge) parries.
+- **Every enemy attack is telegraphed** and readable. Only elites and guardians get heavy or
+  patterned attacks.
+- **Focus stays offensive.**
+- **Easy fights fast-forward,** and learning still happens (D-082).
+- **The Parry minigame comes back into M2,** after the new combat is playtested (D-081).
 
-- An `AttackDef` can be a **heavy attack** (`windup = true`, plus a windup line). An enemy
-  that picks it spends its turn **winding up**:
-  - the log says "The Bristleback lowers its tusks…";
-  - its next turn on the timeline gets a red **!**;
-  - on that turn the heavy attack lands (about 2–2.5× power, TODO(tuning)).
-- That gives the player a full turn's warning. It's the moment to hold Focus for and spend
-  it on.
-- Enemies pick heavy attacks by weight like other attacks, and never twice in a row.
+The idea behind it: **player skill and grinding are two routes to the same power.** A sharp
+player can beat a guardian under-leveled by reacting well, and a grinder can out-level it
+until the passive numbers carry them. Training feeds both: Swinging Sandbags already teaches
+"move when the ring closes", which is now literally how you dodge.
 
-## 2. Reactions: defensive Focus actions
+## 1. Enemy attacks become short real-time moments
 
-Used like today's Focus abilities: they take effect immediately, outside the timeline.
+Hero turns stay turn-based. When an **enemy attacks the hero:**
+1. The log names the attack ("The wolf lunges at you!").
+2. A **ring closes on the hero** over the attack's windup time, the same cue as Strike Calls
+   and Swinging Sandbags. The fight waits for it.
+3. The hit lands **when the ring closes,** and that's when Dodge and Block are judged.
 
-| Action | From | Focus | Effect (until the next enemy attack on the hero resolves) |
+- **Windup time** is per attack (data, `AttackDef.windup`): about 0.8–1.2 s, TODO(tuning).
+  Speed ×2/×4 speeds up everything else, not this.
+- **Several enemies** attack one after another, each with its own ring. The tension comes
+  from the resource budget: which hits do you spend on?
+- **Heavy and patterned attacks** (elites and guardians only):
+  - **Heavy:** a windup turn first (log line, a red **!** on its next turn in the turn order),
+    then a bigger hit (about 2–2.5×) with a slower, larger ring.
+  - **Combo:** 2–3 quick hits in a row, each needing its own reaction.
+  - **Delayed:** the ring closes slower than usual, to catch early presses.
+- The logic takes explicit time for these moments (`update(now)`, like the minigames), so
+  it stays testable headless.
+
+## 2. Dodge (Footwork)
+
+- **Press Dodge** (a key, TBD) when the ring closes.
+  - **In the window** (± 0.12 s, TODO(tuning)): no damage.
+  - **Outside it:** the full hit, and no second try for this attack.
+- **Stamina:** each press costs 1, hit or miss. The hero has 2 at most and gets +1 back each
+  hero turn (TODO(tuning)).
+- **Footwork gives:** a wider window, then more max Stamina on its ranks (e.g. +1 at
+  Apprentice and Adept). Light Step stays.
+
+## 3. Block (Parry)
+
+- **Hold Block.** If it's held when the hit lands: −50% damage (more with Parry level), and
+  1 **Guard** is spent. Without Guard left, holding does nothing.
+- **Perfect block:** Block **started** within ± 0.06 s of the hit (tighter than a dodge). That
+  parries outright: no damage, and Riposte strikes back if unlocked.
+- **Guard:** the hero has 2 at most and gets +1 back each hero turn (TODO(tuning)). It's only
+  spent when a hit is blocked, so holding Block through a whole fight drains it on weak
+  hits too. That's the cost of not paying attention.
+- **Parry gives:** more reduction, then more max Guard on its ranks. Steady Guard (Focus per
+  parry) and Riposte (250) stay.
+- If both are pressed, Dodge is judged first.
+
+## 4. Passive chances, auto-battle and fast-forward
+
+- **Passive `dodge_chance` and `parry_chance` stay as the floor.** They roll as today when the
+  player doesn't react (proposed: not after a failed press, which is committed). Every
+  Footwork and Parry level still counts for a player who never presses.
+- **Auto-battle** (a toggle, remembered): no rings or waiting. Enemy attacks resolve at once
+  on the passive chances. That's the grinding mode.
+- **Fast-forward (D-082):** before a random encounter, a quick auto-battle sim (a few seeds,
+  like the balance script). If the hero wins every time and loses under 5% HP
+  (TODO(tuning)), the fight is fast-forwarded:
+  - The real fight runs on auto in logic, so every event fires and learning by doing works.
+  - The map shows one line: "Wolf ×2 defeated in a flash. +12 XP, +8 gold.", plus any
+    level-up lines.
+  - It's never used for elites, guardians or marker fights, and an option turns it off.
+
+## 5. Focus abilities, earlier
+
+Focus keeps its job: offense, on your own timing. Each combat skill gives a Focus ability at
+**level 1,** and more on its ranks (D-080):
+
+| Skill | Level 1 | Apprentice (100) | Journeyman (250) |
 |---|---|---|---|
-| **Guard** | Parry, level 1 | 1 | That hit deals −60% damage. A weapon hit is parried outright, and Riposte can trigger |
-| **Sidestep** | Footwork, level 1 | 1 | That hit is dodged for sure (not magic) |
+| Swordplay | **Power Strike** (Focus 2: power 2.0, **staggers**) | **Cleave** (moved from 250) | *idea:* Flurry (3 hits ×0.6) |
+| Footwork | (Dodge itself) | *idea:* Quick Step (Focus: your next turn comes now) | |
+| Parry | (Block itself) | | Riposte (stays) |
 
-Guard and Sidestep give Parry and Footwork an active side. They also make a heavy attack a
-choice: block it, dodge it, or race it down.
+Basic Attack stays (Focus 1: act now).
 
-## 3. More abilities, earlier
+## 6. Statuses and enemy mechanics
 
-Each combat skill gives a Focus ability at **level 1**, and more on its ranks (D-080), so
-training adds options as well as numbers:
-
-| Skill | Level 1 | Novice (50) | Apprentice (100) | Journeyman (250) |
-|---|---|---|---|---|
-| Swordplay | **Power Strike** (Focus 2: power 2.0, **staggers**) | | **Cleave** (moved from 250) | *idea:* Flurry (3 hits ×0.6) |
-| Footwork | **Sidestep** | Light Step | *idea:* Quick Step (your next turn comes now) | |
-| Parry | **Guard** | Steady Guard | | Riposte |
-
-Basic Attack stays (Focus 1: act now). Composure keeps feeding Focus itself.
-
-## 4. Enemy mechanics and the turn order
-
-### Statuses (new, small)
-A status is a named effect on a combatant with a duration in turns. Numeric statuses are
-**stat modifiers with a source** (pipeline rule 2), for example `status:enraged`. The few
-statuses region 1 needs:
+A **status** is a named effect on a combatant with a duration in turns. Numeric statuses are
+stat modifiers with a source (`status:<id>`, pipeline rule 2). Region 1 needs:
 
 | Status | Effect |
 |---|---|
-| **Winding up** | Next turn is the heavy attack (shown as **!**) |
-| **Staggered** | Pushed back on the turn order (delay +50% of a turn) |
-| **Shelled** | Takes 25% damage until a hit of power ≥ 2 cracks the shell (2 turns) |
-| **Enraged** | +50% SPD (below a HP share) |
-| **Guarding / Sidestepping** | The hero's reactions above |
+| Winding up | Next turn is the heavy attack (red **!**) |
+| Staggered | Pushed back on the turn order (delay +50% of a turn). Power Strike causes it, and it delays a windup too |
+| Shelled | Takes 25% damage until a hit of power ≥ 2 cracks it (for 2 turns) |
+| Enraged | +50% SPD below a HP share |
 
-**Stagger** makes the turn order matter. Power Strike on a winding-up enemy pushes its heavy
-hit back, buying you another turn.
-
-### Region 1 roster (proposed)
 | Enemy | Mechanic |
 |---|---|
-| Bristleback | **Charge** (heavy, telegraphed) |
-| Shellback | **Shell**: Shelled at the start of a fight and again after it's cracked for 2 turns. Power Strike cracks it |
-| Sporeling | Swarms (no change). Cleave at 100 is the answer |
-| Alpha Wolf | **Savage Maul** becomes heavy and telegraphed. **Enraged** below 50% HP |
-| Cinderhide | **Ember Breath** (fire, heavy, telegraphed). Enraged below 30% |
-| Rootwarden | **Root Slam** (heavy, telegraphed). Its summons get a windup line too ("The roots stir…") |
-| Slime, bat, wolf | Unchanged: the easy baseline |
+| Slime, bat, wolf, sporeling | One plain telegraphed attack: learn the timing |
+| Bristleback (common, tough) | Plain attacks, but a slower ring on its Gore |
+| Shellback | **Shelled.** Power Strike cracks it |
+| Alpha Wolf (elite) | **Savage Maul** (heavy). **Enraged** below 50% HP. Its pack's bites come in quick succession |
+| Cinderhide (elite) | **Ember Breath** (heavy, fire). A **combo** claw. Enraged below 30% |
+| Rootwarden (guardian) | **Root Slam** (heavy), a **delayed** sweep, and its summons ("The roots stir…") |
 
-## 5. Tactics editor
+## 7. Tactics editor (later step)
 
-D-014's agreed planning layer, finally built: an ordered list of rules the hero follows on
-its own turns, edited from the status screen.
-- **Conditions:** enemy count, own HP %, target HP %, **an enemy is winding up**, Focus ≥ N.
-- **Actions:** Attack, any unlocked ability, Guard, Sidestep, a potion.
-- **Targets:** lowest HP, highest ATK, winding-up enemy, first.
-- Rules may **spend Focus** (proposed). That makes full auto real ("if an enemy is winding
-  up and Focus ≥ 1 → Guard"), and leaves the player's edge in timing it by hand. Default
-  rules ship with the game, and the player unlocks more rule slots over time (later).
+D-014's planning layer: an ordered list of rules for the hero's own turns, edited from the
+status screen.
+- **Conditions:** enemy count, own HP %, target HP %, an enemy winding up, Focus ≥ N.
+- **Actions:** Attack, unlocked abilities, a potion.
+- **Targets:** lowest HP, highest ATK, the winding-up enemy, first.
+
+Reactions stay manual (or passive on auto).
 
 ## Order of work
 
-1. Statuses, telegraphs, Guard, Sidestep and Power Strike (the core read-and-react loop),
-   with the Bristleback's Charge to test it. Then a playtest of the feel.
-2. Enemy mechanics for the rest of the roster, stagger, Cleave at 100, and a balance pass.
-3. The tactics editor.
+1. **The core:** real-time enemy attacks with the ring, Dodge + Stamina, Block + Guard,
+   perfect block, the passive fallback, the auto toggle. Basic enemies get one telegraphed
+   attack. Then **a playtest of the feel.**
+2. Heavy, combo and delayed attacks for elites and guardians, statuses, Power Strike,
+   Cleave at 100, and a balance pass.
+3. Fast-forward for easy fights.
+4. The Parry minigame (D-081), training the perfect-block timing.
+5. The tactics editor.
 
-Each step gets tests, a balance-script check and an update to `combat.md`.
+## Balance
+
+The balance script plays **auto** (passive chances only), so it measures the floor. Manual play
+should beat it.
 
 ## Interactions
 
-- **Skills:** new `AbilityUnlock`s at level 1 and on ranks. Cleave moves to 100.
-- **Balance:** reactions and earlier abilities make fights easier when played well. Heavy
-  attacks and mechanics make them harder when ignored. The balance script plays auto
-  battle, so it needs default tactics that use the new actions.
-- **XP:** Guard and Sidestep fire `parried`/`dodged` events as usual. Spending Focus still
-  trains Composure.
-- **Other skills (next discussion):** new combat and exploration skills can hook into
-  statuses and heavy attacks (e.g. a skill learned by blocking heavy hits).
+- **Skills:** Footwork and Parry gain window, reduction and resource effects. New Focus
+  abilities at level 1 and on ranks.
+- **Learning by doing:** dodges and blocks fire `dodged` and `parried` events (training skills
+  still get no combat XP, D-030). A future combat skill could be learned only from perfect
+  timing: a seed for the skills discussion.
+- **Minigames:** the same ring cue everywhere. Swinging Sandbags practices dodging, and the
+  Parry minigame practices perfect blocks.
+- **Composure:** still learned by spending Focus.
 
 ## Open questions (for the user)
 
-- **CR1.** Should a windup spend the enemy's turn, giving a full turn's warning (proposed),
-  or happen as a free announcement one turn before the hit?
-- **CR2.** Guard (−60%, parries weapons) and Sidestep (sure dodge) at 1 Focus each: right
-  strength and cost?
-- **CR3.** Should every combat skill give an ability at level 1 (proposed), or the first at Novice (50)?
-- **CR4.** Should Cleave move from 250 to Apprentice (100)?
-- **CR5.** Should tactics rules be allowed to spend Focus (proposed), or should Focus stay
-  manual-only?
-- **CR6.** Is the region 1 enemy mechanics list right? Should any enemy stay simple, or get
-  something else?
+- **CR1.** Starting numbers: windups 0.8–1.2 s, dodge window ±0.12 s, perfect block ±0.06 s,
+  block −50%, Stamina and Guard 2 max with +1 per hero turn. OK as placeholders?
+- **CR2.** Should Footwork and Parry levels widen the timing windows (easier with training,
+  like Swords & Souls), or only add reduction and resources?
+- **CR3.** Should passive chances roll only when you don't press (proposed), or also back up
+  a failed press?
+- **CR4.** Should a perfect block parry any physical attack, bites included (proposed:
+  simpler), or only weapon attacks, as passive Parry works today?
+- **CR5.** Balance target: should the guardian's target build need decent reactions to win
+  (auto alone needs a few more levels), or should auto win at the target build and
+  reactions make it comfortable?
+- **CR6.** Should combat skills give a Focus ability at level 1, and should Cleave move to
+  Apprentice (100)?
+- **CR7.** Is the enemy mechanics list right?
+- **CR8.** Which keys for Dodge and Block? Proposed: Dodge = Space, Block = hold Shift. Focus
+  stays on number keys and the speed toggle moves.

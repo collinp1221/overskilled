@@ -42,7 +42,7 @@ The real first region, designed and tuned, replacing the sample maps. Plan: `des
 - [x] Significant skill levels: ranks, rank bonus, three rank unlocks (D-078, D-079): 2026-12-10
 - [x] Perception field skill; noticing replaces searching (D-077): 2026-12-10
 - [x] Sample maps removed: 2026-12-10
-- [ ] Combat rework: make fights more engaging (proposal drafted: `design/systems/combat-rework.md`)
+- [ ] Combat rework: manual Dodge/Block, telegraphs, fast-forward (direction D-081, D-082; details in `design/systems/combat-rework.md`)
 - [ ] Parry minigame, back in M2 (D-081), after the new combat is playtested
 - [ ] More skills from combat and exploration (added 2026-12-10, discussion first)
 - [ ] Playtest and tuning
