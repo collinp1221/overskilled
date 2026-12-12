@@ -5,7 +5,6 @@ func _hero() -> Hero:
 	var hero := Hero.new()
 	hero.stats.add_stat(&"atk", 10.0)
 	hero.stats.add_stat(&"hp", 100.0)
-	hero.level_growth = {&"atk": 2.0}
 	var d := SkillDef.new()
 	d.id = &"swordplay"
 	d.display_name = "Swordplay"
@@ -49,18 +48,15 @@ func test_milestone_already_passed_is_not_shown() -> void:
 	assert_eq(XpGain.since(hero, snap)[0].milestones.size(), 0)
 
 
-func test_hero_level_bar_comes_first() -> void:
-	var hero := _hero()
+func test_battle_experience_is_an_ordinary_skill_bar() -> void:
+	var hero := (load("res://data/hero/starting_hero.tres") as HeroDef).create_hero()
 	var snap := XpGain.snapshot(hero)
-	hero.train(&"swordplay", 10.0)
-	hero.add_combat_xp(hero.xp_to_next_level() + 1.0)
+	hero.add_combat_xp(51.0)
 	var gains := XpGain.since(hero, snap)
-	assert_eq(gains.size(), 2)
-	assert_true(gains[0].is_hero)
-	assert_eq(gains[0].from_level, 1)
-	assert_eq(gains[0].to_level, 2)
-	assert_almost_eq(float(gains[0].stat_gains(2)[0]["delta"]), 2.0, 0.0001, "level growth per level")
-	assert_eq(gains[1].label, "Swordplay")
+	assert_eq(gains.size(), 1)
+	assert_eq(gains[0].label, "Battle Experience")
+	assert_eq(gains[0].to_level, 1)
+	assert_almost_eq(float(gains[0].stat_gains(1)[0]["delta"]), 2.0, 0.0001, "+2 ATK per level")
 
 
 func test_nothing_moved_means_no_bars() -> void:

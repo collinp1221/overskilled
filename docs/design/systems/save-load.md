@@ -23,7 +23,7 @@ One JSON file per slot: `user://saves/slot_<n>.json` (on Windows:
 `%APPDATA%\Godot\app_userdata\<project name>\saves\`).
 
 ```
-{ version, saved_at, summary: {level, map_id, gold},
+{ version, saved_at, summary: {total_level, map_id, gold},
   hero:  {hp, level, combat_xp, skills: {<id>: {level, xp, discovered}},
          xp_bonuses: {<source>: {stat, factor}},
          inventory: {stacks: {<id>: n}, gear: [{id, upgrade, slot}]}},
@@ -42,6 +42,9 @@ One JSON file per slot: `user://saves/slot_<n>.json` (on Windows:
   turned into extra levels (e.g. 81% of a level → +16), caps dropped.
   4 = region 1 replaced the sample world (D-059): the world restarts in Ashford (only gold
   kept), the hero keeps levels, skills and items, and the sample's XP bonuses are dropped.
+  5 = Parry renamed Shieldwork (D-101).
+  6 = the hero level became the Battle Experience skill (D-117): level L → skill level L - 1,
+  XP carried over. The slot summary shows the overall level ("Total Lv").
 
 ## Interactions
 

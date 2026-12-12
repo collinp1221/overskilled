@@ -163,7 +163,8 @@ func test_abilities_exist_for_every_unlock() -> void:
 
 func test_combat_skills_have_valid_triggers() -> void:
 	for def: SkillDef in _all_skill_defs():
-		if def.source != SkillDef.Source.TRAINING:
+		# Battle Experience learns from every won fight's XP directly, not from triggers (D-117).
+		if def.source != SkillDef.Source.TRAINING and def.id != Hero.BATTLE_EXPERIENCE:
 			assert_true(def.xp_triggers.size() > 0, "%s: learn-by-doing skill with no XP triggers" % def.id)
 		else:
 			assert_eq(def.xp_triggers.size(), 0, "%s: training skills get no combat XP (D-030)" % def.id)

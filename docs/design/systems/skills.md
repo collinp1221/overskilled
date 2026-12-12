@@ -130,6 +130,14 @@ Base values are in `game/data/hero/starting_hero.tres` (HeroDef).
 250, 500, 1,000, …, D-080), and each rank multiplies its per-level effects by 1.1, compounding. See
 `significant-levels.md`. The per-level numbers here are before that bonus.
 
+**Battle Experience (D-117):** combat-only but visible from the start; every won fight's XP
+trains it (no triggers). +2 ATK, +1 DEF, +10 HP per level, power curve 50 × (L+1)^1.5
+(`xp_power`), the old hero level's numbers.
+
+**Overall level (D-117):** `Hero.total_level()`, the sum of every discovered skill's level.
+A readout of all growth that grants nothing itself; shown as "Total Lv" in the exploration
+HUD, the status screen and the save slots.
+
 Combat-only (hidden until discovered): **Slayer skills (D-103):** Beast, Plant, Ooze and
 Construct Slayer, learned by defeating that family (bigger enemies teach more); +0.2% damage
 to it per level, uncapped. **Field Medicine (D-103):** learned by healing with items in fights;

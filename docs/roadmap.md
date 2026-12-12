@@ -75,6 +75,7 @@ The real first region, designed and tuned, replacing the sample maps. Plan: `des
   - [ ] Revisit milestones once this wave's skills are in
 - [x] Hub + stages prototype: stage board, Greenhollow Trail, retreat / fall / clear, faster walk, auto-map (D-114): 2026-12-12
 - [ ] Playtest the hub + stages prototype
+- [x] Hero level → Battle Experience skill; overall level = sum of skills (D-117): 2026-12-12
 - [ ] Later (user, 2026-12-12): theming and story, including the hub redesign and why there are stages
 - [ ] Playtest and tuning
 

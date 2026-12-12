@@ -4,7 +4,7 @@ extends SceneTree
 ## designing an area: pick the builds a player should have there and check the fights.
 ##
 ## Args (all optional):
-##   --builds=1/0/0/0,3/120/60/0     hero level / Swordplay / Footwork / Parry, comma-separated
+##   --builds=1/0/0/0,3/120/60/0     old hero level (Battle Experience + 1) / Swordplay / Footwork / Shieldwork, comma-separated
 ##   --groups=wolf+wolf,stone_warden enemy ids joined by +, comma-separated
 ##   --seeds=200                     fights per build and group (seeded, so repeatable)
 ##   --react=0,0.6,0.9               reaction models: the chance each dodge/block is well timed
@@ -120,7 +120,9 @@ func _hero(cfg: Array[int]) -> Hero:
 			s.apply_to(h)
 	if not _weapon.is_empty():
 		h.inventory.equip(h.inventory.add(ItemDef.load_by_id(StringName(_weapon))), h)
-	h.level = maxi(cfg[0], 1)
-	h.apply_level()
+	# The first build number is the old hero level: Battle Experience level + 1 (D-117).
+	var bx := h.get_skill(Hero.BATTLE_EXPERIENCE)
+	bx.restore(maxi(cfg[0] - 1, 0), 0.0, true)
+	bx.apply_to(h)
 	h.heal_full()
 	return h

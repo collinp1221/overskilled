@@ -14,16 +14,8 @@ var inventory := Inventory.new()
 
 ## Current HP. Carries over between fights; inns restore it.
 var hp: float = 0.0
-## Hero level (the grinding path, D-030). Uncapped. Combat XP raises it.
-var level: int = 1
-## Combat XP toward the next hero level.
-var combat_xp: float = 0.0
-## Stat id → flat bonus per level above 1 (from HeroDef).
-var level_growth: Dictionary[StringName, float] = {}
-var level_xp_base: float = 50.0
-var level_xp_growth: float = 1.5
-
-const LEVEL_SOURCE := &"level"
+## The grinding path (D-030) is a skill since D-117: every won fight's XP trains it.
+const BATTLE_EXPERIENCE := &"battle_experience"
 ## Multiplies XP for every TRAINING skill. Guardians raise it (D-047).
 const TRAINING_XP := &"training_xp"
 
@@ -137,12 +129,10 @@ func grant_xp_bonus(source: StringName, stat_id: StringName, factor: float) -> b
 	return true
 
 
-## A player-facing name for a modifier source, for stat breakdowns: "Hero Lv 5",
+## A player-facing name for a modifier source, for stat breakdowns:
 ## "Swordplay Lv 46", "Wooden Sword (weapon)", "Guardian (overworld)", ...
 func describe_source(source: StringName) -> String:
 	var text := String(source)
-	if source == LEVEL_SOURCE:
-		return "Hero Lv %d" % level
 	var parts := text.split(":")
 	match parts[0]:
 		"skill":
@@ -177,33 +167,26 @@ func is_alive() -> bool:
 	return hp > 0.0
 
 
-## Combat XP needed to go from hero level L to L+1.
-func xp_to_next_level(p_level: int = level) -> float:
-	return level_xp_base * pow(float(p_level), level_xp_growth)
-
-
-## Adds combat XP. Returns hero levels gained. Max HP gains also heal by the same amount.
+## A won fight's XP trains Battle Experience (D-117). Returns levels gained. Max HP gains
+## also heal by the same amount.
 func add_combat_xp(amount: float) -> int:
-	combat_xp += maxf(amount, 0.0)
-	var gained := 0
-	while combat_xp >= xp_to_next_level():
-		combat_xp -= xp_to_next_level()
-		level += 1
-		gained += 1
-	if gained > 0:
-		var old_max := max_hp()
-		apply_level()
-		hp += max_hp() - old_max
+	if amount <= 0.0 or not has_skill(BATTLE_EXPERIENCE):
+		return 0
+	var old_max := max_hp()
+	var gained := train(BATTLE_EXPERIENCE, amount)
+	hp += maxf(max_hp() - old_max, 0.0)
 	return gained
 
 
-## Re-applies the stat bonuses for the current hero level.
-func apply_level() -> void:
-	stats.remove_modifiers_from(LEVEL_SOURCE)
-	for id: StringName in level_growth:
-		var stat := stats.get_stat(id)
-		if stat and level > 1:
-			stat.add_modifier(StatModifier.new(StatModifier.Type.FLAT, level_growth[id] * (level - 1), LEVEL_SOURCE))
+## The overall level (D-117): every discovered skill's level, summed. A readout of all your
+## growth; it grants nothing itself.
+func total_level() -> int:
+	var total := 0
+	for id: StringName in _skills:
+		var s := _skills[id]
+		if s.discovered:
+			total += s.level
+	return total
 
 
 ## Progress for save files. Static data (defs, base stats) is not saved: it comes from HeroDef.
@@ -218,16 +201,13 @@ func to_save() -> Dictionary:
 	var progress := {}
 	for id: StringName in _discovery_progress:
 		progress[String(id)] = _discovery_progress[id]
-	return {"hp": hp, "level": level, "combat_xp": combat_xp, "skills": skills,
+	return {"hp": hp, "skills": skills,
 		"xp_bonuses": bonuses, "discovery": progress, "inventory": inventory.to_save()}
 
 
 ## Applies saved progress to a fresh hero (from HeroDef.create_hero()). Skills in the
 ## save that no longer exist are skipped. Skills added since keep their defaults.
 func load_save(data: Dictionary) -> void:
-	level = maxi(int(data.get("level", 1)), 1)
-	combat_xp = float(data.get("combat_xp", 0.0))
-	apply_level()
 	var skills: Dictionary = data.get("skills", {})
 	for key: String in skills:
 		var skill := get_skill(StringName(key))

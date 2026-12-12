@@ -6,7 +6,7 @@ extends RefCounted
 
 const SLOT_COUNT := 3
 ## 1: hero + world. 2: hero.inventory (items, D-034).
-const VERSION := 5
+const VERSION := 6
 const DEFAULT_DIR := "user://saves"
 
 var dir: String
@@ -33,7 +33,7 @@ func save(slot: int, hero: Hero, world: WorldState) -> Error:
 	var data := {
 		"version": VERSION,
 		"saved_at": Time.get_datetime_string_from_system(false, true),
-		"summary": {"level": hero.level, "map_id": world.map_id, "gold": world.gold},
+		"summary": {"total_level": hero.total_level(), "map_id": world.map_id, "gold": world.gold},
 		"hero": hero.to_save(),
 		"world": world.to_save(),
 	}
@@ -71,13 +71,14 @@ func load_slot(slot: int, hero_def: HeroDef) -> Dictionary:
 	return {"hero": hero, "world": WorldState.from_save(data["world"])}
 
 
-## Short description for slot menus, e.g. "Lv 3 · Overworld · 120 gold · 2026-12-09 14:02".
+## Short description for slot menus, e.g. "Total Lv 812 · Ashford · 120 gold · 2026-12-09 14:02".
 func describe(slot: int) -> String:
 	var data := read(slot)
 	if data.is_empty():
 		return "Empty" if not has_save(slot) else "Unreadable save"
 	var s: Dictionary = data.get("summary", {})
-	return "Lv %d · %s · %d gold · %s" % [int(s.get("level", 1)), String(s.get("map_id", "?")).capitalize(),
+	var level := "Total Lv %d" % int(s["total_level"]) if s.has("total_level") else "Lv %d" % int(s.get("level", 1))
+	return "%s · %s · %d gold · %s" % [level, String(s.get("map_id", "?")).capitalize(),
 		int(s.get("gold", 0)), String(data.get("saved_at", "")).left(16)]
 
 
@@ -132,4 +133,18 @@ func _migrate(data: Dictionary) -> Dictionary:
 			if String(b.get("stat", "")) == "training_xp:parry":
 				b["stat"] = "training_xp:shieldwork"
 		data["version"] = 5
+	if int(data.get("version", 0)) == 5:
+		# v5 → v6 (D-117): the hero level became the Battle Experience skill. Hero level L is
+		# skill level L - 1 (skills start at 0), and the XP toward the next level carries over.
+		var hero: Dictionary = data.get("hero", {})
+		var skills: Dictionary = hero.get("skills", {})
+		var old_level := int(hero.get("level", 1))
+		if not skills.has("battle_experience"):
+			skills["battle_experience"] = {"level": maxi(old_level - 1, 0),
+				"xp": float(hero.get("combat_xp", 0.0)), "discovered": true}
+		hero["skills"] = skills
+		hero.erase("level")
+		hero.erase("combat_xp")
+		data["hero"] = hero
+		data["version"] = 6
 	return data

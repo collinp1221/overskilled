@@ -11,7 +11,7 @@
 ## Purpose
 
 The reason to train (D-008). Fights test the hero's build, and they pay out
-gold, loot, hero levels, training XP multipliers (D-047), and XP for combat-only skills.
+gold, loot, Battle Experience XP, training XP multipliers (D-047), and XP for combat-only skills.
 
 ## Agreed
 
@@ -25,7 +25,7 @@ gold, loot, hero levels, training XP multipliers (D-047), and XP for combat-only
   SPD means more frequent turns (like FF10's CTB).
 - **Focus is the ability resource (D-088, replaces D-029):** abilities cost Focus on the
   hero's own turn, like MP. Attack is free. Items take the turn and cost no Focus.
-- **Rewards (D-030):** gold and loot, **hero level** (the grinding path), and **training XP
+- **Rewards (D-030):** gold and loot, **Battle Experience** (the grinding path; the hero level until D-117), and **training XP
   multipliers** from guardians (D-047, formerly cap progress).
 - **Combat-only skills (D-030):** some skills gain XP *only* from combat and
   can't be trained with minigames. Training skills get **no** XP from combat.
@@ -169,10 +169,11 @@ clamp;
 on the map nothing is recorded, the enemy stays, the hero keeps HP and position, and
 random encounters get their grace steps again. **Guardian fights can't be fled** (D-063). Numbers TODO(tuning).
 
-### Hero level (grinding)
-Enemies give combat XP. Hero level grants stat modifiers (source `level`, e.g.
-+HP/+ATK/+DEF per level). There is **no level cap**: this is the open-ended grinding
-path, separate from capped skills.
+### Battle Experience (grinding, was the hero level, D-117)
+Enemies give combat XP. Since D-117 it trains the **Battle Experience** skill (visible from
+the start): +2 ATK, +1 DEF, +10 HP per level, uncapped, ranks apply. Curve 50 × L^1.5 (the old
+hero curve). Level-ups also raise current HP by the max HP gained. It's the open-ended grinding
+path: any won fight trains it.
 
 ### Combat-only skills and learning by doing (D-030, D-031)
 Same skill system (uncapped levels, effects, D-047), but XP comes from **combat events**.
@@ -296,7 +297,7 @@ type, element, power, `windup`, `heavy`, `hits`), XP and a gold range. Drops com
 - Exploration hands the fight to the battle scene (`Game.pending_fight`), which
   returns `Game.fight_result` ({won, gold}). Exploration then calls `Explorer.resolve_fight`.
 - Battle keys: **1–9** Focus abilities, **Space** speed x1/x2/x4, **Tab** skip to the end.
-- The result screen animates every XP bar that moved (hero level, skills): see [xp-gain-screen.md](xp-gain-screen.md) (D-048).
+- The result screen animates every XP bar that moved (all skills, Battle Experience first): see [xp-gain-screen.md](xp-gain-screen.md) (D-048).
 - Rough balance: an untrained hero loses to the Stone Warden. Since D-047, about Swordplay 60 and
   hero Lv 2 beat it (measured, see [../balance.md](../balance.md)). The sample areas are not tuned.
 

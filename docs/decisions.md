@@ -996,3 +996,17 @@ open-questions.md.
 ### D-116: The repo is `overskilled`, at `C:\dev\overskilled` (2026-12-12)
 Follows the name (D-115). The GitHub repo is now `collinp1221/overskilled`, and the local
 checkout moved to `C:\dev\overskilled` (supersedes D-007's path; still outside OneDrive).
+
+### D-117: Hero level becomes the Battle Experience skill; an overall level sums all skills (2026-12-12)
+Follows D-115 ("everything is a skill"). The user chose:
+- **The hero level is now a skill, Battle Experience** (combat-only, visible from the start).
+  Every won fight's XP trains it, and its effects are the old level's, unchanged for now:
+  +2 ATK, +1 DEF, +10 HP per level. It keeps the old curve (`SkillDef.xp_power`, 50 × L^1.5)
+  and, like any skill, climbs the rank ladder. Old hero level L = Battle Experience L - 1
+  (skills start at 0). Supersedes D-030's separate hero level.
+- **An overall level:** the sum of every discovered skill's level (`Hero.total_level()`).
+  It grants nothing itself; it's the number shown in the HUD, the status screen and the save
+  slots. Sum rather than average (Claude's default, the user didn't choose): it grows with every
+  skill added, which suits the escalation theme.
+Saves are version 6: old hero levels convert to Battle Experience. Balance is unchanged
+(Rootwarden at the target build: 0% / 36% / 80%, as before).

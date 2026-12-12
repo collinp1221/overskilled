@@ -80,9 +80,19 @@ func test_skill_lookup() -> void:
 func test_describe_source() -> void:
 	var hero := _hero()
 	hero.train(&"swordplay", 200.0)
-	assert_eq(hero.describe_source(Hero.LEVEL_SOURCE), "Hero Lv 1")
 	assert_eq(hero.describe_source(&"skill:swordplay"), "%s Lv 2" % hero.get_skill(&"swordplay").def.display_name)
 	assert_eq(hero.describe_source(&"guardian:overworld:5,3"), "Guardian (Overworld)")
 	assert_eq(hero.describe_source(&"shrine:cave:1,2"), "Shrine (Cave)")
 	assert_eq(hero.describe_source(&"equip:accessory1"), "Accessory", "empty slot")
 	assert_eq(hero.describe_source(&"mystery"), "mystery")
+
+
+func test_total_level_sums_discovered_skills() -> void:
+	var hero := _hero()
+	var before := hero.total_level()
+	hero.train(&"swordplay", 200.0)
+	assert_eq(hero.total_level(), before + hero.get_skill(&"swordplay").level)
+	var hidden := hero.get_skill(&"endurance")
+	if hidden and not hidden.discovered:
+		hidden.restore(40, 0.0, false)
+		assert_eq(hero.total_level(), before + hero.get_skill(&"swordplay").level, "hidden skills don't count")

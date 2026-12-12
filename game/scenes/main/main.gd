@@ -85,8 +85,8 @@ func _header() -> String:
 	for a: StringName in hero.abilities.ids():
 		var def := AbilityDef.load_by_id(a)
 		abilities.append(def.display_name if def else String(a).capitalize())
-	return "Hero    Level %d   (%d / %d XP)    HP %d / %d    Gold %d\nTraits: %s    Abilities: %s" % [
-		hero.level, int(hero.combat_xp), int(hero.xp_to_next_level()), ceili(hero.hp), ceili(hero.max_hp()),
+	return "Hero    Total Level %d    HP %d / %d    Gold %d\nTraits: %s    Abilities: %s" % [
+		hero.total_level(), ceili(hero.hp), ceili(hero.max_hp()),
 		Game.world.gold, ", ".join(traits) if not traits.is_empty() else "None",
 		", ".join(abilities) if not abilities.is_empty() else "None"]
 
@@ -329,8 +329,6 @@ func _stack_bar(y: float, parts: Array[Dictionary]) -> float:
 
 static func _source_color(source: StringName) -> Color:
 	var s := String(source)
-	if source == Hero.LEVEL_SOURCE:
-		return COLOR_LEVEL
 	if s.begins_with("skill:"):
 		return COLOR_SKILL
 	if s.begins_with("equip:"):

@@ -957,7 +957,7 @@ func _give_rewards() -> Array[Dictionary]:
 			parts.append("%s ×%d" % [item_name, items[item_name]] if items[item_name] > 1 else item_name)
 		events.append(_event("loot", "Found: %s." % ", ".join(parts), HERO))
 	if levels > 0:
-		events.append(_event("level_up", "Hero reached level %d!" % hero.level, HERO))
+		events.append(_event("level_up", "Battle Experience rises to %d!" % hero.get_skill_level(Hero.BATTLE_EXPERIENCE), HERO))
 	var fight_size := clampf(enemy_hp / maxf(hero.max_hp(), 1.0), 0.5, 3.0)  # TODO(tuning)
 	events.append_array(_learn("won_fight", &"", fight_size))
 	events.append_array(_apply_learning())

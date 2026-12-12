@@ -29,6 +29,9 @@ enum Source { TRAINING, COMBAT, EXPLORATION }
 ## costs ~1% more, so returns diminish (a soft cap) until training multipliers catch up.
 @export var xp_base: float = 5.0  # TODO(tuning)
 @export var xp_growth: float = 1.01  # TODO(tuning)
+## > 0: a power curve instead, xp_base * (L + 1) ^ xp_power. Battle Experience keeps the old
+## hero-level curve this way (D-117).
+@export var xp_power: float = 0.0
 ## Multiplies all XP this skill gets. Rare skills can level fast once found (open question).
 @export var xp_multiplier: float = 1.0
 
@@ -47,5 +50,7 @@ func counts_for_discovery(event: String, damage_type: StringName, family: String
 
 
 func xp_to_next(level: int) -> float:
+	if xp_power > 0.0:
+		return maxf(xp_base, 0.001) * pow(level + 1.0, xp_power)
 	# Guarded: a growth below 1 or a zero base would make levels free (an endless level-up loop).
 	return maxf(xp_base, 0.001) * pow(maxf(xp_growth, 1.0), level)

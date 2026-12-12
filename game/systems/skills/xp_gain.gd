@@ -65,27 +65,13 @@ static func snapshot(hero: Hero) -> Dictionary:
 	for id: StringName in hero.skill_ids():
 		var s := hero.get_skill(id)
 		skills[id] = {"level": s.level, "xp": s.xp, "discovered": s.discovered}
-	return {"level": hero.level, "xp": hero.combat_xp, "skills": skills}
+	return {"skills": skills}
 
 
-## The bars that moved since `snap`: the hero level first, then skills in hero order.
+## The bars that moved since `snap`, skills in hero order (Battle Experience first, D-117).
 ## Hidden (undiscovered) skills are left out.
 static func since(hero: Hero, snap: Dictionary) -> Array[XpGain]:
 	var out: Array[XpGain] = []
-	var hero_level: int = snap["level"]
-	var hero_xp: float = snap["xp"]
-	if hero.level != hero_level or not is_equal_approx(hero.combat_xp, hero_xp):
-		var g := XpGain.new()
-		g.label = "Hero"
-		g.is_hero = true
-		g.from_level = hero_level
-		g.from_fill = _fill(hero_xp, hero.xp_to_next_level(hero_level))
-		g.to_level = hero.level
-		g.to_fill = _fill(hero.combat_xp, hero.xp_to_next_level())
-		for stat: StringName in hero.level_growth:
-			var per: float = hero.level_growth[stat]
-			g.grants.append({"stat": stat, "per_level": per, "flat": -per, "min_level": 2, "percent": false})
-		out.append(g)
 	var skills: Dictionary = snap["skills"]
 	for id: StringName in hero.skill_ids():
 		var s := hero.get_skill(id)

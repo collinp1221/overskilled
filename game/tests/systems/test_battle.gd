@@ -122,7 +122,7 @@ func test_hero_wins_and_gets_rewards() -> void:
 	assert_true(b.is_over())
 	assert_true(b.won())
 	assert_eq(b.rewards["gold"], 5)
-	assert_almost_eq(hero.combat_xp, 10.0)
+	assert_almost_eq(hero.get_skill(Hero.BATTLE_EXPERIENCE).xp, 10.0)
 	assert_true(hero.hp < hero.max_hp(), "HP carries the damage taken")
 	assert_true(events.any(func(e: Dictionary) -> bool: return e["type"] == "victory"))
 
@@ -667,15 +667,19 @@ func test_bigger_hits_teach_more() -> void:
 	assert_true(b._significance(40.0, b.hero_unit) > b._significance(5.0, b.hero_unit))
 
 
-# --- hero level ---------------------------------------------------------------------
+# --- Battle Experience (the old hero level, D-117) -----------------------------------
 
-func test_hero_levels_from_combat_xp() -> void:
+func test_combat_xp_trains_battle_experience() -> void:
 	var hero := _hero()
 	var atk := hero.stats.get_value(&"atk")
 	var max_hp := hero.max_hp()
 	hero.hp = 50.0
-	assert_eq(hero.add_combat_xp(hero.xp_to_next_level()), 1)
-	assert_eq(hero.level, 2)
+	var bx := hero.get_skill(Hero.BATTLE_EXPERIENCE)
+	assert_true(bx.discovered, "visible from the start")
+	assert_almost_eq(bx.def.xp_to_next(0), 50.0, 0.0001, "the old hero curve: 50 x L^1.5")
+	assert_almost_eq(bx.def.xp_to_next(1), 50.0 * pow(2.0, 1.5), 0.0001)
+	assert_eq(hero.add_combat_xp(50.0), 1)
+	assert_eq(bx.level, 1)
 	assert_almost_eq(hero.stats.get_value(&"atk"), atk + 2.0)
 	assert_almost_eq(hero.max_hp(), max_hp + 10.0)
 	assert_almost_eq(hero.hp, 60.0, 0.0001, "level-up HP is added to current HP")
