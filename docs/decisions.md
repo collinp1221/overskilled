@@ -659,3 +659,19 @@ New values, still placeholders:
 | Perfect | ±0.025 → **±0.015 s** | 0.00003 → **0.00002 s** | 0.08 → **0.05 s** | ±0.022 s |
 
 Presses are timed from the input event's wall clock, so windows this small still work.
+
+### D-094: Good strikes close to Perfect (2026-12-12)
+- **Perfect:** the D-093 timing is "exactly what I wanted". Unchanged.
+- **Good** was still too easy: a clear miss counted. A Good should be not much easier than
+  a Perfect, and count only when the ring is pretty close to the outline.
+
+New Good values, still placeholders:
+
+| | Before | Now |
+|---|---|---|
+| Base | ±0.06 s | **±0.035 s** |
+| Swordplay growth per level | 0.00012 s | **0.00004 s** |
+| Ceiling | 0.15 s | **0.08 s** |
+| At Swordplay 250 | ±0.1 s | ±0.048 s |
+
+At Swordplay 250 that's about twice the Perfect window, a few pixels of ring.
