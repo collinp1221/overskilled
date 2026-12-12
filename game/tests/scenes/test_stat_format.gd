@@ -16,6 +16,6 @@ func test_numbers() -> void:
 	assert_eq(StatFormat.delta(&"def", -1.0), "-1")
 	assert_eq(StatFormat.delta(&"fire_resist", 0.004), "+0.4%")
 	assert_eq(StatFormat.factor(1.5), "x1.5")
-	assert_eq(StatFormat.value(&"crit_damage", 1.0), "100%")
+	assert_eq(StatFormat.value(&"perfect_strike_bonus", 1.0), "100%")
 	assert_eq(StatFormat.delta(&"parry_chance", 0.00025), "+0.025%", "tiny steps keep their digits")
 	assert_eq(StatFormat.num(0.0), "0")

@@ -24,8 +24,6 @@ id = &"slime"
 display_name = "Slime"
 stats = Dictionary[StringName, float]({
 &"atk": 6.0,
-&"crit_chance": 0.01,
-&"crit_damage": 1.0,
 &"def": 2.0,
 &"fire_resist": -0.5,
 &"hp": 30.0,

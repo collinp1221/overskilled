@@ -38,8 +38,6 @@ id = &"cinderhide"
 display_name = "Cinderhide"
 stats = Dictionary[StringName, float]({
 &"atk": 22,
-&"crit_chance": 0.01,
-&"crit_damage": 1.0,
 &"def": 18,
 &"fire_resist": 0.25,
 &"hp": 500,

@@ -65,5 +65,5 @@ ember bats: Fire Resistance ~Lv 22 (+2.2%).
 - Set a gate by picking the build a player should have (from the training tables
   above) and checking the area's fights with the script.
 - Win rates still ramp fairly quickly; the defeat screen's "HP left" and best try carry
-  the sense of progress before a gate opens. Crit chance from skills (to come) will
-  add more swing.
+  the sense of progress before a gate opens. Crits are gone (D-100); timed strikes
+  and the ±25% roll carry the swing.

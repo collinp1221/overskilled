@@ -62,7 +62,7 @@ exact only up to ~9e15. See decision D-006.
 
 ## Data
 
-Starter stats (D-017): HP, ATK, DEF, MATK and MDEF (magic attack/defense, D-053), SPD, crit_chance (1%, D-051), crit_damage (+100%, D-052), plus the reaction stats
+Starter stats (D-017): HP, ATK, DEF, MATK and MDEF (magic attack/defense, D-053), SPD (crit_chance and crit_damage were removed in D-100), the strike bonuses great_strike_bonus (+20%) and perfect_strike_bonus (+50%), plus the reaction stats
 stamina_max, dodge_window, guard_max, block_reduction and perfect_block_window (D-083; enemies
 still use dodge_chance and parry_chance). Trait chances and strengths are stats (D-016). Base values are in
 `game/data/hero/starting_hero.tres`. Every stat a skill references must exist there (enforced by a test).

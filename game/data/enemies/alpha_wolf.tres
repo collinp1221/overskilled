@@ -27,8 +27,6 @@ id = &"alpha_wolf"
 display_name = "Alpha Wolf"
 stats = Dictionary[StringName, float]({
 &"atk": 15.0,
-&"crit_chance": 0.05,
-&"crit_damage": 1.0,
 &"def": 8.0,
 &"hp": 120.0,
 &"spd": 15.0

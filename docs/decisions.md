@@ -737,3 +737,20 @@ kept at 0.078 s.
 
 - **Block reduction** (+0.06% per Parry level) is unchanged. It's damage soaked, not timing.
 - **The Duelist's Ring** still adds a flat 0.02 s, +0.004 s per level, now against the lower cap.
+
+### D-100: No critical hits; Precision raises the strike bonuses (2026-12-12)
+The user's idea: now that Great and Perfect strikes exist, drop crits, and have Precision raise
+the strike bonuses instead. Agreed as proposed:
+- **Crits are removed** for the hero and enemies: the `crit_chance` and `crit_damage` stats,
+  the "Critical!" line and the big gold number. The crit roll was the last passive chance
+  (D-083), and the ±25% damage roll keeps fights from being cliffs (D-051). This supersedes
+  the crit parts of D-051, D-052 and D-055.
+- **The strike bonuses are hero stats:** `great_strike_bonus` 0.2 and `perfect_strike_bonus` 0.5
+  (×1.2 and ×1.5, as before).
+- **Precision** is a combat-only skill, hidden until discovered. It is learned by landing timed
+  strikes: a Great gives 3 XP, a Perfect 9 XP. Placeholders.
+- **Precision per level:** +0.00048 Great and +0.0012 Perfect bonus, so Perfect grows 2.5× as
+  fast. With ranks, a Perfect does ×1.9 at Precision 250 and ×3.4 at 1000. There is no ceiling.
+- **The planned precision minigame for crit chance (D-055) is dropped.** It had nothing left to train.
+- **Balance:** essentially unchanged. The Rootwarden at the target build is 10% on auto and
+  94% at half-good reactions.

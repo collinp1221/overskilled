@@ -4,7 +4,7 @@ extends Resource
 ## exploration event for an exploration skill (D-077: revealed_tile, noticed, sensed).
 ## See docs/design/systems/combat.md.
 
-const EVENTS: PackedStringArray = ["took_damage", "dealt_damage", "dodged", "parried", "won_fight", "spent_focus", "blocked",
+const EVENTS: PackedStringArray = ["took_damage", "dealt_damage", "dodged", "parried", "won_fight", "spent_focus", "blocked", "struck_great", "struck_perfect",
 	"revealed_tile", "noticed", "sensed"]
 
 ## One of EVENTS.

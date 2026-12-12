@@ -97,7 +97,7 @@ Base values are in `game/data/hero/starting_hero.tres` (HeroDef).
 250, 500, 1,000, …, D-080), and each rank multiplies its per-level effects by 1.1, compounding. See
 `significant-levels.md`. The per-level numbers here are before that bonus.
 
-Combat-only: Endurance +0.24 HP/level and Recovery at 50, Fire Resistance +0.0621% fire_resist/level (100% at
+Combat-only: **Precision (D-100):** learned by Great (3 XP) and Perfect (9 XP) strikes; +0.00048 Great and +0.0012 Perfect strike bonus per level (Perfect ×1.9 at 250, ×3.4 at 1000). Endurance +0.24 HP/level and Recovery at 50, Fire Resistance +0.0621% fire_resist/level (100% at
 level 1000 with its ranks; past that it absorbs, D-038). **Composure (D-060):** learned by spending Focus
 (6 XP per point); +0.00087 Focus per turn/level, +1 Starting Focus at 50, +1 Max Focus at 100
 and 250. **Perception (D-077, field skill):** learned by exploring; notice range +1 at 50 and 250, sight +1 at 100 (D-080, see `perception.md`). All numbers are placeholders (D-047: ~20x the

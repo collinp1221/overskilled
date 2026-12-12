@@ -19,8 +19,6 @@ id = &"sporeling"
 display_name = "Sporeling"
 stats = Dictionary[StringName, float]({
 &"atk": 6.0,
-&"crit_chance": 0.01,
-&"crit_damage": 1.0,
 &"def": 1.0,
 &"hp": 14.0,
 &"spd": 9.0

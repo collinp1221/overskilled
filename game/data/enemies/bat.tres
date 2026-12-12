@@ -18,8 +18,6 @@ id = &"bat"
 display_name = "Bat"
 stats = Dictionary[StringName, float]({
 &"atk": 5.0,
-&"crit_chance": 0.01,
-&"crit_damage": 1.0,
 &"def": 1.0,
 &"dodge_chance": 0.1,
 &"hp": 18.0,

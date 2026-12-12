@@ -394,12 +394,8 @@ func _show(events: Array[Dictionary]) -> void:
 				if target != Battle.HERO and not _anims.has(Battle.HERO):
 					_animate(Battle.HERO, "lunge", _toward(Battle.HERO, target))
 				var element: StringName = e.get("element", &"")
-				if e.get("crit", false):
-					_popups.append({"target": target, "text": "%d!" % int(e["damage"]), "age": 0.0,
-						"color": Color(1.0, 0.85, 0.2), "size": 36})
-				else:
-					_popups.append({"target": target, "text": str(int(e["damage"])), "age": 0.0,
-						"color": Color(1.0, 0.55, 0.2) if element == &"fire" else Color.WHITE})
+				_popups.append({"target": target, "text": str(int(e["damage"])), "age": 0.0,
+					"color": Color(1.0, 0.55, 0.2) if element == &"fire" else Color.WHITE})
 			"absorb", "item":
 				_popups.append({"target": target, "text": "+%d" % int(e["heal"]), "age": 0.0, "color": Color(0.5, 1.0, 0.5)})
 			"dodge":

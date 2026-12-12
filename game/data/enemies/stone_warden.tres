@@ -31,8 +31,6 @@ id = &"stone_warden"
 display_name = "Stone Warden"
 stats = Dictionary[StringName, float]({
 &"atk": 14.0,
-&"crit_chance": 0.01,
-&"crit_damage": 1.0,
 &"def": 10.0,
 &"hp": 220.0,
 &"spd": 7.0

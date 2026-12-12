@@ -30,8 +30,6 @@ id = &"rootwarden"
 display_name = "The Rootwarden"
 stats = Dictionary[StringName, float]({
 &"atk": 36,
-&"crit_chance": 0.01,
-&"crit_damage": 1.0,
 &"def": 22,
 &"hp": 1050,
 &"spd": 6.0

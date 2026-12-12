@@ -84,38 +84,16 @@ func test_resistance_reduces_and_full_resist_blocks() -> void:
 	assert_eq(b._damage(b.enemies[0], b.hero_unit, 1.0, &"fire"), 0.0)
 
 
-func test_crits_double_damage() -> void:
-	var hero := _hero()
-	_give(hero, &"crit_chance", 1.0)  # always crit
-	var b := Battle.new(hero, [_dummy({&"hp": 100000})] as Array[EnemyDef], 3)
-	var hits: Array[Dictionary] = []
-	for i in 10:
+func test_there_are_no_crits() -> void:
+	# D-100: timed strikes replace critical hits. Every plain hit lands within the damage spread.
+	var b := Battle.new(_hero(), [_dummy({&"hp": 100000})] as Array[EnemyDef], 3)
+	var atk := b.hero_unit.stat(&"atk")
+	for i in 20:
 		for e: Dictionary in b.step():
 			if e["type"] == "hit" and e["target"] != Battle.HERO:
-				hits.append(e)
-	assert_true(hits.size() > 0)
-	var atk := b.hero_unit.stat(&"atk")
-	for e: Dictionary in hits:
-		assert_true(e["crit"], "every hero hit crits at 100%")
-		assert_true(float(e["damage"]) >= floorf(atk * (1.0 - Battle.DAMAGE_SPREAD) * 2.0), "base crit damage +100%")
-		assert_true(String(e["text"]).begins_with("Critical!"))
-
-
-func test_starting_crit_stats() -> void:
-	assert_almost_eq(_hero().stats.get_value(&"crit_chance"), 0.01)
-	assert_almost_eq(_hero().stats.get_value(&"crit_damage"), 1.0, 0.0001, "+100%: crits do x2")
-
-
-func test_crit_damage_stat_scales_crits() -> void:
-	var hero := _hero()
-	_give(hero, &"crit_chance", 1.0)
-	_give(hero, &"crit_damage", 2.0)  # +300%: x4
-	var b := Battle.new(hero, [_dummy({&"hp": 100000})] as Array[EnemyDef], 3)
-	var atk := b.hero_unit.stat(&"atk")
-	for i in 6:
-		for e: Dictionary in b.step():
-			if e["type"] == "hit" and e["target"] != Battle.HERO:
-				assert_true(float(e["damage"]) >= floorf(atk * (1.0 - Battle.DAMAGE_SPREAD) * 4.0))
+				assert_false(e.has("crit"))
+				assert_true(float(e["damage"]) <= ceilf(atk * (1.0 + Battle.DAMAGE_SPREAD)))
+				assert_false(String(e["text"]).begins_with("Critical"))
 
 
 func test_enemy_hp_left() -> void:
@@ -841,12 +819,12 @@ func test_timed_strikes_multiply_damage() -> void:
 	great.press_strike(great.strike_windup() - 0.025)
 	var g := great.update(great.strike_windup() - 0.025)
 	assert_true("strike_great" in _types(g))
-	assert_almost_eq(_damage_dealt(g), base * Battle.STRIKE_GREAT_MULT, 1.0)
+	assert_almost_eq(_damage_dealt(g), base * great.strike_mult(Battle.Strike.GREAT), 1.0)
 	var perfect := _striking()
 	perfect.press_strike(perfect.strike_windup())
 	var p := perfect.update(perfect.strike_windup())
 	assert_true("strike_perfect" in _types(p))
-	assert_almost_eq(_damage_dealt(p), base * Battle.STRIKE_PERFECT_MULT, 1.0)
+	assert_almost_eq(_damage_dealt(p), base * perfect.strike_mult(Battle.Strike.PERFECT), 1.0)
 
 
 func test_a_mistimed_strike_is_a_normal_hit() -> void:
@@ -892,3 +870,36 @@ func test_swordplay_barely_moves_strike_windows() -> void:
 	hero.get_skill(&"swordplay").apply_to(hero)
 	assert_true(b.perfect_strike_window() <= 0.03 + 0.0001, "Perfect is capped")
 	assert_true(b.strike_window() <= 0.06 + 0.0001, "Great is capped")
+
+
+func test_strike_bonuses_are_stats() -> void:
+	var hero := _hero()
+	var b := Battle.new(hero, [_dummy()] as Array[EnemyDef], 1)
+	assert_almost_eq(b.strike_mult(Battle.Strike.NONE), 1.0)
+	assert_almost_eq(b.strike_mult(Battle.Strike.GREAT), 1.2)
+	assert_almost_eq(b.strike_mult(Battle.Strike.PERFECT), 1.5)
+	_give(hero, &"perfect_strike_bonus", 1.0)
+	assert_almost_eq(b.strike_mult(Battle.Strike.PERFECT), 2.5)
+
+
+func test_timed_strikes_teach_precision() -> void:
+	var b := _striking()
+	b.press_strike(b.strike_windup())
+	b.update(b.strike_windup())
+	assert_true(b._pending_xp.get(&"precision", 0.0) > 0.0, "a Perfect strike teaches Precision")
+	var plain := _striking()
+	plain.update(5.0)
+	assert_eq(plain._pending_xp.get(&"precision", 0.0), 0.0, "an untimed strike teaches nothing")
+
+
+func test_precision_raises_perfect_faster_than_great() -> void:
+	var hero := _hero()
+	var b := Battle.new(hero, [_dummy()] as Array[EnemyDef], 1)
+	var p := hero.get_skill(&"precision")
+	assert_true(p.def.starts_hidden, "Precision is found by doing")
+	p.restore(250, 0.0, true)
+	p.apply_to(hero)
+	var great := b.strike_mult(Battle.Strike.GREAT) - 1.2
+	var perfect := b.strike_mult(Battle.Strike.PERFECT) - 1.5
+	assert_true(great > 0.0)
+	assert_almost_eq(perfect / great, 2.5, 0.01)

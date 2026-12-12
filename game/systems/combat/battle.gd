@@ -29,9 +29,6 @@ const DAMAGE_SPREAD := 0.25  # TODO(tuning)
 const FLEE_BASE := 0.5  # TODO(tuning)
 const FLEE_MIN := 0.1  # TODO(tuning)
 const FLEE_MAX := 0.95  # TODO(tuning)
-## Timed strikes (D-089): damage × these on a Great / Perfect press. Stacks with crits.
-const STRIKE_GREAT_MULT := 1.2  # TODO(tuning)
-const STRIKE_PERFECT_MULT := 1.5  # TODO(tuning)
 ## Seconds the strike ring takes to close on the target: random per strike in this range,
 ## so a Perfect takes reading the ring, not counting a fixed beat (D-091).
 const STRIKE_WINDUP_MIN := 0.55  # TODO(tuning)
@@ -240,9 +237,7 @@ func step() -> Array[Dictionary]:
 			var ability := _choose_hero_ability()
 			cost = ability.cost
 			events.append_array(_spend_focus(ability))
-			var grade := _bot_strike()
-			var mult := STRIKE_PERFECT_MULT if grade == Strike.PERFECT else (STRIKE_GREAT_MULT if grade == Strike.GREAT else 1.0)
-			events.append_array(_hero_act(ability, null, mult))
+			events.append_array(_hero_act(ability, null, strike_mult(_bot_strike())))
 	else:
 		actor.statuses.erase(&"staggered")
 		events.append_array(_enemy_act(actor))
@@ -401,6 +396,17 @@ func press_strike(now: float) -> void:
 		outgoing["press"] = now
 
 
+## Damage multiplier for a strike graded `grade`: 1 + the hero's great_strike_bonus /
+## perfect_strike_bonus stat (base +20% / +50%; Precision raises them, D-100).
+func strike_mult(grade: Strike) -> float:
+	match grade:
+		Strike.PERFECT:
+			return 1.0 + hero_unit.stat(&"perfect_strike_bonus")
+		Strike.GREAT:
+			return 1.0 + hero_unit.stat(&"great_strike_bonus")
+	return 1.0
+
+
 ## How a press at `press` grades against an impact at `impact`.
 func grade_strike(press: float, impact: float) -> Strike:
 	if press < 0.0:
@@ -434,15 +440,15 @@ func _land_strike(grade: Strike) -> Array[Dictionary]:
 
 func _strike_events(ability: AbilityDef, target: Combatant, grade: Strike) -> Array[Dictionary]:
 	var events: Array[Dictionary] = []
-	var mult := 1.0
 	match grade:
 		Strike.PERFECT:
-			mult = STRIKE_PERFECT_MULT
 			events.append(_event("strike_perfect", "Perfect strike!", HERO))
 		Strike.GREAT:
-			mult = STRIKE_GREAT_MULT
 			events.append(_event("strike_great", "Great strike!", HERO))
-	events.append_array(_hero_act(ability, target, mult))
+	events.append_array(_hero_act(ability, target, strike_mult(grade)))
+	# Learning rolls after the hit, so a graded strike doesn't shift the damage roll.
+	if grade != Strike.NONE:
+		events.append_array(_learn("struck_perfect" if grade == Strike.PERFECT else "struck_great", &"", 1.0))
 	events.append_array(_end_hero_turn(ability.cost))
 	return events
 
@@ -774,11 +780,6 @@ func _hit(attacker: Combatant, target: Combatant, power: float, type: AttackDef.
 			events.append(_event("status", "%s's shell cracks!" % target.display_name, ti))
 		elif damage > 0.0:
 			damage = maxf(roundf(damage * (1.0 - target.enemy_def.shell_reduction)), 1.0)
-	# A critical hit: chance from the attacker's crit_chance stat (D-051), extra damage
-	# from its crit_damage stat (1.0 = +100%, so x2) (D-052).
-	var crit := damage > 0.0 and _rng.randf() < attacker.stat(&"crit_chance")
-	if crit:
-		damage *= 1.0 + attacker.stat(&"crit_damage")
 	if damage < 0.0:
 		# Resistance above 100%: the element heals instead (D-038).
 		var healed := minf(-damage, target.max_hp() - target.hp)
@@ -792,11 +793,8 @@ func _hit(attacker: Combatant, target: Combatant, power: float, type: AttackDef.
 	var hit_text := "%s hits %s for %d." % [what, target.display_name, int(damage)]
 	if not element.is_empty():
 		hit_text = "%s hits %s for %d %s damage." % [what, target.display_name, int(damage), element]
-	if crit:
-		hit_text = "Critical! " + hit_text
 	var hit := _event("hit", hit_text, ti)
 	hit["damage"] = damage
-	hit["crit"] = crit
 	hit["element"] = element
 	events.append(hit)
 	if target.is_hero:

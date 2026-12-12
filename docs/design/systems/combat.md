@@ -55,7 +55,9 @@ targeted enemy; W/S or the arrows move the target; F tries to flee. Logic:
   **Great**, ×1.2. A press strikes at once: the ring vanishes and the attack executes, graded
   against when the ring would have closed (D-092). A miss or no press is a normal hit (with
   no press it lands once the late window has passed); only the first press counts. The
-  multiplier applies to the ability's power (one press for Cleave) and stacks with crits.
+  multiplier applies to the ability's power (one press for Cleave). The bonuses are hero
+  stats, `great_strike_bonus` (+20%) and `perfect_strike_bonus` (+50%); **Precision** raises
+  them (D-100).
   Swordplay widens both windows only subtly (D-096): +0.00001 / +0.000005 s per level,
   ceilings 0.06 / 0.03 s. Great ±0.048 s and Perfect ±0.022 s at Swordplay 250 (the
   playtested feel), ±0.052 / ±0.024 s at 500; Perfect never passes ±0.03 s. Intent
@@ -74,15 +76,15 @@ targeted enemy; W/S or the arrows move the target; F tries to flee. Logic:
 ### Damage (scales to huge numbers)
 ```
 damage = ATK × power × ATK / (ATK + DEF) × random(0.75, 1.25)
-critical hit (chance = attacker's crit_chance): damage × (1 + crit_damage)   # base +100% = ×2
+timed strike (hero only): damage × (1 + great_strike_bonus | perfect_strike_bonus)
 ```
 Ratio-based, so it behaves the same at 10 ATK and at 10 million ATK. Disgaea-style
 escalation doesn't break the maths. Placeholder.
 
-**Luck (D-051, D-052):** damage rolls ±25% and every attack can crit (`crit_chance`, 1% base for
-the hero and the sample enemies; `crit_damage`, +100% base, so ×2), so fights near the hero's limit can go either way
-instead of being a hard pass/fail line. Crits show as "Critical!" in the log and a big gold
-number. Skills that raise crit chance and crit damage are still to be designed.
+**Luck (D-051):** damage rolls ±25%, so fights near the hero's limit can go either way
+instead of being a hard pass/fail line. **No critical hits (D-100):** the crit roll was the
+last passive chance (D-083 removed dodge and parry chances). The hero's damage spikes are
+timed strikes; enemies' are their telegraphed heavy attacks.
 
 **Physical and magic (D-052, D-053):** WEAPON and NATURAL attacks use ATK vs DEF; MAGIC
 attacks use MATK vs MDEF (same formula). Magic also can't be dodged. Elements are separate
@@ -169,6 +171,7 @@ trigger = <event> [filter] → chance, xp
 ```
 | Skill | Trigger (placeholder numbers) | Grants |
 |---|---|---|
+| **Precision** | `struck_great` → 100%, 3 XP; `struck_perfect` → 100%, 9 XP (D-100) | +`great_strike_bonus` 0.00048 and +`perfect_strike_bonus` 0.0012 per level: Perfect ×1.9 at 250, ×3.4 at 1000 |
 | **Endurance** | `took_damage` → 30%, XP scales with damage as % of max HP | +HP, later damage reduction |
 | **Fire Resistance** | `took_damage element=fire` → 40%, scaled the same way | +`fire_resist` |
 | **Evasion Instinct** | `dodged` → 50% | +`dodge_window` |
@@ -257,6 +260,8 @@ across the top, and a combat log. Speed control x1 / x2 / x4. Full auto resolves
 
 ## Playtest log
 
+- **2026-12-12 (D-100):** Crits removed now that Great/Perfect strikes exist; Precision
+  (learned by timed strikes) raises the strike bonuses instead.
 - **2026-12-12 (D-098):** Parry should barely widen the perfect-block window too (D-099).
 - **2026-12-12 (D-097):** Footwork should widen the dodge window only subtly, like Swordplay
   and the strike windows (D-098).

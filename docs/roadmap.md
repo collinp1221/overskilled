@@ -54,6 +54,8 @@ The real first region, designed and tuned, replacing the sample maps. Plan: `des
   - [x] Playtest timed strikes (Attack keeps timing; Perfect tightened, D-090): 2026-12-12
 - [ ] Parry minigame, back in M2 (D-081), after the new combat is playtested
 - [ ] More skills from combat and exploration (added 2026-12-10, discussion first)
+  - [x] Precision, learned by timed strikes; crits removed (D-100): 2026-12-12
+  - [ ] Next candidates (proposed): Evasion, Bulwark, Breaker, Stealth, Scavenging
 - [ ] Playtest and tuning
 
 ### Later (unordered)

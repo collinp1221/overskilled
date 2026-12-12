@@ -21,10 +21,6 @@ Remove an entry when it's settled, and log the answer in `decisions.md`.
   and the other effects of the skill (SPD) keep it worth training.
 - **Timed strikes follow-ups (D-089):** extra effects for Perfects (e.g. Power Strike only
   staggers on a Perfect)? Other action kinds (magic) would key off their own skill.
-- **Crit skills (user idea, D-051, D-052, D-055):** crit chance gets a skill trained by a
-  precision minigame (agreed, a later wave), maybe plus a luck skill gained some other way.
-  **Crit damage: the next wave's topic** (at least one skill; how it trains is undecided).
-  Also open: a ceiling for crit chance.
 - **Magic (D-052, D-053):** MATK/MDEF exist; magic comes in a later area. The user expects
   other resources beside Focus, such as **mana** for magic (D-060). Open: which skills
   and minigames train magic, how the hero casts (abilities? a weapon type?), and the final
