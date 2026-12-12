@@ -52,13 +52,13 @@ targeted enemy; W/S or the arrows move the target; F tries to flee. Logic:
   on the target, its length random per strike between `STRIKE_WINDUP_MIN` and `_MAX`
   (0.55–1.05 s, D-091), so it can't be hit by counting a fixed beat. Space as it meets the outline: within
   `perfect_strike_window` (0.015 s, D-093) **Perfect**, ×1.5 damage; within `strike_window` (0.035 s, D-094)
-  **Good**, ×1.2. A press strikes at once: the ring vanishes and the attack executes, graded
+  **Great**, ×1.2. A press strikes at once: the ring vanishes and the attack executes, graded
   against when the ring would have closed (D-092). A miss or no press is a normal hit (with
   no press it lands once the late window has passed); only the first press counts. The
   multiplier applies to the ability's power (one press for Cleave) and stacks with crits.
   Swordplay widens both windows (+0.00004 / +0.00002 s per level; ceilings 0.08 / 0.05 s):
-  Good ±0.048 s and Perfect ±0.022 s at Swordplay 250, ±0.064 / ±0.03 s at 500. Intent
-  (D-093, D-094): a Perfect is hard, not something you land every time; a Good is not much
+  Great ±0.048 s and Perfect ±0.022 s at Swordplay 250, ±0.064 / ±0.03 s at 500. Intent
+  (D-093, D-094): a Perfect is hard, not something you land every time; a Great is not much
   easier and only counts when the ring is nearly on the outline (a few pixels).
   Auto-battle and fast-forward strike untimed. Logic: `outgoing`, `begin_strike(now)`,
   `press_strike(now)`, `update(now)`; the balance bot times strikes at `bot_reaction`.
@@ -254,6 +254,7 @@ across the top, and a combat log. Speed control x1 / x2 / x4. Full auto resolves
 
 ## Playtest log
 
+- **2026-12-12 (D-094):** "Good" renamed **Great** (D-095): it's still an impressive press.
 - **2026-12-12 (D-093):** "Exactly what I wanted" for Perfect timing. Good still too easy:
   a clear miss counted. Good narrowed to about twice the Perfect window (D-094).
 - **2026-12-12 (D-092):** Still a bit too easy. A Perfect should be pretty difficult and

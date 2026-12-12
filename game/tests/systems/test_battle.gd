@@ -818,7 +818,7 @@ func test_strikes_wait_for_their_ring() -> void:
 	assert_true(b.update(w + b.strike_window() - 0.01).is_empty(), "late presses still count")
 	var e := b.update(w + b.strike_window())
 	assert_true("hit" in _types(e))
-	assert_false("strike_good" in _types(e) or "strike_perfect" in _types(e), "no press, no bonus")
+	assert_false("strike_great" in _types(e) or "strike_perfect" in _types(e), "no press, no bonus")
 	assert_false(b.has_outgoing())
 
 
@@ -826,8 +826,8 @@ func test_strike_grades() -> void:
 	var b := _striking()
 	var impact := b.strike_windup()
 	assert_eq(b.grade_strike(impact + 0.01, impact), Battle.Strike.PERFECT)
-	assert_eq(b.grade_strike(impact - 0.03, impact), Battle.Strike.GOOD)
-	assert_eq(b.grade_strike(impact + 0.05, impact), Battle.Strike.NONE, "a clear miss is not a Good (D-094)")
+	assert_eq(b.grade_strike(impact - 0.03, impact), Battle.Strike.GREAT)
+	assert_eq(b.grade_strike(impact + 0.05, impact), Battle.Strike.NONE, "a clear miss is not a Great (D-094)")
 	assert_eq(b.grade_strike(impact - 0.1, impact), Battle.Strike.NONE)
 	assert_eq(b.grade_strike(impact - 0.3, impact), Battle.Strike.NONE)
 	assert_eq(b.grade_strike(-1.0, impact), Battle.Strike.NONE)
@@ -836,11 +836,11 @@ func test_strike_grades() -> void:
 func test_timed_strikes_multiply_damage() -> void:
 	var plain := _striking()
 	var base := _damage_dealt(plain.update(5.0))
-	var good := _striking()
-	good.press_strike(good.strike_windup() - 0.025)
-	var g := good.update(good.strike_windup() - 0.025)
-	assert_true("strike_good" in _types(g))
-	assert_almost_eq(_damage_dealt(g), base * Battle.STRIKE_GOOD_MULT, 1.0)
+	var great := _striking()
+	great.press_strike(great.strike_windup() - 0.025)
+	var g := great.update(great.strike_windup() - 0.025)
+	assert_true("strike_great" in _types(g))
+	assert_almost_eq(_damage_dealt(g), base * Battle.STRIKE_GREAT_MULT, 1.0)
 	var perfect := _striking()
 	perfect.press_strike(perfect.strike_windup())
 	var p := perfect.update(perfect.strike_windup())
@@ -855,7 +855,7 @@ func test_a_mistimed_strike_is_a_normal_hit() -> void:
 	var e := b.update(0.2)
 	assert_false(b.has_outgoing(), "a press strikes at once (D-092)")
 	assert_true("hit" in _types(e))
-	assert_false("strike_good" in _types(e) or "strike_perfect" in _types(e))
+	assert_false("strike_great" in _types(e) or "strike_perfect" in _types(e))
 
 
 func test_skipping_lands_a_waiting_strike() -> void:

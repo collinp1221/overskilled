@@ -675,3 +675,8 @@ New Good values, still placeholders:
 | At Swordplay 250 | ±0.1 s | ±0.048 s |
 
 At Swordplay 250 that's about twice the Perfect window, a few pixels of ring.
+
+### D-095: "Good" strikes renamed "Great" (2026-12-12)
+With the window this tight (D-094), the lesser grade is still impressive, so it's called
+**Great** in the game ("GREAT" popup, "Great strike!" log line) and in code
+(`Strike.GREAT`, `STRIKE_GREAT_MULT`). Earlier entries say Good.

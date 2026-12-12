@@ -25,7 +25,7 @@ const LOG_COLORS := {
 	"dodge": Color(0.7, 0.9, 1.0), "parry": Color(0.7, 0.9, 1.0),
 	"fled": Color(0.7, 0.9, 1.0), "flee_failed": Color(1.0, 0.6, 0.4),
 	"block": Color(0.7, 0.9, 1.0), "dodge_failed": Color(1.0, 0.6, 0.4), "no_stamina": Color(1, 1, 1, 0.6),
-	"incoming": Color(1.0, 0.75, 0.45), "strike_perfect": Color(1.0, 0.86, 0.35), "strike_good": Color(0.9, 0.95, 1.0), "winding_up": Color(1.0, 0.4, 0.3), "staggered": Color(0.5, 0.85, 1.0),
+	"incoming": Color(1.0, 0.75, 0.45), "strike_perfect": Color(1.0, 0.86, 0.35), "strike_great": Color(0.9, 0.95, 1.0), "winding_up": Color(1.0, 0.4, 0.3), "staggered": Color(0.5, 0.85, 1.0),
 	"enraged": Color(1.0, 0.4, 0.3), "status": Color(0.85, 0.85, 0.7),
 	"item": Color(0.5, 0.85, 1.0), "summon": Color(1.0, 0.6, 0.4), "loot": Color(0.9, 0.8, 0.5), "absorb": Color(0.6, 1.0, 0.6), "heal": Color(0.6, 1.0, 0.6),
 }
@@ -416,9 +416,9 @@ func _show(events: Array[Dictionary]) -> void:
 					_popups.append({"target": _strike_target, "text": "PERFECT", "age": 0.0, "color": Color(1.0, 0.86, 0.35),
 						"size": 30, "dx": 130.0, "offset": 40.0})
 					_bursts.append({"pos": _unit_pos(_strike_target), "age": 0.0})
-			"strike_good":
+			"strike_great":
 				if _strike_target >= 0:
-					_popups.append({"target": _strike_target, "text": "GOOD", "age": 0.0, "color": Color(0.9, 0.95, 1.0),
+					_popups.append({"target": _strike_target, "text": "GREAT", "age": 0.0, "color": Color(0.9, 0.95, 1.0),
 						"size": 24, "dx": 130.0, "offset": 40.0})
 			"dodge_failed":
 				_popups.append({"target": target, "text": "Mistimed", "age": 0.0, "color": Color(1.0, 0.6, 0.4), "size": 22})

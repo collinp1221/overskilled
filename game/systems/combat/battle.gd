@@ -12,7 +12,7 @@ extends RefCounted
 ##   update(now) resolves the hit when the ring closes. Off (auto-battle, tests, the balance
 ##   script), a bot reacts with bot_reaction skill (0 = takes every hit). No passive chances.
 ## - Timed strikes (D-089): with manual_reactions on, a chosen attack waits for its ring
-##   (begin_strike / press_strike / update). Good and Perfect presses multiply the damage;
+##   (begin_strike / press_strike / update). Great and Perfect presses multiply the damage;
 ##   a miss or no press is a normal hit. Swordplay widens the windows.
 ## - Riposte, elements and resistances, learn by doing (D-031).
 ## The scene calls step() once per turn (or run_to_end()) and shows the returned events.
@@ -29,8 +29,8 @@ const DAMAGE_SPREAD := 0.25  # TODO(tuning)
 const FLEE_BASE := 0.5  # TODO(tuning)
 const FLEE_MIN := 0.1  # TODO(tuning)
 const FLEE_MAX := 0.95  # TODO(tuning)
-## Timed strikes (D-089): damage × these on a Good / Perfect press. Stacks with crits.
-const STRIKE_GOOD_MULT := 1.2  # TODO(tuning)
+## Timed strikes (D-089): damage × these on a Great / Perfect press. Stacks with crits.
+const STRIKE_GREAT_MULT := 1.2  # TODO(tuning)
 const STRIKE_PERFECT_MULT := 1.5  # TODO(tuning)
 ## Seconds the strike ring takes to close on the target: random per strike in this range,
 ## so a Perfect takes reading the ring, not counting a fixed beat (D-091).
@@ -70,7 +70,7 @@ var guard: int = 0
 var incoming: Dictionary = {}
 
 enum Reaction { NONE, DODGE, DODGE_FAILED, BLOCK, PERFECT_BLOCK }
-enum Strike { NONE, GOOD, PERFECT }
+enum Strike { NONE, GREAT, PERFECT }
 
 ## The hero's attack waiting for its timing press: {ability, target (Combatant or null),
 ## impact (-1 until begun), press (-1 until pressed)}. Empty when none.
@@ -241,7 +241,7 @@ func step() -> Array[Dictionary]:
 			cost = ability.cost
 			events.append_array(_spend_focus(ability))
 			var grade := _bot_strike()
-			var mult := STRIKE_PERFECT_MULT if grade == Strike.PERFECT else (STRIKE_GOOD_MULT if grade == Strike.GOOD else 1.0)
+			var mult := STRIKE_PERFECT_MULT if grade == Strike.PERFECT else (STRIKE_GREAT_MULT if grade == Strike.GREAT else 1.0)
 			events.append_array(_hero_act(ability, null, mult))
 	else:
 		actor.statuses.erase(&"staggered")
@@ -369,7 +369,7 @@ func strike_target_index() -> int:
 	return enemies.find(t)
 
 
-## Seconds either side of the impact for a Good / Perfect strike (Swordplay widens them).
+## Seconds either side of the impact for a Great / Perfect strike (Swordplay widens them).
 func strike_window() -> float:
 	return hero_unit.stat(&"strike_window")
 
@@ -409,7 +409,7 @@ func grade_strike(press: float, impact: float) -> Strike:
 	if d <= perfect_strike_window():
 		return Strike.PERFECT
 	if d <= strike_window():
-		return Strike.GOOD
+		return Strike.GREAT
 	return Strike.NONE
 
 
@@ -439,9 +439,9 @@ func _strike_events(ability: AbilityDef, target: Combatant, grade: Strike) -> Ar
 		Strike.PERFECT:
 			mult = STRIKE_PERFECT_MULT
 			events.append(_event("strike_perfect", "Perfect strike!", HERO))
-		Strike.GOOD:
-			mult = STRIKE_GOOD_MULT
-			events.append(_event("strike_good", "Good strike!", HERO))
+		Strike.GREAT:
+			mult = STRIKE_GREAT_MULT
+			events.append(_event("strike_great", "Great strike!", HERO))
 	events.append_array(_hero_act(ability, target, mult))
 	events.append_array(_end_hero_turn(ability.cost))
 	return events
@@ -452,7 +452,7 @@ func _strike_events(ability: AbilityDef, target: Combatant, grade: Strike) -> Ar
 func _bot_strike() -> Strike:
 	if bot_reaction <= 0.0 or _rng.randf() >= bot_reaction:
 		return Strike.NONE
-	return Strike.PERFECT if _rng.randf() < 0.3 else Strike.GOOD
+	return Strike.PERFECT if _rng.randf() < 0.3 else Strike.GREAT
 
 
 # --- reactions (D-081, D-083) -------------------------------------------------
