@@ -693,3 +693,16 @@ With the window this tight (D-094), the lesser grade is still impressive, so it'
 
 - **Result:** from Swordplay 0 to 1000, Perfect only goes from ±0.020 to ±0.028 s.
 - **Where power comes from instead:** getting much stronger stays with ATK and the damage multipliers, not easier timing.
+
+### D-097: Dodge window 15% longer (2026-12-12)
+The user asked for a slightly longer dodge window, about 15%. Base, Footwork growth and cap
+are all ×1.15, so it's 15% longer at every Footwork level:
+
+| | Before | Now |
+|---|---|---|
+| Base | 0.12 s | **0.138 s** |
+| Footwork growth per level | 0.00024 s | **0.000276 s** |
+| Ceiling | 0.3 s | **0.345 s** |
+| At Footwork 150 | | 0.188 s |
+
+The block windows are unchanged.
