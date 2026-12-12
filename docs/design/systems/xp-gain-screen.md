@@ -18,7 +18,12 @@ moment the game's core promise (absurd, stacking growth) pays off, so it gets ju
     mid-fight (they start at Lv 0). Hidden skills are not shown.
 - **Which bars:** a snapshot of hero level/XP and every skill's level/XP is taken before
   the run or fight (`XpGain.snapshot`). Afterwards, `XpGain.since` lists the bars that moved.
-- **Bars play one after another,** with a short gap between them.
+- **Bars fill all at once (D-111),** so the screen lasts as long as the longest bar. Fanfares
+  closer than 0.12 s play once. A rank-up holds only its own bar.
+- **Fitting the screen (D-111):** full rows (96 px) when they fit; otherwise compact rows
+  (58 px: name, level, a thin bar, one line where milestones win over stat gains, and just
+  "+N" for levels), in as many columns as it takes. `XpGainView.height_for(count, max_height)`
+  gives the height; the combat result sizes its panel from it.
 - **Pacing per bar** (`XpBarTimeline`, all placeholder):
   ```
   full bar i takes max(0.07, 0.5 * 0.8^i) s     # each level-up faster: a rush

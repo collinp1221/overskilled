@@ -426,10 +426,12 @@ func _show_result() -> void:
 	_prev_best = Game.world.best_try(_fight_key)
 	_result_view = XpGainView.new()
 	var extra := _progress_height()
-	var height := 150.0 + extra + maxf(gains.size(), 1) * XpGainView.ROW_HEIGHT + 50.0
+	# The bars fit the screen: compact rows, then columns, when there are many (D-111).
+	var bars := XpGainView.height_for(gains.size(), size.y - 20.0 - (150.0 + extra + 50.0))
+	var height := 150.0 + extra + bars + 50.0
 	_result_rect = Rect2((size.x - 760.0) / 2.0, maxf((size.y - height) / 2.0, 10.0), 760.0, height)
 	_result_view.position = _result_rect.position + Vector2(50, 140 + extra)
-	_result_view.size = Vector2(_result_rect.size.x - 100, maxf(gains.size(), 1) * XpGainView.ROW_HEIGHT)
+	_result_view.size = Vector2(_result_rect.size.x - 100, bars)
 	add_child(_result_view)
 	_result_view.play(gains)
 

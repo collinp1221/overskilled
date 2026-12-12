@@ -1,9 +1,10 @@
 class_name XpGainView
 extends Control
-## Animated XP bars for a result screen (training and combat). Plays a list of XpGain
-## one bar after another: each bar fills, every level-up flashes, pops the level, rings
+## Animated XP bars for a result screen (training and combat). Plays a list of XpGain with
+## every bar filling at once (D-111): each bar fills, every level-up flashes, pops the level, rings
 ## a rising note and throws sparks; milestones and the end of a bar play a fanfare.
 ## A rank-up (D-078) pauses the bar, flashes, shows a banner and recolors the bar.
+## Many bars switch to compact rows, then to columns, so they fit the view's size (D-111).
 ## Pacing comes from XpBarTimeline. The parent forwards "skip" input (skip()).
 
 signal finished
@@ -11,8 +12,14 @@ signal finished
 const ROW_HEIGHT := 96.0
 const BAR_Y := 34.0
 const BAR_HEIGHT := 20.0
+## Compact rows (D-111), used when the full rows don't fit.
+const COMPACT_ROW := 58.0
+const COMPACT_BAR_Y := 24.0
+const COMPACT_BAR_HEIGHT := 12.0
+const COLUMN_GAP := 32.0
 const PRE_DELAY := 0.15  # TODO(tuning)
-const GAP := 0.3  # between bars  # TODO(tuning)
+## Fanfares closer together than this play once (bars finish together now).
+const FANFARE_SPACING := 0.12
 ## Semitones for consecutive level-ups (major pentatonic), held at the top once reached.
 const NOTES: Array[int] = [0, 2, 4, 7, 9, 12, 14, 16, 19]
 const DING_SPACING := 0.055
@@ -35,6 +42,7 @@ var _end_time := 0.0
 var _done := false
 var _last_ding := -10.0
 var _last_tick := -10.0
+var _last_fanfare := -10.0
 ## {pos, vel, age, color}
 var _sparks: Array[Dictionary] = []
 var _rng := RandomNumberGenerator.new()
@@ -72,15 +80,15 @@ func play(gains: Array[XpGain]) -> void:
 	_banner = {}
 	_t = 0.0
 	_done = false
-	var at := PRE_DELAY
+	# Every bar starts together (D-111); the screen ends when the longest one does.
+	_end_time = PRE_DELAY
 	for g: XpGain in gains:
 		var tl := XpBarTimeline.new(g.start_progress(), g.end_progress())
 		_timelines.append(tl)
-		_starts.append(at)
-		at += tl.duration() + GAP
+		_starts.append(PRE_DELAY)
+		_end_time = maxf(_end_time, PRE_DELAY + tl.duration())
 		_rows.append({"level": g.from_level, "progress": g.start_progress(), "ups": 0, "pop": -10.0,
 			"milestones": 0, "done": false, "held": 0.0})
-	_end_time = at
 	if gains.is_empty():
 		_finish()
 
@@ -102,9 +110,45 @@ func skip() -> void:
 	_finish()
 
 
-## Height the bars need.
-func content_height() -> float:
-	return maxf(_gains.size(), 1) * ROW_HEIGHT
+## Height `count` bars need when given at most `max_height` (D-111): full rows if they fit,
+## else compact rows, in as many columns as it takes.
+static func height_for(count: int, max_height: float) -> float:
+	count = maxi(count, 1)
+	if count * ROW_HEIGHT <= max_height:
+		return count * ROW_HEIGHT
+	var cols := maxi(ceili(count * COMPACT_ROW / maxf(max_height, COMPACT_ROW)), 1)
+	return ceili(float(count) / cols) * COMPACT_ROW
+
+
+## The current layout for the view's size: {compact, cols, per_col, row_h, col_w}.
+func _layout() -> Dictionary:
+	var n := maxi(_gains.size(), 1)
+	if n * ROW_HEIGHT <= size.y + 0.5:
+		return {"compact": false, "cols": 1, "per_col": n, "row_h": ROW_HEIGHT, "col_w": size.x}
+	var cols := maxi(ceili(n * COMPACT_ROW / maxf(size.y + 0.5, COMPACT_ROW)), 1)
+	return {"compact": true, "cols": cols, "per_col": ceili(float(n) / cols), "row_h": COMPACT_ROW,
+		"col_w": (size.x - (cols - 1) * COLUMN_GAP) / cols}
+
+
+## Where row `i` sits.
+func _row_rect(i: int) -> Rect2:
+	var l := _layout()
+	var col := i / int(l["per_col"])
+	var line := i % int(l["per_col"])
+	return Rect2(col * (float(l["col_w"]) + COLUMN_GAP), line * float(l["row_h"]), l["col_w"], l["row_h"])
+
+
+func _bar_rect(i: int) -> Rect2:
+	var row := _row_rect(i)
+	var compact: bool = _layout()["compact"]
+	return Rect2(row.position.x, row.position.y + (COMPACT_BAR_Y if compact else BAR_Y), row.size.x,
+		COMPACT_BAR_HEIGHT if compact else BAR_HEIGHT)
+
+
+func _play_fanfare() -> void:
+	if _t - _last_fanfare >= FANFARE_SPACING:
+		_last_fanfare = _t
+		_fanfare.play()
 
 
 func _finish() -> void:
@@ -161,26 +205,24 @@ func _update_rows(quiet: bool) -> void:
 				rank_up = shown
 			shown += 1
 			if not quiet:
-				_fanfare.play()
+				_play_fanfare()
 		if rank_up >= 0 and not quiet:
 			_rank_up(i, stones[rank_up])
 		row["milestones"] = shown
 		if local >= _timelines[i].duration() and not row["done"]:
 			row["done"] = true
 			if not quiet and int(row["ups"]) > 0:
-				_fanfare.play()
+				_play_fanfare()
 
 
-## A rank-up: hold this bar (and push later bars back), banner, flash, a second fanfare.
+## A rank-up: hold this bar (the others keep going), banner, flash, a second fanfare.
 func _rank_up(i: int, stone: Dictionary) -> void:
 	var r: int = stone["rank"]
 	var ranks := SkillRanks.get_default()
 	_banner = {"text": "%s  —  %s!" % [_gains[i].label.to_upper(), ranks.rank_name(r).to_upper()],
 		"sub": stone["text"], "color": ranks.rank_color(r, GOLD), "row": i, "t": _t}
 	_rows[i]["held"] = float(_rows[i]["held"]) + RANK_HOLD
-	for j in range(i + 1, _starts.size()):
-		_starts[j] += RANK_HOLD
-	_end_time += RANK_HOLD
+	_end_time = maxf(_end_time, _starts[i] + float(_rows[i]["held"]) + _timelines[i].duration())
 	_fanfare.pitch_scale = 1.0
 	_fanfare.play()
 	for k in 3:
@@ -190,7 +232,8 @@ func _rank_up(i: int, stone: Dictionary) -> void:
 func _burst(row: int) -> void:
 	if _sparks.size() > 160:
 		return
-	var origin := Vector2(size.x, row * ROW_HEIGHT + BAR_Y + BAR_HEIGHT / 2.0)
+	var bar := _bar_rect(row)
+	var origin := Vector2(bar.end.x, bar.get_center().y)
 	var color := _bar_color(row, int(_rows[row]["level"]))
 	for k in 8:
 		_sparks.append({"pos": origin, "age": 0.0,
@@ -219,7 +262,13 @@ func _draw() -> void:
 func _draw_row(font: Font, i: int) -> void:
 	var g := _gains[i]
 	var row := _rows[i]
-	var y := i * ROW_HEIGHT
+	var rect := _row_rect(i)
+	var x := rect.position.x
+	var y := rect.position.y
+	var width := rect.size.x
+	var compact: bool = _layout()["compact"]
+	var text_size := 18 if compact else 22
+	var text_y := y + (18.0 if compact else 24.0)
 	var started := _t >= _starts[i]
 	var alpha := 1.0 if started else 0.45
 	var since_pop := _t - float(row["pop"])
@@ -230,22 +279,23 @@ func _draw_row(font: Font, i: int) -> void:
 	var ups: int = row["ups"]
 	# Name and level (the level number pops on each level-up).
 	var name_text := "%s" % g.label
-	draw_string(font, Vector2(0, y + 24), name_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(1, 1, 1, alpha))
-	var name_w := font.get_string_size(name_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
+	draw_string(font, Vector2(x, text_y), name_text, HORIZONTAL_ALIGNMENT_LEFT, -1, text_size, Color(1, 1, 1, alpha))
+	var name_w := font.get_string_size(name_text, HORIZONTAL_ALIGNMENT_LEFT, -1, text_size).x
 	var rank_name := SkillRanks.get_default().rank_name(g.rank_at(level))
 	var lv_text := "Lv %d" % level + ("  %s" % rank_name if not rank_name.is_empty() else "")
-	var lv_pos := Vector2(name_w + 18, y + 24)
+	var lv_pos := Vector2(x + name_w + 14, text_y)
 	var lv_color := Color.WHITE.lerp(GOLD, minf(pop * 1.5 + (0.6 if ups > 0 else 0.0), 1.0))
 	lv_color.a = alpha
-	_draw_scaled(font, lv_text, lv_pos, 22, 1.0 + 0.6 * pop, lv_color)
+	_draw_scaled(font, lv_text, lv_pos, text_size, 1.0 + 0.6 * pop, lv_color)
 	# Levels gained, right-aligned, growing a little with the count.
 	if ups > 0:
-		var up_text := "+%d LEVEL%s" % [ups, "S" if ups > 1 else ""]
-		var up_size := 20 + mini(ups, 40) / 4
+		# Compact rows (narrow columns) show just "+44", so long names still fit.
+		var up_text := "+%d" % ups if compact else "+%d LEVEL%s" % [ups, "S" if ups > 1 else ""]
+		var up_size := 17 if compact else 20 + mini(ups, 40) / 4
 		var w := font.get_string_size(up_text, HORIZONTAL_ALIGNMENT_LEFT, -1, up_size).x
-		_draw_scaled(font, up_text, Vector2(size.x - w, y + 24), up_size, 1.0 + 0.35 * pop, GOLD, w)
+		_draw_scaled(font, up_text, Vector2(x + width - w, text_y), up_size, 1.0 + 0.35 * pop, GOLD, w)
 	# The bar.
-	var bar := Rect2(0, y + BAR_Y, size.x, BAR_HEIGHT)
+	var bar := _bar_rect(i)
 	draw_rect(bar, Color(0.08, 0.08, 0.1, 0.9 * alpha))
 	var p: float = row["progress"]
 	var fill := p - floorf(p)
@@ -278,11 +328,15 @@ func _draw_row(font: Font, i: int) -> void:
 		for k in shown:
 			if int(g.milestones[k].get("rank", 0)) == 0 or k == last_rank:
 				stones.append(g.milestones[k]["text"])
-		draw_string(font, Vector2(0, y + BAR_Y + BAR_HEIGHT + 44), "   ".join(stones), HORIZONTAL_ALIGNMENT_LEFT,
-			size.x, 18, GOLD)
+		if compact:
+			line = "   ".join(stones)  # one line: milestones win over stat gains
+		else:
+			draw_string(font, Vector2(x, bar.end.y + 44), "   ".join(stones), HORIZONTAL_ALIGNMENT_LEFT,
+				width, 18, GOLD)
 	if not line.is_empty():
-		draw_string(font, Vector2(0, y + BAR_Y + BAR_HEIGHT + 22), line, HORIZONTAL_ALIGNMENT_LEFT, size.x, 16,
-			Color(0.6, 1.0, 0.6, alpha))
+		var gold_line := compact and shown > 0
+		draw_string(font, Vector2(x, bar.end.y + (17.0 if compact else 22.0)), line, HORIZONTAL_ALIGNMENT_LEFT, width,
+			14 if compact else 16, GOLD if gold_line else Color(0.6, 1.0, 0.6, alpha))
 
 
 ## Skill bars take their rank's color (D-078); the hero bar stays gold.
@@ -305,10 +359,12 @@ func _draw_banner(font: Font) -> void:
 	if flash > 0.02:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(1, 1, 1, 0.3 * flash))
 	var color: Color = _banner["color"]
-	var y := int(_banner["row"]) * ROW_HEIGHT + 2.0
+	var y := _row_rect(int(_banner["row"])).position.y + 2.0
+	var h := maxf(_layout()["row_h"], ROW_HEIGHT)
+	y = minf(y, size.y - h + 8.0)
 	var grow := 1.0 + 0.25 * exp(-age * 7.0)
-	draw_rect(Rect2(-12, y, size.x + 24, ROW_HEIGHT - 8), Color(0.04, 0.04, 0.06, 0.88 * fade))
-	draw_rect(Rect2(-12, y, size.x + 24, ROW_HEIGHT - 8), Color(color, fade), false, 3.0)
+	draw_rect(Rect2(-12, y, size.x + 24, h - 8), Color(0.04, 0.04, 0.06, 0.88 * fade))
+	draw_rect(Rect2(-12, y, size.x + 24, h - 8), Color(color, fade), false, 3.0)
 	var title: String = _banner["text"]
 	var tw := font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 34).x
 	_draw_scaled(font, title, Vector2((size.x - tw) / 2.0, y + 42), 34, grow, Color(color, fade))

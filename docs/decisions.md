@@ -934,3 +934,8 @@ The user kept forgetting the dodge and block keys mid-attack. While an enemy att
 motion, key caps left of the hero show "Space: Dodge" and "Shift: Hold to Block" (dimmed and
 marked empty without Stamina or Guard; Shift lights up while held). The hero's own timed
 strike shows "Space: Strike". Hidden in auto-battle.
+
+### D-111: XP bars fill in parallel and fit the screen (2026-12-12)
+From the user's playtesting: after fights with many skills the bars ran off the bottom of the
+screen, and watching them one by one took too long. Now every bar fills at once, and when the
+full rows don't fit, the view switches to compact rows in as many columns as needed.
