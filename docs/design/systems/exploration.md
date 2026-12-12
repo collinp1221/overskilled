@@ -141,10 +141,8 @@ S = shrine swordplay 5 hidden
   then `*`+terrain, then `*`+`*`. No matching line means no encounters (e.g. roads). A hit
   picks one group from the line at random (repeat a group to make it more likely). A road
   (`=`) can't be named in a line because `=` separates the groups; leave roads safe or use `*`.
-- **Fast-forward (D-082, D-087):** a random encounter the hero vastly outclasses never opens
-  the battle scene. It's fought on auto in logic, and the log shows one line ("Wolf ×2
-  defeated in a flash. +28 XP, +13 gold.") plus loot, level-up and learning lines. F toggles
-  it (on by default, for the session). Rules: [combat-rework.md](combat-rework.md).
+- **Fast-forward was removed (D-105):** every random fight opens the battle scene. To avoid
+  fights, sneak (C, D-104).
 - Add `hidden` (or `hidden <level>`) at the end of any marker to make it invisible until the hero notices it: within notice range, with Perception at least that level (D-077).
 - Comments outside `[grid]` start with `;`. `tests/data/test_game_data.gd` checks
   that every map parses, every door target exists, and every shrine or trainer

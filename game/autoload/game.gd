@@ -23,8 +23,6 @@ var last_announced_map: String = ""
 var pending_fight: Dictionary = {}
 ## Auto-battle (D-081): enemy attacks land with no rings or reactions. Kept for the session.
 var auto_battle: bool = false
-## Fast-forward easy random encounters (D-082). On by default; F in exploration toggles it.
-var fast_forward: bool = true
 ## Sneak mode on the map (D-104), toggled with C. Kept for the session.
 var sneaking: bool = false
 ## Set by the battle scene when it ends: {won: bool, gold: int}.

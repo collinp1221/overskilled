@@ -870,3 +870,15 @@ As built (placeholders):
 - **It's opt-in,** so grinding (walking normally) keeps the full rate, and Stealth only
   trains when it's used.
 - **Saving:** the toggle lasts for the session and isn't saved.
+
+### D-105: Fast-forward removed; sneaking replaces it (2026-12-12)
+From the user's playtesting: auto-defeating enemies doesn't feel good. Fast-forward (D-082,
+D-087) is gone:
+- the `FastForward` class;
+- `Battle.dry_run`;
+- the exploration hook;
+- the F toggle and its top-bar hint;
+- the `quiet` flag on `Explorer.resolve_fight`.
+
+Every random fight now opens the battle scene. To avoid fights, sneak (D-104). Auto-battle (Q)
+stays for grinding.

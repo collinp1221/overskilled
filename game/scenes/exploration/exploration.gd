@@ -31,7 +31,6 @@ const KEY_DIRS := {
 	KEY_RIGHT: Vector2i.RIGHT, KEY_D: Vector2i.RIGHT,
 }
 const MAX_LOG := 5
-var _ff_rng := RandomNumberGenerator.new()
 const MAX_LOG_LINES := 7
 const LOG_FONT_SIZE := 17
 
@@ -45,7 +44,6 @@ static var _autowalk_read := false
 
 func _ready() -> void:
 	Game.return_scene = scene_file_path
-	_ff_rng.randomize()
 	_explorer = Explorer.new(Game.world, Game.hero)
 	_explorer.sneaking = Game.sneaking
 	_explorer.message.connect(_on_message)
@@ -103,10 +101,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if KEY_DIRS.has(key.keycode):
 		_step_timer = 0.0  # respond immediately to a fresh press
-	elif key.keycode == KEY_F:
-		Game.fast_forward = not Game.fast_forward
-		_on_message("Fast-forward on: easy random fights resolve on the map." if Game.fast_forward
-			else "Fast-forward off: every random fight plays out.")
 	elif key.keycode == KEY_C:
 		Game.sneaking = not Game.sneaking
 		_explorer.sneaking = Game.sneaking
@@ -134,27 +128,8 @@ func _on_map_changed(map: MapData) -> void:
 
 
 func _on_fight_started(fight: Dictionary) -> void:
-	if fight.get("kind", "") == "random" and Game.fast_forward and _fast_forward(fight):
-		return
 	Game.pending_fight = fight
 	get_tree().change_scene_to_file.call_deferred(BATTLE_SCENE)
-
-
-## Easy random encounters resolve right here, in logic, with one log line (D-082).
-func _fast_forward(fight: Dictionary) -> bool:
-	var defs: Array[EnemyDef] = []
-	for id: String in fight["enemies"]:
-		var def := EnemyDef.load_by_id(StringName(id))
-		if def == null:
-			return false
-		defs.append(def)
-	if not FastForward.qualifies(Game.hero, defs, _ff_rng):
-		return false
-	var result := FastForward.run(Game.hero, defs)
-	for line: String in result["lines"]:
-		_on_message(line)
-	_explorer.resolve_fight(result["won"], result["gold"], result["enemy_hp_left"], false, true)
-	return true
 
 
 func _on_service_requested(kind: String, arg: String) -> void:
@@ -274,8 +249,8 @@ func _draw_hud(font: Font, map: MapData) -> void:
 	var hero := Game.hero
 	draw_string(font, Vector2(16, 27), "%s    Lv %d    HP %d/%d    Gold %d" % [
 		map.display_name, hero.level, ceili(hero.hp), ceili(hero.max_hp()), Game.world.gold], HORIZONTAL_ALIGNMENT_LEFT, -1, 18)
-	draw_string(font, Vector2(size.x - 816, 27), "Move: WASD / Arrows   I: Items   Tab: Status   F: Fast-Forward %s   C: Sneak %s" % [
-		"On" if Game.fast_forward else "Off", "On" if Game.sneaking else "Off"], HORIZONTAL_ALIGNMENT_RIGHT, 800, 16, Color(1, 1, 1, 0.7))
+	draw_string(font, Vector2(size.x - 716, 27), "Move: WASD / Arrows   I: Items   Tab: Status   C: Sneak %s" % (
+		"On" if Game.sneaking else "Off"), HORIZONTAL_ALIGNMENT_RIGHT, 700, 16, Color(1, 1, 1, 0.7))
 	# Long messages (NPC lines) wrap; the oldest lines drop off past MAX_LOG_LINES.
 	var lines: Array[Dictionary] = []  # {text, alpha}
 	for i in _log.size():

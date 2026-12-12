@@ -48,9 +48,6 @@ var rewards: Dictionary = {}
 var allow_flee: bool = true
 ## The hero tries to flee on its next turn instead of acting (D-062).
 var flee_pending: bool = false
-## A trial run (fast-forward's check, D-082): the hero isn't changed at all. No HP written
-## back, no rewards, no learning.
-var dry_run: bool = false
 ## On: the hero's turns wait for the player's choice (the battle scene, D-088).
 var manual_turns: bool = false
 ## On: enemy attacks wait for the player's reaction in real time (the battle scene).
@@ -649,8 +646,7 @@ func _try_flee() -> Array[Dictionary]:
 		var events: Array[Dictionary] = [_event("fled", "The hero escapes!", HERO)]
 		# Escape Artist (D-103), and a fled fight teaches like a won one; only losses don't.
 		events.append_array(_learn("fled", &"", 1.0))
-		if not dry_run:
-			events.append_array(_apply_learning())
+		events.append_array(_apply_learning())
 		return events
 	var failed: Array[Dictionary] = [_event("flee_failed", "The hero tries to flee, but can't get away!", HERO)]
 	failed.append_array(_learn("flee_failed", &"", 1.0))
@@ -874,8 +870,7 @@ func _damage(attacker: Combatant, target: Combatant, power: float, damage_type: 
 
 func _check_end() -> Array[Dictionary]:
 	var events: Array[Dictionary] = []
-	if not dry_run:
-		hero.hp = hero_unit.hp
+	hero.hp = hero_unit.hp
 	if _over:
 		return events
 	if not hero_unit.is_alive():
@@ -884,8 +879,7 @@ func _check_end() -> Array[Dictionary]:
 	elif _alive_enemies().is_empty():
 		_over = true
 		_won = true
-		if not dry_run:
-			events.append_array(_give_rewards())
+		events.append_array(_give_rewards())
 	return events
 
 

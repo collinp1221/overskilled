@@ -114,9 +114,7 @@ func resume_fight(fight: Dictionary) -> void:
 ## Defeat: wake at the last inn with full HP, minus a share of carried gold.
 ## `fled` (D-062): the hero got away. Nothing is recorded and the enemy stays; the
 ## hero keeps HP and position, and random encounters get their grace steps again.
-## `quiet`: no win message (fast-forward reports the fight itself).
-func resolve_fight(won: bool, gold: int = 0, enemy_hp_left: float = 0.0, fled: bool = false,
-		quiet: bool = false) -> void:
+func resolve_fight(won: bool, gold: int = 0, enemy_hp_left: float = 0.0, fled: bool = false) -> void:
 	if not is_fighting():
 		return
 	var fight := _fight
@@ -147,7 +145,7 @@ func resolve_fight(won: bool, gold: int = 0, enemy_hp_left: float = 0.0, fled: b
 				enemy_name, _fmt(factor), _fmt(hero.stats.get_value(Hero.TRAINING_XP))])
 		else:
 			message.emit("The %s falls! The way is open." % enemy_name)
-	elif not quiet:
+	else:
 		message.emit("Defeated the %s." % enemy_name)
 
 

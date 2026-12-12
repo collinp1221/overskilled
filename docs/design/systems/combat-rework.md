@@ -1,6 +1,6 @@
 # Combat rework (M2): read, react, plan
 
-**Status:** Steps 1–3 built (2026-12-12). Since D-101 the Parry skill is **Shieldwork**, and
+**Status:** Steps 1–3 built (2026-12-12). Step 3 (fast-forward) was removed again in D-105. Since D-101 the Parry skill is **Shieldwork**, and
 the timing windows come from combat skills (Evasion, Bulwark, Precision), not Footwork/Parry. Step 1 playtested (dodge window feels good).
 Playtest of steps 2–3: too much happening at once, so hero turns became turn-based (D-088).
 Steps 4–5 designed (D-081 to D-083). Rules as built: [combat.md](combat.md). Changes [combat.md](combat.md) once agreed. The auto-battle + Focus core

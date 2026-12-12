@@ -10,7 +10,7 @@ Three pillars: **Training, Exploration, Combat** (D-008). One **solo hero** (D-0
   is minigames: you play one, and your score becomes skill XP.
   Inspirations: *Swords & Souls* and *Cauldron*.
 - **Combat is the reason to train.** Turn-based: the player picks the hero's actions and reacts to
-  telegraphed enemy attacks in real time. Auto-battle and fast-forward cover grinding (D-088).
+  telegraphed enemy attacks in real time. Auto-battle covers grinding (D-088); sneaking avoids fights (D-104, D-105).
 - **Exploration** happens on a larger world map with subareas (towns, dungeons, …).
   The world should feel mysterious and *full*, with valuable rewards hidden everywhere.
 

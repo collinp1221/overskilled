@@ -18,8 +18,8 @@ gold, loot, hero levels, training XP multipliers (D-047), and XP for combat-only
 - **Turn-based hero turns, real-time reactions (D-088, replaces auto-resolving D-014).** On the
   hero's turn the fight waits for the player's action. Enemy attacks are short real-time
   moments (Dodge and Block, D-081). **Auto-battle** (Q) is the grinding mode: the hero acts
-  on its default tactic (later the tactics editor) and attacks land unreacted. Easy random
-  fights fast-forward (D-082).
+  on its default tactic (later the tactics editor) and attacks land unreacted. (Fast-forward
+  of easy random fights was removed in D-105; sneaking avoids fights instead.)
 - **Solo hero** (D-013) **vs groups** of 1–3 enemies, larger later (D-028).
 - **Speed timeline turn order (D-027):** a visible queue of upcoming turns. Higher
   SPD means more frequent turns (like FF10's CTB).
@@ -63,7 +63,7 @@ targeted enemy; W/S or the arrows move the target; F tries to flee. Logic:
   (the playtested feel); Perfect never passes ±0.03 s. Swordplay no longer touches them. Intent
   (D-093, D-094): a Perfect is hard, not something you land every time; a Great is not much
   easier and only counts when the ring is nearly on the outline (a few pixels).
-  Auto-battle and fast-forward strike untimed. Logic: `outgoing`, `begin_strike(now)`,
+  Auto-battle strikes untimed. Logic: `outgoing`, `begin_strike(now)`,
   `press_strike(now)`, `update(now)`; the balance bot times strikes at `bot_reaction`.
 - **Attack:** single target, power 1.0, free.
 - **Power Strike** (Swordplay 1): 2 Focus, power 2.0, staggers.
@@ -115,12 +115,8 @@ telegraphed, and the player reacts. Full design: [combat-rework.md](combat-rewor
   `begin_incoming(now)`, `press_dodge(now)`, `set_block(held, now)` and `update(now)`.
   Off-manual, `bot_reaction` (0–1) plays a reacting bot for the balance script.
 - Enemies keep their passive `dodge_chance` / `parry_chance` (dodge → parry → hit).
-- **Fast-forward (D-082, D-087):** random encounters the hero vastly outclasses skip the battle
-  scene. `FastForward.qualifies()` runs `TRIALS` (5) dry runs on auto (`Battle.dry_run`: no
-  HP, rewards or learning written back). If every one is won losing at most `MAX_HP_LOSS`
-  (5%) of max HP, `FastForward.run()` plays the real fight on auto, so rewards and learning
-  by doing all happen, and returns the log lines. Only `kind == "random"`, never elites,
-  guardians or marker fights. Exploration's F key turns it off.
+- **Fast-forward was removed (D-105).** Easy random fights resolved on the map (D-082, D-087)
+  felt bad in playtesting. To skip fights, sneak (D-104).
 - Placeholder motion (scene only): the hero hops back with afterimages the moment a Dodge
   spends Stamina (so an early press visibly leaves the hero exposed), attackers lunge when
   their hit resolves, hit units recoil, blocks brace, and a perfect block bursts a gold ring.
@@ -295,6 +291,8 @@ across the top, and a combat log. Speed control x1 / x2 / x4. Full auto resolves
 
 ## Playtest log
 
+- **2026-12-12 (D-104):** Auto-defeating easy enemies (fast-forward) doesn't feel good. It
+  was removed; sneaking replaces it (D-105).
 - **2026-12-12 (D-103):** Slayer skills per enemy family, Field Medicine, Escape Artist; fled
   fights now teach (lost fights still don't).
 - **2026-12-12 (D-102):** Damage types. Each attack has a delivery and a damage type; each

@@ -47,7 +47,7 @@ The real first region, designed and tuned, replacing the sample maps. Plan: `des
   - [x] Playtest the feel (dodge window good; motion added; keys off WASD): 2026-12-12
   - [x] Step 2: elite/guardian patterns, statuses, Power Strike, Cleave at 100, balance: 2026-12-12
   - [ ] Playtest step 2
-  - [x] Step 3: fast-forward: 2026-12-12
+  - [x] Step 3: fast-forward: 2026-12-12 (removed after playtesting, D-105)
   - [x] Turn-based hero turns, Focus as an ability resource (D-088): 2026-12-12
   - [x] Playtest turn-based combat (feels a lot better): 2026-12-12
   - [x] Timed strikes on every attack (D-089): 2026-12-12
