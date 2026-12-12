@@ -305,3 +305,20 @@ func test_every_family_has_a_slayer_skill() -> void:
 		assert_true(skill != null and skill.def.starts_hidden and skill.def.source == SkillDef.Source.COMBAT, "%s slayer" % f)
 		assert_true(hero.stats.has_stat(StringName("%s_slayer" % f)))
 
+
+func test_enemy_resistances_use_named_tiers() -> void:
+	# D-112: enemies resist in tiers; only elements can absorb.
+	for file: String in DirAccess.get_files_at(EnemyDef.DIR):
+		if not file.ends_with(".tres"):
+			continue
+		var def := load(EnemyDef.DIR.path_join(file)) as EnemyDef
+		for t: StringName in DamageTypes.all():
+			var stat := DamageTypes.resist_stat(t)
+			if not def.stats.has(stat) or is_zero_approx(def.stats[stat]):
+				continue
+			var v: float = def.stats[stat]
+			assert_true(DamageTypes.TIER_VALUES.any(func(x: float) -> bool: return is_equal_approx(x, v)),
+				"%s %s: %s isn't a tier" % [def.id, t, v])
+			if DamageTypes.is_physical(t):
+				assert_true(v <= DamageTypes.IMMUNE + 0.0001, "%s: physical can't absorb" % def.id)
+

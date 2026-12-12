@@ -939,3 +939,28 @@ strike shows "Space: Strike". Hidden in auto-battle.
 From the user's playtesting: after fights with many skills the bars ran off the bottom of the
 screen, and watching them one by one took too long. Now every bar fills at once, and when the
 full rows don't fit, the view switches to compact rows in as many columns as needed.
+
+### D-112: Enemy weaknesses in named tiers (2026-12-12)
+The offence side of damage types (D-102). The user's answers:
+- **Named tiers:** Weak ×1.5, Resist ×0.5, Immune ×0, Absorb (heals; elements only).
+  Physical types cap at Immune. Values are placeholders.
+- **The region 1 table** as proposed:
+
+  | Enemy | Weak | Resists |
+  |---|---|---|
+  | Slime | fire | blunt |
+  | Shellback | blunt | slash |
+  | Bristleback | | pierce |
+  | Sporeling | fire, slash | |
+  | Rootwarden | fire | blunt |
+  | Cinderhide, Ember Bat | | fire |
+  | Wolf, Alpha Wolf, Bat | | |
+
+  Cinderhide and Ember Bat moved from 25% and 20% to the Resist tier.
+- **Revealed by the first hit and saved:** a hit of a type reveals its tier on that enemy
+  for good, shown next to the enemy.
+- **Mid-fight weapon swap:** from Items, taking the turn.
+
+Every typed hit by the hero shows a popup for a non-neutral tier and notes it in the log.
+The balance sim gained `--weapon=`. The Rootwarden now resists the starting Wooden Sword (see
+region-1.md); whether that's the intended gate is in open-questions.md.

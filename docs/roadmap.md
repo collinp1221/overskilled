@@ -53,6 +53,7 @@ The real first region, designed and tuned, replacing the sample maps. Plan: `des
   - [x] Timed strikes on every attack (D-089): 2026-12-12
   - [x] Playtest timed strikes (Attack keeps timing; Perfect tightened, D-090): 2026-12-12
 - [x] Rework the in-combat action menu: FF-style commands Attack / Abilities / Magic / Items / Wait / Flee (D-109): 2026-12-12
+- [x] Enemy weaknesses: named tiers, region 1 table, revealed on first hit, mid-fight weapon swap (D-112): 2026-12-12
 - [ ] Parry minigame, back in M2 (D-081), after the new combat is playtested
   - [x] Placeholder: a button in Ashford gives +10 Shieldwork levels (D-108): 2026-12-12
 - [ ] More skills from combat and exploration (added 2026-12-10, discussion first)

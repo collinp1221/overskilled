@@ -20,6 +20,8 @@ id = &"shellback"
 display_name = "Shellback"
 family = &"beast"
 stats = Dictionary[StringName, float]({
+&"slash_resist": 0.5,
+&"blunt_resist": -0.5,
 &"atk": 14.0,
 &"def": 24.0,
 &"hp": 90.0,

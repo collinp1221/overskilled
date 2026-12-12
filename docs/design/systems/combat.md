@@ -243,8 +243,16 @@ dodging and blocking against it, while magic can't be dodged or perfect-blocked.
 **Enemy families (D-103):** each enemy has one `family` (`EnemyDef.family`): beast, plant, ooze
 or construct; more come with later regions. Slayer skills deal more damage to a family.
 
-Enemies don't have physical resistances or weaknesses yet. That's for when the offence side
-is designed.
+**Enemy weaknesses (D-112):** enemies resist in named tiers, set as their `<type>_resist`
+stat (`DamageTypes`): **Weak** −0.5 (×1.5 damage), **Resist** 0.5 (×0.5), **Immune** 1.0 (no
+damage), **Absorb** 1.5 (heals half; elements only). The data test enforces the tiers.
+- **Feedback:** the hero's typed hits on an enemy carry the tier: a popup ("WEAK!", "Resisted",
+  "Immune", "Absorbed") and a log note.
+- **Knowledge:** the first hit of a type on an enemy reveals that type's tier, saved in
+  WorldState flags (`EnemyKnowledge`). Known weaknesses and resistances show right of the
+  enemy ("Weak: Fire   Resists: Blunt"). Insight could later reveal them before the first hit.
+- **Switching weapons mid-fight:** Items lists the unequipped weapons ("Equip Iron Sword
+  (Slash)"); switching takes the turn (`Battle.hero_equip`).
 
 ### HP and defeat
 - **HP carries over between fights.** Inns restore it, which gives towns and inns a purpose.

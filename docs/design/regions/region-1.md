@@ -112,7 +112,24 @@ teach its resistance skill:
 | Stone Warden | Stone Sword → slash; Quake → blunt |
 
 The hero's weapon sets its damage type: Wooden Sword blunt, Iron Sword slash, Ember Blade fire,
-unarmed blunt. Enemies have no physical resistances or weaknesses yet.
+unarmed blunt.
+
+**Weaknesses (D-112, placeholders):**
+
+| Enemy | Weak | Resists |
+|---|---|---|
+| Slime | fire | blunt |
+| Shellback | blunt | slash |
+| Bristleback | | pierce |
+| Sporeling | fire, slash | |
+| Rootwarden | fire | blunt |
+| Cinderhide, Ember Bat | | fire |
+| Wolf, Alpha Wolf, Bat | | |
+
+Measured (build Lv 8 / Swordplay 250 / Footwork 150 / Shieldwork 125, 200 seeds, auto /
+50% / 70% reactions): the Rootwarden with the Wooden Sword drops to 0% / 36% / 80% (it was
+about 8% / 94% before); with the Iron Sword 28% / 98% / 99%; with the Ember Blade 100% at
+every level. Cinderhide with the Ember Blade: 20% on auto, 100% when reacting.
 
 **Families (D-103):** Beast: Wolf, Alpha Wolf, Bristleback, Bat, Ember Bat, Shellback,
 Cinderhide. Plant: Sporeling, Rootwarden. Ooze: Slime. (Construct: the unused Stone Warden.)

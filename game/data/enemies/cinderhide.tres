@@ -41,7 +41,7 @@ family = &"beast"
 stats = Dictionary[StringName, float]({
 &"atk": 22,
 &"def": 18,
-&"fire_resist": 0.25,
+&"fire_resist": 0.5,
 &"hp": 500,
 &"spd": 8.0
 })

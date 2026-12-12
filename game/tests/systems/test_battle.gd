@@ -1096,3 +1096,55 @@ func test_wait_skips_the_turn() -> void:
 	assert_almost_eq(b.focus, focus)
 	assert_true(b.hero_wait().is_empty(), "only on the hero's turn")
 
+
+# --- weakness tiers (D-112) --------------------------------------------------------------
+
+func test_tiers_scale_damage() -> void:
+	var hits := {}
+	for v: float in [0.0, DamageTypes.WEAK, DamageTypes.RESIST, DamageTypes.IMMUNE]:
+		var b := Battle.new(_hero(), [_dummy({&"hp": 100000, &"def": 0, &"slash_resist": v})] as Array[EnemyDef], 3)
+		var e := b._hit(b.hero_unit, b.enemies[0], 1.0, AttackDef.Type.WEAPON, &"slash", "Attack")
+		hits[v] = e[0]
+	assert_almost_eq(float(hits[DamageTypes.WEAK]["damage"]) / float(hits[0.0]["damage"]), 1.5, 0.05)
+	assert_almost_eq(float(hits[DamageTypes.RESIST]["damage"]) / float(hits[0.0]["damage"]), 0.5, 0.05)
+	assert_eq(float(hits[DamageTypes.IMMUNE]["damage"]), 0.0)
+	assert_eq(hits[DamageTypes.WEAK]["tier"], &"weak")
+	assert_eq(hits[DamageTypes.RESIST]["tier"], &"resist")
+	assert_eq(hits[0.0]["tier"], &"")
+	assert_true(hits[0.0]["reveals"], "even a neutral hit reveals")
+	assert_true(String(hits[DamageTypes.WEAK]["text"]).contains("weak to slash"))
+
+
+func test_enemy_hits_on_the_hero_reveal_nothing() -> void:
+	var b := Battle.new(_hero(), [_dummy()] as Array[EnemyDef], 3)
+	var e := b._hit(b.enemies[0], b.hero_unit, 1.0, AttackDef.Type.NATURAL, &"slash", "Bite")
+	assert_false(e[0]["reveals"])
+
+
+func test_first_hit_reveals_and_is_saved() -> void:
+	var world := WorldState.new()
+	var slime := EnemyDef.load_by_id(&"slime")
+	assert_eq(EnemyKnowledge.tag_text(world, slime), "")
+	assert_true(EnemyKnowledge.record(world, &"slime", &"slash"))
+	assert_eq(EnemyKnowledge.tag_text(world, slime), "", "slash is neutral on a slime")
+	EnemyKnowledge.record(world, &"slime", &"fire")
+	EnemyKnowledge.record(world, &"slime", &"blunt")
+	assert_false(EnemyKnowledge.record(world, &"slime", &"fire"), "already known")
+	assert_eq(EnemyKnowledge.tag_text(world, slime), "Weak: Fire   Resists: Blunt")
+	var loaded := WorldState.from_save(world.to_save())
+	assert_eq(EnemyKnowledge.tag_text(loaded, slime), "Weak: Fire   Resists: Blunt")
+
+
+func test_switching_weapons_takes_the_turn() -> void:
+	var hero := _hero()
+	var sword := hero.inventory.add(ItemDef.load_by_id(&"iron_sword"))
+	var b := Battle.new(hero, [_dummy({&"hp": 1000, &"spd": 1})] as Array[EnemyDef], 1)
+	_to_hero_turn(b)
+	assert_true(b.swappable_weapons().has(sword))
+	var old := hero.inventory.weapon()
+	var events := b.hero_equip(sword)
+	assert_eq(events[0]["type"], "equip")
+	assert_eq(hero.inventory.weapon(), sword)
+	assert_false(b.is_awaiting_hero())
+	assert_true(old == null or b.swappable_weapons().has(old), "the old weapon goes back to the bag")
+

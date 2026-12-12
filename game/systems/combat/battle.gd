@@ -300,6 +300,26 @@ func hero_use_item(item_id: StringName) -> Array[Dictionary]:
 	return events
 
 
+## Weapons the hero could switch to mid-fight (D-112): unequipped ones in the bag.
+func swappable_weapons() -> Array[GearPiece]:
+	var out: Array[GearPiece] = []
+	for p: GearPiece in hero.inventory.bag_gear():
+		if p.def.kind == ItemDef.Kind.WEAPON:
+			out.append(p)
+	return out
+
+
+## The hero's turn: switch weapons (D-112). Takes the turn; the old one goes back to the bag.
+func hero_equip(piece: GearPiece) -> Array[Dictionary]:
+	if not is_awaiting_hero() or not swappable_weapons().has(piece):
+		return []
+	if not hero.inventory.equip(piece, hero):
+		return []
+	var events: Array[Dictionary] = [_event("equip", "Hero switches to the %s." % piece.display_name(), HERO)]
+	events.append_array(_end_hero_turn(100.0))
+	return events
+
+
 ## The hero's turn: Wait (D-109). Skips the turn and does nothing else.
 func hero_wait() -> Array[Dictionary]:
 	if not is_awaiting_hero():
@@ -809,6 +829,14 @@ func _hit(attacker: Combatant, target: Combatant, power: float, type: AttackDef.
 			events.append(_event("status", "%s's shell cracks!" % target.display_name, ti))
 		elif damage > 0.0:
 			damage = maxf(roundf(damage * (1.0 - target.enemy_def.shell_reduction)), 1.0)
+	# Enemy weakness tiers (D-112): the hero's typed hits on enemies carry the tier, which
+	# also reveals it (the scene records it as known).
+	var tier := &""
+	var reveals := attacker.is_hero and not target.is_hero and target.enemy_def != null \
+		and DamageTypes.is_known(damage_type)
+	if reveals:
+		var r := target.stat(DamageTypes.resist_stat(damage_type))
+		tier = DamageTypes.tier_of(minf(r, 1.0) if DamageTypes.is_physical(damage_type) else r)
 	if damage < 0.0:
 		# Resistance above 100%: the element heals instead (D-038).
 		var healed := minf(-damage, target.max_hp() - target.hp)
@@ -816,6 +844,9 @@ func _hit(attacker: Combatant, target: Combatant, power: float, type: AttackDef.
 		var absorb := _event("absorb", "%s absorbs %s's %s and recovers %d HP!" % [
 			target.display_name, attacker.display_name, damage_type, int(healed)], ti)
 		absorb["heal"] = healed
+		absorb["damage_type"] = damage_type
+		absorb["tier"] = tier
+		absorb["reveals"] = reveals
 		events.append(absorb)
 		return events
 	target.hp = maxf(target.hp - damage, 0.0)
@@ -823,9 +854,15 @@ func _hit(attacker: Combatant, target: Combatant, power: float, type: AttackDef.
 	if not damage_type.is_empty() and not DamageTypes.is_physical(damage_type):
 		# Elements are named in the log; physical types would only clutter it.
 		hit_text = "%s hits %s for %d %s damage." % [what, target.display_name, int(damage), damage_type]
+	match tier:
+		&"weak": hit_text = hit_text.trim_suffix(".") + ". It's weak to %s!" % DamageTypes.display_name(damage_type).to_lower()
+		&"resist": hit_text = hit_text.trim_suffix(".") + " (resisted)."
+		&"immune": hit_text = "%s has no effect on %s." % [what, target.display_name]
 	var hit := _event("hit", hit_text, ti)
 	hit["damage"] = damage
 	hit["damage_type"] = damage_type
+	hit["tier"] = tier
+	hit["reveals"] = reveals
 	events.append(hit)
 	if target.is_hero:
 		events.append_array(_learn("took_damage", damage_type, _significance(damage, target)))

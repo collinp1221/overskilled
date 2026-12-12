@@ -28,3 +28,32 @@ static func is_known(damage_type: StringName) -> bool:
 
 static func resist_stat(damage_type: StringName) -> StringName:
 	return StringName("%s_resist" % damage_type)
+
+
+# --- enemy tiers (D-112) ---------------------------------------------------------------
+## Enemies resist in named tiers, set as their "<type>_resist" stat: Weak takes ×1.5,
+## Resist ×0.5, Immune nothing, Absorb heals (elements only). The hero's resistances stay
+## continuous skill values.
+const WEAK := -0.5  # TODO(tuning)
+const RESIST := 0.5  # TODO(tuning)
+const IMMUNE := 1.0
+const ABSORB := 1.5  # heals half the damage  # TODO(tuning)
+const TIER_VALUES: Array[float] = [WEAK, RESIST, IMMUNE, ABSORB]
+
+
+## The tier a resist value falls in: &"weak", &"resist", &"immune", &"absorb", or &"" (neutral).
+static func tier_of(resist: float) -> StringName:
+	if resist < -0.0001:
+		return &"weak"
+	if resist <= 0.0001:
+		return &""
+	if resist < 0.9999:
+		return &"resist"
+	if resist <= 1.0001:
+		return &"immune"
+	return &"absorb"
+
+
+## "Fire", "Slash", ...
+static func display_name(damage_type: StringName) -> String:
+	return String(damage_type).capitalize()

@@ -32,6 +32,8 @@ id = &"rootwarden"
 display_name = "The Rootwarden"
 family = &"plant"
 stats = Dictionary[StringName, float]({
+&"blunt_resist": 0.5,
+&"fire_resist": -0.5,
 &"atk": 36,
 &"def": 22,
 &"hp": 1050,

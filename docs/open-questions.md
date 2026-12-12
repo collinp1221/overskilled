@@ -32,9 +32,11 @@ Remove an entry when it's settled, and log the answer in `decisions.md`.
   Steady Guard, Recovery, …) may be removed or changed.
 - **Endurance gives +HP (D-101 guideline):** raw power from a combat skill. Keep it, or move
   HP elsewhere and give Endurance a meta effect? The user is undecided.
-- **Damage types, offence side (D-102):** enemies have no physical resistances or weaknesses
-  yet (e.g. Shellback weak to blunt, a ghost immune to physical). Weapon damage types could
-  matter there. Later elements (frost, lightning, arcane, shadow, radiant) come with their regions.
+- **Weakness follow-ups (D-112):** the Rootwarden now resists the Wooden Sword (blunt), so
+  the region's main gate expects the Iron Sword or the Ember Blade (see region-1.md). Is that
+  the intended pacing? Also: Breaker (getting past resistances) and Insight (seeing weaknesses
+  before the first hit). Later elements (frost, lightning, arcane, shadow, radiant) come with
+  their regions.
 - **Endurance and the physical resistances:** if Endurance's +HP moves elsewhere (D-101
   guideline), the physical resistances may already cover the meta side of taking hits.
 - **Wait's payoff (D-109):** Wait only skips the turn for now. It could later restore some

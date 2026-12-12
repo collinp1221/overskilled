@@ -76,6 +76,11 @@ var _menu := Menu.ROOT
 var _cursor := {Menu.ROOT: 0, Menu.ABILITIES: 0, Menu.ITEMS: 0}
 var _pending_ability: AbilityDef
 var _target_back := Menu.ROOT
+## Popups for weakness tiers (D-112).
+const WEAKNESS_POPUPS := {
+	&"weak": ["WEAK!", Color(1.0, 0.86, 0.35)], &"resist": ["Resisted", Color(0.7, 0.7, 0.75)],
+	&"immune": ["Immune", Color(0.6, 0.6, 0.65)], &"absorb": ["Absorbed", Color(0.5, 1.0, 0.5)],
+}
 ## Hit number colors by damage type (elements only; physical hits stay white).
 const DAMAGE_COLORS := {&"fire": Color(1.0, 0.55, 0.2), &"poison": Color(0.6, 0.9, 0.35)}
 ## The enemy the current timed strike is aimed at (for its ring and popups).
@@ -233,7 +238,7 @@ func _entries(menu: Menu) -> Array[Dictionary]:
 			out.append({"text": "Attack", "usable": _battle.can_use(&"attack"), "kind": "attack"})
 			out.append({"text": "Abilities", "usable": not _entries(Menu.ABILITIES).is_empty(), "kind": "abilities"})
 			out.append({"text": "Magic", "usable": false, "kind": "magic"})
-			out.append({"text": "Items", "usable": not Game.hero.inventory.consumables().is_empty(), "kind": "items"})
+			out.append({"text": "Items", "usable": not _entries(Menu.ITEMS).is_empty(), "kind": "items"})
 			out.append({"text": "Wait", "usable": true, "kind": "wait"})
 			out.append({"text": "Flee  %d%%" % roundi(_battle.flee_chance() * 100.0) if _battle.can_flee() else "Flee",
 				"usable": _battle.can_flee(), "kind": "flee"})
@@ -246,6 +251,11 @@ func _entries(menu: Menu) -> Array[Dictionary]:
 			for item: ItemDef in Game.hero.inventory.consumables():
 				out.append({"text": "%s  ×%d" % [item.display_name, Game.hero.inventory.count(item.id)],
 					"usable": _battle.can_use_item(item.id), "kind": "item", "item": item})
+			# Weapons in the bag: switching takes the turn (D-112).
+			for piece: GearPiece in _battle.swappable_weapons():
+				var dt := piece.def.damage_type if not piece.def.damage_type.is_empty() else &"blunt"
+				out.append({"text": "Equip %s (%s)" % [piece.display_name(), DamageTypes.display_name(dt)],
+					"usable": true, "kind": "equip", "piece": piece})
 	return out
 
 
@@ -288,6 +298,7 @@ func _menu_confirm() -> void:
 			_menu = Menu.ITEMS
 		"ability": _choose_target(e["ability"], Menu.ABILITIES)
 		"item": _do(_battle.hero_use_item((e["item"] as ItemDef).id))
+		"equip": _do(_battle.hero_equip(e["piece"]))
 		"wait": _do(_battle.hero_wait())
 		"flee": _do(_battle.hero_flee())
 
@@ -490,8 +501,11 @@ func _show(events: Array[Dictionary]) -> void:
 				var damage_type: StringName = e.get("damage_type", &"")
 				_popups.append({"target": target, "text": str(int(e["damage"])), "age": 0.0,
 					"color": DAMAGE_COLORS.get(damage_type, Color.WHITE)})
+				_weakness_feedback(e)
 			"absorb", "item":
 				_popups.append({"target": target, "text": "+%d" % int(e["heal"]), "age": 0.0, "color": Color(0.5, 1.0, 0.5)})
+				if type == "absorb":
+					_weakness_feedback(e)
 			"dodge":
 				_popups.append({"target": target, "text": "Dodge", "age": 0.0, "color": Color(0.7, 0.9, 1.0)})
 			"parry":
@@ -512,6 +526,17 @@ func _show(events: Array[Dictionary]) -> void:
 						"size": 24, "dx": 130.0, "offset": 40.0})
 			"dodge_failed":
 				_popups.append({"target": target, "text": "Mistimed", "age": 0.0, "color": Color(1.0, 0.6, 0.4), "size": 22})
+
+
+## Weakness tiers (D-112): a popup for a non-neutral tier, and the hit reveals the tier.
+func _weakness_feedback(e: Dictionary) -> void:
+	if not e.get("reveals", false):
+		return
+	var target: int = e["target"]
+	EnemyKnowledge.record(Game.world, _battle.enemies[target].enemy_def.id, e["damage_type"])
+	if WEAKNESS_POPUPS.has(e.get("tier", &"")):
+		var p: Array = WEAKNESS_POPUPS[e["tier"]]
+		_popups.append({"target": target, "text": p[0], "age": 0.0, "color": p[1], "size": 20, "offset": -30.0})
 
 
 func _add_log(text: String, color: Color) -> void:
@@ -648,6 +673,11 @@ func _draw_unit(font: Font, index: int, u: Combatant, color: Color, radius: floa
 		if not tags.is_empty():
 			draw_string(font, pos + Vector2(-110, radius + 60), ", ".join(tags), HORIZONTAL_ALIGNMENT_CENTER, 220, 14,
 				tag_color if tags.size() == 1 else Color(1, 0.85, 0.6))
+		# Known weaknesses and resistances (D-112), right of the enemy.
+		var known := EnemyKnowledge.tag_text(Game.world, u.enemy_def)
+		if not known.is_empty():
+			draw_string(font, pos + Vector2(radius + 16, 5), known, HORIZONTAL_ALIGNMENT_LEFT, -1, 14,
+				Color(1.0, 0.9, 0.65, 0.9))
 
 
 func _draw_timeline(font: Font) -> void:

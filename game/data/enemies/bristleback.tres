@@ -29,6 +29,7 @@ id = &"bristleback"
 display_name = "Bristleback"
 family = &"beast"
 stats = Dictionary[StringName, float]({
+&"pierce_resist": 0.5,
 &"atk": 18.0,
 &"def": 6.0,
 &"hp": 90.0,
