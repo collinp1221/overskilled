@@ -13,9 +13,15 @@ numbers** (D-047): hundreds or thousands of levels, each worth a little. There i
 cap**: rising XP costs make a soft cap, and progress gives XP multipliers that lift it.
 
 **Skills are diverse (D-015).** A skill isn't just a stat booster. Some skills
-give stat bonuses, while others give behaviors: a Parry skill that can deflect
-certain weapon attacks, or chances to dodge, block or counterattack. Each skill
-should feel distinct.
+give stat bonuses, while others give behaviors, such as a counterattack after a perfect
+block. Each skill should feel distinct.
+
+**Training vs combat skills (D-101, a guideline, not a strict rule).** Skills trained by
+minigames give **raw power**: stats, resources (Stamina, Guard), abilities. Skills learned in
+fights give the subtler **meta** side of combat: the timing windows (Evasion, Bulwark,
+Precision), resistances to damage types, and so on. Exceptions are allowed: Composure gives
+Focus regen; Endurance's +HP is still open. Field skills: to be worked out later. Every skill
+needs **noticeable milestones**, since a tiny per-level window change can't be felt on its own.
 
 ## Effect model (agreed, D-016)
 
@@ -25,7 +31,7 @@ active at `min_level` (default 1), and it can scale with level from there. Kinds
 | Kind | Class | What it does | Example |
 |---|---|---|---|
 | **Stat bonus** | `StatGrant` | Adds a `StatModifier`: `flat + per_level × level` | Swordplay: +2 ATK per level |
-| **Trait** (passive) | `TraitUnlock` | Adds a trait id to `hero.traits`. Its chance or strength is a stat | Parry 250: Riposte, a counter after a perfect block |
+| **Trait** (passive) | `TraitUnlock` | Adds a trait id to `hero.traits`. Its chance or strength is a stat | Shieldwork 250: Riposte, a counter after a perfect block |
 | **Ability** (active) | `AbilityUnlock` | Adds an ability id to `hero.abilities`, used through tactics or Focus (D-014) | Swordplay 20: "Cleave" |
 | **Field use** | (none needed) | Exploration checks read `hero.get_skill_level()` directly (D-012) | Climbing 10 scales a cliff |
 
@@ -35,8 +41,8 @@ active at `min_level` (default 1), and it can scale with level from there. Kinds
 - **Milestones:** a `StatGrant` with `per_level = 0`, `flat = X` and `min_level = N`
   is a one-off bonus at level N.
 
-Example, the **Parry** skill (placeholder numbers):
-- `StatGrant(perfect_block_window, +0.000021 s per level)` (D-083, deliberately subtle since D-099)
+Example, the **Shieldwork** skill (named Parry until D-101; placeholder numbers):
+- `StatGrant(block_reduction, +0.0006 per level)`
 - `StatGrant(guard_max, flat 1, min_level 100)`: a milestone
 - `TraitUnlock(riposte, min_level 250)`: counterattack after a perfect block.
 
@@ -89,15 +95,15 @@ Base values are in `game/data/hero/starting_hero.tres` (HeroDef).
 
 | Skill | File | Effects (placeholder numbers) | Training minigame idea |
 |---|---|---|---|
-| Swordplay | `data/skills/swordplay.tres` | +0.075 ATK, +0.00001 s strike window and +0.000005 s perfect-strike window per level, deliberately subtle (D-089, D-096). Power Strike at 1, Cleave at 100 (D-083) | Strike Calls |
-| Parry | `data/skills/parry.tres` | +0.000021 s perfect-block window (subtle, D-099) and +0.06% block reduction per level. Steady Guard at 50, +1 Max Guard at 100 and 500, Riposte at 250 | Parry minigame (D-081, not built) |
-| Footwork | `data/skills/footwork.tres` | +0.045 SPD and +0.000044 s dodge window per level, deliberately subtle (D-098). Light Step at 50, +1 Max Stamina at 100 and 500 | Swinging Sandbags |
+| Swordplay | `data/skills/swordplay.tres` | +0.075 ATK per level. Power Strike at 1, Cleave at 100 (D-083). No timing windows (D-101) | Strike Calls |
+| Shieldwork (was Parry, D-101) | `data/skills/shieldwork.tres` | +0.06% block reduction per level. Steady Guard at 50, +1 Max Guard at 100 and 500, Riposte at 250. No timing windows (D-101) | Parry minigame (D-081, not built) |
+| Footwork | `data/skills/footwork.tres` | +0.045 SPD per level. Light Step at 50, +1 Max Stamina at 100 and 500. No timing windows (D-101) | Swinging Sandbags |
 
 **Ranks (D-078, D-079):** every skill climbs one shared ladder of named ranks (50, 100,
 250, 500, 1,000, …, D-080), and each rank multiplies its per-level effects by 1.1, compounding. See
 `significant-levels.md`. The per-level numbers here are before that bonus.
 
-Combat-only: **Precision (D-100):** learned by Great (3 XP) and Perfect (9 XP) strikes; +0.00048 Great and +0.0012 Perfect strike bonus per level (Perfect ×1.9 at 250, ×3.4 at 1000). Endurance +0.24 HP/level and Recovery at 50, Fire Resistance +0.0621% fire_resist/level (100% at
+Combat-only (hidden until discovered): **Precision (D-100, D-101):** learned by Great (3 XP), Perfect (9 XP) and mistimed (1 XP) strikes; +0.00048 Great and +0.0012 Perfect strike bonus per level (Perfect ×1.9 at 250, ×3.4 at 1000), plus +0.00001 / +0.000005 s strike windows. **Evasion (D-101):** learned by dodges (6 XP) and mistimed dodges (2 XP); +0.000044 s dodge window per level. **Bulwark (D-101):** learned by perfect blocks (6 XP) and blocks (2 XP); +0.000021 s perfect-block window per level. Endurance +0.24 HP/level and Recovery at 50, Fire Resistance +0.0621% fire_resist/level (100% at
 level 1000 with its ranks; past that it absorbs, D-038). **Composure (D-060):** learned by spending Focus
 (6 XP per point); +0.00087 Focus per turn/level, +1 Starting Focus at 50, +1 Max Focus at 100
 and 250. **Perception (D-077, field skill):** learned by exploring; notice range +1 at 50 and 250, sight +1 at 100 (D-080, see `perception.md`). All numbers are placeholders (D-047: ~20x the

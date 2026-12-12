@@ -11,11 +11,6 @@ script = ExtResource("2_yppt4")
 stat = &"spd"
 per_level = 0.045
 
-[sub_resource type="Resource" id="Resource_bwk4c"]
-script = ExtResource("2_yppt4")
-stat = &"dodge_window"
-per_level = 0.000044
-
 [sub_resource type="Resource" id="Resource_wrn8i"]
 script = ExtResource("2_yppt4")
 stat = &"stamina_max"
@@ -44,4 +39,4 @@ milestone_text = "Light Step: fewer random encounters (-15%)"
 script = ExtResource("4_nmj64")
 id = &"footwork"
 display_name = "Footwork"
-effects = Array[ExtResource("1_lsrgi")]([SubResource("Resource_a4bic"), SubResource("Resource_bwk4c"), SubResource("Resource_wrn8i"), SubResource("Resource_8vn8t"), SubResource("Resource_st500")])
+effects = Array[ExtResource("1_lsrgi")]([SubResource("Resource_a4bic"), SubResource("Resource_wrn8i"), SubResource("Resource_8vn8t"), SubResource("Resource_st500")])

@@ -15,7 +15,7 @@ feel. They also make "train a bit more" concrete: you aren't just 12 levels shor
 
 ## Today
 
-- Skills unlock things at set levels: Cleave (Swordplay 200), Riposte (Parry 200),
+- Skills unlock things at set levels: Cleave (Swordplay 200), Riposte (Shieldwork 200),
   Composure +1 Starting Focus at 50 and +1 Max Focus at 100/300, Perception's ranges at 15/40/60.
 - The result screen shows a gold line and a fanfare only for **ability and trait unlocks**.
   One-off stat milestones (Composure's Focus, Perception's ranges) pass silently. That's a gap
@@ -43,7 +43,7 @@ The ladder is now spread out:
 The player learns it once, and it reads the same across all skills and the status screen.
 Past 250 the XP gaps grow very fast, which is where guardian and shrine multipliers come in.
 
-**Region 1:** Swordplay reaches Journeyman (250) by the guardian; Footwork and Parry reach
+**Region 1:** Swordplay reaches Journeyman (250) by the guardian; Footwork and Shieldwork reach
 Apprentice (100). That's 2–3 rank-ups per main skill over the region, the first one after
 about one good run.
 
@@ -63,7 +63,7 @@ about one good run.
 |---|---|---|---|---|---|
 | Swordplay | | | *new:* +1% crit chance | Cleave (stays) | *new idea:* a double-strike chance |
 | Footwork | | | *new idea:* a free first move (acts first on turn 1) | | *new idea:* a counter after a dodge |
-| Parry | | | | Riposte (stays) | |
+| Shieldwork | | | | Riposte (stays) | |
 | Composure | | +1 Starting Focus (stays) | +1 Max Focus (stays) | | +1 Max Focus (stays) |
 | Perception | notice +1 (was 15) | sight +1 (was 60) | notice +1 (was 40) | | |
 | Endurance | | | *new idea:* Second Wind (once per fight, heal at low HP) | | |
@@ -111,7 +111,7 @@ On the result screen (training, combat), and in the exploration log for Percepti
 - **SL6:** Perception's milestones move onto rungs: notice +1 at 25, sight +1 at 50, notice +1 at 100.
 
 - **SL5 (D-079):** the new unlocks are **Light Step** (Footwork 50: random encounters
-  −15%, stat `encounter_rate`), **Steady Guard** (Parry 50: +0.25 Focus per parry, stat
+  −15%, stat `encounter_rate`), **Steady Guard** (Shieldwork 50: +0.25 Focus per parry, stat
   `parry_focus`) and **Recovery** (Endurance 50: heal 5% of max HP after a won fight, stat
   `victory_heal`). The other ideas (Swordplay 100 crit, Quick Start, Second Wind, a
   double strike, a dodge counter) are not taken for now. The crit idea also clashes with
@@ -128,7 +128,7 @@ On the result screen (training, combat), and in the exploration log for Percepti
   the way:
   - Swordplay ATK 0.1 → 0.075.
   - Footwork SPD 0.05 → 0.045, dodge 0.02% → 0.018%.
-  - Parry 0.025% → 0.022%.
+  - Shieldwork 0.025% → 0.022%.
   - Endurance HP 0.25 → 0.24.
   - Composure 0.001 → 0.00087.
   - Fire Resistance 0.1% → 0.0621%, so it's still 100% at level 1000 (D-038).

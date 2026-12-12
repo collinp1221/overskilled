@@ -55,7 +55,10 @@ The real first region, designed and tuned, replacing the sample maps. Plan: `des
 - [ ] Parry minigame, back in M2 (D-081), after the new combat is playtested
 - [ ] More skills from combat and exploration (added 2026-12-10, discussion first)
   - [x] Precision, learned by timed strikes; crits removed (D-100): 2026-12-12
-  - [ ] Next candidates (proposed): Evasion, Bulwark, Breaker, Stealth, Scavenging
+  - [x] Evasion and Bulwark take the timing windows; Precision gets the strike windows;
+        Parry renamed Shieldwork (D-101): 2026-12-12
+  - [ ] Next candidates (proposed): Breaker, Stealth, Scavenging
+  - [ ] Revisit milestones once this wave's skills are in
 - [ ] Playtest and tuning
 
 ### Later (unordered)

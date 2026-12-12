@@ -3,13 +3,15 @@
 [ext_resource type="Script" path="res://systems/hero/hero_def.gd" id="1_cwhsw"]
 [ext_resource type="Script" path="res://systems/skills/skill_def.gd" id="2_w3q10"]
 [ext_resource type="Resource" path="res://data/skills/swordplay.tres" id="3_dnwqs"]
-[ext_resource type="Resource" path="res://data/skills/parry.tres" id="4_ekhyq"]
+[ext_resource type="Resource" path="res://data/skills/shieldwork.tres" id="4_ekhyq"]
 [ext_resource type="Resource" path="res://data/skills/footwork.tres" id="5_2v1mn"]
 [ext_resource type="Resource" path="res://data/skills/endurance.tres" id="6_dnwqs"]
 [ext_resource type="Resource" path="res://data/skills/fire_resistance.tres" id="7_ekhyq"]
 [ext_resource type="Resource" path="res://data/skills/composure.tres" id="11_cmpsr"]
 [ext_resource type="Resource" path="res://data/skills/perception.tres" id="12_prcpt"]
 [ext_resource type="Resource" path="res://data/skills/precision.tres" id="13_prcsn"]
+[ext_resource type="Resource" path="res://data/skills/evasion.tres" id="14_evasn"]
+[ext_resource type="Resource" path="res://data/skills/bulwark.tres" id="15_bulwk"]
 [ext_resource type="Script" path="res://systems/items/item_def.gd" id="8_n6svq"]
 [ext_resource type="Resource" path="res://data/items/wooden_sword.tres" id="9_iwku1"]
 [ext_resource type="Resource" path="res://data/items/padded_vest.tres" id="10_5ma4k"]
@@ -28,7 +30,7 @@ base_stats = Dictionary[StringName, float]({
 &"block_reduction": 0.5,
 &"def": 5.0,
 &"encounter_rate": 1.0,
-&"dodge_window": 0.18,
+&"dodge_window": 0.188,
 &"fire_resist": 0.0,
 &"great_strike_bonus": 0.2,
 &"focus_max": 3.0,
@@ -39,17 +41,17 @@ base_stats = Dictionary[StringName, float]({
 &"matk": 0.0,
 &"mdef": 5.0,
 &"notice_radius": 1.0,
-&"perfect_block_window": 0.075,
+&"perfect_block_window": 0.078,
 &"perfect_strike_bonus": 0.5,
-&"perfect_strike_window": 0.02,
+&"perfect_strike_window": 0.022,
 &"parry_focus": 0.0,
 &"sight_radius": 4.5,
 &"spd": 10.0,
 &"stamina_max": 2.0,
-&"strike_window": 0.045,
+&"strike_window": 0.048,
 &"victory_heal": 0.0
 })
-skills = Array[ExtResource("2_w3q10")]([ExtResource("3_dnwqs"), ExtResource("4_ekhyq"), ExtResource("5_2v1mn"), ExtResource("6_dnwqs"), ExtResource("7_ekhyq"), ExtResource("11_cmpsr"), ExtResource("12_prcpt"), ExtResource("13_prcsn")])
+skills = Array[ExtResource("2_w3q10")]([ExtResource("3_dnwqs"), ExtResource("4_ekhyq"), ExtResource("5_2v1mn"), ExtResource("6_dnwqs"), ExtResource("7_ekhyq"), ExtResource("11_cmpsr"), ExtResource("12_prcpt"), ExtResource("13_prcsn"), ExtResource("14_evasn"), ExtResource("15_bulwk")])
 starting_equipment = Array[ExtResource("8_n6svq")]([ExtResource("9_iwku1"), ExtResource("10_5ma4k")])
 level_growth = Dictionary[StringName, float]({
 &"atk": 2.0,

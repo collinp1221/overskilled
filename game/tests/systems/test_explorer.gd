@@ -421,10 +421,10 @@ func test_elites_and_guardians_never_respawn() -> void:
 
 
 func test_hidden_level_parses() -> void:
-	var m := MapMarker.from_definition("s", "shrine parry 2 hidden 10")
+	var m := MapMarker.from_definition("s", "shrine shieldwork 2 hidden 10")
 	assert_true(m.hidden)
 	assert_eq(m.hidden_level, 10)
-	assert_eq(m.args, PackedStringArray(["parry", "2"]))
+	assert_eq(m.args, PackedStringArray(["shieldwork", "2"]))
 	var plain := MapMarker.from_definition("h", "chest gold 99 hidden")
 	assert_true(plain.hidden)
 	assert_eq(plain.hidden_level, 0)

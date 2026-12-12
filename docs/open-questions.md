@@ -14,13 +14,24 @@ Remove an entry when it's settled, and log the answer in `decisions.md`.
   Still open: a split between "discovery chance" and "XP chance after discovery".
 - **Levels past a stat ceiling (D-047, D-083):** the reaction windows stop at their ceilings
   (dodge window 0.3 s, perfect-block window 0.15 s, block reduction 90%; the 60% chances are
-  gone), so Footwork and Parry levels past that add nothing to them. Ideas: (a) overflow converts into a
+  gone), so Evasion and Bulwark levels past that add nothing to them (D-101). Ideas: (a) overflow converts into a
   related stat (extra dodge → counter chance or SPD); (b) high-level milestones grant new
   behaviors instead (e.g. a perfect-dodge trait at Footwork 3000); (c) overflow reduces
   enemies' ways around it (e.g. a "true strike" attack that ignores dodge); (d) nothing,
   and the other effects of the skill (SPD) keep it worth training.
 - **Timed strikes follow-ups (D-089):** extra effects for Perfects (e.g. Power Strike only
   staggers on a Perfect)? Other action kinds (magic) would key off their own skill.
+- **Reactions in auto-battle (user idea, 2026-12-12; for the tactics discussion):** auto could
+  dodge and block too, with a chance to try and a chance to succeed keyed off the skill.
+  Claude's suggestion: model auto as a slightly sloppy player (a press at the impact ± random
+  error, succeeding inside the window), so wider windows raise auto's success on their own,
+  and tuning the error keeps auto below a good player. Stamina and Guard still limit it.
+  The tactics discussion should settle how auto-battle works in general.
+- **Revisit milestones after this wave's skills (user, 2026-12-12):** noticeable milestones
+  are a must (Evasion, Bulwark and Precision have none yet). Existing ones (Light Step,
+  Steady Guard, Recovery, …) may be removed or changed.
+- **Endurance gives +HP (D-101 guideline):** raw power from a combat skill. Keep it, or move
+  HP elsewhere and give Endurance a meta effect? The user is undecided.
 - **Magic (D-052, D-053):** MATK/MDEF exist; magic comes in a later area. The user expects
   other resources beside Focus, such as **mana** for magic (D-060). Open: which skills
   and minigames train magic, how the hero casts (abilities? a weapon type?), and the final
@@ -39,7 +50,7 @@ Remove an entry when it's settled, and log the answer in `decisions.md`.
   town; intro sequence in a later wave). The rest is open.
 - **Items are placeholders (D-057):** today's items get reworked later.
   When items are revisited: the Duelist's Ring adds +0.02 s (+0.004 s per level) to the
-  perfect-block window, more than Parry adds by level 500 now that skills barely widen timing
+  perfect-block window, more than Bulwark adds by level 500 now that skills barely widen timing
   windows (D-096, D-098, D-099). The user left it as is until then (2026-12-12).
 - **The mentor and the trainers (D-057):** is the mentor the only trainer (running all three
   minigames), or one trainer among several in town?

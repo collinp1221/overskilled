@@ -95,7 +95,7 @@ targets around the current sample enemies.
 | Ember bat *(exists)* | Fire breath | Fire Resistance | Caves only |
 | Cinderhide *(new, cave 2 elite)* | Tough, mixes hits and fire | Everything so far | End of cave 2, guards a chest |
 
-**Guardian: the Rootwarden** (at Wardens' Gap): slow, heavy slams that reward Parry, and it calls in
+**Guardian: the Rootwarden** (at Wardens' Gap): slow, heavy slams that reward Shieldwork, and it calls in
 two sporelings mid-fight, which rewards Cleave. Beating it: training XP ×2 (D-047) and the
 pass opens.
 
@@ -107,7 +107,7 @@ pass opens.
 | Cave | Where | Contents |
 |---|---|---|
 | C1: Dripstone Hollow | Edge of the deep wood | Bats and ember bats, a chest, and a **hidden shrine** (Footwork ×2) |
-| C2: Greyfang Caverns | Hills, toward the pass | Bigger: random encounters, the cave elite at the end guarding a chest (gear), a shrine (Parry ×2) |
+| C2: Greyfang Caverns | Hills, toward the pass | Bigger: random encounters, the cave elite at the end guarding a chest (gear), a shrine (Shieldwork ×2) |
 
 - **R5. Two caves, or one bigger dungeon?**
 
@@ -138,9 +138,9 @@ The gates are the builds a player should have, taken from the training tables in
 |---|---|---|
 | Meadows | Fresh hero | 0 min |
 | Plains, lakeshore, deep wood edge | Swordplay ~50, Footwork ~30 | ~15 min |
-| Deep wood, C1, hills | Swordplay ~120, Footwork ~80, Parry ~40, hero Lv 4 | ~45 min |
-| C2 and Cinderhide | Swordplay ~185, Footwork ~100, Parry ~90, hero Lv 5–6, a shrine or two | ~65 min |
-| Guardian | Swordplay ~250, Footwork ~150, Parry ~125, hero Lv 8 | ~90–110 min |
+| Deep wood, C1, hills | Swordplay ~120, Footwork ~80, Shieldwork ~40, hero Lv 4 | ~45 min |
+| C2 and Cinderhide | Swordplay ~185, Footwork ~100, Shieldwork ~90, hero Lv 5–6, a shrine or two | ~65 min |
+| Guardian | Swordplay ~250, Footwork ~150, Shieldwork ~125, hero Lv 8 | ~90–110 min |
 
 **Revised 2026-12-10 (D-067):** the user asked for about 1.5× the playtime (was 60–75
 minutes to the guardian) and bosses about 25% harder.
@@ -161,7 +161,7 @@ duelist's ring from a secret). New items are added only where an enemy or secret
 ## Field skill: Perception (D-077)
 
 Built: see [../systems/perception.md](../systems/perception.md). Secret levels here: overworld
-chests and the Swordplay shrine 0, the Footwork shrine in Dripstone Hollow 5, the Parry
+chests and the Swordplay shrine 0, the Footwork shrine in Dripstone Hollow 5, the Shieldwork
 shrine in Greyfang Caverns 10, the Composure shrine in the hills 20.
 
 - **R8. Names:** any wishes for the town, the valley or the guardian, or should I propose some?
@@ -176,7 +176,7 @@ Caverns**, its elite **Cinderhide**, the boar **Bristleback**, landmark **the Lo
 
 **After ranks (D-079, D-080 ladder)**: per-level values lowered to absorb the +10% per rank bonus (200 seeds):
 
-| Build (Lv / Swordplay / Footwork / Parry) | Alpha pack | Cinderhide | Rootwarden |
+| Build (Lv / Swordplay / Footwork / Shieldwork) | Alpha pack | Cinderhide | Rootwarden |
 |---|---|---|---|
 | 3 / 90 / 60 / 30 | 0% (54% left) | 0% | 0% |
 | 4 / 120 / 80 / 40 | 40% (was 55%) | 0% (45% left) | 0% (79% left) |
@@ -187,7 +187,7 @@ Caverns**, its elite **Cinderhide**, the boar **Bristleback**, landmark **the Lo
 **After D-067** (bosses ~25% harder: Cinderhide HP 500 / ATK 22 / DEF 18, the Rootwarden HP
 1050 / ATK 30 / DEF 22):
 
-| Build (Lv / Swordplay / Footwork / Parry) | Cinderhide | Rootwarden |
+| Build (Lv / Swordplay / Footwork / Shieldwork) | Cinderhide | Rootwarden |
 |---|---|---|
 | 5 / 150 / 80 / 60 | 1% (losses leave 19%) | 0% (63% left) |
 | 5 / 170 / 100 / 90 | 24% | 0% (56% left) |
@@ -198,7 +198,7 @@ Caverns**, its elite **Cinderhide**, the boar **Bristleback**, landmark **the Lo
 
 **Before D-067** (the first tuning):
 
-| Build (Lv / Swordplay / Footwork / Parry) | Result |
+| Build (Lv / Swordplay / Footwork / Shieldwork) | Result |
 |---|---|
 | Fresh hero | Wins meadow groups and single Sporeling swarms; Bristleback or Shellback alone ~50%; loses wolf pairs (2%) |
 | 2 / 50 / 30 / 0 | Wins the plains and deep wood; loses the hills pairs (Bristleback ×2: 1%) |

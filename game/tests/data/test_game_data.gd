@@ -220,7 +220,7 @@ func test_hero_has_no_passive_dodge_or_parry() -> void:
 	var hero := _hero_def().create_hero()
 	assert_false(hero.stats.has_stat(&"dodge_chance"))
 	assert_false(hero.stats.has_stat(&"parry_chance"))
-	for id: StringName in [&"footwork", &"parry"]:
+	for id: StringName in [&"footwork", &"shieldwork"]:
 		hero.get_skill(id).restore(1000, 0.0, true)
 		hero.get_skill(id).apply_to(hero)
 	assert_false(hero.traits.has(&"dodge") or hero.traits.has(&"parry"))

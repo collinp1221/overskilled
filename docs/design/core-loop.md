@@ -37,7 +37,7 @@ Each pillar must produce something the other two need:
 
 ### Skills are the unit of training (D-010)
 Minigames train **Skills** (levelled, with XP). There are combat skills
-(e.g. Swordplay, Parry, Magic) and field skills (e.g. Climbing, Perception, Lockpicking).
+(e.g. Swordplay, Shieldwork, Magic) and field skills (e.g. Climbing, Perception, Lockpicking).
 Skills are diverse (D-015): besides stat bonuses they can grant behaviors such
 as chances to parry, dodge or counter, and abilities. See `systems/skills.md`.
 

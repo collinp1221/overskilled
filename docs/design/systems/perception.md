@@ -76,7 +76,7 @@ XP is applied right away (it isn't combat, so the victory-only rule of D-065 doe
 | Duelist's ring chest | Meadows corner | 0 | Same |
 | Swordplay ×2 shrine | Overworld | 0 | Same |
 | Footwork ×2 shrine | Dripstone Hollow | 5 | Early taste of "come back later" |
-| Parry ×2 shrine | Greyfang Caverns | 10 | |
+| Shieldwork ×2 shrine | Greyfang Caverns | 10 | |
 | **The Perception spot** | Off-path in the hills | **20** | Proposed: a **Composure ×2** shrine (Composure has none yet) |
 
 Rumors and signs stay the hint layer ("they say the old well isn't dry").

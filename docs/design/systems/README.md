@@ -9,7 +9,7 @@ For how the systems fit together, see [../core-loop.md](../core-loop.md).
 | Stats & modifiers | All | Prototype | [stats.md](stats.md) | Core pipeline that every progression path feeds. Status screen breaks each stat down by source (D-049) |
 | Training minigames | Training | Prototype | [training-minigames.md](training-minigames.md) | Shared core + Strike Calls (rough, D-021) |
 | Skills (+ Hero) | Training | Prototype | [skills.md](skills.md) | Unit of training. XP, uncapped levels with a soft cap, XP multipliers, effects: stats, traits, abilities (D-010, D-015, D-016, D-047) |
-| Combat | Combat | Prototype | [combat.md](combat.md) | Speed timeline, groups, Focus, rewards, learn-by-doing skills (D-027 to D-031), timed strikes and Precision, no crits (D-089 to D-100) |
+| Combat | Combat | Prototype | [combat.md](combat.md) | Speed timeline, groups, Focus, rewards, learn-by-doing skills (D-027 to D-031), timed strikes, no crits, timing windows from combat skills (D-089 to D-101) |
 | Exploration (world map & areas) | Exploration | Prototype | [exploration.md](exploration.md) | ASCII maps, fog, doors, hidden things, shrines, guardians, random encounters by zone and terrain (D-022 to D-026, D-054) |
 | Items & equipment | All | Prototype | [items.md](items.md) | 4 slots, gear effects like skills, shops/drops/crafting, upgrades (D-034 to D-036) |
 | Hero level (grinding) | Combat | Prototype | [combat.md](combat.md) | Combat XP → uncapped hero level → stat modifiers |

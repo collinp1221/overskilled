@@ -754,3 +754,44 @@ the strike bonuses instead. Agreed as proposed:
 - **The planned precision minigame for crit chance (D-055) is dropped.** It had nothing left to train.
 - **Balance:** essentially unchanged. The Rootwarden at the target build is 10% on auto and
   94% at half-good reactions.
+
+### D-101: Timing windows come from combat skills; Parry renamed Shieldwork (2026-12-12)
+The user's direction, after discussing pros and cons.
+
+**Guideline, not a strict rule.** Skills trained by minigames give **raw power**: stats,
+resources, abilities. Skills learned in fights give the subtler **meta** side of combat:
+timing windows, resistances to damage types, and so on. Field skills are still to be worked
+out. Composure's Focus regen is fine as an exception. Endurance's +HP is undecided (see
+open-questions.md).
+
+**The windows move fully:**
+- **Footwork, Shieldwork and Swordplay** no longer widen any timing window.
+- **Evasion** (new, combat-only, hidden) widens the dodge window, +0.000044 s per level.
+- **Bulwark** (new, combat-only, hidden) widens the perfect-block window, +0.000021 s per level.
+- **Precision** widens both strike windows (+0.00001 / +0.000005 s per level). It also keeps
+  its damage growth from D-100.
+- The ceilings are unchanged: 0.27 s, 0.11 s, 0.06 s and 0.03 s.
+
+**Base windows** are raised to the playtested feel (Footwork 150, Parry 125, Swordplay 250),
+so the saves play as approved:
+- dodge 0.188 s;
+- perfect block 0.078 s;
+- Great ±0.048 s, Perfect ±0.022 s.
+
+**Every attempt teaches a little; a success teaches more** (placeholders):
+
+| Skill | Success | Attempt |
+|---|---|---|
+| Evasion | dodge 6 XP | mistimed dodge 2 XP |
+| Bulwark | perfect block 6 XP | block 2 XP |
+| Precision | Perfect 9 XP, Great 3 XP | mistimed press 1 XP (no press: nothing) |
+
+**Milestones:** noticeable milestones are a must. They are designed later, when the existing
+milestones are revisited after this wave's skills.
+
+**Parry is renamed Shieldwork.** It keeps block reduction, Guard, Steady Guard and Riposte.
+Save format v5 moves `parry` levels and shrine bonuses to `shieldwork`. The Greyfang shrine
+now names Shieldwork. The Parry minigame keeps its name and trains Shieldwork.
+
+**Reactions in auto-battle** (the user's idea) wait for the tactics discussion, which should
+settle how auto-battle works in general.

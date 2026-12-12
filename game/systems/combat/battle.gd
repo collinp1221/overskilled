@@ -434,8 +434,13 @@ func _update_strike(now: float) -> Array[Dictionary]:
 func _land_strike(grade: Strike) -> Array[Dictionary]:
 	var ability: AbilityDef = outgoing["ability"]
 	var target: Combatant = outgoing["target"]
+	var pressed := float(outgoing["press"]) >= 0.0
 	outgoing = {}
-	return _strike_events(ability, target, grade)
+	var events := _strike_events(ability, target, grade)
+	# A mistimed press still teaches Precision a little (D-101); no press teaches nothing.
+	if pressed and grade == Strike.NONE:
+		events.append_array(_learn("struck_missed", &"", 1.0))
+	return events
 
 
 func _strike_events(ability: AbilityDef, target: Combatant, grade: Strike) -> Array[Dictionary]:
@@ -619,6 +624,11 @@ func _resolve_attack(attacker: Combatant, attack: AttackDef, reaction: Reaction)
 			return events
 		Reaction.DODGE_FAILED:
 			events.append(_event("dodge_failed", "Mistimed!", HERO))
+			# Every attempt teaches Evasion a little (D-101). Rolled after the hit below.
+			var after := _hit(attacker, hero_unit, attack.power, attack.type, attack.element, attack.display_name)
+			after.append_array(_learn("dodge_failed", attack.element, 1.0))
+			events.append_array(after)
+			return events
 	events.append_array(_hit(attacker, hero_unit, attack.power, attack.type, attack.element, attack.display_name))
 	return events
 

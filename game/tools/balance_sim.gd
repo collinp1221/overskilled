@@ -109,7 +109,7 @@ func _fights(builds: String, groups: String, seeds: int, reacts: Array[float]) -
 
 func _hero(cfg: Array[int]) -> Hero:
 	var h: Hero = (load(HERO) as HeroDef).create_hero()
-	var skills: Array[StringName] = [&"swordplay", &"footwork", &"parry"]
+	var skills: Array[StringName] = [&"swordplay", &"footwork", &"shieldwork"]
 	for i in skills.size():
 		var s := h.get_skill(skills[i])
 		if s:

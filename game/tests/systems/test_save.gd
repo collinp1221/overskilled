@@ -106,8 +106,8 @@ func test_corrupt_and_future_saves_are_rejected() -> void:
 
 func test_unknown_and_missing_skills_are_tolerated() -> void:
 	var hero := _def().create_hero()
-	hero.load_save({"level": 1, "skills": {"no_such_skill": {"level": 3}, "parry": {"level": 2}}})
-	assert_eq(hero.get_skill(&"parry").level, 2)
+	hero.load_save({"level": 1, "skills": {"no_such_skill": {"level": 3}, "shieldwork": {"level": 2}}})
+	assert_eq(hero.get_skill(&"shieldwork").level, 2)
 	assert_eq(hero.get_skill(&"swordplay").level, 0, "skills missing from the save keep defaults")
 
 
@@ -146,6 +146,22 @@ func test_v3_saves_keep_the_hero_and_restart_the_world() -> void:
 	assert_eq(w.gold, 77)
 	assert_false(w.has_flag("opened:overworld:12,24"))
 
+
+
+func test_v4_saves_rename_parry_to_shieldwork() -> void:
+	var data := {"version": 4, "hero": {"level": 8, "skills": {"parry": {"level": 125, "xp": 3.0, "discovered": true}},
+		"xp_bonuses": {"shrine:greyfang_caverns:4,2": {"stat": "training_xp:parry", "factor": 2.0}}},
+		"world": {"gold": 5}}
+	var migrated := _store()._migrate(data)
+	assert_eq(int(migrated["version"]), SaveStore.VERSION)
+	var skills: Dictionary = migrated["hero"]["skills"]
+	assert_false(skills.has("parry"))
+	assert_eq(int(skills["shieldwork"]["level"]), 125)
+	assert_eq(migrated["hero"]["xp_bonuses"]["shrine:greyfang_caverns:4,2"]["stat"], "training_xp:shieldwork")
+	var hero := (load("res://data/hero/starting_hero.tres") as HeroDef).create_hero()
+	hero.load_save(migrated["hero"])
+	assert_eq(hero.get_skill(&"shieldwork").level, 125)
+	assert_almost_eq(hero.xp_multiplier(&"shieldwork"), 2.0 * hero.stats.get_value(Hero.TRAINING_XP), 0.001)
 
 func test_inventory_round_trip() -> void:
 	var store := _store()

@@ -58,9 +58,9 @@ targeted enemy; W/S or the arrows move the target; F tries to flee. Logic:
   multiplier applies to the ability's power (one press for Cleave). The bonuses are hero
   stats, `great_strike_bonus` (+20%) and `perfect_strike_bonus` (+50%); **Precision** raises
   them (D-100).
-  Swordplay widens both windows only subtly (D-096): +0.00001 / +0.000005 s per level,
-  ceilings 0.06 / 0.03 s. Great ±0.048 s and Perfect ±0.022 s at Swordplay 250 (the
-  playtested feel), ±0.052 / ±0.024 s at 500; Perfect never passes ±0.03 s. Intent
+  **Precision** (combat-only, D-101) also widens both windows, only subtly: +0.00001 /
+  +0.000005 s per level, ceilings 0.06 / 0.03 s. Base Great ±0.048 s and Perfect ±0.022 s
+  (the playtested feel); Perfect never passes ±0.03 s. Swordplay no longer touches them. Intent
   (D-093, D-094): a Perfect is hard, not something you land every time; a Great is not much
   easier and only counts when the ring is nearly on the outline (a few pixels).
   Auto-battle and fast-forward strike untimed. Logic: `outgoing`, `begin_strike(now)`,
@@ -99,13 +99,13 @@ telegraphed, and the player reacts. Full design: [combat-rework.md](combat-rewor
 - **The ring:** the attack is named in the log, and a ring closes on the hero over the
   attack's `windup` (default 1.0 s, real time at any battle speed). The hit lands when it
   closes. Late presses count up to the window's width after the impact.
-- **Dodge** (Space, 1 **Stamina**): pressed within `dodge_window` of the impact (0.18 s base,
-  +0.000044 s per Footwork level, cap 0.27 s, D-098: Footwork barely widens it, so dodging
-  stays a skill check; 0.188 s at Footwork 150, 0.25 s at 1000), the attack misses. Outside it the dodge fails ("Mistimed!") and the hit lands in full; there's no second
+- **Dodge** (Space, 1 **Stamina**): pressed within `dodge_window` of the impact (0.188 s base,
+  +0.000044 s per **Evasion** level, cap 0.27 s; D-098, D-101: only the combat skill Evasion
+  widens it, and barely, so dodging stays a skill check), the attack misses. Outside it the dodge fails ("Mistimed!") and the hit lands in full; there's no second
   try. Magic can't be dodged (no Stamina spent).
 - **Block** (hold Shift, 1 **Guard**): held at the impact, damage × (1 − `block_reduction`).
-  Started within `perfect_block_window` (0.075 s base, +0.000021 s per Parry level, cap
-  0.11 s, D-099: Parry barely widens it; 0.078 s at Parry 125) of the impact (just before or after): a **perfect
+  Started within `perfect_block_window` (0.078 s base, +0.000021 s per **Bulwark**
+  level, cap 0.11 s; D-099, D-101: only the combat skill Bulwark widens it, and barely) of the impact (just before or after): a **perfect
   block** parries any physical attack (no damage), gives Steady Guard Focus, and lets
   **Riposte** strike back. Without Guard, holding does nothing.
 - Dodge is judged before Block. Stamina and Guard refill by 1 each hero turn.
@@ -141,7 +141,7 @@ turn, base 0.5), `focus_start` (at the start of a fight, base 0) and `focus_max`
 points, base 3). Taking hits no longer gives Focus. Focus is fractional and pips fill
 partway; actions cost whole points. Spending Focus trains **Composure** (below).
 (Before D-060: +1 per hero turn and +1 per hit taken, max 3, which made Focus attacks spammable.)
-**Steady Guard (Parry 50, D-079):** each parry adds the `parry_focus` stat (+0.25) to Focus.
+**Steady Guard (Shieldwork 50, D-079):** each parry adds the `parry_focus` stat (+0.25) to Focus.
 **Recovery (Endurance 50, D-079):** after a won fight the hero heals `victory_heal` (5%) of
 max HP, logged as "Recovery: +N HP.".
 Focus is spent on the hero's own turn (D-088): an ability costs its `focus_cost`. (Before
@@ -171,10 +171,11 @@ trigger = <event> [filter] → chance, xp
 ```
 | Skill | Trigger (placeholder numbers) | Grants |
 |---|---|---|
-| **Precision** | `struck_great` → 100%, 3 XP; `struck_perfect` → 100%, 9 XP (D-100) | +`great_strike_bonus` 0.00048 and +`perfect_strike_bonus` 0.0012 per level: Perfect ×1.9 at 250, ×3.4 at 1000 |
+| **Precision** | `struck_great` → 100%, 3 XP; `struck_perfect` → 100%, 9 XP (D-100); `struck_missed` (a mistimed press) → 100%, 1 XP (D-101) | +`great_strike_bonus` 0.00048 and +`perfect_strike_bonus` 0.0012 per level (Perfect ×1.9 at 250, ×3.4 at 1000); strike windows +0.00001 / +0.000005 s per level (D-101) |
+| **Evasion** (D-101) | `dodged` → 100%, 6 XP; `dodge_failed` → 100%, 2 XP | +`dodge_window` 0.000044 s/level |
+| **Bulwark** (D-101) | `parried` (perfect block) → 100%, 6 XP; `blocked` → 100%, 2 XP | +`perfect_block_window` 0.000021 s/level |
 | **Endurance** | `took_damage` → 30%, XP scales with damage as % of max HP | +HP, later damage reduction |
 | **Fire Resistance** | `took_damage element=fire` → 40%, scaled the same way | +`fire_resist` |
-| **Evasion Instinct** | `dodged` → 50% | +`dodge_window` |
 | **Battle Sense** | `won_fight` → 100%, more XP for harder fights | Focus gain, later starting Focus |
 
 - **Events** the combat system emits: `took_damage` (with element and attack type),
@@ -260,6 +261,8 @@ across the top, and a combat log. Speed control x1 / x2 / x4. Full auto resolves
 
 ## Playtest log
 
+- **2026-12-12 (D-101):** Timing windows move to the combat skills (Evasion, Bulwark,
+  Precision); training skills give raw power. Parry renamed Shieldwork.
 - **2026-12-12 (D-100):** Crits removed now that Great/Perfect strikes exist; Precision
   (learned by timed strikes) raises the strike bonuses instead.
 - **2026-12-12 (D-098):** Parry should barely widen the perfect-block window too (D-099).

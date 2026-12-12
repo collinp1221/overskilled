@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="SkillDef" format=3]
+
+[ext_resource type="Script" path="res://systems/skills/skill_effect.gd" id="1_skfx"]
+[ext_resource type="Script" path="res://systems/skills/stat_grant.gd" id="2_grant"]
+[ext_resource type="Script" path="res://systems/skills/skill_def.gd" id="3_sdef"]
+[ext_resource type="Script" path="res://systems/skills/xp_trigger.gd" id="4_xptr"]
+
+[sub_resource type="Resource" id="Resource_win"]
+script = ExtResource("2_grant")
+stat = &"perfect_block_window"
+per_level = 2.1e-05
+
+[sub_resource type="Resource" id="Resource_xptry"]
+script = ExtResource("4_xptr")
+event = "blocked"
+chance = 1.0
+xp = 2.0
+
+[sub_resource type="Resource" id="Resource_xpwin"]
+script = ExtResource("4_xptr")
+event = "parried"
+chance = 1.0
+xp = 6.0
+
+[resource]
+script = ExtResource("3_sdef")
+id = &"bulwark"
+display_name = "Bulwark"
+effects = Array[ExtResource("1_skfx")]([SubResource("Resource_win")])
+source = 1
+starts_hidden = true
+xp_triggers = Array[ExtResource("4_xptr")]([SubResource("Resource_xptry"), SubResource("Resource_xpwin")])
+discovery_text = "Your guard rises to meet the blow as if it knew where it would land..."

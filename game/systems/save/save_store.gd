@@ -6,7 +6,7 @@ extends RefCounted
 
 const SLOT_COUNT := 3
 ## 1: hero + world. 2: hero.inventory (items, D-034).
-const VERSION := 4
+const VERSION := 5
 const DEFAULT_DIR := "user://saves"
 
 var dir: String
@@ -118,4 +118,18 @@ func _migrate(data: Dictionary) -> Dictionary:
 		hero["xp_bonuses"] = {}
 		data["hero"] = hero
 		data["version"] = 4
+	if int(data.get("version", 0)) == 4:
+		# v4 → v5 (D-101): the Parry skill was renamed Shieldwork. Move its level and any shrine
+		# XP bonus on it to the new id.
+		var hero: Dictionary = data.get("hero", {})
+		var skills: Dictionary = hero.get("skills", {})
+		if skills.has("parry"):
+			skills["shieldwork"] = skills["parry"]
+			skills.erase("parry")
+		var bonuses: Dictionary = hero.get("xp_bonuses", {})
+		for source: String in bonuses:
+			var b: Dictionary = bonuses[source]
+			if String(b.get("stat", "")) == "training_xp:parry":
+				b["stat"] = "training_xp:shieldwork"
+		data["version"] = 5
 	return data

@@ -246,8 +246,8 @@ func test_no_guard_no_block() -> void:
 
 func test_perfect_block_parries_any_physical_attack_and_ripostes() -> void:
 	var hero := _hero()
-	hero.get_skill(&"parry").restore(250, 0.0, true)
-	hero.get_skill(&"parry").apply_to(hero)
+	hero.get_skill(&"shieldwork").restore(250, 0.0, true)
+	hero.get_skill(&"shieldwork").apply_to(hero)
 	for down: float in [0.97, 1.03]:
 		var b := _incoming(hero)  # a bite: natural attacks can be parried too
 		var hp := b.hero_unit.hp
@@ -298,20 +298,67 @@ func test_skipping_lands_the_waiting_attack() -> void:
 	assert_false(b.manual_reactions)
 
 
-func test_training_widens_windows_and_adds_charges() -> void:
+func test_training_adds_power_but_not_windows() -> void:
+	# D-101: training skills give raw power (charges, block reduction); timing windows come
+	# only from the combat skills.
 	var hero := _hero()
 	var base := Battle.new(hero, [_dummy()] as Array[EnemyDef], 1)
 	var before := [base.dodge_window(), base.perfect_block_window(), base.block_reduction(),
-		base.max_stamina(), base.max_guard()]
-	for id: StringName in [&"footwork", &"parry"]:
-		hero.get_skill(id).restore(100, 0.0, true)
+		base.max_stamina(), base.max_guard(), base.strike_window(), base.perfect_strike_window()]
+	for id: StringName in [&"footwork", &"shieldwork", &"swordplay"]:
+		hero.get_skill(id).restore(1000, 0.0, true)
 		hero.get_skill(id).apply_to(hero)
 	var b := Battle.new(hero, [_dummy()] as Array[EnemyDef], 1)
+	assert_almost_eq(b.dodge_window(), float(before[0]))
+	assert_almost_eq(b.perfect_block_window(), float(before[1]))
+	assert_almost_eq(b.strike_window(), float(before[5]))
+	assert_almost_eq(b.perfect_strike_window(), float(before[6]))
+	assert_true(b.block_reduction() > float(before[2]))
+	assert_eq(b.max_stamina(), int(before[3]) + 2)
+	assert_eq(b.max_guard(), int(before[4]) + 2)
+
+
+func test_combat_skills_widen_the_windows() -> void:
+	var hero := _hero()
+	var b := Battle.new(hero, [_dummy()] as Array[EnemyDef], 1)
+	var before := [b.dodge_window(), b.perfect_block_window(), b.strike_window(), b.perfect_strike_window()]
+	assert_almost_eq(float(before[0]), 0.188)
+	assert_almost_eq(float(before[1]), 0.078)
+	assert_almost_eq(float(before[2]), 0.048)
+	assert_almost_eq(float(before[3]), 0.022)
+	for id: StringName in [&"evasion", &"bulwark", &"precision"]:
+		assert_true(hero.get_skill(id).def.starts_hidden, "%s is found by doing" % id)
+		hero.get_skill(id).restore(250, 0.0, true)
+		hero.get_skill(id).apply_to(hero)
 	assert_true(b.dodge_window() > float(before[0]))
 	assert_true(b.perfect_block_window() > float(before[1]))
-	assert_true(b.block_reduction() > float(before[2]))
-	assert_eq(b.max_stamina(), int(before[3]) + 1)
-	assert_eq(b.max_guard(), int(before[4]) + 1)
+	assert_true(b.strike_window() > float(before[2]))
+	assert_true(b.perfect_strike_window() > float(before[3]))
+
+
+func test_reactions_teach_evasion_and_bulwark() -> void:
+	# D-101: every attempt teaches a little, a success teaches more.
+	var xp := {}
+	for r: Battle.Reaction in [Battle.Reaction.DODGE, Battle.Reaction.DODGE_FAILED, Battle.Reaction.BLOCK, Battle.Reaction.PERFECT_BLOCK]:
+		var b := Battle.new(_hero(), [_dummy({&"hp": 1000})] as Array[EnemyDef], 2)
+		b._resolve_attack(b.enemies[0], b.enemies[0].enemy_def.attacks[0], r)
+		xp[r] = [float(b._pending_xp.get(&"evasion", 0.0)), float(b._pending_xp.get(&"bulwark", 0.0))]
+	assert_true(xp[Battle.Reaction.DODGE][0] > xp[Battle.Reaction.DODGE_FAILED][0])
+	assert_true(xp[Battle.Reaction.DODGE_FAILED][0] > 0.0)
+	assert_true(xp[Battle.Reaction.PERFECT_BLOCK][1] > xp[Battle.Reaction.BLOCK][1])
+	assert_true(xp[Battle.Reaction.BLOCK][1] > 0.0)
+
+
+func test_a_mistimed_strike_teaches_a_little() -> void:
+	var b := _striking()
+	b.press_strike(0.1)
+	b.update(0.1)
+	var missed := float(b._pending_xp.get(&"precision", 0.0))
+	assert_true(missed > 0.0)
+	var p := _striking()
+	p.press_strike(p.strike_windup())
+	p.update(p.strike_windup())
+	assert_true(float(p._pending_xp.get(&"precision", 0.0)) > missed)
 
 
 # --- attack patterns and statuses (D-081, step 2) ---------------------------
@@ -603,7 +650,7 @@ func test_training_skills_get_no_combat_xp() -> void:
 	var rng := RandomNumberGenerator.new()
 	for event: String in XpTrigger.EVENTS:
 		CombatLearning.on_event(hero, event, &"fire", 5.0, rng)
-	for id: StringName in [&"swordplay", &"parry", &"footwork"]:
+	for id: StringName in [&"swordplay", &"shieldwork", &"footwork"]:
 		assert_almost_eq(hero.get_skill(id).xp, 0.0, 0.0001, String(id))
 
 
@@ -712,8 +759,8 @@ func test_some_fights_cannot_be_fled() -> void:
 
 func test_steady_guard_gives_focus_on_a_parry() -> void:
 	var hero := _hero()
-	hero.get_skill(&"parry").restore(50, 0.0, true)
-	hero.get_skill(&"parry").apply_to(hero)
+	hero.get_skill(&"shieldwork").restore(50, 0.0, true)
+	hero.get_skill(&"shieldwork").apply_to(hero)
 	var b := _incoming(hero)
 	b.focus = 0.0
 	b.set_block(true, 1.0)
@@ -841,18 +888,6 @@ func test_skipping_lands_a_waiting_strike() -> void:
 	var b := _striking()
 	b.run_to_end()
 	assert_true(b.is_over())
-
-
-func test_swordplay_widens_strike_windows() -> void:
-	var hero := _hero()
-	var b := Battle.new(hero, [_dummy()] as Array[EnemyDef], 1)
-	var before := [b.strike_window(), b.perfect_strike_window()]
-	assert_almost_eq(float(before[0]), 0.045)
-	assert_almost_eq(float(before[1]), 0.02)
-	hero.get_skill(&"swordplay").restore(250, 0.0, true)
-	hero.get_skill(&"swordplay").apply_to(hero)
-	assert_true(b.strike_window() > float(before[0]))
-	assert_true(b.perfect_strike_window() > float(before[1]))
 
 
 func test_strike_rings_vary_in_length() -> void:
