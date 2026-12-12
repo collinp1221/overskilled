@@ -102,7 +102,8 @@ telegraphed, and the player reacts. Full design: [combat-rework.md](combat-rewor
   stays a skill check; 0.188 s at Footwork 150, 0.25 s at 1000), the attack misses. Outside it the dodge fails ("Mistimed!") and the hit lands in full; there's no second
   try. Magic can't be dodged (no Stamina spent).
 - **Block** (hold Shift, 1 **Guard**): held at the impact, damage × (1 − `block_reduction`).
-  Started within `perfect_block_window` of the impact (just before or after): a **perfect
+  Started within `perfect_block_window` (0.075 s base, +0.000021 s per Parry level, cap
+  0.11 s, D-099: Parry barely widens it; 0.078 s at Parry 125) of the impact (just before or after): a **perfect
   block** parries any physical attack (no damage), gives Steady Guard Focus, and lets
   **Riposte** strike back. Without Guard, holding does nothing.
 - Dodge is judged before Block. Stamina and Guard refill by 1 each hero turn.
@@ -256,6 +257,7 @@ across the top, and a combat log. Speed control x1 / x2 / x4. Full auto resolves
 
 ## Playtest log
 
+- **2026-12-12 (D-098):** Parry should barely widen the perfect-block window too (D-099).
 - **2026-12-12 (D-097):** Footwork should widen the dodge window only subtly, like Swordplay
   and the strike windows (D-098).
 - **2026-12-12 (D-096):** The dodge window should be a little longer, about 15% (D-097).

@@ -9,7 +9,7 @@
 [sub_resource type="Resource" id="Resource_luq08"]
 script = ExtResource("2_0mqut")
 stat = &"perfect_block_window"
-per_level = 0.00012
+per_level = 0.000021
 
 [sub_resource type="Resource" id="Resource_roi5u"]
 script = ExtResource("2_0mqut")

@@ -721,3 +721,19 @@ Dodging stays a skill check. The feel at Footwork 150 (the playtest saves) is ke
 
 A new hero dodges a little more easily (0.18 s, up from 0.138 s). The rank bonus (D-078) still
 compounds the growth. The block windows (Parry) are unchanged.
+
+### D-099: Parry barely widens the perfect-block window (2026-12-12)
+The user chose to flatten Parry like Footwork (D-098) and Swordplay (D-096). Every timing
+window now grows only a little with its skill. The feel at Parry 125 (the Rootwarden save) is
+kept at 0.078 s.
+
+| | Before | Now |
+|---|---|---|
+| Base | 0.06 s | **0.075 s** |
+| Parry growth per level | 0.00012 s | **0.000021 s** |
+| Ceiling | 0.15 s | **0.11 s** |
+| At Parry 500 | | 0.09 s |
+| At Parry 1000 | | 0.109 s |
+
+- **Block reduction** (+0.06% per Parry level) is unchanged. It's damage soaked, not timing.
+- **The Duelist's Ring** still adds a flat 0.02 s, +0.004 s per level, now against the lower cap.
