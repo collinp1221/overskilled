@@ -11,8 +11,8 @@ Keep progress between sessions. Everything progression-related must persist.
 
 ## Rules (agreed, D-033)
 
-- **Save only on the world map.** No saving in subareas (towns, caves, dungeons).
-  A map allows saving with `save = true` in its `[map]` header. Only `overworld` has it.
+- **Save only in the hub** (D-114, was "world map only"). No saving in stages.
+  A map allows saving with `save = true` in its `[map]` header: `ashford` (the hub). `overworld` still has it but is unreachable.
 - **Three slots.** The title screen shows each slot's summary, with *Continue* and *New game*.
   A new game only overwrites its slot when the player saves.
 - Saving is manual: status screen (Tab) → *Save*. No autosave (not discussed; see open questions).

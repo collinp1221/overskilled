@@ -23,6 +23,13 @@ var inn_pos: Vector2i = NO_POS
 var gold: int = 0
 ## Fight key → the lowest share of enemy HP left in any try (D-051). Shown on defeat.
 var best_tries: Dictionary[String, float] = {}
+## The stage run in progress (D-114): its id ("" in the hub), gold when it started (a fall
+## loses what was gained since), and seconds spent in it.
+var stage_id: String = ""
+var stage_gold_start: int = 0
+var stage_time: float = 0.0
+## Stage id → fastest clear in seconds.
+var stage_best_times: Dictionary[String, float] = {}
 
 
 func to_save() -> Dictionary:
@@ -33,6 +40,8 @@ func to_save() -> Dictionary:
 		"map_id": map_id, "pos": [pos.x, pos.y], "flags": flags.keys(), "gold": gold,
 		"inn_map_id": inn_map_id, "inn_pos": [inn_pos.x, inn_pos.y], "explored": explored_b64,
 		"best_tries": best_tries.duplicate(),
+		"stage_id": stage_id, "stage_gold_start": stage_gold_start, "stage_time": stage_time,
+		"stage_best_times": stage_best_times.duplicate(),
 	}
 
 
@@ -48,6 +57,12 @@ static func from_save(data: Dictionary) -> WorldState:
 	var tries: Dictionary = data.get("best_tries", {})
 	for key: String in tries:
 		w.best_tries[key] = float(tries[key])
+	w.stage_id = String(data.get("stage_id", ""))
+	w.stage_gold_start = int(data.get("stage_gold_start", 0))
+	w.stage_time = float(data.get("stage_time", 0.0))
+	var bests: Dictionary = data.get("stage_best_times", {})
+	for key: String in bests:
+		w.stage_best_times[key] = float(bests[key])
 	var explored_b64: Dictionary = data.get("explored", {})
 	for id: String in explored_b64:
 		w.explored[id] = Marshalls.base64_to_raw(String(explored_b64[id]))
@@ -57,6 +72,10 @@ static func from_save(data: Dictionary) -> WorldState:
 static func _vec(a: Variant, fallback: Vector2i) -> Vector2i:
 	var arr := a as Array
 	return Vector2i(int(arr[0]), int(arr[1])) if arr != null and arr.size() == 2 else fallback
+
+
+func is_stage_cleared(id: StringName) -> bool:
+	return has_flag("stage_cleared:%s" % id)
 
 
 func has_flag(key: String) -> bool:

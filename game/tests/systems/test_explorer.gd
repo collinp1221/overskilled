@@ -46,7 +46,7 @@ var _fights: Array[Dictionary] = []
 
 
 func _explorer() -> Explorer:
-	var maps := {"a": MAP_A, "b": MAP_B}
+	var maps := {"a": MAP_A, "b": MAP_B, Explorer.HUB_MAP: MAP_B}
 	var loader := func(id: String) -> MapData: return MapData.parse(id, maps[id])
 	var hero := (load("res://data/hero/starting_hero.tres") as HeroDef).create_hero()
 	var world := WorldState.new()
@@ -485,3 +485,99 @@ func test_field_skills_appear_with_their_first_xp() -> void:
 	assert_true("Bartering discovered!" in lines)
 	assert_false(hero.get_skill(&"stealth").discovered, "other field skills stay hidden")
 
+
+
+# --- stages (D-114) ------------------------------------------------------------------
+
+func _stage(requires: Array[StringName] = []) -> StageDef:
+	var st := StageDef.new()
+	st.id = &"test_stage"
+	st.display_name = "Test Stage"
+	st.maps = PackedStringArray(["a"])
+	st.requires = requires
+	return st
+
+
+func _in_stage() -> Explorer:
+	var ex := _explorer()
+	ex._change_map(Explorer.HUB_MAP, WorldState.NO_POS, "@")
+	ex.world.gold = 100
+	assert_true(ex.enter_stage(_stage()))
+	return ex
+
+
+func test_entering_a_stage_starts_a_run_at_its_spawn() -> void:
+	var ex := _in_stage()
+	assert_true(ex.in_stage())
+	assert_eq(ex.map.id, "a")
+	assert_eq(ex.world.pos, Vector2i(0, 0))
+	assert_eq(ex.world.stage_gold_start, 100)
+	assert_false(ex.enter_stage(_stage()), "no stage inside a stage")
+
+
+func test_a_locked_stage_does_not_open() -> void:
+	var ex := _explorer()
+	var st := _stage([&"other"] as Array[StringName])
+	assert_false(ex.is_stage_open(st))
+	assert_false(ex.enter_stage(st))
+	ex.world.set_flag("stage_cleared:other")
+	assert_true(ex.is_stage_open(st))
+
+
+func test_retreat_keeps_the_runs_gold_and_loot() -> void:
+	var ex := _in_stage()
+	ex.world.pos = Vector2i(1, 2)
+	ex.try_move(Vector2i.LEFT)  # open the 10-gold chest
+	assert_eq(ex.world.gold, 110)
+	assert_true(ex.retreat())
+	assert_false(ex.in_stage())
+	assert_eq(ex.map.id, Explorer.HUB_MAP)
+	assert_eq(ex.world.gold, 110)
+	assert_false(ex.retreat(), "nothing to retreat from in the hub")
+
+
+func test_falling_in_a_stage_loses_only_the_runs_gold() -> void:
+	var ex := _in_stage()
+	ex.world.gold = 160  # 60 gained this run
+	ex.hero.hp = 1.0
+	ex.world.pos = Vector2i(0, 0)
+	ex.try_move(Vector2i.DOWN)  # the slimes
+	ex.resolve_fight(false, 0, 0.5)
+	assert_false(ex.in_stage())
+	assert_eq(ex.map.id, Explorer.HUB_MAP)
+	assert_eq(ex.world.gold, 100)
+	assert_almost_eq(ex.hero.hp, ex.hero.max_hp(), 0.001, "healed in the hub")
+
+
+func test_beating_the_guardian_clears_the_stage() -> void:
+	var ex := _in_stage()
+	var results: Array[Dictionary] = []
+	ex.stage_cleared.connect(func(r: Dictionary) -> void: results.append(r))
+	ex.world.stage_time = 42.0
+	ex.world.pos = Vector2i(1, 2)
+	ex.try_move(Vector2i.DOWN)
+	ex.resolve_fight(true, 5)
+	assert_eq(results.size(), 1)
+	assert_true(ex.world.is_stage_cleared(&"test_stage"))
+	assert_false(ex.in_stage())
+	assert_eq(ex.map.id, Explorer.HUB_MAP)
+	var r := results[0]
+	assert_true(r["first_clear"])
+	assert_almost_eq(float(r["time"]), 42.0)
+	assert_eq(int(r["gold"]), 5)
+	assert_eq(int(r["secrets_total"]), 2)
+	assert_almost_eq(ex.world.stage_best_times["test_stage"], 42.0)
+
+
+func test_replaying_a_stage_brings_back_its_foes_but_not_its_chests() -> void:
+	var ex := _in_stage()
+	ex.world.pos = Vector2i(1, 2)
+	ex.try_move(Vector2i.LEFT)  # chest
+	ex.try_move(Vector2i.DOWN)  # guardian
+	ex.resolve_fight(true)
+	assert_true(ex.enter_stage(_stage()))
+	assert_true(ex.visible_marker_at(Vector2i(1, 3)) != null, "the guardian is back")
+	ex.world.pos = Vector2i(1, 2)
+	var gold := ex.world.gold
+	ex.try_move(Vector2i.LEFT)
+	assert_eq(ex.world.gold, gold, "the chest stays empty")

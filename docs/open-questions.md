@@ -7,6 +7,9 @@ Remove an entry when it's settled, and log the answer in `decisions.md`.
 - **Combat rework (direction agreed D-081, D-082):** detail questions CR1–CR8 in [design/systems/combat-rework.md](design/systems/combat-rework.md).
 
 
+- **Hub and stages (D-114):** what clears unlock besides the next stage; how generated stages
+  work and why they're worth repeating; rewards for fast or full-secret replays; whether to keep
+  sneaking; what becomes of the old open-world maps. Details in [design/systems/stages.md](design/systems/stages.md).
 - **Core loop leftovers:** P6 (escalation layers) in `design/core-loop.md`, for later.
 - **Rare skills that grow fast (idea from the user, for later):** some skills are rare to
   unlock (tiny trigger chance, unusual conditions), but once discovered they level faster

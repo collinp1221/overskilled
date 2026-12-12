@@ -969,3 +969,18 @@ region-1.md); whether that's the intended gate is in open-questions.md.
 After D-112 the Rootwarden resists the starting Wooden Sword (Lv 8 build: 36% wins at 50%
 good reactions, from 94%; the Iron Sword gives 98%, the Ember Blade 100%). The user kept it:
 the region's main gate expects the player to bring a better weapon.
+
+### D-114: Hub and stages replace the open world (prototype) (2026-12-12)
+The open world felt slow next to training and combat, and traveling between trainers would
+get worse with more content. The user chose a Disgaea-style structure, prototyped first:
+- **A hub** (Ashford for now, generic; redesigned in the theming and story discussion) holds
+  training, shops and services. Saving moves there (supersedes D-033's "world map only").
+- **Stages** picked from a board in the hub: some hand-made, some generated and repeatable
+  (later). The first is one hand-made stage in the starter-fantasy style, Greenhollow Trail,
+  ending at the Rootwarden.
+- **Retreat** keeps loot and XP. **Falling** in a stage loses the run's gold (supersedes the
+  10% loss inside stages).
+- **A faster walk and an auto-map** in stages. Sneaking stays, tentatively.
+- Replays bring back enemies and the boss; chests, shrines and secrets stay done.
+- Story is a separate later discussion. The old open-world maps (D-055, D-059) stay in the
+  repo, unreachable. Design: `design/systems/stages.md`.

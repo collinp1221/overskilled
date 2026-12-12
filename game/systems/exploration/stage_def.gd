@@ -1,0 +1,35 @@
+class_name StageDef
+extends Resource
+## A stage (D-114): a self-contained dungeon picked from the hub's stage board. A run starts
+## at the first map's spawn and ends by clearing it (defeating a guardian on one of its
+## maps), retreating (keeping loot and XP) or falling (losing the run's gold).
+## Content: game/data/stages/*.tres. See docs/design/systems/stages.md.
+
+const DIR := "res://data/stages"
+
+@export var id: StringName
+@export var display_name: String
+@export_multiline var description: String = ""
+## The stage's maps; the first is where a run starts. Doors link the rest.
+@export var maps: PackedStringArray = []
+## Stages that must be cleared before this one opens.
+@export var requires: Array[StringName] = []
+## Order on the stage board.
+@export var order: int = 0
+
+
+static func load_by_id(p_id: StringName) -> StageDef:
+	var path := DIR.path_join(String(p_id) + ".tres")
+	return load(path) as StageDef if ResourceLoader.exists(path) else null
+
+
+## Every stage, in board order.
+static func load_all() -> Array[StageDef]:
+	var out: Array[StageDef] = []
+	for file: String in DirAccess.get_files_at(DIR):
+		if file.ends_with(".tres"):
+			var s := load(DIR.path_join(file)) as StageDef
+			if s:
+				out.append(s)
+	out.sort_custom(func(a: StageDef, b: StageDef) -> bool: return a.order < b.order)
+	return out

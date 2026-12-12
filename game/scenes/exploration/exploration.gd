@@ -2,10 +2,18 @@ extends Control
 ## Exploration scene: rough placeholder presentation (D-021). All rules live in
 ## Explorer. This draws the map, forwards input and switches scenes.
 ## Debug args: --autowalk=<letters> walks a path of U/D/L/R steps (for recordings); --sneak
-## starts in sneak mode.
+## starts in sneak mode; --stage=<id> starts a run of that stage (from the hub).
+## Hub and stages (D-114): the hub's stage board opens a stage list; in a stage, R retreats
+## (press twice), M toggles the auto-map, and clearing it shows a result panel.
 
 const TILE := 32
 const STEP_DELAY := 0.13
+## Stages walk faster (D-114).
+const STAGE_STEP_DELAY := 0.09  # TODO(tuning)
+## Seconds the first R press waits for the second (retreat confirm).
+const RETREAT_CONFIRM := 2.0
+## Auto-map tile size in pixels.
+const MINIMAP_TILE := 4
 ## Walking speed while sneaking (D-104): 70% of normal.
 const SNEAK_SPEED := 0.7  # TODO(tuning)
 const STATUS_SCENE := "res://scenes/main/main.tscn"
@@ -41,6 +49,13 @@ var _step_timer := 0.0
 ## Remaining scripted steps. Static so the walk continues after a battle or minigame.
 static var _autowalk: String = ""
 static var _autowalk_read := false
+## Overlays (D-114): "" (none), "board" (stage list) or "clear" (stage result).
+var _overlay := ""
+var _board_cursor := 0
+var _clear_result: Dictionary = {}
+var _retreat_armed := -10.0
+var _clock := 0.0
+static var _show_minimap := true
 
 
 func _ready() -> void:
@@ -52,7 +67,10 @@ func _ready() -> void:
 	_explorer.minigame_requested.connect(_on_minigame_requested)
 	_explorer.service_requested.connect(_on_service_requested)
 	_explorer.map_changed.connect(_on_map_changed)
+	_explorer.stage_board_requested.connect(_on_stage_board)
+	_explorer.stage_cleared.connect(_on_stage_cleared)
 	_log = Game.exploration_log
+	var debug_stage := ""
 	if not _autowalk_read:
 		_autowalk_read = true
 		for arg: String in OS.get_cmdline_user_args() + OS.get_cmdline_args():
@@ -61,6 +79,8 @@ func _ready() -> void:
 			elif arg == "--sneak":
 				Game.sneaking = true
 				_explorer.sneaking = true
+			elif arg.begins_with("--stage="):
+				debug_stage = arg.trim_prefix("--stage=")
 	_explorer.start()
 	if not Game.fight_result.is_empty() and not Game.pending_fight.is_empty():
 		_explorer.resume_fight(Game.pending_fight)
@@ -68,15 +88,24 @@ func _ready() -> void:
 			float(Game.fight_result.get("enemy_hp_left", 0.0)), bool(Game.fight_result.get("fled", false)))
 	Game.pending_fight = {}
 	Game.fight_result = {}
+	if not debug_stage.is_empty() and StageDef.load_by_id(StringName(debug_stage)):
+		_explorer.enter_stage(StageDef.load_by_id(StringName(debug_stage)))
 
 
 func _process(delta: float) -> void:
+	_clock += delta
+	if not _overlay.is_empty():
+		queue_redraw()
+		return
+	if _explorer.in_stage():
+		Game.world.stage_time += delta
 	_step_timer -= delta
 	if _step_timer <= 0.0:
 		var dir := _held_direction()
 		if dir != Vector2i.ZERO:
 			_explorer.try_move(dir)
-			_step_timer = STEP_DELAY / (SNEAK_SPEED if Game.sneaking else 1.0)
+			var delay := STAGE_STEP_DELAY if _explorer.in_stage() else STEP_DELAY
+			_step_timer = delay / (SNEAK_SPEED if Game.sneaking else 1.0)
 	queue_redraw()
 
 
@@ -100,6 +129,20 @@ func _unhandled_input(event: InputEvent) -> void:
 	var key := event as InputEventKey
 	if key == null or not key.pressed or key.echo:
 		return
+	if not _overlay.is_empty():
+		_overlay_input(key)
+		return
+	if key.keycode == KEY_R and _explorer.in_stage():
+		if _clock - _retreat_armed <= RETREAT_CONFIRM:
+			_retreat_armed = -10.0
+			_explorer.retreat()
+		else:
+			_retreat_armed = _clock
+			_on_message("Retreat to the hub? Press R again. You keep everything you found.")
+		return
+	if key.keycode == KEY_M:
+		_show_minimap = not _show_minimap
+		return
 	if KEY_DIRS.has(key.keycode):
 		_step_timer = 0.0  # respond immediately to a fresh press
 	elif key.keycode == KEY_C:
@@ -111,6 +154,44 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_tree().change_scene_to_file(Game.INVENTORY_SCENE)
 	elif key.keycode == KEY_TAB or key.keycode == KEY_ESCAPE:
 		get_tree().change_scene_to_file(STATUS_SCENE)
+
+
+# --- stages (D-114) -------------------------------------------------------------
+
+func _on_stage_board() -> void:
+	_overlay = "board"
+	_board_cursor = clampi(_board_cursor, 0, maxi(StageDef.load_all().size() - 1, 0))
+
+
+func _on_stage_cleared(result: Dictionary) -> void:
+	_clear_result = result
+	_overlay = "clear"
+
+
+func _overlay_input(key: InputEventKey) -> void:
+	match _overlay:
+		"clear":
+			if key.keycode in [KEY_SPACE, KEY_ENTER, KEY_ESCAPE]:
+				_overlay = ""
+		"board":
+			var stages := StageDef.load_all()
+			if key.keycode in [KEY_UP, KEY_W]:
+				_board_cursor = posmod(_board_cursor - 1, maxi(stages.size(), 1))
+			elif key.keycode in [KEY_DOWN, KEY_S]:
+				_board_cursor = posmod(_board_cursor + 1, maxi(stages.size(), 1))
+			elif key.keycode in [KEY_ESCAPE, KEY_BACKSPACE]:
+				_overlay = ""
+			elif key.keycode in [KEY_SPACE, KEY_ENTER] and not stages.is_empty():
+				var stage := stages[_board_cursor]
+				if _explorer.is_stage_open(stage):
+					_overlay = ""
+					_explorer.enter_stage(stage)
+
+
+## "4:07"
+static func _time_text(seconds: float) -> String:
+	var s := int(seconds)
+	return "%d:%02d" % [s / 60, s % 60]
 
 
 # --- explorer signals -----------------------------------------------------------
@@ -175,6 +256,8 @@ func _draw() -> void:
 	draw_circle(center, hero_r, Color(0.75, 0.8, 0.9, 0.6) if Game.sneaking else Color.WHITE)
 	draw_circle(center, hero_r, Color.BLACK, false, 2.0)
 	_draw_hud(font, map)
+	if not _overlay.is_empty():
+		_draw_overlay(font)
 
 
 ## A faint "?" where the hero sensed a secret they can't make out yet (D-077).
@@ -222,11 +305,11 @@ func _draw_marker(m: MapMarker, rect: Rect2, font: Font) -> void:
 			color = Color(0.55, 0.05, 0.1)
 			draw_rect(rect.grow(-1), color)
 			label = "G"
-		"npc", "trainer", "inn", "shop", "smith":
+		"npc", "trainer", "inn", "shop", "smith", "stages":
 			color = {"npc": Color(0.3, 0.5, 0.9), "trainer": Color(0.95, 0.75, 0.15), "inn": Color(0.6, 0.35, 0.75),
-				"shop": Color(0.25, 0.65, 0.35), "smith": Color(0.5, 0.5, 0.6)}[m.kind]
+				"shop": Color(0.25, 0.65, 0.35), "smith": Color(0.5, 0.5, 0.6), "stages": Color(0.85, 0.45, 0.15)}[m.kind]
 			draw_circle(c, TILE * 0.38, color)
-			label = {"npc": "?", "trainer": "!", "inn": "Z", "shop": "$", "smith": "H"}[m.kind]
+			label = {"npc": "?", "trainer": "!", "inn": "Z", "shop": "$", "smith": "H", "stages": "S"}[m.kind]
 		"chest":
 			color = Color(0.5, 0.45, 0.4) if _explorer.is_opened(m) else Color(0.95, 0.8, 0.2)
 			draw_rect(Rect2(c - Vector2(11, 8), Vector2(22, 16)), color)
@@ -248,10 +331,17 @@ func _draw_marker(m: MapMarker, rect: Rect2, font: Font) -> void:
 func _draw_hud(font: Font, map: MapData) -> void:
 	draw_rect(Rect2(0, 0, size.x, 40), Color(0, 0, 0, 0.6))
 	var hero := Game.hero
-	draw_string(font, Vector2(16, 27), "%s    Lv %d    HP %d/%d    Gold %d" % [
-		map.display_name, hero.level, ceili(hero.hp), ceili(hero.max_hp()), Game.world.gold], HORIZONTAL_ALIGNMENT_LEFT, -1, 18)
-	draw_string(font, Vector2(size.x - 716, 27), "Move: WASD / Arrows   I: Items   Tab: Status   C: Sneak %s" % (
-		"On" if Game.sneaking else "Off"), HORIZONTAL_ALIGNMENT_RIGHT, 700, 16, Color(1, 1, 1, 0.7))
+	var top := "%s    Lv %d    HP %d/%d    Gold %d" % [
+		map.display_name, hero.level, ceili(hero.hp), ceili(hero.max_hp()), Game.world.gold]
+	if _explorer.in_stage():
+		top += "    Time %s" % _time_text(Game.world.stage_time)
+	draw_string(font, Vector2(16, 27), top, HORIZONTAL_ALIGNMENT_LEFT, -1, 18)
+	var keys := "Move: WASD / Arrows   I: Items   Tab: Status   C: Sneak %s" % ("On" if Game.sneaking else "Off")
+	if _explorer.in_stage():
+		keys += "   R: Retreat   M: Map"
+	draw_string(font, Vector2(size.x - 716, 27), keys, HORIZONTAL_ALIGNMENT_RIGHT, 700, 16, Color(1, 1, 1, 0.7))
+	if _explorer.in_stage() and _show_minimap:
+		_draw_minimap(map)
 	# Long messages (NPC lines) wrap; the oldest lines drop off past MAX_LOG_LINES.
 	var lines: Array[Dictionary] = []  # {text, alpha}
 	for i in _log.size():
@@ -264,6 +354,89 @@ func _draw_hud(font: Font, map: MapData) -> void:
 	for i in lines.size():
 		draw_string(font, Vector2(16, size.y - log_h + 26 + i * 24), lines[i]["text"],
 			HORIZONTAL_ALIGNMENT_LEFT, -1, LOG_FONT_SIZE, Color(1, 1, 1, float(lines[i]["alpha"])))
+
+
+
+## The auto-map (D-114): explored tiles of the stage map, top right, with the hero, unopened
+## chests and any guardian seen.
+func _draw_minimap(map: MapData) -> void:
+	var t := MINIMAP_TILE
+	var area := Rect2(size.x - map.width * t - 16, 52, map.width * t, map.height * t)
+	draw_rect(area.grow(4), Color(0, 0, 0, 0.6))
+	for y in map.height:
+		for x in map.width:
+			var p := Vector2i(x, y)
+			if not _explorer.is_explored(p):
+				continue
+			var c: Color = TERRAIN_COLORS.get(map.terrain_at(p), Color.MAGENTA)
+			var m := _explorer.visible_marker_at(p)
+			if m and m.kind == "guardian":
+				c = Color(0.9, 0.15, 0.2)
+			elif m and m.kind == "chest" and not _explorer.is_opened(m):
+				c = Color(0.95, 0.8, 0.2)
+			draw_rect(Rect2(area.position + Vector2(p) * t, Vector2(t, t)), c)
+	var hero_at := area.position + (Vector2(Game.world.pos) + Vector2(0.5, 0.5)) * t
+	draw_circle(hero_at, t * 0.9, Color.WHITE)
+
+
+## The stage board and the stage result (D-114), over the map.
+func _draw_overlay(font: Font) -> void:
+	draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0, 0, 0.55))
+	var panel := Rect2((size.x - 720) / 2.0, 90, 720, 460)
+	draw_rect(panel, Color(0.08, 0.1, 0.2, 0.95))
+	draw_rect(panel, Color(1, 1, 1, 0.8), false, 2.0)
+	var x := panel.position.x + 32
+	var y := panel.position.y + 50
+	if _overlay == "clear":
+		var r := _clear_result
+		draw_string(font, Vector2(panel.position.x, y), "STAGE CLEAR", HORIZONTAL_ALIGNMENT_CENTER, panel.size.x, 40,
+			Color(1.0, 0.86, 0.35))
+		draw_string(font, Vector2(panel.position.x, y + 44), String(r["name"]), HORIZONTAL_ALIGNMENT_CENTER, panel.size.x, 22)
+		var best := ""
+		if r["new_best"]:
+			best = "   NEW BEST!"
+		elif not r["first_clear"]:
+			best = "   (best %s)" % _time_text(r["best_time"])
+		var lines: Array[String] = [
+			"Time  %s%s" % [_time_text(r["time"]), best],
+			"Gold  %+d" % int(r["gold"]),
+			"Secrets  %d / %d" % [int(r["secrets_found"]), int(r["secrets_total"])],
+		]
+		if r["first_clear"]:
+			lines.append("First clear!")
+		for i in lines.size():
+			draw_string(font, Vector2(x + 140, y + 120 + i * 40), lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 24)
+		draw_string(font, Vector2(panel.position.x, panel.end.y - 24), "Space: Back to the Hub",
+			HORIZONTAL_ALIGNMENT_CENTER, panel.size.x, 16, Color(1, 1, 1, 0.6))
+		return
+	draw_string(font, Vector2(x, y), "Stages", HORIZONTAL_ALIGNMENT_LEFT, -1, 30)
+	var stages := StageDef.load_all()
+	for i in stages.size():
+		var st := stages[i]
+		var row_y := y + 50 + i * 84
+		var open := _explorer.is_stage_open(st)
+		var alpha := 1.0 if open else 0.4
+		if i == _board_cursor:
+			draw_rect(Rect2(x - 12, row_y - 24, panel.size.x - 40, 78), Color(1, 1, 1, 0.08))
+			draw_colored_polygon(PackedVector2Array([Vector2(x - 6, row_y - 12), Vector2(x + 4, row_y - 6),
+				Vector2(x - 6, row_y)]), Color(1.0, 0.86, 0.35))
+		var status := "Locked"
+		if open:
+			var sec := _explorer.stage_secrets(st)
+			status = "Secrets %d/%d" % [sec["found"], sec["total"]]
+			if Game.world.is_stage_cleared(st.id):
+				status = "Cleared   Best %s   %s" % [_time_text(Game.world.stage_best_times.get(String(st.id), 0.0)), status]
+			else:
+				status = "New   " + status
+		draw_string(font, Vector2(x + 14, row_y), st.display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(1, 1, 1, alpha))
+		draw_string(font, Vector2(x + 14, row_y), status, HORIZONTAL_ALIGNMENT_RIGHT, panel.size.x - 80, 16,
+			Color(1.0, 0.86, 0.35, alpha))
+		var desc := _wrap(font, st.description, panel.size.x - 80, 15)
+		for j in mini(desc.size(), 2):
+			draw_string(font, Vector2(x + 14, row_y + 24 + j * 19), desc[j], HORIZONTAL_ALIGNMENT_LEFT, -1, 15,
+				Color(1, 1, 1, 0.7 * alpha))
+	draw_string(font, Vector2(panel.position.x, panel.end.y - 24), "W/S: Choose    Space / Enter: Go    Esc: Back",
+		HORIZONTAL_ALIGNMENT_CENTER, panel.size.x, 16, Color(1, 1, 1, 0.6))
 
 
 ## Splits text into lines no wider than `width`, breaking at spaces.

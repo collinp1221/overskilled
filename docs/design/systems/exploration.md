@@ -1,6 +1,6 @@
 # Exploration
 
-**Status:** Prototype. Rough M1 slice built (D-021, D-026).
+**Status:** Prototype. Rough M1 slice built (D-021, D-026). Since D-114 the world is a hub plus stages ([stages.md](stages.md)); the open-world maps are unreachable for now.
 **Code:** `game/systems/exploration/` (`explorer.gd`, `map_data.gd`, `map_marker.gd`, `terrain.gd`, `world_state.gd`); scene `game/scenes/exploration/`
 **Data:** `game/data/maps/*.map`: region 1 (D-059): `overworld` (Greenhollow, the world map), `ashford` (the starting town), `dripstone_hollow`, `greyfang_caverns`. Design: [../regions/region-1.md](../regions/region-1.md)
 **Tests:** `game/tests/systems/test_explorer.gd`, map checks in `game/tests/data/test_game_data.gd`
@@ -133,6 +133,7 @@ S = shrine swordplay 5 hidden
 | `trainer` | `<minigame id>` | Bump to open the minigame |
 | `shop` | `<shop id>` | Bump to open that shop (`data/shops/`) |
 | `smith` | none | Bump to craft and upgrade |
+| `stages` | none | The hub's stage board: bump to pick a stage (D-114, [stages.md](stages.md)) |
 | `inn` | none | Rest: full HP, and the hero wakes here after a defeat |
 | `npc` / `sign` | free text | Bump to read |
 

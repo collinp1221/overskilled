@@ -126,10 +126,24 @@ func test_v2_saves_scale_skill_levels_and_drop_caps() -> void:
 	assert_eq(int(fire["level"]), 16, "81% of old level 1 becomes 16 levels, not a found skill at Lv 0")
 
 
-func test_saving_is_world_map_only() -> void:
-	assert_true(Explorer.load_map_file("overworld").allow_save)
-	assert_false(Explorer.load_map_file("ashford").allow_save)
+func test_saving_is_hub_only() -> void:
+	# D-114: you save in the hub, never mid-stage.
+	assert_true(Explorer.load_map_file(Explorer.HUB_MAP).allow_save)
+	assert_false(Explorer.load_map_file("greenhollow_trail").allow_save)
 	assert_false(Explorer.load_map_file("greyfang_caverns").allow_save)
+
+
+func test_stage_run_state_round_trips() -> void:
+	var w := WorldState.new()
+	w.stage_id = "greenhollow_trail"
+	w.stage_gold_start = 40
+	w.stage_time = 12.5
+	w.stage_best_times["greenhollow_trail"] = 300.0
+	var back := WorldState.from_save(w.to_save())
+	assert_eq(back.stage_id, "greenhollow_trail")
+	assert_eq(back.stage_gold_start, 40)
+	assert_almost_eq(back.stage_time, 12.5)
+	assert_almost_eq(back.stage_best_times["greenhollow_trail"], 300.0)
 
 
 func test_v3_saves_keep_the_hero_and_restart_the_world() -> void:

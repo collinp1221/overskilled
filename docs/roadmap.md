@@ -13,6 +13,8 @@ Region 1 ([design/regions/region-1.md](design/regions/region-1.md), D-057, D-058
 enemies and maps (Greenhollow, Ashford, two caves) replaced the sample world (D-059). Perception (D-077) and
 significant skill levels (D-078, D-079) are built. Next: your playtest and tuning pass. The
 Parry minigame moved to a later wave (D-076).
+**Structure change (D-114):** the open world became a hub plus stages; first prototype built
+([design/systems/stages.md](design/systems/stages.md)). Next topics: theming and story (incl. the hub).
 
 ## Milestones
 
@@ -71,6 +73,9 @@ The real first region, designed and tuned, replacing the sample maps. Plan: `des
   - [ ] Later (user, 2026-12-12): field skills (Scavenging, Foraging, Lockpicking, …) and
         exploration mechanics in general, as one discussion. Combat skills and mechanics come first.
   - [ ] Revisit milestones once this wave's skills are in
+- [x] Hub + stages prototype: stage board, Greenhollow Trail, retreat / fall / clear, faster walk, auto-map (D-114): 2026-12-12
+- [ ] Playtest the hub + stages prototype
+- [ ] Later (user, 2026-12-12): theming and story, including the hub redesign and why there are stages
 - [ ] Playtest and tuning
 
 ### Later (unordered)

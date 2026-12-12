@@ -14,6 +14,11 @@ signal fight_started(fight: Dictionary)
 signal minigame_requested(minigame_id: String)
 ## A town service: kind "shop" (arg = shop id) or "smith" (arg unused).
 signal service_requested(kind: String, arg: String)
+## The hub's stage board was used (D-114): the scene shows the stage list.
+signal stage_board_requested
+## A stage run ended in a clear (D-114). result = {stage_id, name, time, best_time, new_best,
+## first_clear, gold, secrets_found, secrets_total}. The hero is already back in the hub.
+signal stage_cleared(result: Dictionary)
 
 const MAPS_DIR := "res://data/maps"
 ## Fog reveal radius and notice radius come from the hero's sight_radius / notice_radius
@@ -25,8 +30,10 @@ const PERCEPTION := &"perception"
 const ENCOUNTER_GRACE_STEPS := 6  # TODO(tuning)
 ## Sneaking (D-104): the encounter chance × this × (1 − the stealth stat).
 const SNEAK_RATE := 0.6  # TODO(tuning)
-## Share of carried gold lost on defeat.
+## Share of carried gold lost on defeat outside a stage (in a stage, the run's gold is lost).
 const DEFEAT_GOLD_LOSS := 0.1  # TODO(tuning)
+## The hub (D-114): training, shops, the stage board. Stages start and end here.
+const HUB_MAP := WorldState.START_MAP
 
 var world: WorldState
 var hero: Hero
@@ -125,6 +132,14 @@ func resolve_fight(won: bool, gold: int = 0, enemy_hp_left: float = 0.0, fled: b
 		message.emit("You got away from the %s." % enemy_name)
 		return
 	world.record_try(String(fight["key"]), 0.0 if won else enemy_hp_left)
+	if not won and in_stage():
+		# Falling in a stage (D-114): back to the hub, losing the gold gained this run.
+		var run_gold := maxi(world.gold - world.stage_gold_start, 0)
+		world.gold -= run_gold
+		_end_run()
+		message.emit("Beaten by the %s, you wake up back in %s. (Lost the run's %d gold.)" % [
+			enemy_name, map.display_name, run_gold])
+		return
 	if not won:
 		var lost := int(world.gold * DEFEAT_GOLD_LOSS)
 		world.gold -= lost
@@ -145,6 +160,8 @@ func resolve_fight(won: bool, gold: int = 0, enemy_hp_left: float = 0.0, fled: b
 				enemy_name, _fmt(factor), _fmt(hero.stats.get_value(Hero.TRAINING_XP))])
 		else:
 			message.emit("The %s falls! The way is open." % enemy_name)
+		if in_stage():
+			_clear_stage()
 	else:
 		message.emit("Defeated the %s." % enemy_name)
 
@@ -200,6 +217,8 @@ func _interact(m: MapMarker) -> void:
 			_open_chest(m)
 		"shrine":
 			_use_shrine(m)
+		"stages":
+			stage_board_requested.emit()
 
 
 func _open_chest(m: MapMarker) -> void:
@@ -359,6 +378,103 @@ static func _clue(m: MapMarker) -> String:
 func _learn(event: String, count: int = 1, bonus: float = 0.0) -> void:
 	for line: String in FieldLearning.learn(hero, event, count, bonus):
 		message.emit(line)
+
+
+# --- stages (D-114) -------------------------------------------------------------
+
+## The stage being run (cached; loaded by id after a scene change).
+var _stage: StageDef
+
+func in_stage() -> bool:
+	return not world.stage_id.is_empty()
+
+
+func current_stage() -> StageDef:
+	if not in_stage():
+		return null
+	if _stage == null or String(_stage.id) != world.stage_id:
+		_stage = StageDef.load_by_id(StringName(world.stage_id))
+	return _stage
+
+
+## A stage is open once every stage it requires is cleared.
+func is_stage_open(stage: StageDef) -> bool:
+	for id: StringName in stage.requires:
+		if not world.is_stage_cleared(id):
+			return false
+	return true
+
+
+## Starts a run from the hub. Its guardians, elites and enemies come back for every run;
+## chests, shrines and secrets found stay done.
+func enter_stage(stage: StageDef) -> bool:
+	if in_stage() or is_fighting() or stage.maps.is_empty() or not is_stage_open(stage):
+		return false
+	for id: String in stage.maps:
+		for prefix: String in ["defeated:%s:" % id, "cleared:%s:" % id]:
+			for flag: String in world.flags.keys():
+				if flag.begins_with(prefix):
+					world.flags.erase(flag)
+	world.stage_id = String(stage.id)
+	_stage = stage
+	world.stage_gold_start = world.gold
+	world.stage_time = 0.0
+	hero.heal_full()
+	_change_map(stage.maps[0], WorldState.NO_POS, "@")
+	return true
+
+
+## Leaves the stage for the hub, keeping everything found and learned (D-114).
+func retreat() -> bool:
+	if not in_stage() or is_fighting():
+		return false
+	var gained := world.gold - world.stage_gold_start
+	_end_run()
+	message.emit("You retreat to %s with your spoils (%+d gold)." % [map.display_name, gained])
+	return true
+
+
+## Secrets (hidden markers) in a stage: {found, total}.
+func stage_secrets(stage: StageDef) -> Dictionary:
+	var found := 0
+	var total := 0
+	for id: String in stage.maps:
+		var m: MapData = _load_map.call(id)
+		for marker: MapMarker in m.markers:
+			if marker.hidden:
+				total += 1
+				if world.has_flag("found:%s:%d,%d" % [id, marker.pos.x, marker.pos.y]):
+					found += 1
+	return {"found": found, "total": total}
+
+
+func _clear_stage() -> void:
+	var stage := current_stage()
+	var id := world.stage_id
+	var time := world.stage_time
+	var first := not world.is_stage_cleared(StringName(id))
+	var best: float = world.stage_best_times.get(id, INF)
+	var new_best := time < best
+	if new_best:
+		world.stage_best_times[id] = time
+	world.set_flag("stage_cleared:" + id)
+	var secrets := stage_secrets(stage) if stage else {"found": 0, "total": 0}
+	var result := {"stage_id": id, "name": stage.display_name if stage else id, "time": time,
+		"best_time": minf(best, time), "new_best": new_best and not first, "first_clear": first,
+		"gold": world.gold - world.stage_gold_start,
+		"secrets_found": secrets["found"], "secrets_total": secrets["total"]}
+	_end_run()
+	stage_cleared.emit(result)
+
+
+## Back to the hub with full HP; the run is over.
+func _end_run() -> void:
+	world.stage_id = ""
+	world.stage_time = 0.0
+	hero.heal_full()
+	world.inn_map_id = HUB_MAP
+	world.inn_pos = WorldState.NO_POS
+	_change_map(HUB_MAP, WorldState.NO_POS, "@")
 
 
 ## How the hero scales the random-encounter chance: encounter_rate (Light Step), and while

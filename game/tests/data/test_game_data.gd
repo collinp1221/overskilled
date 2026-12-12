@@ -116,7 +116,7 @@ func test_map_markers_reference_real_things() -> void:
 						assert_eq(mk.arg(0), "gold", "%s: chest is 'gold <n>' or 'item <id> [n]'" % where)
 				"shop":
 					assert_true(ShopDef.load_by_id(StringName(mk.arg(0))) != null, "%s: unknown shop" % where)
-				"spawn", "npc", "sign", "inn", "smith":
+				"spawn", "npc", "sign", "inn", "smith", "stages":
 					pass
 				_:
 					assert_true(false, "%s: unknown marker kind" % where)
@@ -322,3 +322,26 @@ func test_enemy_resistances_use_named_tiers() -> void:
 			if DamageTypes.is_physical(t):
 				assert_true(v <= DamageTypes.IMMUNE + 0.0001, "%s: physical can't absorb" % def.id)
 
+
+
+func test_stages_reference_real_maps() -> void:
+	var stages := StageDef.load_all()
+	assert_true(not stages.is_empty(), "at least one stage")
+	var ids: Dictionary = {}
+	for st: StageDef in stages:
+		assert_false(ids.has(st.id), "duplicate stage id %s" % st.id)
+		ids[st.id] = true
+		assert_true(not st.maps.is_empty(), "%s has maps" % st.id)
+		var guardians := 0
+		for map_id: String in st.maps:
+			var m := Explorer.load_map_file(map_id)
+			assert_true(m != null and m.errors.is_empty(), "%s: map %s loads cleanly" % [st.id, map_id])
+			if m:
+				assert_false(m.allow_save, "%s: no saving in a stage" % map_id)
+				for mk: MapMarker in m.markers:
+					if mk.kind == "guardian":
+						guardians += 1
+		assert_true(guardians > 0, "%s has a guardian to clear it" % st.id)
+	for st: StageDef in stages:
+		for req: StringName in st.requires:
+			assert_true(ids.has(req), "%s requires unknown stage %s" % [st.id, req])

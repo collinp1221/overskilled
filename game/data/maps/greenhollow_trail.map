@@ -1,0 +1,97 @@
+[map]
+name = Greenhollow Trail
+ground = .
+fog = true
+encounter_rate = 0.06  ; TODO(tuning)
+
+[markers]
+@ = spawn
+G = guardian rootwarden 2
+s = sign North along the road: the Rootwarden's clearing. The wood to the west, the hills to the east.
+n = sign The Rootwarden's clearing. Turn back if you're not ready (R: Retreat).
+1 = chest gold 40
+2 = chest gold 60 hidden
+w = elite alpha_wolf wolf wolf
+p = chest item potion 3
+S = shrine swordplay 2 hidden
+h = chest item potion 2 hidden
+r = elite shellback bristleback
+I = chest item iron_sword
+k = chest gold 100 hidden 10
+q = chest item potion 2
+v = chest item leather_armor
+
+[encounters]
+; Random encounters (D-054): <zone> <terrain> [rate] = groups. The road (=) and the north are safe.
+; a meadow  b plains  c wood  d hills
+a . = slime | bat | slime+bat
+a " 0.08 = bat | wolf
+b . = wolf | bristleback | bat+bat | slime+bristleback
+b " 0.08 = wolf | wolf+bat
+c " 0.08 = wolf | sporeling+sporeling+sporeling | wolf+sporeling+sporeling
+c . = wolf | sporeling+sporeling
+d . = shellback | bristleback+bristleback | shellback+bat
+
+[zones]
+--------------------------------------------------
+--------------------------------------------------
+--------------------------------------------------
+--------------------------------------------------
+--ccccc------------------------------------ddddd--
+--ccccc------------------------------------ddddd--
+--ccccc------------------------------------ddddd--
+--ccccc------------------------------------ddddd--
+--cccccccccccccccbbbbbbbbbbbbbbbbddddddddddddddd--
+--cccccccccccccccbbbbbbbbbbbbbbbbddddddddddddddd--
+--cccccccccccccccbbbbbbbbbbbbbbbbddddddddddddddd--
+--cccccccccccccccbbbbbbbbbbbbbbbbddddddddddddddd--
+--cccccccccccccccbbbbbbbbbbbbbbbbddddddddddddddd--
+--cccccccccccccccbbbbbbbbbbbbbbbbddddddddddddddd--
+--cccccccccccccccbbbbbbbbbbbbbbbbddddddddddddddd--
+--cccccccccccccccbbbbbbbbbbbbbbbbddddddddddddddd--
+--cccccccccccccccbbbbbbbbbbbbbbbbddddddddddddddd--
+--cccccccccccccccbbbbbbbbbbbbbbbbddddddddddddddd--
+--cccccccccccccccbbbbbbbbbbbbbbbbddddddddddddddd--
+--cccccccccccccccbbbbbbbbbbbbbbbbddddddddddddddd--
+------aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa------
+------aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa------
+------aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa------
+------aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa------
+------aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa------
+------aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa------
+------aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa------
+------aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa------
+--------------------------------------------------
+--------------------------------------------------
+
+[grid]
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^........G........^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^.................^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^........=........^^^^^^^^^^^^^^^^
+^^"""""^^^^^^^^^^^^^^^...=...^^^^^^^^^^^^^^.....^^
+^^"S"""^^^^^^^^^^^^^^^..n=...^^^^^^^^^^^^^^..I..^^
+^^"""""^^^^^^^^^^^^^^^...=...^^^^^^^^^^^^^^.....^^
+^^"""""^^^^^^^^^^^^^^^...=...^^^^^^^^^^^^^^.....^^
+^^""""""^p^""""""........=.................^^r^^^^
+^^"""""""w"""""""........=.....q............^...^^
+^^"""""""""""""""..."""..=.........^^...........^^
+^^"""....""""""""..."""..=......................^^
+^^"""....""""""""........=..............^^......^^
+^^"""....""""""""........=...............^......^^
+^^"""""""""""""""........=."""..................^^
+^^"""""""""....""........=."""..................^^
+^^"""""""""..h.""........=."""........^^........^^
+^^"""""""""...."".v......=...................^..^^
+^^"""""""""""""""........=........^...........k.^^
+^^"""""""""""""""........=......................^^
+^^^^^^...................=..................^^^^^^
+^^^^^^.2.................=.........."""""...^^^^^^
+^^^^^^.....~~~~~.........=.........."""""...^^^^^^
+^^^^^^.....~~~~~.........=.........."""""...^^^^^^
+^^^^^^.....~~~~~.........=..................^^^^^^
+^^^^^^...................=....1.............^^^^^^
+^^^^^^.."""""...........s=..................^^^^^^
+^^^^^^.."""""............@..................^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

@@ -1,0 +1,53 @@
+# Hub and stages
+
+**Status:** Prototype (D-114). One hand-made stage; the hub is generic until the theming and story discussion.
+**Code:** `game/systems/exploration/stage_def.gd` (StageDef), stage runs in `explorer.gd` and `world_state.gd`; scene `game/scenes/exploration/exploration.gd` (stage board, clear panel, auto-map, retreat key)
+**Data:** `game/data/stages/*.tres` (file name = id); stage maps in `game/data/maps/` (`greenhollow_trail`)
+**Tests:** `game/tests/systems/test_explorer.gd` (stage section), `test_save.gd`, `game/tests/data/test_game_data.gd`
+
+## Purpose
+Replaces the open world (D-114). Exploring every corner of one big world felt slow next to
+training and combat. Instead there's a **hub** (all training, shops, services; saving) and
+**stages** picked from a board: compact dungeons you run, clear and replay. Some stages will be
+hand-made, some generated and meant to be repeated (not built yet).
+
+## Rules
+- **The hub** is Ashford (`Explorer.HUB_MAP`). Its south exit is now the **stage board**
+  (marker kind `stages`): bump it to open the stage list. The hub is where you save (D-033's
+  "world map only" moves to the hub).
+- **Starting a run:** pick an open stage. The hero heals fully and starts at the first map's
+  `@`. Each run brings back the stage's normal enemies, elites and guardians. Opened chests,
+  used shrines and found secrets stay done for good.
+- **Locked stages:** a stage opens once every stage in its `requires` is cleared.
+- **Clearing:** beating a guardian on a stage map clears it. The hero goes back to the hub
+  (healed) and sees a result panel: time, best time, gold gained, secrets found / total, first clear.
+  Sets the flag `stage_cleared:<id>`.
+- **Retreat:** R, then R again within 2 s. Back to the hub, keeping all loot, gold and XP.
+- **Falling** in a stage: back to the hub, healed, losing the gold gained this run (gold above
+  what you had when the run started). Outside stages the old 10% rule still applies.
+- **In stages:** a faster walk (step delay 0.09 s vs 0.13 s in the hub), a run timer in the HUD,
+  and an **auto-map** of explored tiles top right (M toggles it; unopened chests yellow, a seen
+  guardian red). Sneaking (C) still works, tentatively (the user may remove it).
+- **Saved run state:** `WorldState.stage_id`, `stage_gold_start`, `stage_time`, `stage_best_times`.
+  Saving isn't allowed in stages, so a loaded game is always in the hub.
+
+## Data
+`StageDef`: `id`, `display_name`, `description`, `maps` (first = start), `requires`, `order` (board order).
+
+| Stage | Maps | Boss | Notes |
+|---|---|---|---|
+| Greenhollow Trail | `greenhollow_trail` (50×30) | Rootwarden | Meadow (start) → plains / west wood / east hills → north clearing. 4 secrets: a Swordplay ×2 shrine in a wood nook, three hidden chests (one needs Perception 10). Alpha Wolf pack guards potions; a Shellback pair guards the Iron Sword ledge. |
+
+The old maps (`overworld`, `dripstone_hollow`, `greyfang_caverns`) stay in the repo but are
+unreachable for now; their content may become stages.
+
+## Interactions
+- Exploration: same map format, markers and encounters ([exploration.md](exploration.md)).
+- Combat: guardian wins clear stages; defeats use the stage rule above.
+- Save/load: the hub map has `save = true`.
+
+## Open questions
+- What a clear unlocks besides the next stage (rewards, hub content, training unlocks).
+- Generated stages: how they're built, what makes them worth repeating.
+- Should replays give anything for a faster time or full secrets?
+- The hub's layout and theme, and why there are stages (theming and story discussion).

@@ -1,11 +1,12 @@
 [map]
 name = Ashford
 ground = _
+save = true
 
 [markers]
 @ = spawn
 g = spawn
-E = door overworld T
+E = stages
 I = inn
 R = trainer strike_calls
 F = trainer swinging_sandbags
