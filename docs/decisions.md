@@ -964,3 +964,8 @@ The offence side of damage types (D-102). The user's answers:
 Every typed hit by the hero shows a popup for a non-neutral tier and notes it in the log.
 The balance sim gained `--weapon=`. The Rootwarden now resists the starting Wooden Sword (see
 region-1.md); whether that's the intended gate is in open-questions.md.
+
+### D-113: The Rootwarden keeps resisting blunt (2026-12-12)
+After D-112 the Rootwarden resists the starting Wooden Sword (Lv 8 build: 36% wins at 50%
+good reactions, from 94%; the Iron Sword gives 98%, the Ember Blade 100%). The user kept it:
+the region's main gate expects the player to bring a better weapon.

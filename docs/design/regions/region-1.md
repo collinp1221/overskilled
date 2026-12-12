@@ -129,7 +129,7 @@ unarmed blunt.
 Measured (build Lv 8 / Swordplay 250 / Footwork 150 / Shieldwork 125, 200 seeds, auto /
 50% / 70% reactions): the Rootwarden with the Wooden Sword drops to 0% / 36% / 80% (it was
 about 8% / 94% before); with the Iron Sword 28% / 98% / 99%; with the Ember Blade 100% at
-every level. Cinderhide with the Ember Blade: 20% on auto, 100% when reacting.
+every level. Cinderhide with the Ember Blade: 20% on auto, 100% when reacting. The user kept the Rootwarden's blunt resistance (D-113): the gate expects a better weapon than the Wooden Sword.
 
 **Families (D-103):** Beast: Wolf, Alpha Wolf, Bristleback, Bat, Ember Bat, Shellback,
 Cinderhide. Plant: Sporeling, Rootwarden. Ooze: Slime. (Construct: the unused Stone Warden.)
