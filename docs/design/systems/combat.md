@@ -240,6 +240,8 @@ across the top, and a combat log. Speed control x1 / x2 / x4. Full auto resolves
 
 ## Playtest log
 
+- **2026-12-12 (turn-based, D-088):** "Turn-based feels a lot better than the autobattle we
+  had before." Steps 2–3 on the old auto timeline had felt overwhelming.
 - **2026-12-12 (combat rework step 1):** The dodge window feels good. Placeholder motion
   (dodge hop, lunges) helped a lot. Auto-battle and speed moved off WASD (D-085).
 - **2026-12-09 (rough slice):** "A good start." The hybrid auto/manual battle works:
