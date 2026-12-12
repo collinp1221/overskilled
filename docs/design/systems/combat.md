@@ -60,7 +60,11 @@ Single-target actions then pick a target (W/S, the pointer remembers the last on
 is skipped when one enemy is left. Space only means Strike or Dodge while an attack is in
 motion, never during the menu. Logic: `Battle.manual_turns`; `step()` stops at a `hero_turn`
 event, then `hero_act(id, target)`, `hero_use_item(id)`, `hero_wait()` or `hero_flee()` ends
-the turn. The menu itself is presentation only (`scenes/battle/battle.gd`). `hero_auto_turn()` plays the default tactic.
+the turn. The menu itself is presentation only (`scenes/battle/battle.gd`).
+- **Key prompts (D-110):** while an attack is in motion, key caps left of the hero show what
+  to press: "Space Dodge" and "Shift Hold to Block" on an enemy attack (dimmed and marked
+  empty without Stamina or Guard; Shift lights up while held), "Space Strike" on the hero's
+  own timed strike. Hidden in auto-battle. `hero_auto_turn()` plays the default tactic.
 - **Timed strikes (D-089):** every attack the player picks waits for a gold ring that closes
   on the target, its length random per strike between `STRIKE_WINDUP_MIN` and `_MAX`
   (0.55–1.05 s, D-091), so it can't be hit by counting a fixed beat. Space as it meets the outline: within

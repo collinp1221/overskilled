@@ -928,3 +928,9 @@ The user's spec, with Claude's defaults agreed:
 - **Controls:** W/S or arrows move, Space or Enter confirm, Esc or Backspace back. Single-
   target actions then pick a target, skipped with one enemy left. The number keys and F are gone.
 - **Layout:** a command window right of the hero's resource pips, submenus beside it.
+
+### D-110: Reaction key prompts in battle (2026-12-12)
+The user kept forgetting the dodge and block keys mid-attack. While an enemy attack is in
+motion, key caps left of the hero show "Space: Dodge" and "Shift: Hold to Block" (dimmed and
+marked empty without Stamina or Guard; Shift lights up while held). The hero's own timed
+strike shows "Space: Strike". Hidden in auto-battle.

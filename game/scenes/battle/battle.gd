@@ -545,6 +545,7 @@ func _draw() -> void:
 		draw_string(font, pos, p["text"], HORIZONTAL_ALIGNMENT_CENTER, 180, int(p.get("size", 26)), c)
 	_draw_ring()
 	_draw_strike_ring()
+	_draw_key_prompts(font)
 	for b: Dictionary in _bursts:
 		var bt := float(b["age"]) / 0.4
 		draw_arc(b["pos"], lerpf(36.0, 90.0, bt), 0, TAU, 48, Color(1.0, 0.9, 0.4, 1.0 - bt), 6.0 * (1.0 - bt) + 1.0)
@@ -561,6 +562,30 @@ func _draw_strike_ring() -> void:
 	draw_line(_unit_pos(Battle.HERO), pos, Color(gold, 0.15 + 0.25 * p), 2.0)
 	draw_arc(pos, 28.0, 0, TAU, 48, Color(1, 1, 1, 0.5), 2.0)
 	draw_arc(pos, lerpf(28.0 + RING_START, 28.0, p), 0, TAU, 64, Color(gold, 0.4 + 0.6 * p), 5.0)
+
+
+## Key prompts left of the hero while an attack is in motion (D-110): Dodge and Block when an
+## enemy attacks (dimmed without Stamina or Guard), Strike on the hero's own timed strike.
+func _draw_key_prompts(font: Font) -> void:
+	if _auto_react or Game.auto_battle:
+		return
+	var at := _unit_pos(Battle.HERO) + Vector2(-300, -26)
+	if _battle.has_incoming():
+		_draw_key(font, at, "Space", "Dodge", _battle.stamina > 0)
+		_draw_key(font, at + Vector2(0, 36), "Shift", "Hold to Block", _battle.guard > 0, _battle.is_blocking())
+	elif _battle.has_outgoing():
+		_draw_key(font, at + Vector2(0, 18), "Space", "Strike", true)
+
+
+## One prompt: a key cap and what it does. `lit` highlights it while held.
+func _draw_key(font: Font, at: Vector2, key: String, action: String, usable: bool, lit := false) -> void:
+	var alpha := 1.0 if usable else 0.35
+	var cap := Rect2(at, Vector2(64, 28))
+	draw_rect(cap, Color(0.7, 0.9, 1.0, 0.35) if lit else Color(0.12, 0.13, 0.2, 0.9 * alpha))
+	draw_rect(cap, Color(1, 1, 1, 0.85 * alpha), false, 2.0)
+	draw_string(font, at + Vector2(0, 20), key, HORIZONTAL_ALIGNMENT_CENTER, 64, 15, Color(1, 1, 1, alpha))
+	draw_string(font, at + Vector2(74, 20), action if usable else "%s (empty)" % action,
+		HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(1, 1, 1, alpha))
 
 
 ## The telegraph: a ring closing on the hero, in the attacker's color. The hit lands when it
