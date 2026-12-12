@@ -47,7 +47,7 @@ The real first region, designed and tuned, replacing the sample maps. Plan: `des
   - [x] Playtest the feel (dodge window good; motion added; keys off WASD): 2026-12-12
   - [x] Step 2: elite/guardian patterns, statuses, Power Strike, Cleave at 100, balance: 2026-12-12
   - [ ] Playtest step 2
-  - [ ] Step 3: fast-forward
+  - [x] Step 3: fast-forward: 2026-12-12
 - [ ] Parry minigame, back in M2 (D-081), after the new combat is playtested
 - [ ] More skills from combat and exploration (added 2026-12-10, discussion first)
 - [ ] Playtest and tuning

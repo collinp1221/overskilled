@@ -571,3 +571,13 @@ Step 2 of `design/systems/combat-rework.md`. The numbers are placeholders:
 - **Rootwarden ATK 30 → 36:** winning at the target build now needs reactions (CR5): 11% on
   auto, 88% at half-good reactions.
 - **Not built:** the Alpha pack's "quick succession" bites.
+
+### D-087: Fast-forward, as built (2026-12-12)
+Step 3 of `design/systems/combat-rework.md` (D-082). The numbers are placeholders:
+- **The check:** 5 dry runs on auto-battle, with no reactions. The hero must win every one,
+  losing at most 5% of max HP each time.
+- **Which fights:** only random encounters. Never elites, guardians or marker fights.
+- **The fight itself:** the real fight runs on auto in logic, with rewards and learning by doing.
+- **On the map:** the log shows one line, plus loot, level-up and learning lines. No XP
+  screen is shown.
+- **The switch:** on by default. Exploration's F key toggles it for the session. It isn't saved.

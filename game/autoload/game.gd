@@ -23,6 +23,8 @@ var last_announced_map: String = ""
 var pending_fight: Dictionary = {}
 ## Auto-battle (D-081): enemy attacks land with no rings or reactions. Kept for the session.
 var auto_battle: bool = false
+## Fast-forward easy random encounters (D-082). On by default; F in exploration toggles it.
+var fast_forward: bool = true
 ## Set by the battle scene when it ends: {won: bool, gold: int}.
 var fight_result: Dictionary = {}
 ## The shop/smith being visited: {kind: "shop"|"smith", arg: String}.

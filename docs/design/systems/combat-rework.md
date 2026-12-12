@@ -1,7 +1,7 @@
 # Combat rework (M2): read, react, plan
 
-**Status:** Steps 1 and 2 built (2026-12-12). Step 1 playtested (dodge window feels good).
-Steps 3–5 designed (D-081 to D-083). Rules as built: [combat.md](combat.md). Changes [combat.md](combat.md) once agreed. The auto-battle + Focus core
+**Status:** Steps 1–3 built (2026-12-12). Step 1 playtested (dodge window feels good).
+Steps 4–5 designed (D-081 to D-083). Rules as built: [combat.md](combat.md). Changes [combat.md](combat.md) once agreed. The auto-battle + Focus core
 (D-014, D-029) stays.
 
 ## Why combat feels flat

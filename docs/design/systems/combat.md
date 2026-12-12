@@ -86,6 +86,12 @@ telegraphed, and the player reacts. Full design: [combat-rework.md](combat-rewor
   `begin_incoming(now)`, `press_dodge(now)`, `set_block(held, now)` and `update(now)`.
   Off-manual, `bot_reaction` (0–1) plays a reacting bot for the balance script.
 - Enemies keep their passive `dodge_chance` / `parry_chance` (dodge → parry → hit).
+- **Fast-forward (D-082, D-087):** random encounters the hero vastly outclasses skip the battle
+  scene. `FastForward.qualifies()` runs `TRIALS` (5) dry runs on auto (`Battle.dry_run`: no
+  HP, rewards or learning written back). If every one is won losing at most `MAX_HP_LOSS`
+  (5%) of max HP, `FastForward.run()` plays the real fight on auto, so rewards and learning
+  by doing all happen, and returns the log lines. Only `kind == "random"`, never elites,
+  guardians or marker fights. Exploration's F key turns it off.
 - Placeholder motion (scene only): the hero hops back with afterimages the moment a Dodge
   spends Stamina (so an early press visibly leaves the hero exposed), attackers lunge when
   their hit resolves, hit units recoil, blocks brace, and a perfect block bursts a gold ring.

@@ -707,3 +707,40 @@ func test_recovery_heals_after_a_won_fight() -> void:
 	var types: Array = events.map(func(x: Dictionary) -> String: return x["type"])
 	assert_true("heal" in types)
 	assert_almost_eq(hero.hp, 50.0 + 0.05 * hero.max_hp(), 0.01)
+
+
+# --- fast-forward (D-082) -----------------------------------------------------------
+
+func test_dry_runs_leave_the_hero_untouched() -> void:
+	var hero := _hero()
+	var hp := hero.hp
+	var xp := hero.combat_xp
+	var b := Battle.new(hero, [_dummy({&"hp": 10, &"atk": 30})] as Array[EnemyDef], 1)
+	b.dry_run = true
+	b.run_to_end()
+	assert_true(b.won())
+	assert_almost_eq(hero.hp, hp)
+	assert_true(b.rewards.is_empty())
+	assert_eq(hero.level, 1)
+	assert_almost_eq(hero.combat_xp, xp)
+
+
+func test_fast_forward_only_for_fights_the_hero_outclasses() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 3
+	var hero := _hero()
+	var weak := [_dummy({&"hp": 5, &"atk": 1, &"spd": 1})] as Array[EnemyDef]
+	var strong := [_dummy({&"hp": 300, &"atk": 12})] as Array[EnemyDef]
+	assert_true(FastForward.qualifies(hero, weak, rng))
+	assert_false(FastForward.qualifies(hero, strong, rng), "would cost more than 5% HP")
+	assert_almost_eq(hero.hp, hero.max_hp(), 0.01, "checking doesn't hurt the hero")
+
+
+func test_fast_forward_runs_the_real_fight_with_rewards() -> void:
+	var hero := _hero()
+	var defs := [_dummy({&"hp": 5, &"atk": 1, &"spd": 1}), _dummy({&"hp": 5, &"atk": 1, &"spd": 1})] as Array[EnemyDef]
+	var r := FastForward.run(hero, defs, 1)
+	assert_true(r["won"])
+	assert_eq(r["gold"], 10)
+	var lines: PackedStringArray = r["lines"]
+	assert_eq(lines[0], "Dummy ×2 defeated in a flash. +20 XP, +10 gold.")
