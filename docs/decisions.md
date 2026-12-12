@@ -524,3 +524,18 @@ User agreed: when the hero vastly outclasses a fight, it is **fast-forwarded, no
 - Details proposed in `design/systems/combat-rework.md`: a quick pre-fight sim decides
   "outclassed", a player toggle, never for elites or guardians, and a one-line result on
   the map.
+
+### D-083: Combat rework details (2026-12-12)
+The user's answers to CR1–CR8 (`design/systems/combat-rework.md`):
+- **Numbers:** the proposed numbers are placeholders until playtested: windups 0.8–1.2 s, dodge ±0.12 s,
+  perfect block ±0.06 s, block −50%, Stamina and Guard 2 max with +1 per hero turn.
+- **Windows widen with training:** Footwork widens the dodge window and Parry the
+  perfect-block window.
+- **No passive dodge or parry chances.** The hero's `dodge_chance`/`parry_chance` and the
+  passive Dodge/Parry traits go, along with their 60% ceilings (D-047). Reactions are
+  active only, and auto-battle takes every hit.
+- **Perfect blocks** parry any physical attack, bites included.
+- **Balance target:** winning at the guardian's target build needs decent reactions.
+- **Abilities:** Focus abilities from level 1 (Power Strike). Cleave moves to Apprentice (100).
+- **Enemy mechanics:** the region 1 list as proposed.
+- **Keys:** Dodge = Space, Block = hold Shift. The speed toggle moves off Space.

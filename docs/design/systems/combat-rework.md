@@ -1,7 +1,6 @@
 # Combat rework (M2): read, react, plan
 
-**Status:** Idea. The direction is agreed (D-081, D-082, 2026-12-12); the details below are a
-proposal for review. Changes [combat.md](combat.md) once agreed. The auto-battle + Focus core
+**Status:** Designed (D-081 to D-083, 2026-12-12). Building step 1. Changes [combat.md](combat.md) once agreed. The auto-battle + Focus core
 (D-014, D-029) stays.
 
 ## Why combat feels flat
@@ -157,21 +156,14 @@ should beat it.
   Parry minigame practices perfect blocks.
 - **Composure:** still learned by spending Focus.
 
-## Open questions (for the user)
+## Answers (D-083)
 
-- **CR1.** Starting numbers: windups 0.8–1.2 s, dodge window ±0.12 s, perfect block ±0.06 s,
-  block −50%, Stamina and Guard 2 max with +1 per hero turn. OK as placeholders?
-- **CR2.** Should Footwork and Parry levels widen the timing windows (easier with training,
-  like Swords & Souls), or only add reduction and resources?
-- **CR3.** Should passive chances roll only when you don't press (proposed), or also back up
-  a failed press?
-- **CR4.** Should a perfect block parry any physical attack, bites included (proposed:
-  simpler), or only weapon attacks, as passive Parry works today?
-- **CR5.** Balance target: should the guardian's target build need decent reactions to win
-  (auto alone needs a few more levels), or should auto win at the target build and
-  reactions make it comfortable?
-- **CR6.** Should combat skills give a Focus ability at level 1, and should Cleave move to
-  Apprentice (100)?
-- **CR7.** Is the enemy mechanics list right?
-- **CR8.** Which keys for Dodge and Block? Proposed: Dodge = Space, Block = hold Shift. Focus
-  stays on number keys and the speed toggle moves.
+CR1 placeholders as proposed · CR2 yes, levels widen the windows · CR3 **no passive chances at
+all**: reactions are active only, and auto-battle takes every hit · CR4 perfect blocks parry
+any physical attack · CR5 winning at the target build needs decent reactions · CR6 yes ·
+CR7 yes · CR8 Dodge Space, Block hold Shift.
+
+Because of CR3, section 4's "passive floor" is gone. Auto-battle and fast-forward resolve
+enemy attacks with no reaction. Fast-forward still triggers only when the hero loses under
+5% HP that way. The balance script gets a **reaction model** (a chance to react well) so it
+can measure builds as a player who reacts.
