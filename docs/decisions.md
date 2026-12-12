@@ -645,3 +645,17 @@ From the playtest of D-091:
   - ceiling 0.1 → **0.08 s**.
 
   That gives about ±0.035 s at Swordplay 250. The ring lengths still vary (D-091).
+
+### D-093: Strike windows narrowed; Perfects should be hard (2026-12-12)
+The user's intent after the D-092 playtest:
+- **A Perfect strike should be pretty difficult,** not something that can be done every time.
+- **A Good strike should be missable.**
+
+New values, still placeholders:
+
+| Window | Base | Swordplay growth per level | Ceiling | At Swordplay 250 |
+|---|---|---|---|---|
+| Good | ±0.12 → **±0.06 s** | 0.00024 → **0.00012 s** | 0.3 → **0.15 s** | ±0.1 s |
+| Perfect | ±0.025 → **±0.015 s** | 0.00003 → **0.00002 s** | 0.08 → **0.05 s** | ±0.022 s |
+
+Presses are timed from the input event's wall clock, so windows this small still work.

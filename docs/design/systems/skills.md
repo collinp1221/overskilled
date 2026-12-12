@@ -89,7 +89,7 @@ Base values are in `game/data/hero/starting_hero.tres` (HeroDef).
 
 | Skill | File | Effects (placeholder numbers) | Training minigame idea |
 |---|---|---|---|
-| Swordplay | `data/skills/swordplay.tres` | +0.075 ATK, +0.00024 s strike window and +0.00003 s perfect-strike window per level (D-089, D-092). Power Strike at 1, Cleave at 100 (D-083) | Strike Calls |
+| Swordplay | `data/skills/swordplay.tres` | +0.075 ATK, +0.00012 s strike window and +0.00002 s perfect-strike window per level (D-089, D-093). Power Strike at 1, Cleave at 100 (D-083) | Strike Calls |
 | Parry | `data/skills/parry.tres` | +0.00012 s perfect-block window and +0.06% block reduction per level. Steady Guard at 50, +1 Max Guard at 100 and 500, Riposte at 250 | Parry minigame (D-081, not built) |
 | Footwork | `data/skills/footwork.tres` | +0.045 SPD and +0.00024 s dodge window per level. Light Step at 50, +1 Max Stamina at 100 and 500 | Swinging Sandbags |
 
