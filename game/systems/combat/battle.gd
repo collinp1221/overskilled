@@ -11,6 +11,9 @@ extends RefCounted
 ##   (begin_incoming), forwards Dodge presses and the Block hold with explicit times, and
 ##   update(now) resolves the hit when the ring closes. Off (auto-battle, tests, the balance
 ##   script), a bot reacts with bot_reaction skill (0 = takes every hit). No passive chances.
+## - Timed strikes (D-089): with manual_reactions on, a chosen attack waits for its ring
+##   (begin_strike / press_strike / update). Good and Perfect presses multiply the damage;
+##   a miss or no press is a normal hit. Swordplay widens the windows.
 ## - Riposte, elements and resistances, learn by doing (D-031).
 ## The scene calls step() once per turn (or run_to_end()) and shows the returned events.
 ## Event: {type: String, text: String, target: int (-1 = hero, else enemy index), ...}
@@ -26,6 +29,11 @@ const DAMAGE_SPREAD := 0.25  # TODO(tuning)
 const FLEE_BASE := 0.5  # TODO(tuning)
 const FLEE_MIN := 0.1  # TODO(tuning)
 const FLEE_MAX := 0.95  # TODO(tuning)
+## Timed strikes (D-089): damage × these on a Good / Perfect press. Stacks with crits.
+const STRIKE_GOOD_MULT := 1.2  # TODO(tuning)
+const STRIKE_PERFECT_MULT := 1.5  # TODO(tuning)
+## Seconds the strike ring takes to close on the target.
+const STRIKE_WINDUP := 0.8  # TODO(tuning)
 ## A hit at least this strong cracks a shell (D-081): Power Strike does, Attack doesn't.
 const SHELL_BREAK_POWER := 2.0  # TODO(tuning)
 
@@ -60,6 +68,11 @@ var guard: int = 0
 var incoming: Dictionary = {}
 
 enum Reaction { NONE, DODGE, DODGE_FAILED, BLOCK, PERFECT_BLOCK }
+enum Strike { NONE, GOOD, PERFECT }
+
+## The hero's attack waiting for its timing press: {ability, target (Combatant or null),
+## impact (-1 until begun), press (-1 until pressed)}. Empty when none.
+var outgoing: Dictionary = {}
 
 var _rng := RandomNumberGenerator.new()
 var _over := false
@@ -202,7 +215,7 @@ func preview(count: int) -> Array[Combatant]:
 ## (manual reactions), nothing happens until update() resolves it.
 func step() -> Array[Dictionary]:
 	var events: Array[Dictionary] = []
-	if _over or has_incoming() or _awaiting_hero:
+	if _over or has_incoming() or has_outgoing() or _awaiting_hero:
 		return events
 	var times: Dictionary[Combatant, float] = {}
 	for u: Combatant in _units():
@@ -225,7 +238,9 @@ func step() -> Array[Dictionary]:
 			var ability := _choose_hero_ability()
 			cost = ability.cost
 			events.append_array(_spend_focus(ability))
-			events.append_array(_hero_act(ability))
+			var grade := _bot_strike()
+			var mult := STRIKE_PERFECT_MULT if grade == Strike.PERFECT else (STRIKE_GOOD_MULT if grade == Strike.GOOD else 1.0)
+			events.append_array(_hero_act(ability, null, mult))
 	else:
 		actor.statuses.erase(&"staggered")
 		events.append_array(_enemy_act(actor))
@@ -243,6 +258,14 @@ func hero_act(ability_id: StringName, target: int = -1) -> Array[Dictionary]:
 	var ability := _ability(ability_id)
 	var t: Combatant = enemies[target] if target >= 0 and target < enemies.size() else null
 	var events := _spend_focus(ability)
+	if manual_reactions:
+		# Timed strike (D-089): wait for the ring and the press.
+		_awaiting_hero = false
+		outgoing = {"ability": ability, "target": t, "impact": -1.0, "press": -1.0}
+		var e := _event("striking", "", HERO)
+		e["target_index"] = enemies.find(t) if t and t.is_alive() else enemies.find(_weakest_enemy())
+		events.append(e)
+		return events
 	events.append_array(_hero_act(ability, t))
 	events.append_array(_end_hero_turn(ability.cost))
 	return events
@@ -319,10 +342,108 @@ func run_to_end(max_turns: int = 2000) -> Array[Dictionary]:
 		events.append_array(_land_incoming(Reaction.NONE))
 	if is_awaiting_hero():
 		events.append_array(hero_auto_turn())
+	if has_outgoing():
+		events.append_array(_land_strike(Strike.NONE))
 	while not _over and max_turns > 0:
 		events.append_array(step())
 		max_turns -= 1
 	return events
+
+
+# --- timed strikes (D-089) -----------------------------------------------------
+
+func has_outgoing() -> bool:
+	return not outgoing.is_empty()
+
+
+## The enemy the waiting strike will hit (index into enemies), or -1.
+func strike_target_index() -> int:
+	if not has_outgoing():
+		return -1
+	var t: Combatant = outgoing["target"]
+	if t == null or not t.is_alive():
+		t = _weakest_enemy()
+	return enemies.find(t)
+
+
+## Seconds either side of the impact for a Good / Perfect strike (Swordplay widens them).
+func strike_window() -> float:
+	return hero_unit.stat(&"strike_window")
+
+
+func perfect_strike_window() -> float:
+	return hero_unit.stat(&"perfect_strike_window")
+
+
+## Starts the strike ring at scene time `now`.
+func begin_strike(now: float) -> void:
+	if has_outgoing() and float(outgoing["impact"]) < 0.0:
+		outgoing["impact"] = now + STRIKE_WINDUP
+
+
+func strike_progress(now: float) -> float:
+	if not has_outgoing() or float(outgoing["impact"]) < 0.0:
+		return 0.0
+	return clampf(1.0 - (float(outgoing["impact"]) - now) / STRIKE_WINDUP, 0.0, 1.0)
+
+
+## The strike key. Only the first press counts.
+func press_strike(now: float) -> void:
+	if has_outgoing() and float(outgoing["impact"]) >= 0.0 and float(outgoing["press"]) < 0.0:
+		outgoing["press"] = now
+
+
+## How a press at `press` grades against an impact at `impact`.
+func grade_strike(press: float, impact: float) -> Strike:
+	if press < 0.0:
+		return Strike.NONE
+	var d := absf(press - impact)
+	if d <= perfect_strike_window():
+		return Strike.PERFECT
+	if d <= strike_window():
+		return Strike.GOOD
+	return Strike.NONE
+
+
+func _update_strike(now: float) -> Array[Dictionary]:
+	var impact: float = outgoing["impact"]
+	if impact < 0.0:
+		return []
+	var press: float = outgoing["press"]
+	# Land at the impact once pressed; without a press, wait out the late window.
+	if now < impact or (press < 0.0 and now < impact + strike_window()):
+		return []
+	return _land_strike(grade_strike(press, impact))
+
+
+func _land_strike(grade: Strike) -> Array[Dictionary]:
+	var ability: AbilityDef = outgoing["ability"]
+	var target: Combatant = outgoing["target"]
+	outgoing = {}
+	return _strike_events(ability, target, grade)
+
+
+func _strike_events(ability: AbilityDef, target: Combatant, grade: Strike) -> Array[Dictionary]:
+	var events: Array[Dictionary] = []
+	var mult := 1.0
+	match grade:
+		Strike.PERFECT:
+			mult = STRIKE_PERFECT_MULT
+			events.append(_event("strike_perfect", "Perfect strike!", HERO))
+		Strike.GOOD:
+			mult = STRIKE_GOOD_MULT
+			events.append(_event("strike_good", "Good strike!", HERO))
+	events.append_array(_hero_act(ability, target, mult))
+	events.append_array(_end_hero_turn(ability.cost))
+	return events
+
+
+## Off-manual strikes: the reaction bot times a strike well with chance bot_reaction; 30%
+## of those are Perfect (the same split as its blocks).
+func _bot_strike() -> Strike:
+	if bot_reaction <= 0.0 or _rng.randf() >= bot_reaction:
+		return Strike.NONE
+	return Strike.PERFECT if _rng.randf() < 0.3 else Strike.GOOD
 
 
 # --- reactions (D-081, D-083) -------------------------------------------------
@@ -377,6 +498,8 @@ func is_blocking() -> bool:
 
 ## Resolves the waiting attack once its ring has closed (plus the late-press grace).
 func update(now: float) -> Array[Dictionary]:
+	if has_outgoing():
+		return _update_strike(now)
 	if not has_incoming() or float(incoming["impact"]) < 0.0:
 		return []
 	var impact: float = incoming["impact"]
@@ -506,7 +629,7 @@ func _choose_hero_ability() -> AbilityDef:
 	return _ability(&"attack")
 
 
-func _hero_act(ability: AbilityDef, target: Combatant = null) -> Array[Dictionary]:
+func _hero_act(ability: AbilityDef, target: Combatant = null, mult: float = 1.0) -> Array[Dictionary]:
 	var events: Array[Dictionary] = []
 	var targets: Array[Combatant] = []
 	if ability.target == AbilityDef.Target.ALL:
@@ -523,7 +646,7 @@ func _hero_act(ability: AbilityDef, target: Combatant = null) -> Array[Dictionar
 	var type := weapon.def.attack_type if weapon else AttackDef.Type.NATURAL
 	var element := weapon.def.element if weapon else &""
 	for t: Combatant in targets:
-		events.append_array(_hit(hero_unit, t, ability.power, type, element, ability.display_name))
+		events.append_array(_hit(hero_unit, t, ability.power * mult, type, element, ability.display_name))
 		if ability.stagger > 0.0 and t.is_alive():
 			# Staggered (D-081): its next turn comes later. A windup is delayed too.
 			t.next_time += _turn_delay(t, 100.0 * ability.stagger)

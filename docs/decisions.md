@@ -598,3 +598,20 @@ chained. The user chose option 2: turn-based choices with real-time reactions.
 - **Balance:** unchanged from D-086 (Rootwarden at the target build: 10% on auto, 84% at
   half-good reactions, without Power Strike).
 - **Attack timing** (user idea) is to be tried after this is playtested. See open-questions.md.
+
+### D-089: Timed strikes (2026-12-12)
+The user's idea, tried after turn-based combat (D-088). Their answers:
+- **Every attack** the player picks is timed, the basic Attack included. Whether Attack
+  should be exempt is decided after testing.
+- **Bonus only:** a miss or no press is a normal hit.
+- **Damage only for now.** Other effects on a Perfect may come later.
+- **Swordplay** widens the windows. Future action kinds (magic) will key off their own skill.
+- **Stacks with crits.**
+
+As built (placeholders):
+- A gold ring closes on the target over 0.8 s, and Space grades the strike.
+- **Perfect:** within 0.06 s, ×1.5 damage. **Good:** within 0.12 s, ×1.2.
+- **Swordplay:** +0.00024 s (Good) and +0.00012 s (Perfect) per level, with ceilings of 0.3 s and 0.15 s.
+- **Auto-battle and fast-forward** strike untimed.
+- **Balance:** the reaction bot times strikes too. Rootwarden at the target build: 10% on
+  auto, 93% at half-good reactions (was 84%).

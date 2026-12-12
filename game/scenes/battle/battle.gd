@@ -25,7 +25,7 @@ const LOG_COLORS := {
 	"dodge": Color(0.7, 0.9, 1.0), "parry": Color(0.7, 0.9, 1.0),
 	"fled": Color(0.7, 0.9, 1.0), "flee_failed": Color(1.0, 0.6, 0.4),
 	"block": Color(0.7, 0.9, 1.0), "dodge_failed": Color(1.0, 0.6, 0.4), "no_stamina": Color(1, 1, 1, 0.6),
-	"incoming": Color(1.0, 0.75, 0.45), "winding_up": Color(1.0, 0.4, 0.3), "staggered": Color(0.5, 0.85, 1.0),
+	"incoming": Color(1.0, 0.75, 0.45), "strike_perfect": Color(1.0, 0.86, 0.35), "strike_good": Color(0.9, 0.95, 1.0), "winding_up": Color(1.0, 0.4, 0.3), "staggered": Color(0.5, 0.85, 1.0),
 	"enraged": Color(1.0, 0.4, 0.3), "status": Color(0.85, 0.85, 0.7),
 	"item": Color(0.5, 0.85, 1.0), "summon": Color(1.0, 0.6, 0.4), "loot": Color(0.9, 0.8, 0.5), "absorb": Color(0.6, 1.0, 0.6), "heal": Color(0.6, 1.0, 0.6),
 }
@@ -68,6 +68,8 @@ var _anims: Dictionary[int, Dictionary] = {}
 var _bursts: Array[Dictionary] = []
 ## The targeted enemy (index into enemies) for single-target actions.
 var _target := 0
+## The enemy the current timed strike is aimed at (for its ring and popups).
+var _strike_target := -1
 
 
 func _ready() -> void:
@@ -137,6 +139,16 @@ func _process(delta: float) -> void:
 		if _auto_return and _result_view.is_done():
 			_auto_return = false
 			get_tree().create_timer(2.0).timeout.connect(_finish)
+	elif _battle.has_outgoing():
+		# Timed strike (D-089): the ring closes on the target; Space grades it.
+		_strike_target = _battle.strike_target_index()
+		_battle.begin_strike(_now())
+		if _auto_react and _now() >= float(_battle.outgoing["impact"]) - 0.01:
+			_battle.press_strike(_now())
+		var struck := _battle.update(_now())
+		if not struck.is_empty():
+			_timer = TURN_TIME - AFTER_RING * SPEEDS[_speed_index]
+			_show(struck)
 	elif _battle.has_incoming():
 		if _auto_react:
 			_react_automatically()
@@ -280,7 +292,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			_finish()
 		return
 	if key.keycode == KEY_SPACE:
-		_dodge()
+		if _battle.has_outgoing():
+			_battle.press_strike(_now())
+		else:
+			_dodge()
 	elif key.keycode == KEY_E:
 		_speed_index = (_speed_index + 1) % SPEEDS.size()
 	elif key.keycode == KEY_Q:
@@ -396,6 +411,15 @@ func _show(events: Array[Dictionary]) -> void:
 				_flash[target] = 0.15
 				_animate(target, "block", Vector2.LEFT)
 				_popups.append({"target": target, "text": "%d" % int(e["damage"]), "age": 0.0, "color": Color(0.7, 0.9, 1.0)})
+			"strike_perfect":
+				if _strike_target >= 0:
+					_popups.append({"target": _strike_target, "text": "PERFECT", "age": 0.0, "color": Color(1.0, 0.86, 0.35),
+						"size": 30, "dx": 130.0, "offset": 40.0})
+					_bursts.append({"pos": _unit_pos(_strike_target), "age": 0.0})
+			"strike_good":
+				if _strike_target >= 0:
+					_popups.append({"target": _strike_target, "text": "GOOD", "age": 0.0, "color": Color(0.9, 0.95, 1.0),
+						"size": 24, "dx": 130.0, "offset": 40.0})
 			"dodge_failed":
 				_popups.append({"target": target, "text": "Mistimed", "age": 0.0, "color": Color(1.0, 0.6, 0.4), "size": 22})
 
@@ -427,15 +451,28 @@ func _draw() -> void:
 		_draw_unit(font, i, e, ENEMY_COLORS.get(e.enemy_def.id, Color(0.8, 0.3, 0.3)), 28.0)
 	for p: Dictionary in _popups:
 		var age: float = p["age"]
-		var pos := _unit_pos(p["target"]) + Vector2(-90, -50 - age * 40.0)
+		var pos := _unit_pos(p["target"]) + Vector2(-90 + float(p.get("dx", 0.0)), -50 + float(p.get("offset", 0.0)) - age * 40.0)
 		var c: Color = p["color"]
 		c.a = 1.0 - age
 		draw_string(font, pos, p["text"], HORIZONTAL_ALIGNMENT_CENTER, 180, int(p.get("size", 26)), c)
 	_draw_ring()
+	_draw_strike_ring()
 	for b: Dictionary in _bursts:
 		var bt := float(b["age"]) / 0.4
 		draw_arc(b["pos"], lerpf(36.0, 90.0, bt), 0, TAU, 48, Color(1.0, 0.9, 0.4, 1.0 - bt), 6.0 * (1.0 - bt) + 1.0)
 	_draw_hud(font)
+
+
+## The timed strike (D-089): a gold ring closing on the target. Space as it meets the outline.
+func _draw_strike_ring() -> void:
+	if not _battle.has_outgoing() or _strike_target < 0:
+		return
+	var p := _battle.strike_progress(_now())
+	var pos := _unit_pos(_strike_target)
+	var gold := Color(1.0, 0.86, 0.35)
+	draw_line(_unit_pos(Battle.HERO), pos, Color(gold, 0.15 + 0.25 * p), 2.0)
+	draw_arc(pos, 28.0, 0, TAU, 48, Color(1, 1, 1, 0.5), 2.0)
+	draw_arc(pos, lerpf(28.0 + RING_START, 28.0, p), 0, TAU, 64, Color(gold, 0.4 + 0.6 * p), 5.0)
 
 
 ## The telegraph: a ring closing on the hero, in the attacker's color. The hit lands when it
@@ -561,7 +598,7 @@ func _draw_hud(font: Font) -> void:
 	# Controls / result.
 	var flee := "F: Flee (%d%%)" % roundi(_battle.flee_chance() * 100.0) if _battle.can_flee() else "Can't Flee"
 	var react := "Auto-Battle (Q: Off)" if Game.auto_battle \
-		else "1-%d: Act    W/S: Target    Space: Dodge    Hold Shift: Block    Q: Auto" % actions.size()
+		else "1-%d: Act    W/S: Target    Space: Strike / Dodge    Hold Shift: Block    Q: Auto" % actions.size()
 	var hint := "%s    E: Speed x%d    Tab: Skip to End    %s" % [react, int(SPEEDS[_speed_index]), flee]
 	if _battle.is_over():
 		_draw_result(font)

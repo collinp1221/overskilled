@@ -17,6 +17,7 @@ const NAMES := {
 	&"stamina_max": "Max Stamina", &"guard_max": "Max Guard",
 	&"dodge_window": "Dodge Window", &"perfect_block_window": "Perfect Block Window",
 	&"block_reduction": "Block Reduction",
+	&"strike_window": "Strike Window", &"perfect_strike_window": "Perfect Strike Window",
 }
 
 

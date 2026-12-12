@@ -791,3 +791,82 @@ func test_fast_forward_runs_the_real_fight_with_rewards() -> void:
 	assert_eq(r["gold"], 10)
 	var lines: PackedStringArray = r["lines"]
 	assert_eq(lines[0], "Dummy ×2 defeated in a flash. +20 XP, +10 gold.")
+
+
+# --- timed strikes (D-089) ----------------------------------------------------------
+
+## A manual battle (turns and reactions) at the hero's first turn, attack chosen on enemy 0
+## and its ring started at t = 0 (impact at STRIKE_WINDUP).
+func _striking(seed: int = 4) -> Battle:
+	var b := Battle.new(_hero(), [_dummy({&"hp": 1000, &"def": 0, &"spd": 1})] as Array[EnemyDef], seed)
+	b.manual_reactions = true
+	_to_hero_turn(b)
+	b.hero_act(&"attack", 0)
+	assert_true(b.has_outgoing(), "the attack waits for its timing")
+	b.begin_strike(0.0)
+	return b
+
+
+func test_strikes_wait_for_their_ring() -> void:
+	var b := _striking()
+	assert_false(b.is_awaiting_hero())
+	assert_true(b.step().is_empty(), "nothing moves during the strike")
+	assert_almost_eq(b.strike_progress(Battle.STRIKE_WINDUP / 2.0), 0.5)
+	assert_true(b.update(Battle.STRIKE_WINDUP - 0.01).is_empty())
+	assert_true(b.update(Battle.STRIKE_WINDUP + b.strike_window() - 0.01).is_empty(), "late presses still count")
+	var e := b.update(Battle.STRIKE_WINDUP + b.strike_window())
+	assert_true("hit" in _types(e))
+	assert_false("strike_good" in _types(e) or "strike_perfect" in _types(e), "no press, no bonus")
+	assert_false(b.has_outgoing())
+
+
+func test_strike_grades() -> void:
+	var b := _striking()
+	var impact := Battle.STRIKE_WINDUP
+	assert_eq(b.grade_strike(impact + 0.03, impact), Battle.Strike.PERFECT)
+	assert_eq(b.grade_strike(impact - 0.1, impact), Battle.Strike.GOOD)
+	assert_eq(b.grade_strike(impact - 0.3, impact), Battle.Strike.NONE)
+	assert_eq(b.grade_strike(-1.0, impact), Battle.Strike.NONE)
+
+
+func test_timed_strikes_multiply_damage() -> void:
+	var plain := _striking()
+	var base := _damage_dealt(plain.update(5.0))
+	var good := _striking()
+	good.press_strike(Battle.STRIKE_WINDUP - 0.1)
+	var g := good.update(Battle.STRIKE_WINDUP)
+	assert_true("strike_good" in _types(g))
+	assert_almost_eq(_damage_dealt(g), base * Battle.STRIKE_GOOD_MULT, 1.0)
+	var perfect := _striking()
+	perfect.press_strike(Battle.STRIKE_WINDUP)
+	var p := perfect.update(Battle.STRIKE_WINDUP)
+	assert_true("strike_perfect" in _types(p))
+	assert_almost_eq(_damage_dealt(p), base * Battle.STRIKE_PERFECT_MULT, 1.0)
+
+
+func test_a_mistimed_strike_is_a_normal_hit() -> void:
+	var b := _striking()
+	b.press_strike(0.3)
+	b.press_strike(Battle.STRIKE_WINDUP)  # only the first press counts
+	assert_true(b.update(0.5).is_empty(), "it still lands at the impact")
+	var e := b.update(Battle.STRIKE_WINDUP)
+	assert_true("hit" in _types(e))
+	assert_false("strike_good" in _types(e) or "strike_perfect" in _types(e))
+
+
+func test_skipping_lands_a_waiting_strike() -> void:
+	var b := _striking()
+	b.run_to_end()
+	assert_true(b.is_over())
+
+
+func test_swordplay_widens_strike_windows() -> void:
+	var hero := _hero()
+	var b := Battle.new(hero, [_dummy()] as Array[EnemyDef], 1)
+	var before := [b.strike_window(), b.perfect_strike_window()]
+	assert_almost_eq(float(before[0]), 0.12)
+	assert_almost_eq(float(before[1]), 0.06)
+	hero.get_skill(&"swordplay").restore(250, 0.0, true)
+	hero.get_skill(&"swordplay").apply_to(hero)
+	assert_true(b.strike_window() > float(before[0]))
+	assert_true(b.perfect_strike_window() > float(before[1]))

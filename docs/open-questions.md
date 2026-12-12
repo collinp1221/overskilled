@@ -19,9 +19,9 @@ Remove an entry when it's settled, and log the answer in `decisions.md`.
   behaviors instead (e.g. a perfect-dodge trait at Footwork 3000); (c) overflow reduces
   enemies' ways around it (e.g. a "true strike" attack that ignores dodge); (d) nothing,
   and the other effects of the skill (SPD) keep it worth training.
-- **Timing on the hero's attacks (user idea, 2026-12-12):** a well-timed press for bonus
-  damage, which Strike Calls could train. Try it after turn-based combat (D-088) has been
-  playtested.
+- **Timed strikes follow-ups (D-089):** should the basic Attack be exempt from timing (the
+  user wants to test every attack first)? Extra effects for Perfects (e.g. Power Strike only
+  staggers on a Perfect)? Other action kinds (magic) would key off their own skill.
 - **Crit skills (user idea, D-051, D-052, D-055):** crit chance gets a skill trained by a
   precision minigame (agreed, a later wave), maybe plus a luck skill gained some other way.
   **Crit damage: the next wave's topic** (at least one skill; how it trains is undecided).

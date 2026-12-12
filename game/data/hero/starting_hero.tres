@@ -18,7 +18,9 @@ script = ExtResource("1_cwhsw")
 stat_ceilings = Dictionary[StringName, float]({
 &"block_reduction": 0.9,
 &"dodge_window": 0.3,
-&"perfect_block_window": 0.15
+&"perfect_block_window": 0.15,
+&"perfect_strike_window": 0.15,
+&"strike_window": 0.3
 })
 base_stats = Dictionary[StringName, float]({
 &"atk": 10.0,
@@ -38,10 +40,12 @@ base_stats = Dictionary[StringName, float]({
 &"mdef": 5.0,
 &"notice_radius": 1.0,
 &"perfect_block_window": 0.06,
+&"perfect_strike_window": 0.06,
 &"parry_focus": 0.0,
 &"sight_radius": 4.5,
 &"spd": 10.0,
 &"stamina_max": 2.0,
+&"strike_window": 0.12,
 &"victory_heal": 0.0
 })
 skills = Array[ExtResource("2_w3q10")]([ExtResource("3_dnwqs"), ExtResource("4_ekhyq"), ExtResource("5_2v1mn"), ExtResource("6_dnwqs"), ExtResource("7_ekhyq"), ExtResource("11_cmpsr"), ExtResource("12_prcpt")])
