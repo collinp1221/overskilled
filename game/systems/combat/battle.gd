@@ -418,8 +418,9 @@ func _update_strike(now: float) -> Array[Dictionary]:
 	if impact < 0.0:
 		return []
 	var press: float = outgoing["press"]
-	# Land at the impact once pressed; without a press, wait out the late window.
-	if now < impact or (press < 0.0 and now < impact + strike_window()):
+	# A press strikes at once, graded against the impact (D-092). Without one, the hit lands
+	# once the late-press window has passed.
+	if press < 0.0 and now < impact + strike_window():
 		return []
 	return _land_strike(grade_strike(press, impact))
 

@@ -825,7 +825,8 @@ func test_strikes_wait_for_their_ring() -> void:
 func test_strike_grades() -> void:
 	var b := _striking()
 	var impact := b.strike_windup()
-	assert_eq(b.grade_strike(impact + 0.03, impact), Battle.Strike.PERFECT)
+	assert_eq(b.grade_strike(impact + 0.02, impact), Battle.Strike.PERFECT)
+	assert_eq(b.grade_strike(impact - 0.03, impact), Battle.Strike.GOOD)
 	assert_eq(b.grade_strike(impact + 0.05, impact), Battle.Strike.GOOD, "Perfect is tighter than a perfect block")
 	assert_eq(b.grade_strike(impact - 0.1, impact), Battle.Strike.GOOD)
 	assert_eq(b.grade_strike(impact - 0.3, impact), Battle.Strike.NONE)
@@ -837,7 +838,7 @@ func test_timed_strikes_multiply_damage() -> void:
 	var base := _damage_dealt(plain.update(5.0))
 	var good := _striking()
 	good.press_strike(good.strike_windup() - 0.1)
-	var g := good.update(good.strike_windup())
+	var g := good.update(good.strike_windup() - 0.1)
 	assert_true("strike_good" in _types(g))
 	assert_almost_eq(_damage_dealt(g), base * Battle.STRIKE_GOOD_MULT, 1.0)
 	var perfect := _striking()
@@ -849,10 +850,10 @@ func test_timed_strikes_multiply_damage() -> void:
 
 func test_a_mistimed_strike_is_a_normal_hit() -> void:
 	var b := _striking()
-	b.press_strike(0.3)
+	b.press_strike(0.2)
 	b.press_strike(b.strike_windup())  # only the first press counts
-	assert_true(b.update(0.5).is_empty(), "it still lands at the impact")
-	var e := b.update(b.strike_windup())
+	var e := b.update(0.2)
+	assert_false(b.has_outgoing(), "a press strikes at once (D-092)")
 	assert_true("hit" in _types(e))
 	assert_false("strike_good" in _types(e) or "strike_perfect" in _types(e))
 
@@ -868,7 +869,7 @@ func test_swordplay_widens_strike_windows() -> void:
 	var b := Battle.new(hero, [_dummy()] as Array[EnemyDef], 1)
 	var before := [b.strike_window(), b.perfect_strike_window()]
 	assert_almost_eq(float(before[0]), 0.12)
-	assert_almost_eq(float(before[1]), 0.035)
+	assert_almost_eq(float(before[1]), 0.025)
 	hero.get_skill(&"swordplay").restore(250, 0.0, true)
 	hero.get_skill(&"swordplay").apply_to(hero)
 	assert_true(b.strike_window() > float(before[0]))

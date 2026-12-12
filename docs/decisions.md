@@ -633,3 +633,15 @@ the action is picked is a beat you can count. Each strike's ring now lasts a ran
 0.55–1.05 s (placeholders), so a Perfect takes watching the ring. The window is unchanged
 this round, so the playtest shows which change matters. If Perfects are still easy,
 tightening the window is next.
+
+### D-092: Strikes fire on the press; Perfect tightened again (2026-12-12)
+From the playtest of D-091:
+- **A press executes the strike at once.** The ring vanishes and the attack lands, graded
+  against when the ring would have closed. Before, the hit waited for the ring to close.
+  With no press, it lands once the late window has passed.
+- **Perfects were still too easy.** The new values, still placeholders:
+  - base ±0.035 → **±0.025 s**;
+  - Swordplay growth 0.00004 → **0.00003 s per level**;
+  - ceiling 0.1 → **0.08 s**.
+
+  That gives about ±0.035 s at Swordplay 250. The ring lengths still vary (D-091).
