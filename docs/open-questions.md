@@ -39,6 +39,9 @@ Remove an entry when it's settled, and log the answer in `decisions.md`.
   guideline), the physical resistances may already cover the meta side of taking hits.
 - **Wait's payoff (D-109):** Wait only skips the turn for now. It could later restore some
   Stamina or Guard, or build Focus; for the tactics discussion.
+- **Combat skills, on hold (user, 2026-12-12):** come back later to Breaker, Insight,
+  Momentum, Vitality, Perfect-strike effects, the Endurance HP question, tactics and the
+  milestone revisit.
 - **Field skills and exploration mechanics (queued by the user, 2026-12-12):** one later
   discussion covering the remaining field skills (Scavenging, Foraging, Lockpicking, …) and
   how exploration should work in general. Combat skills and combat mechanics come first,

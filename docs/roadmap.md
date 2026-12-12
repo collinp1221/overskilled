@@ -66,7 +66,8 @@ The real first region, designed and tuned, replacing the sample maps. Plan: `des
   - [x] Sneak mode (C toggle) and the Stealth field skill (D-104): 2026-12-12
   - [x] Bartering field skill (D-106): 2026-12-12
   - [x] Skill discovery: conditions, first XP, trained skills via their minigame (D-107): 2026-12-12
-  - [ ] Next candidates (proposed): Breaker, Insight, Momentum, Vitality
+  - [ ] Later (user, 2026-12-12): combat skills set aside for now. Next candidates when we
+        return: Breaker, Insight, Momentum, Vitality; Perfect-strike effects; the Endurance HP question
   - [ ] Later (user, 2026-12-12): field skills (Scavenging, Foraging, Lockpicking, …) and
         exploration mechanics in general, as one discussion. Combat skills and mechanics come first.
   - [ ] Revisit milestones once this wave's skills are in
