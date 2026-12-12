@@ -86,6 +86,9 @@ telegraphed, and the player reacts. Full design: [combat-rework.md](combat-rewor
   `begin_incoming(now)`, `press_dodge(now)`, `set_block(held, now)` and `update(now)`.
   Off-manual, `bot_reaction` (0–1) plays a reacting bot for the balance script.
 - Enemies keep their passive `dodge_chance` / `parry_chance` (dodge → parry → hit).
+- Placeholder motion (scene only): the hero hops back with afterimages the moment a Dodge
+  spends Stamina (so an early press visibly leaves the hero exposed), attackers lunge when
+  their hit resolves, hit units recoil, blocks brace, and a perfect block bursts a gold ring.
 
 ### Tactics
 An ordered list of rules: the first one whose condition holds is used.

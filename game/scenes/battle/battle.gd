@@ -51,6 +51,12 @@ var _auto_react := false
 ## A short beat after a ring resolves, so the result reads before the next turn.
 const AFTER_RING := 0.35
 const RING_START := 110.0  # TODO(tuning) ring radius when it appears
+## Placeholder motion (presentation only): unit index → {kind, age, dir}. Kinds and their
+## length in seconds. Only the body moves; HP bars and names stay put.
+const ANIM_TIME := {"dodge": 0.4, "lunge": 0.22, "recoil": 0.25, "block": 0.2}
+var _anims: Dictionary[int, Dictionary] = {}
+## Expanding rings (perfect blocks): {pos, age}.
+var _bursts: Array[Dictionary] = []
 
 
 func _ready() -> void:
@@ -103,6 +109,13 @@ func _process(delta: float) -> void:
 		_flash[k] -= delta
 		if _flash[k] <= 0.0:
 			_flash.erase(k)
+	for k: int in _anims.keys():
+		_anims[k]["age"] = float(_anims[k]["age"]) + delta
+		if float(_anims[k]["age"]) >= float(ANIM_TIME[_anims[k]["kind"]]):
+			_anims.erase(k)
+	for b: Dictionary in _bursts:
+		b["age"] = float(b["age"]) + delta
+	_bursts = _bursts.filter(func(b: Dictionary) -> bool: return float(b["age"]) < 0.4)
 	for p: Dictionary in _popups:
 		p["age"] = float(p["age"]) + delta
 	_popups = _popups.filter(func(p: Dictionary) -> bool: return float(p["age"]) < 1.0)
@@ -115,8 +128,10 @@ func _process(delta: float) -> void:
 	elif _battle.has_incoming():
 		if _auto_react:
 			_react_automatically()
+		var attacker := _battle.enemies.find(_battle.incoming["attacker"])
 		var resolved := _battle.update(_now())
 		if not resolved.is_empty():
+			_animate(attacker, "lunge", _toward(attacker, Battle.HERO))
 			if _auto_react:
 				_battle.set_block(false, _now())
 			_timer = TURN_TIME - AFTER_RING * SPEEDS[_speed_index]
@@ -131,13 +146,50 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
+## The Dodge key: the hero hops back as soon as Stamina is spent, timed or not, so an early
+## press visibly leaves the hero exposed when the hit lands.
+func _dodge() -> void:
+	var before := _battle.stamina
+	_show(_battle.press_dodge(_now()))
+	if _battle.stamina < before:
+		_animate(Battle.HERO, "dodge", Vector2.LEFT)
+
+
+func _animate(index: int, kind: String, dir: Vector2) -> void:
+	_anims[index] = {"kind": kind, "age": 0.0, "dir": dir}
+
+
+## Unit direction from one unit toward another.
+func _toward(from: int, to: int) -> Vector2:
+	return (_unit_pos(to) - _unit_pos(from)).normalized()
+
+
+## How far a unit's body is moved by its current animation.
+func _anim_offset(index: int) -> Vector2:
+	if not _anims.has(index):
+		return Vector2.ZERO
+	var a := _anims[index]
+	var t := clampf(float(a["age"]) / float(ANIM_TIME[a["kind"]]), 0.0, 1.0)
+	var dir: Vector2 = a["dir"]
+	match String(a["kind"]):
+		"dodge":  # a quick hop back and up, then return
+			return Vector2(-70.0, -35.0) * sin(PI * minf(t * 1.6, 1.0)) if t < 0.625 else Vector2.ZERO
+		"lunge":  # a sharp jab toward the target
+			return dir * 45.0 * sin(PI * t)
+		"recoil":  # knocked back, with a shake
+			return dir * 14.0 * (1.0 - t) + Vector2(sin(t * 60.0) * 4.0 * (1.0 - t), 0.0)
+		"block":  # braced, pushed back a little
+			return dir * 8.0 * sin(PI * t)
+	return Vector2.ZERO
+
+
 ## --autoreact: a perfect player for recordings. Dodges while it has Stamina, else blocks.
 func _react_automatically() -> void:
 	var impact := float(_battle.incoming.get("impact", -1.0))
 	if impact < 0.0 or _now() < impact - 0.02:
 		return
 	if _battle.stamina > 0 and String(_battle.incoming["dodge"]) == "":
-		_battle.press_dodge(_now())
+		_dodge()
 	elif _battle.stamina == 0:
 		_battle.set_block(true, _now())
 
@@ -162,7 +214,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			_finish()
 		return
 	if key.keycode == KEY_SPACE:
-		_show(_battle.press_dodge(_now()))
+		_dodge()
 	elif key.keycode == KEY_S:
 		_speed_index = (_speed_index + 1) % SPEEDS.size()
 	elif key.keycode == KEY_A:
@@ -267,6 +319,9 @@ func _show(events: Array[Dictionary]) -> void:
 		match type:
 			"hit":
 				_flash[target] = 0.25
+				_animate(target, "recoil", Vector2.LEFT if target == Battle.HERO else Vector2.RIGHT)
+				if target != Battle.HERO and not _anims.has(Battle.HERO):
+					_animate(Battle.HERO, "lunge", _toward(Battle.HERO, target))
 				var element: StringName = e.get("element", &"")
 				if e.get("crit", false):
 					_popups.append({"target": target, "text": "%d!" % int(e["damage"]), "age": 0.0,
@@ -279,9 +334,11 @@ func _show(events: Array[Dictionary]) -> void:
 			"dodge":
 				_popups.append({"target": target, "text": "Dodge", "age": 0.0, "color": Color(0.7, 0.9, 1.0)})
 			"parry":
+				_bursts.append({"pos": _unit_pos(Battle.HERO), "age": 0.0})
 				_popups.append({"target": target, "text": "PERFECT", "age": 0.0, "color": Color(1.0, 0.85, 0.3), "size": 32})
 			"block":
 				_flash[target] = 0.15
+				_animate(target, "block", Vector2.LEFT)
 				_popups.append({"target": target, "text": "%d" % int(e["damage"]), "age": 0.0, "color": Color(0.7, 0.9, 1.0)})
 			"dodge_failed":
 				_popups.append({"target": target, "text": "Mistimed", "age": 0.0, "color": Color(1.0, 0.6, 0.4), "size": 22})
@@ -319,6 +376,9 @@ func _draw() -> void:
 		c.a = 1.0 - age
 		draw_string(font, pos, p["text"], HORIZONTAL_ALIGNMENT_CENTER, 180, int(p.get("size", 26)), c)
 	_draw_ring()
+	for b: Dictionary in _bursts:
+		var bt := float(b["age"]) / 0.4
+		draw_arc(b["pos"], lerpf(36.0, 90.0, bt), 0, TAU, 48, Color(1.0, 0.9, 0.4, 1.0 - bt), 6.0 * (1.0 - bt) + 1.0)
 	_draw_hud(font)
 
 
@@ -338,17 +398,24 @@ func _draw_ring() -> void:
 	draw_arc(hero_pos, 34.0, 0, TAU, 48, Color(1, 1, 1, 0.5), 2.0)
 	draw_arc(hero_pos, lerpf(34.0 + RING_START, 34.0, p), 0, TAU, 64, Color(color, 0.4 + 0.6 * p), 5.0)
 	if _battle.is_blocking():
+		hero_pos += _anim_offset(Battle.HERO)
 		draw_arc(hero_pos, 42.0, -PI * 0.75, -PI * 0.25, 16, Color(0.7, 0.9, 1.0), 6.0)
 
 
 func _draw_unit(font: Font, index: int, u: Combatant, color: Color, radius: float) -> void:
 	var pos := _unit_pos(index)
+	var body := pos + _anim_offset(index)
 	if not u.is_alive():
 		color = Color(0.3, 0.3, 0.3)
 	if _flash.has(index):
 		color = Color(1, 0.3, 0.3)
-	draw_circle(pos, radius, color)
-	draw_circle(pos, radius, Color.BLACK, false, 2.0)
+	if _anims.has(index) and _anims[index]["kind"] == "dodge":
+		# Afterimages along the hop.
+		var t := float(_anims[index]["age"]) / float(ANIM_TIME["dodge"])
+		draw_circle(pos, radius, Color(color, 0.35 * (1.0 - t)))
+		draw_circle(pos.lerp(body, 0.5), radius, Color(color, 0.25 * (1.0 - t)))
+	draw_circle(body, radius, color)
+	draw_circle(body, radius, Color.BLACK, false, 2.0)
 	var bar := Rect2(pos + Vector2(-60, radius + 10), Vector2(120, 10))
 	draw_rect(bar, Color(0.25, 0.08, 0.08))
 	draw_rect(Rect2(bar.position, Vector2(bar.size.x * clampf(u.hp / u.max_hp(), 0.0, 1.0), bar.size.y)), Color(0.3, 0.85, 0.35))
