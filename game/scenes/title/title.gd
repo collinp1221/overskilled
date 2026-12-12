@@ -12,7 +12,7 @@ func _ready() -> void:
 			_start_new(1)
 			return
 	var title := Label.new()
-	title.text = "Untitled Game"
+	title.text = "Overskilled"
 	title.position = Vector2(80, 70)
 	title.add_theme_font_size_override("font_size", 48)
 	add_child(title)

@@ -7,6 +7,9 @@ Remove an entry when it's settled, and log the answer in `decisions.md`.
 - **Combat rework (direction agreed D-081, D-082):** detail questions CR1–CR8 in [design/systems/combat-rework.md](design/systems/combat-rework.md).
 
 
+- **Everything is a skill (D-115):** some growth isn't a skill today. Hero level comes from
+  combat XP, gear gives flat stats, guardians and shrines give XP multipliers. Do these stay
+  as they are, become skills, or feed skills? The user has more core ideas to add first.
 - **Hub and stages (D-114):** what clears unlock besides the next stage; how generated stages
   work and why they're worth repeating; rewards for fast or full-secret replays; whether to keep
   sneaking; what becomes of the old open-world maps. Details in [design/systems/stages.md](design/systems/stages.md).

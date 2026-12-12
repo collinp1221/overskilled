@@ -984,3 +984,11 @@ get worse with more content. The user chose a Disgaea-style structure, prototype
 - Replays bring back enemies and the boss; chests, shrines and secrets stay done.
 - Story is a separate later discussion. The old open-world maps (D-055, D-059) stay in the
   repo, unreachable. Design: `design/systems/stages.md`.
+
+### D-115: The game is called Overskilled; everything is a skill (2026-12-12)
+The user named the game **Overskilled**. Its core idea: **everything is a skill**, with
+**learn-by-doing** as the core mechanic. This makes the direction of D-010 and the
+learn-by-doing skills (D-027 onward) the game's identity, not one system among many.
+Renamed in the title screen, the Godot project name and the build scripts. The repo folder
+keeps its name. Progression that isn't a skill yet (hero level, gear, gold) is listed in
+open-questions.md.

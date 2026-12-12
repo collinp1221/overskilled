@@ -1,6 +1,13 @@
 # Vision
 
-> Working title: **Untitled Game**
+> Title: **Overskilled** (D-115)
+
+## Core idea (D-115)
+
+**Everything is a skill, and you learn by doing.** Every kind of growth should be a skill
+that rises from doing the thing: swinging a sword trains Swordplay, getting hit trains
+resistances, trading trains Bartering, walking quietly trains Stealth. Training minigames
+are focused, fast ways to do the thing.
 
 ## Pitch
 
@@ -16,11 +23,13 @@ The game is built on three pillars. How they connect is in [core-loop.md](core-l
    stat growth. This should be the most fun part.
 2. **Combat: the reason to train.** Turn-based and (at least optionally) auto-battle.
    This is where your build gets tested.
-3. **Exploration: the reward for curiosity.** A mysterious, *full* world map
-   with towns and dungeons, and valuable things hidden everywhere.
+3. **Exploration: the reward for curiosity.** Stages picked from a hub (D-114), some
+   hand-made and some generated, with valuable things hidden everywhere.
 
 ## Guiding principles
 
+- **Everything is a skill; learn by doing.** New kinds of power arrive as skills that grow
+  from use. If something makes you stronger, ask which skill it is.
 - **Getting stronger is the point.** Almost every activity should feed some
   form of growth. Numbers go up, and keep going up.
 - **Many parallel paths to power.** Grinding, items, training minigames, and more

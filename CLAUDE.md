@@ -1,7 +1,7 @@
-# Untitled Game
+# Overskilled
 
 A 2D RPG / RPG-adjacent game about **getting stronger in absurd, stacking ways**
-(Disgaea-level escalation). Exploration, combat and many minigames, with many
+(Disgaea-level escalation). Core idea: **everything is a skill**, learned by doing (D-115). Exploration, combat and many minigames, with many
 parallel progression systems: grinding, items, training minigames and more.
 Full pitch: [docs/design/vision.md](docs/design/vision.md).
 
@@ -27,7 +27,7 @@ the winget install folder) and forwards all arguments.
 ./tools/godot.ps1 --headless --path game --quit-after 30   # smoke-test the main scene for script errors
 ./tools/godot.ps1 --path game res://scenes/minigames/strike_calls/strike_calls.tscn   # run one scene directly
 ./tools/godot.ps1 --headless --path game --script res://tools/balance_sim.gd   # balance report (args in the script)
-./tools/build.ps1                                # shareable Windows builds: builds/UntitledGame-windows.zip (full) and -lite.zip (pck + Play.bat, player supplies Godot)
+./tools/build.ps1                                # shareable Windows builds: builds/Overskilled-windows.zip (full) and -lite.zip (pck + Play.bat, player supplies Godot)
 ```
 
 `build.ps1` needs no export templates: it exports a `.pck` (preset in `game/export_presets.cfg`)
