@@ -47,7 +47,8 @@ unreachable for now; their content may become stages.
 - Save/load: the hub map has `save = true`.
 
 ## Open questions
-- What a clear unlocks besides the next stage (rewards, hub content, training unlocks).
+- What a clear unlocks besides the next stage (rewards, hub content, training unlocks). Guardian
+  and shrine XP multipliers stay one-time first-clear rewards (D-119); how they're handed out is open.
 - Generated stages: how they're built, what makes them worth repeating.
 - Should replays give anything for a faster time or full secrets?
 - The hub's layout and theme, and why there are stages (theming and story discussion).

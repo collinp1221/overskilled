@@ -1027,3 +1027,10 @@ unlocked at first (maybe under another name), and the same for crafting. For now
 Balance: the Rootwarden no longer resists the hero's attacks (slash, not the Wooden Sword's
 blunt), so D-113's gate is gone: at the target build 10% / 93% / 99% (auto / 50% / 70%
 reactions), back to about where it was before D-112.
+
+### D-119: Guardian and shrine XP multipliers stay one-time rewards (2026-12-12)
+Under "everything is a skill" (D-115), the guardian (all training XP) and shrine (one skill's
+XP) multipliers stay as they are: one-time milestone rewards, given on the first clear, not
+skills of their own. Replays don't grant them again (already the case: each is granted once per
+source). How these rewards are handed out (which stages give what, how big, how they stack) is
+to be fleshed out later.

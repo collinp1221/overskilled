@@ -7,8 +7,8 @@ Remove an entry when it's settled, and log the answer in `decisions.md`.
 - **Combat rework (direction agreed D-081, D-082):** detail questions CR1–CR8 in [design/systems/combat-rework.md](design/systems/combat-rework.md).
 
 
-- **Everything is a skill (D-115):** guardians and shrines give XP multipliers; do they stay as
-  they are? (The hero level became Battle Experience, D-117; gear was removed, D-118.)
+- **Milestone XP rewards (D-119):** guardians and shrines stay one-time rewards on first
+  clears; how they're handed out in stages (which, how big, how they stack) is still open.
 - **Gear and crafting, later (D-118):** to be redesigned as their own progression systems that
   unlock during the game, maybe under another name. Gold has no sink until then. Later: should Battle Experience's
   DEF and HP move to their own skills (Vitality, a DEF skill)?
