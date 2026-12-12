@@ -60,6 +60,14 @@ _(Add more as they come up.)_
 - **Enemy arc:** weaker fantasy creatures (slimes, bats) → stronger fantasy creatures (dragons)
   → demons and angels → eventually, **figments of the System itself**.
 
+- **The hero (D-122):** a blank slate who knows they came from Earth. No amnesia. The player
+  names them when starting a new save; it's their name from Earth.
+- **System Prompts (D-122):** the hero sees their skills, levels and discoveries as *System
+  Prompts*: that's how the System talks to them. Skill messages, level-ups and rank-ups are
+  System Prompts in the fiction (and should look like it).
+- **The System is using the hero (D-122).** It's why defeat sends them back to the Threshold
+  instead of killing them. The hero doesn't learn this until later in the story.
+
 ## Tone (D-120)
 
 **A sincere adventure that turns absurd as the numbers grow.** Not a comedy or a parody

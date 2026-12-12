@@ -80,6 +80,8 @@ The real first region, designed and tuned, replacing the sample maps. Plan: `des
 - [x] Setting and tone: System Fantasy, sincere turning absurd (D-120): 2026-12-12
 - [x] The hub becomes the Threshold: platform in the void, constructs, central console (D-121): 2026-12-12
 - [ ] Hub growth through the story (D-121): how and when it changes
+- [ ] Name entry on a new save (D-122)
+- [ ] Messages styled as System Prompts (D-122)
 - [ ] Later (user, 2026-12-12): theming and story, including the hub redesign and why there are stages
 - [ ] Playtest and tuning
 

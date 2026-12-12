@@ -1059,3 +1059,14 @@ The user chose Claude's concept A, to feel mysterious and strange:
 Built as a first pass: map `threshold` with void (`*`, blocked) and platform (`+`) terrain, three
 constructs (Strike Calls, Swinging Sandbags, Shieldwork placeholder) and the console. No inn or
 townsfolk: returning from a stage heals. Saves are version 8 (Ashford → the Threshold's spawn).
+
+### D-122: The hero, System Prompts, and the System's motive (2026-12-12)
+The user's answers to the first story questions:
+- **Falling and retreating:** the System is **using** the hero; that's why defeat returns them
+  to the Threshold. The hero doesn't know until later in the story.
+- **The System's voice:** the hero sees skills, levels and the rest as **System Prompts**, which
+  is how the System communicates with them.
+- **The hero's name:** entered when starting a new save; it's the hero's name from Earth.
+- **No amnesia:** the hero is a blank slate who knows they came from Earth. Supersedes the rest
+  of D-056.
+Not built yet: name entry, and styling messages as System Prompts.
