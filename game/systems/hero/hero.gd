@@ -9,8 +9,10 @@ var stats := StatBlock.new()
 var traits := GrantedSet.new()
 ## Active combat abilities, e.g. &"cleave".
 var abilities := GrantedSet.new()
-## Items and equipment (D-034).
+## Consumables (D-118: gear was removed).
 var inventory := Inventory.new()
+## The fixed sword's damage type (D-118), from HeroDef.
+var attack_damage_type: StringName = &"slash"
 
 ## Current HP. Carries over between fights; inns restore it.
 var hp: float = 0.0
@@ -130,7 +132,7 @@ func grant_xp_bonus(source: StringName, stat_id: StringName, factor: float) -> b
 
 
 ## A player-facing name for a modifier source, for stat breakdowns:
-## "Swordplay Lv 46", "Wooden Sword (weapon)", "Guardian (overworld)", ...
+## "Swordplay Lv 46", "Guardian (overworld)", ...
 func describe_source(source: StringName) -> String:
 	var text := String(source)
 	var parts := text.split(":")
@@ -144,11 +146,6 @@ func describe_source(source: StringName) -> String:
 		"rank":
 			var ranked := get_skill(StringName(text.trim_prefix("rank:")))
 			return "%s Rank (%s)" % [ranked.def.display_name, SkillRanks.get_default().rank_name(ranked.rank())] if ranked else text
-		"equip":
-			var slot := StringName(parts[1]) if parts.size() > 1 else &""
-			var piece: GearPiece = inventory.equipped.get(slot, null)
-			var slot_name := String(slot).rstrip("0123456789").capitalize()
-			return "%s (%s)" % [piece.display_name(), slot_name] if piece else slot_name
 		"guardian", "shrine":
 			var where := " (%s)" % parts[1].capitalize() if parts.size() > 2 else ""
 			return parts[0].capitalize() + where
@@ -224,8 +221,8 @@ func load_save(data: Dictionary) -> void:
 	for source: String in bonuses:
 		var b: Dictionary = bonuses[source]
 		grant_xp_bonus(StringName(source), StringName(str(b.get("stat", ""))), float(b.get("factor", 1.0)))
-	if data.has("inventory"):  # saves before version 2 keep the starting gear
-		inventory.load_save(data["inventory"], self)
+	if data.has("inventory"):
+		inventory.load_save(data["inventory"])
 	hp = clampf(float(data.get("hp", max_hp())), 1.0, max_hp())
 
 

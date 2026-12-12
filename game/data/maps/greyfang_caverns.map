@@ -9,7 +9,7 @@ E = door overworld C
 p = chest item potion 3
 S = shrine shieldwork 2 hidden 10
 X = elite cinderhide
-$ = chest item ember_blade
+$ = chest gold 200
 q = chest gold 120
 
 [encounters]

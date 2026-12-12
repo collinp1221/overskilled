@@ -9,11 +9,6 @@ script = ExtResource("1_f5jfp")
 display_name = "Slam"
 damage_type = &"blunt"
 
-[sub_resource type="Resource" id="Resource_nl3q0"]
-script = ExtResource("2_n28aa")
-item_id = &"slime_gel"
-chance = 0.6
-
 [sub_resource type="Resource" id="Resource_r0o31"]
 script = ExtResource("2_n28aa")
 item_id = &"potion"
@@ -36,4 +31,4 @@ attacks = Array[ExtResource("1_f5jfp")]([SubResource("Resource_n28aa")])
 xp = 8.0
 gold_min = 2
 gold_max = 5
-drops = Array[ExtResource("2_n28aa")]([SubResource("Resource_nl3q0"), SubResource("Resource_r0o31")])
+drops = Array[ExtResource("2_n28aa")]([SubResource("Resource_r0o31")])

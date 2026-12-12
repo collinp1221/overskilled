@@ -7,7 +7,7 @@
 
 ## Purpose
 Replaces the open world (D-114). Exploring every corner of one big world felt slow next to
-training and combat. Instead there's a **hub** (all training, shops, services; saving) and
+training and combat. Instead there's a **hub** (all training and services; saving) and
 **stages** picked from a board: compact dungeons you run, clear and replay. Some stages will be
 hand-made, some generated and meant to be repeated (not built yet).
 
@@ -36,7 +36,7 @@ hand-made, some generated and meant to be repeated (not built yet).
 
 | Stage | Maps | Boss | Notes |
 |---|---|---|---|
-| Greenhollow Trail | `greenhollow_trail` (50×30) | Rootwarden | Meadow (start) → plains / west wood / east hills → north clearing. 4 secrets: a Swordplay ×2 shrine in a wood nook, three hidden chests (one needs Perception 10). Alpha Wolf pack guards potions; a Shellback pair guards the Iron Sword ledge. |
+| Greenhollow Trail | `greenhollow_trail` (50×30) | Rootwarden | Meadow (start) → plains / west wood / east hills → north clearing. 4 secrets: a Swordplay ×2 shrine in a wood nook, three hidden chests (one needs Perception 10). Alpha Wolf pack guards potions; a Shellback pair guards a 150-gold ledge (the Iron Sword until D-118). |
 
 The old maps (`overworld`, `dripstone_hollow`, `greyfang_caverns`) stay in the repo but are
 unreachable for now; their content may become stages.

@@ -4,6 +4,10 @@
 `game/data/maps/overworld.map` (Greenhollow), `ashford.map`, `dripstone_hollow.map`,
 `greyfang_caverns.map`.
 
+> **Superseded in part:** since D-114 the open world is a hub plus stages, and since D-118
+> there's no gear, shop or smith (the hero always hits slash). Gear and shop content below is
+> historical.
+
 **Built differences from the draft:** searching was replaced by noticing (D-077); the Perception spot is a Composure ×2 shrine at Perception 20, in a nook behind the hills ruin.
 The Lone Spire is a sign by a ruined tower; it isn't visible from afar through the fog yet.
 The townsfolk lines (Bran, the innkeeper, rumor NPCs) are placeholder text. The road past

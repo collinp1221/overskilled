@@ -10,11 +10,10 @@ const PANEL := Rect2(450, 112, 782, 430)
 const PAD := 24.0
 const LINE := 26.0
 ## Stats in this order first, the rest after.
-const STAT_ORDER: Array[StringName] = [&"hp", &"atk", &"def", &"matk", &"mdef", &"spd", &"stamina_max", &"dodge_window", &"guard_max", &"block_reduction", &"perfect_block_window", &"strike_window", &"perfect_strike_window", &"great_strike_bonus", &"perfect_strike_bonus", &"slash_resist", &"pierce_resist", &"blunt_resist", &"fire_resist", &"poison_resist", &"beast_slayer", &"plant_slayer", &"ooze_slayer", &"construct_slayer", &"item_heal_bonus", &"flee_bonus", &"focus_max", &"focus_start", &"focus_regen", &"notice_radius", &"sight_radius", &"encounter_rate", &"stealth", &"buy_discount", &"sell_bonus", &"parry_focus", &"victory_heal"]
+const STAT_ORDER: Array[StringName] = [&"hp", &"atk", &"def", &"matk", &"mdef", &"spd", &"stamina_max", &"dodge_window", &"guard_max", &"block_reduction", &"perfect_block_window", &"strike_window", &"perfect_strike_window", &"great_strike_bonus", &"perfect_strike_bonus", &"slash_resist", &"pierce_resist", &"blunt_resist", &"fire_resist", &"poison_resist", &"beast_slayer", &"plant_slayer", &"ooze_slayer", &"construct_slayer", &"item_heal_bonus", &"flee_bonus", &"focus_max", &"focus_start", &"focus_regen", &"notice_radius", &"sight_radius", &"encounter_rate", &"stealth", &"parry_focus", &"victory_heal"]
 const COLOR_BASE := Color(0.6, 0.6, 0.65)
 const COLOR_LEVEL := Color(1.0, 0.78, 0.3)
 const COLOR_SKILL := Color(0.35, 0.75, 1.0)
-const COLOR_EQUIP := Color(0.45, 0.9, 0.5)
 const COLOR_OTHER := Color(0.8, 0.55, 1.0)
 const DIM := Color(1, 1, 1, 0.45)
 
@@ -38,8 +37,6 @@ func _ready() -> void:
 	_save_button.pressed.connect(_save)
 	var quit := _add_button("Quit to Title", Vector2(792, 620))
 	quit.pressed.connect(func() -> void: get_tree().change_scene_to_file(Game.TITLE_SCENE))
-	var items := _add_button("Items & Equipment  (I)", Vector2(48, 560))
-	items.pressed.connect(func() -> void: get_tree().change_scene_to_file(Game.INVENTORY_SCENE))
 	var train := _add_button("Debug: Train Swordplay", Vector2(792, 560))
 	train.pressed.connect(func() -> void: get_tree().change_scene_to_file(STRIKE_CALLS))
 	_status = Label.new()
@@ -331,8 +328,6 @@ static func _source_color(source: StringName) -> Color:
 	var s := String(source)
 	if s.begins_with("skill:"):
 		return COLOR_SKILL
-	if s.begins_with("equip:"):
-		return COLOR_EQUIP
 	return COLOR_OTHER
 
 

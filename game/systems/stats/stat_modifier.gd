@@ -11,7 +11,7 @@ enum Type {
 
 var type: Type
 var value: float
-## Who applied this modifier, e.g. &"item:iron_sword". Used for removal and breakdowns.
+## Who applied this modifier, e.g. &"skill:swordplay". Used for removal and breakdowns.
 var source: StringName
 
 

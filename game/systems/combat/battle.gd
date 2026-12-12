@@ -300,26 +300,6 @@ func hero_use_item(item_id: StringName) -> Array[Dictionary]:
 	return events
 
 
-## Weapons the hero could switch to mid-fight (D-112): unequipped ones in the bag.
-func swappable_weapons() -> Array[GearPiece]:
-	var out: Array[GearPiece] = []
-	for p: GearPiece in hero.inventory.bag_gear():
-		if p.def.kind == ItemDef.Kind.WEAPON:
-			out.append(p)
-	return out
-
-
-## The hero's turn: switch weapons (D-112). Takes the turn; the old one goes back to the bag.
-func hero_equip(piece: GearPiece) -> Array[Dictionary]:
-	if not is_awaiting_hero() or not swappable_weapons().has(piece):
-		return []
-	if not hero.inventory.equip(piece, hero):
-		return []
-	var events: Array[Dictionary] = [_event("equip", "Hero switches to the %s." % piece.display_name(), HERO)]
-	events.append_array(_end_hero_turn(100.0))
-	return events
-
-
 ## The hero's turn: Wait (D-109). Skips the turn and does nothing else.
 func hero_wait() -> Array[Dictionary]:
 	if not is_awaiting_hero():
@@ -639,9 +619,8 @@ func _resolve_attack(attacker: Combatant, attack: AttackDef, reaction: Reaction)
 				focus = minf(focus + steady, max_focus())
 			if hero.traits.has(&"riposte") and attacker.is_alive():
 				events.append(_event("riposte", "Riposte!", HERO))
-				var w := hero.inventory.weapon()
 				events.append_array(_hit(hero_unit, attacker, 1.0, AttackDef.Type.WEAPON,
-					w.def.damage_type if w else &"", "riposte"))
+					hero.attack_damage_type, "riposte"))
 			return events
 		Reaction.BLOCK:
 			guard -= 1
@@ -705,10 +684,9 @@ func _hero_act(ability: AbilityDef, target: Combatant = null, mult: float = 1.0)
 			targets.append(weakest)
 	if ability.id != &"attack":
 		events.append(_event("ability", "Hero uses %s!" % ability.display_name, HERO))
-	var weapon := hero.inventory.weapon()
-	var type := weapon.def.attack_type if weapon else AttackDef.Type.NATURAL
-	# Unarmed (and a weapon without a type) hits blunt (D-102).
-	var damage_type := weapon.def.damage_type if weapon and not weapon.def.damage_type.is_empty() else &"blunt"
+	# The hero's fixed sword (D-118): weapon attacks of its damage type.
+	var type := AttackDef.Type.WEAPON
+	var damage_type := hero.attack_damage_type
 	for t: Combatant in targets:
 		events.append_array(_hit(hero_unit, t, ability.power * mult, type, damage_type, ability.display_name))
 		if ability.stagger > 0.0 and t.is_alive():
@@ -816,9 +794,8 @@ func _hit(attacker: Combatant, target: Combatant, power: float, type: AttackDef.
 				focus = minf(focus + steady, max_focus())
 			if hero.traits.has(&"riposte") and attacker.is_alive():
 				events.append(_event("riposte", "Riposte!", HERO))
-				var w := hero.inventory.weapon()
 				events.append_array(_hit(hero_unit, attacker, 1.0, AttackDef.Type.WEAPON,
-					w.def.damage_type if w else &"", "riposte"))
+					hero.attack_damage_type, "riposte"))
 		return events
 	var damage := _damage(attacker, target, power, damage_type, type == AttackDef.Type.MAGIC)
 	if target.has_status(&"shelled"):

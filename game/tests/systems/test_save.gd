@@ -181,22 +181,13 @@ func test_inventory_round_trip() -> void:
 	var store := _store()
 	var hero := _def().create_hero()
 	hero.inventory.add(ItemDef.load_by_id(&"potion"), 4)
-	var charm := hero.inventory.add(ItemDef.load_by_id(&"ember_charm"))
-	charm.upgrade = 3
-	hero.inventory.equip(charm, hero)
-	hero.inventory.unequip(&"armor", hero)
 	store.save(1, hero, _played_world())
 	var h: Hero = store.load_slot(1, _def())["hero"]
 	assert_eq(h.inventory.count(&"potion"), 4)
-	assert_eq(h.inventory.gear.size(), 3)
-	assert_eq(h.inventory.equipped[&"accessory1"].upgrade, 3)
-	assert_false(h.inventory.equipped.has(&"armor"), "unequipped stays unequipped")
-	assert_almost_eq(h.stats.get_value(&"fire_resist"), hero.stats.get_value(&"fire_resist"))
-	assert_almost_eq(h.stats.get_value(&"def"), 5.0, 0.0001, "vest bonus not re-applied")
 	store.delete(1)
 
 
-func test_version_1_saves_get_starting_gear() -> void:
+func test_version_1_saves_still_load() -> void:
 	var store := _store()
 	DirAccess.make_dir_recursive_absolute(DIR)
 	var f := FileAccess.open(store.slot_path(1), FileAccess.WRITE)
@@ -207,7 +198,7 @@ func test_version_1_saves_get_starting_gear() -> void:
 	assert_false(loaded.is_empty())
 	var h: Hero = loaded["hero"]
 	assert_eq(h.get_skill(Hero.BATTLE_EXPERIENCE).level, 1, "hero Lv 2, migrated all the way")
-	assert_eq(h.inventory.weapon().def.id, &"wooden_sword")
+	assert_almost_eq(h.stats.get_value(&"atk"), 14.0, 0.0001, "12 base (with the fixed sword, D-118) + 2 from Battle Experience 1")
 	store.delete(1)
 
 
@@ -215,7 +206,7 @@ func test_v5_saves_turn_the_hero_level_into_battle_experience() -> void:
 	var data := {"version": 5, "hero": {"level": 8, "combat_xp": 120.0, "skills": {"swordplay": {"level": 90}}},
 		"world": {}}
 	var migrated := _store()._migrate(data)
-	assert_eq(int(migrated["version"]), 6)
+	assert_eq(int(migrated["version"]), SaveStore.VERSION)
 	var hero: Dictionary = migrated["hero"]
 	assert_false(hero.has("level"))
 	var bx: Dictionary = hero["skills"]["battle_experience"]
@@ -225,3 +216,16 @@ func test_v5_saves_turn_the_hero_level_into_battle_experience() -> void:
 	h.load_save(hero)
 	assert_eq(h.get_skill(Hero.BATTLE_EXPERIENCE).level, 7)
 	assert_almost_eq(h.stats.get_value(&"def"), _def().create_hero().stats.get_value(&"def") + 7.0, 0.0001)
+
+
+func test_v6_saves_drop_gear_materials_and_bartering() -> void:
+	var data := {"version": 6, "hero": {"skills": {"bartering": {"level": 40}, "swordplay": {"level": 9}},
+		"xp_bonuses": {"shrine:x:1,1": {"stat": "training_xp:bartering", "factor": 2.0}},
+		"inventory": {"stacks": {"potion": 3, "wolf_pelt": 5}, "gear": [{"id": "iron_sword", "upgrade": 2, "slot": "weapon"}]}},
+		"world": {}}
+	var migrated := _store()._migrate(data)
+	assert_eq(int(migrated["version"]), SaveStore.VERSION)
+	var hero: Dictionary = migrated["hero"]
+	assert_eq(hero["inventory"], {"stacks": {"potion": 3}})
+	assert_false((hero["skills"] as Dictionary).has("bartering"))
+	assert_true((hero["xp_bonuses"] as Dictionary).is_empty())

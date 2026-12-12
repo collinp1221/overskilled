@@ -17,12 +17,6 @@ power = 2.2
 windup = 1.3
 heavy = true
 
-[sub_resource type="Resource" id="Resource_keto2"]
-script = ExtResource("2_7lidp")
-item_id = &"wolf_pelt"
-chance = 1.0
-count = 2
-
 [resource]
 script = ExtResource("3_kwvys")
 id = &"alpha_wolf"
@@ -39,4 +33,3 @@ enrage_at = 0.5
 xp = 70.0
 gold_min = 25
 gold_max = 40
-drops = Array[ExtResource("2_7lidp")]([SubResource("Resource_keto2")])

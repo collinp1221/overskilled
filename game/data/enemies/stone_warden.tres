@@ -17,10 +17,6 @@ damage_type = &"blunt"
 type = 1
 power = 0.8
 
-[sub_resource type="Resource" id="Resource_dbk8k"]
-script = ExtResource("2_xy03l")
-item_id = &"iron_sword"
-
 [sub_resource type="Resource" id="Resource_glyln"]
 script = ExtResource("2_xy03l")
 item_id = &"potion"
@@ -42,4 +38,4 @@ attacks = Array[ExtResource("1_v85ui")]([SubResource("Resource_xy03l"), SubResou
 xp = 120.0
 gold_min = 50
 gold_max = 80
-drops = Array[ExtResource("2_xy03l")]([SubResource("Resource_dbk8k"), SubResource("Resource_glyln")])
+drops = Array[ExtResource("2_xy03l")]([SubResource("Resource_glyln")])

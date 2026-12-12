@@ -11,13 +11,12 @@ For how the systems fit together, see [../core-loop.md](../core-loop.md).
 | Skills (+ Hero) | Training | Prototype | [skills.md](skills.md) | Unit of training. XP, uncapped levels with a soft cap, XP multipliers, effects: stats, traits, abilities (D-010, D-015, D-016, D-047) |
 | Combat | Combat | Prototype | [combat.md](combat.md) | Speed timeline, groups, Focus, rewards, learn-by-doing skills (D-027 to D-031), timed strikes, no crits, timing windows from combat skills, damage types and resistances, Slayer / Field Medicine / Escape Artist (D-089 to D-103) |
 | Exploration (world map & areas) | Exploration | Prototype | [exploration.md](exploration.md) | ASCII maps, fog, doors, hidden things, shrines, guardians, random encounters by zone and terrain (D-022 to D-026, D-054) |
-| Items & equipment | All | Prototype | [items.md](items.md) | 4 slots, gear effects like skills, shops/drops/crafting, upgrades (D-034 to D-036) |
+| Items (consumables) | All | Prototype | [items.md](items.md) | Potions only, from chests and drops; gear, crafting and shops removed until their own system (D-118). Was: 4 slots, gear effects like skills, shops/drops/crafting, upgrades (D-034 to D-036) |
 | Battle Experience (grinding) | Combat | Prototype | [combat.md](combat.md) | Was the hero level: combat XP trains this skill, +ATK/DEF/HP per level (D-117) |
 | Overall level | All | Prototype | [skills.md](skills.md) | Sum of every discovered skill's level, shown in HUD, status and saves (D-117) |
 | XP gain screen | All | Prototype | [xp-gain-screen.md](xp-gain-screen.md) | Training and combat result screens fill every XP bar that moved, one fill per level (D-048) |
 | Save / load | n/a | Prototype | [save-load.md](save-load.md) | 3 slots, world map only, JSON, progress-only (D-033) |
 | Skill discovery | Skills | Prototype | [skills.md](skills.md) | Trained skills on entering their minigame; others on first XP or a counted condition, no XP before (D-107) |
-| Bartering | Items | Prototype | [items.md](items.md) | Trading teaches it; better buy and sell prices, sell always below buy (D-106) |
 | Sneak mode and Stealth | Exploration | Prototype | [exploration.md](exploration.md) | C toggles sneaking: slower walk, fewer random fights, trains Stealth (D-104) |
 | Combat rework | Combat | Prototype (steps 1–3) | [combat-rework.md](combat-rework.md) | Telegraphed attacks with manual Dodge (Stamina) and Block (Guard), perfect blocks, no passive chances, heavy/combo/delayed attacks, statuses, Power Strike, turn-based hero turns (D-081 to D-088; fast-forward removed in D-105). Next: the Parry minigame |
 | Significant skill levels | All | Prototype | [significant-levels.md](significant-levels.md) | A shared ladder of named ranks, +10%/rank bonus, rank-up banners; Light Step, Steady Guard, Recovery (D-078, D-079) |

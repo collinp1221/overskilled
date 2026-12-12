@@ -84,7 +84,7 @@ Every skill starts hidden and appears on the status screen once discovered:
   Shieldwork's minigame is a placeholder for now (D-108): a trainer in Ashford (`W`) where a
   button gives +10 levels (`PlaceholderTraining`).
 - **First-XP skills** (no condition): with their first XP. Evasion, Bulwark, Composure,
-  Endurance; the field skills Perception (in practice at once), Stealth, Bartering.
+  Endurance; the field skills Perception (in practice at once), Stealth. (Bartering was removed, D-118.)
 - **Condition-gated skills:** after a counted number of events (`SkillDef.discovery`, a list of
   event + filter triggers, and `discovery_count`). Until then they gain **no XP**, and the
   player sees no progress. Placeholder counts:
@@ -149,7 +149,7 @@ diminishing toward a 50% ceiling (`StatGrant.approach` / `half_level`), a quarte
 **Precision (D-100, D-101):** learned by Great (3 XP), Perfect (9 XP) and mistimed (1 XP) strikes; +0.00048 Great and +0.0012 Perfect strike bonus per level (Perfect ×1.9 at 250, ×3.4 at 1000), plus +0.00001 / +0.000005 s strike windows. **Evasion (D-101):** learned by dodges (6 XP) and mistimed dodges (2 XP); +0.000044 s dodge window per level. **Bulwark (D-101):** learned by perfect blocks (6 XP) and blocks (2 XP); +0.000021 s perfect-block window per level. Endurance +0.24 HP/level and Recovery at 50, Fire Resistance +0.0621% fire_resist/level (100% at
 level 1000 with its ranks; past that it absorbs, D-038). **Composure (D-060):** learned by spending Focus
 (6 XP per point); +0.00087 Focus per turn/level, +1 Starting Focus at 50, +1 Max Focus at 100
-and 250. **Bartering (D-106, field skill):** learned by buying and selling (0.1 XP per gold traded);
+and 250. **Bartering (D-106, removed with the shops in D-118):** was learned by buying and selling (0.1 XP per gold traded);
 lowers buy prices toward 30% off and raises the sell rate toward 65%, both diminishing from
 the same skill (half at level 500 after ranks), so selling always pays less than buying.
 Field learning is shared in `FieldLearning` (`game/systems/skills/`). **Stealth (D-104, field skill):** learned by sneaking through encounter areas (0.2 XP a

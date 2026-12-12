@@ -252,8 +252,7 @@ damage), **Absorb** 1.5 (heals half; elements only). The data test enforces the 
 - **Knowledge:** the first hit of a type on an enemy reveals that type's tier, saved in
   WorldState flags (`EnemyKnowledge`). Known weaknesses and resistances show right of the
   enemy ("Weak: Fire   Resists: Blunt"). Insight could later reveal them before the first hit.
-- **Switching weapons mid-fight:** Items lists the unequipped weapons ("Equip Iron Sword
-  (Slash)"); switching takes the turn (`Battle.hero_equip`).
+- **Switching weapons mid-fight** was removed with gear (D-118). The hero's fixed sword hits slash.
 
 ### HP and defeat
 - **HP carries over between fights.** Inns restore it, which gives towns and inns a purpose.

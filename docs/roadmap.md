@@ -5,7 +5,7 @@
 **Breadth first (D-021):** get a rough version of every pillar into the game before
 polishing any. All three pillars now exist in rough form: training (Strike Calls),
 exploration (overworld, town, cave) and combat (speed timeline, Focus, learn by doing).
-Save/load exists (3 slots, world map only). Items and gear exist in rough form (shop, smith, drops, upgrades).
+Save/load exists (3 slots, world map only). Items are potions only since D-118 (gear, crafting and shops removed, to return as their own systems).
 Two training minigames exist (Strike Calls, Swinging Sandbags), skills use big numbers with a
 soft cap (D-047), and result screens animate XP gains (D-048). The status screen breaks every
 stat down by source (D-049), which completes M1. **Now: M2, the real first region** ([design/m2-plan.md](design/m2-plan.md), D-055).
@@ -76,13 +76,15 @@ The real first region, designed and tuned, replacing the sample maps. Plan: `des
 - [x] Hub + stages prototype: stage board, Greenhollow Trail, retreat / fall / clear, faster walk, auto-map (D-114): 2026-12-12
 - [ ] Playtest the hub + stages prototype
 - [x] Hero level → Battle Experience skill; overall level = sum of skills (D-117): 2026-12-12
+- [x] Gear, crafting, shops and Bartering removed; fixed sword and shield; potions only (D-118): 2026-12-12
 - [ ] Later (user, 2026-12-12): theming and story, including the hub redesign and why there are stages
 - [ ] Playtest and tuning
 
 ### Later (unordered)
 - Strike Calls: playtest pass (see "Revisit after playtesting"), then doubles, holds, combos, real art/audio.
 - Swinging Sandbags: playtest the wave version (D-043), then tuning.
-- Items, more minigames, more progression layers.
+- Gear (maybe under another name) and crafting as their own progression systems, unlocked later (D-118).
+- More minigames, more progression layers.
 
 ## Done log
 

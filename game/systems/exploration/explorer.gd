@@ -12,8 +12,6 @@ signal message(text: String)
 ## key: String, xp_bonus: float}
 signal fight_started(fight: Dictionary)
 signal minigame_requested(minigame_id: String)
-## A town service: kind "shop" (arg = shop id) or "smith" (arg unused).
-signal service_requested(kind: String, arg: String)
 ## The hub's stage board was used (D-114): the scene shows the stage list.
 signal stage_board_requested
 ## A stage run ended in a clear (D-114). result = {stage_id, name, time, best_time, new_best,
@@ -204,10 +202,6 @@ func _interact(m: MapMarker) -> void:
 			message.emit(m.text())
 		"trainer":
 			minigame_requested.emit(m.arg(0))
-		"shop":
-			service_requested.emit("shop", m.arg(0))
-		"smith":
-			service_requested.emit("smith", "")
 		"inn":
 			hero.heal_full()
 			world.inn_map_id = map.id
@@ -378,6 +372,20 @@ static func _clue(m: MapMarker) -> String:
 func _learn(event: String, count: int = 1, bonus: float = 0.0) -> void:
 	for line: String in FieldLearning.learn(hero, event, count, bonus):
 		message.emit(line)
+
+
+## Drinks a potion outside a fight (D-118: the bag is potions only). Returns HP healed,
+## or -1 if there's none or the hero is at full HP.
+func drink_potion() -> float:
+	if hero.inventory.count(&"potion") <= 0:
+		message.emit("You have no potions.")
+		return -1.0
+	if hero.hp >= hero.max_hp():
+		message.emit("You're already at full HP.")
+		return -1.0
+	var healed := hero.inventory.use(&"potion", hero)
+	message.emit("You drink a potion: +%d HP (%d left)." % [int(healed), hero.inventory.count(&"potion")])
+	return healed
 
 
 # --- stages (D-114) -------------------------------------------------------------

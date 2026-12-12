@@ -47,7 +47,6 @@ tests). `Hero.describe_source(source)` turns sources into names the player reads
 | Source | Shown as |
 |---|---|
 | `skill:<id>` | Swordplay Lv 46 |
-| `equip:<slot>` | Wooden Sword (Weapon) |
 | `guardian:<map>:x,y` / `shrine:<map>:x,y` | Guardian (Overworld) / Shrine (Cave) |
 
 The status screen (Tab from exploration) lists every stat, Training XP and each found

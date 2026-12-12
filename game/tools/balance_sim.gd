@@ -10,10 +10,8 @@ extends SceneTree
 ##   --react=0,0.6,0.9               reaction models: the chance each dodge/block is well timed
 ##                                   (0 = auto-battle, takes every hit). One column each.
 ##   --no-training                   skip the training part
-##   --weapon=iron_sword             equip this weapon instead of the starting one (D-112)
 
 const HERO := "res://data/hero/starting_hero.tres"
-var _weapon := ""
 const DEFAULT_BUILDS := "1/0/0/0,2/60/40/0,3/120/60/0,4/200/100/0,5/300/200/0"
 const DEFAULT_GROUPS := "slime,wolf,wolf+wolf,bat+slime,ember_bat+bat,stone_warden"
 
@@ -25,7 +23,6 @@ func _init() -> void:
 			args[a.get_slice("=", 0).trim_prefix("--")] = a.get_slice("=", 1)
 		elif a.begins_with("--"):
 			args[a.trim_prefix("--")] = ""
-	_weapon = String(args.get("weapon", ""))
 	if not args.has("no-training"):
 		_training()
 	var reacts: Array[float] = []
@@ -118,8 +115,6 @@ func _hero(cfg: Array[int]) -> Hero:
 		if s:
 			s.restore(cfg[i + 1], 0.0, true)
 			s.apply_to(h)
-	if not _weapon.is_empty():
-		h.inventory.equip(h.inventory.add(ItemDef.load_by_id(StringName(_weapon))), h)
 	# The first build number is the old hero level: Battle Experience level + 1 (D-117).
 	var bx := h.get_skill(Hero.BATTLE_EXPERIENCE)
 	bx.restore(maxi(cfg[0] - 1, 0), 0.0, true)

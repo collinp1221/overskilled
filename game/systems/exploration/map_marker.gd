@@ -5,7 +5,7 @@ extends RefCounted
 ## See docs/design/systems/exploration.md for the kinds.
 
 ## Kinds you bump into instead of stepping onto.
-const BLOCKING_KINDS: PackedStringArray = ["enemy", "elite", "guardian", "npc", "sign", "trainer", "inn", "chest", "shrine", "shop", "smith", "stages"]
+const BLOCKING_KINDS: PackedStringArray = ["enemy", "elite", "guardian", "npc", "sign", "trainer", "inn", "chest", "shrine", "stages"]
 
 var symbol: String
 var kind: String

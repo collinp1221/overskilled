@@ -16,16 +16,6 @@ type = 1
 damage_type = &"fire"
 power = 1.2
 
-[sub_resource type="Resource" id="Resource_ywnxt"]
-script = ExtResource("2_t0g2o")
-item_id = &"ember_scale"
-chance = 0.4
-
-[sub_resource type="Resource" id="Resource_8snvf"]
-script = ExtResource("2_t0g2o")
-item_id = &"bat_wing"
-chance = 0.3
-
 [resource]
 script = ExtResource("2_jsau6")
 id = &"ember_bat"
@@ -41,4 +31,3 @@ stats = Dictionary[StringName, float]({
 attacks = Array[ExtResource("1_k7d6p")]([SubResource("Resource_t0g2o"), SubResource("Resource_i6m58")])
 gold_min = 2
 gold_max = 6
-drops = Array[ExtResource("2_t0g2o")]([SubResource("Resource_ywnxt"), SubResource("Resource_8snvf")])

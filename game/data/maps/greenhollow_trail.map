@@ -16,10 +16,10 @@ p = chest item potion 3
 S = shrine swordplay 2 hidden
 h = chest item potion 2 hidden
 r = elite shellback bristleback
-I = chest item iron_sword
+I = chest gold 150
 k = chest gold 100 hidden 10
 q = chest item potion 2
-v = chest item leather_armor
+v = chest gold 80
 
 [encounters]
 ; Random encounters (D-054): <zone> <terrain> [rate] = groups. The road (=) and the north are safe.

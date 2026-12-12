@@ -1010,3 +1010,20 @@ Follows D-115 ("everything is a skill"). The user chose:
   skill added, which suits the escalation theme.
 Saves are version 6: old hero levels convert to Battle Experience. Balance is unchanged
 (Rootwarden at the target build: 0% / 36% / 80%, as before).
+
+### D-118: Gear, crafting, shops and Bartering removed; gear returns later as its own system (2026-12-12)
+The user wants gear reworked from scratch as a separate progression system that isn't
+unlocked at first (maybe under another name), and the same for crafting. For now:
+- **Removed:** gear (weapons, armor, accessories, upgrades), materials, crafting, the smith,
+  shops, the inventory screen, the mid-fight weapon swap (D-112's swap part), and the Bartering
+  skill (D-106). Supersedes D-034 to D-039 and D-106.
+- **The hero always carries a sword and shield** that can't be unequipped, so Swordplay and
+  Shieldwork still make sense. The sword hits **slash**; the old starting gear's stats are
+  folded into base stats (ATK 10 → 12, DEF 5 → 7).
+- **Potions stay** in a consumables-only bag: from chests and enemy drops, used in battle
+  (Items) or on the map (P). Field Medicine stays.
+- **Gold stays** (fights, chests, the stage fall penalty) with no sink for now.
+- Gear chests became gold chests; material drops were removed. Saves are version 7.
+Balance: the Rootwarden no longer resists the hero's attacks (slash, not the Wooden Sword's
+blunt), so D-113's gate is gone: at the target build 10% / 93% / 99% (auto / 50% / 70%
+reactions), back to about where it was before D-112.

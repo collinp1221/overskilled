@@ -65,7 +65,6 @@ func _ready() -> void:
 	_explorer.message.connect(_on_message)
 	_explorer.fight_started.connect(_on_fight_started)
 	_explorer.minigame_requested.connect(_on_minigame_requested)
-	_explorer.service_requested.connect(_on_service_requested)
 	_explorer.map_changed.connect(_on_map_changed)
 	_explorer.stage_board_requested.connect(_on_stage_board)
 	_explorer.stage_cleared.connect(_on_stage_cleared)
@@ -150,8 +149,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		_explorer.sneaking = Game.sneaking
 		_on_message("You move quietly: fewer random fights, a slower walk." if Game.sneaking
 			else "You stop sneaking.")
-	elif key.keycode == KEY_I:
-		get_tree().change_scene_to_file(Game.INVENTORY_SCENE)
+	elif key.keycode == KEY_P:
+		_explorer.drink_potion()
 	elif key.keycode == KEY_TAB or key.keycode == KEY_ESCAPE:
 		get_tree().change_scene_to_file(STATUS_SCENE)
 
@@ -212,11 +211,6 @@ func _on_map_changed(map: MapData) -> void:
 func _on_fight_started(fight: Dictionary) -> void:
 	Game.pending_fight = fight
 	get_tree().change_scene_to_file.call_deferred(BATTLE_SCENE)
-
-
-func _on_service_requested(kind: String, arg: String) -> void:
-	Game.trade = {"kind": kind, "arg": arg}
-	get_tree().change_scene_to_file.call_deferred(Game.TRADE_SCENE)
 
 
 func _on_minigame_requested(minigame_id: String) -> void:
@@ -305,11 +299,11 @@ func _draw_marker(m: MapMarker, rect: Rect2, font: Font) -> void:
 			color = Color(0.55, 0.05, 0.1)
 			draw_rect(rect.grow(-1), color)
 			label = "G"
-		"npc", "trainer", "inn", "shop", "smith", "stages":
+		"npc", "trainer", "inn", "stages":
 			color = {"npc": Color(0.3, 0.5, 0.9), "trainer": Color(0.95, 0.75, 0.15), "inn": Color(0.6, 0.35, 0.75),
-				"shop": Color(0.25, 0.65, 0.35), "smith": Color(0.5, 0.5, 0.6), "stages": Color(0.85, 0.45, 0.15)}[m.kind]
+				"stages": Color(0.85, 0.45, 0.15)}[m.kind]
 			draw_circle(c, TILE * 0.38, color)
-			label = {"npc": "?", "trainer": "!", "inn": "Z", "shop": "$", "smith": "H", "stages": "S"}[m.kind]
+			label = {"npc": "?", "trainer": "!", "inn": "Z", "stages": "S"}[m.kind]
 		"chest":
 			color = Color(0.5, 0.45, 0.4) if _explorer.is_opened(m) else Color(0.95, 0.8, 0.2)
 			draw_rect(Rect2(c - Vector2(11, 8), Vector2(22, 16)), color)
@@ -336,7 +330,7 @@ func _draw_hud(font: Font, map: MapData) -> void:
 	if _explorer.in_stage():
 		top += "    Time %s" % _time_text(Game.world.stage_time)
 	draw_string(font, Vector2(16, 27), top, HORIZONTAL_ALIGNMENT_LEFT, -1, 18)
-	var keys := "Move: WASD / Arrows   I: Items   Tab: Status   C: Sneak %s" % ("On" if Game.sneaking else "Off")
+	var keys := "Move: WASD / Arrows   P: Potion (%d)   Tab: Status   C: Sneak %s" % [Game.hero.inventory.count(&"potion"), "On" if Game.sneaking else "Off"]
 	if _explorer.in_stage():
 		keys += "   R: Retreat   M: Map"
 	draw_string(font, Vector2(size.x - 716, 27), keys, HORIZONTAL_ALIGNMENT_RIGHT, 700, 16, Color(1, 1, 1, 0.7))

@@ -61,7 +61,7 @@ fights. See [../core-loop.md](../core-loop.md).
 - **Rumors** from townsfolk hint at secrets ("they say the old well isn't dry").
 
 ### Towns
-A town is a small map with: **trainers** (minigames), a **shop**, an **inn**
+A town is a small map with: **trainers** (minigames), an **inn** (shops and the smith were removed, D-118)
 (rest, and maybe save), and **townsfolk** (rumors). Later: town-specific trainers
 found only there.
 
@@ -131,8 +131,6 @@ S = shrine swordplay 5 hidden
 | `chest` | `gold <n>` or `item <item id> [<count>]` | Bump to open once |
 | `shrine` | `<skill> <xp factor>` | Bump once to multiply that skill's XP by the factor (default 2) |
 | `trainer` | `<minigame id>` | Bump to open the minigame |
-| `shop` | `<shop id>` | Bump to open that shop (`data/shops/`) |
-| `smith` | none | Bump to craft and upgrade |
 | `stages` | none | The hub's stage board: bump to pick a stage (D-114, [stages.md](stages.md)) |
 | `inn` | none | Rest: full HP, and the hero wakes here after a defeat |
 | `npc` / `sign` | free text | Bump to read |

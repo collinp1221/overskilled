@@ -944,13 +944,12 @@ func test_taking_a_damage_type_teaches_its_resistance() -> void:
 	assert_eq(float(b._pending_xp.get(&"pierce_resistance", 0.0)), 0.0)
 
 
-func test_unarmed_hits_are_blunt_and_physical_types_stay_out_of_the_log() -> void:
+func test_the_fixed_sword_hits_slash_and_physical_types_stay_out_of_the_log() -> void:
 	var hero := _hero()
-	hero.inventory.unequip(&"weapon", hero)
 	var b := Battle.new(hero, [_dummy({&"hp": 1000})] as Array[EnemyDef], 1)
 	var hits := b._hero_act(b._ability(&"attack"), b.enemies[0])
 	var hit: Dictionary = hits.filter(func(e: Dictionary) -> bool: return e["type"] == "hit")[0]
-	assert_eq(hit["damage_type"], &"blunt")
+	assert_eq(hit["damage_type"], &"slash", "the hero's sword (D-118)")
 	assert_false(String(hit["damage_type"]) in String(hit["text"]))
 
 
@@ -1139,16 +1138,4 @@ func test_first_hit_reveals_and_is_saved() -> void:
 	assert_eq(EnemyKnowledge.tag_text(loaded, slime), "Weak: Fire   Resists: Blunt")
 
 
-func test_switching_weapons_takes_the_turn() -> void:
-	var hero := _hero()
-	var sword := hero.inventory.add(ItemDef.load_by_id(&"iron_sword"))
-	var b := Battle.new(hero, [_dummy({&"hp": 1000, &"spd": 1})] as Array[EnemyDef], 1)
-	_to_hero_turn(b)
-	assert_true(b.swappable_weapons().has(sword))
-	var old := hero.inventory.weapon()
-	var events := b.hero_equip(sword)
-	assert_eq(events[0]["type"], "equip")
-	assert_eq(hero.inventory.weapon(), sword)
-	assert_false(b.is_awaiting_hero())
-	assert_true(old == null or b.swappable_weapons().has(old), "the old weapon goes back to the bag")
 

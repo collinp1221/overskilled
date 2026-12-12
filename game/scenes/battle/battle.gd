@@ -251,11 +251,6 @@ func _entries(menu: Menu) -> Array[Dictionary]:
 			for item: ItemDef in Game.hero.inventory.consumables():
 				out.append({"text": "%s  ×%d" % [item.display_name, Game.hero.inventory.count(item.id)],
 					"usable": _battle.can_use_item(item.id), "kind": "item", "item": item})
-			# Weapons in the bag: switching takes the turn (D-112).
-			for piece: GearPiece in _battle.swappable_weapons():
-				var dt := piece.def.damage_type if not piece.def.damage_type.is_empty() else &"blunt"
-				out.append({"text": "Equip %s (%s)" % [piece.display_name(), DamageTypes.display_name(dt)],
-					"usable": true, "kind": "equip", "piece": piece})
 	return out
 
 
@@ -298,7 +293,6 @@ func _menu_confirm() -> void:
 			_menu = Menu.ITEMS
 		"ability": _choose_target(e["ability"], Menu.ABILITIES)
 		"item": _do(_battle.hero_use_item((e["item"] as ItemDef).id))
-		"equip": _do(_battle.hero_equip(e["piece"]))
 		"wait": _do(_battle.hero_wait())
 		"flee": _do(_battle.hero_flee())
 

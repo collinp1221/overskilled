@@ -6,7 +6,7 @@ extends RefCounted
 
 const SLOT_COUNT := 3
 ## 1: hero + world. 2: hero.inventory (items, D-034).
-const VERSION := 6
+const VERSION := 7
 const DEFAULT_DIR := "user://saves"
 
 var dir: String
@@ -147,4 +147,22 @@ func _migrate(data: Dictionary) -> Dictionary:
 		hero.erase("combat_xp")
 		data["hero"] = hero
 		data["version"] = 6
+	if int(data.get("version", 0)) == 6:
+		# v6 → v7 (D-118): gear, materials, crafting and Bartering were removed. Only the
+		# consumables (potions) stay in the bag.
+		var hero: Dictionary = data.get("hero", {})
+		var inv: Dictionary = hero.get("inventory", {})
+		var stacks: Dictionary = inv.get("stacks", {})
+		var kept := {}
+		if stacks.has("potion"):
+			kept["potion"] = stacks["potion"]
+		hero["inventory"] = {"stacks": kept}
+		var skills: Dictionary = hero.get("skills", {})
+		skills.erase("bartering")
+		var bonuses: Dictionary = hero.get("xp_bonuses", {})
+		for source: String in bonuses.keys():
+			if String((bonuses[source] as Dictionary).get("stat", "")) == "training_xp:bartering":
+				bonuses.erase(source)
+		data["hero"] = hero
+		data["version"] = 7
 	return data

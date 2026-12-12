@@ -83,7 +83,6 @@ func test_describe_source() -> void:
 	assert_eq(hero.describe_source(&"skill:swordplay"), "%s Lv 2" % hero.get_skill(&"swordplay").def.display_name)
 	assert_eq(hero.describe_source(&"guardian:overworld:5,3"), "Guardian (Overworld)")
 	assert_eq(hero.describe_source(&"shrine:cave:1,2"), "Shrine (Cave)")
-	assert_eq(hero.describe_source(&"equip:accessory1"), "Accessory", "empty slot")
 	assert_eq(hero.describe_source(&"mystery"), "mystery")
 
 

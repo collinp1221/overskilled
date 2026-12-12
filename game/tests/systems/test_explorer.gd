@@ -479,11 +479,10 @@ func test_stealth_never_removes_every_fight() -> void:
 
 func test_field_skills_appear_with_their_first_xp() -> void:
 	var hero := (load("res://data/hero/starting_hero.tres") as HeroDef).create_hero()
-	assert_false(hero.get_skill(&"bartering").discovered)
-	var lines := FieldLearning.learn(hero, "traded", 10.0)
-	assert_true(hero.get_skill(&"bartering").discovered)
-	assert_true("Bartering discovered!" in lines)
-	assert_false(hero.get_skill(&"stealth").discovered, "other field skills stay hidden")
+	assert_false(hero.get_skill(&"stealth").discovered)
+	var lines := FieldLearning.learn(hero, "sneaked", 10.0)
+	assert_true(hero.get_skill(&"stealth").discovered)
+	assert_true("Stealth discovered!" in lines)
 
 
 
@@ -581,3 +580,15 @@ func test_replaying_a_stage_brings_back_its_foes_but_not_its_chests() -> void:
 	var gold := ex.world.gold
 	ex.try_move(Vector2i.LEFT)
 	assert_eq(ex.world.gold, gold, "the chest stays empty")
+
+
+# --- potions outside fights (D-118) -----------------------------------------------------
+
+func test_drinking_a_potion_on_the_map() -> void:
+	var ex := _explorer()
+	assert_almost_eq(ex.drink_potion(), -1.0, 0.0001, "none yet")
+	ex.hero.inventory.add(ItemDef.load_by_id(&"potion"), 1)
+	assert_almost_eq(ex.drink_potion(), -1.0, 0.0001, "full HP: keep it")
+	ex.hero.hp = 10.0
+	assert_almost_eq(ex.drink_potion(), 50.0)
+	assert_eq(ex.hero.inventory.count(&"potion"), 0)

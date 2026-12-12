@@ -5,8 +5,6 @@ extends Node
 const STARTING_HERO := "res://data/hero/starting_hero.tres"
 const EXPLORATION_SCENE := "res://scenes/exploration/exploration.tscn"
 const TITLE_SCENE := "res://scenes/title/title.tscn"
-const INVENTORY_SCENE := "res://scenes/inventory/inventory.tscn"
-const TRADE_SCENE := "res://scenes/trade/trade.tscn"
 
 var hero: Hero
 var world := WorldState.new()
@@ -27,8 +25,6 @@ var auto_battle: bool = false
 var sneaking: bool = false
 ## Set by the battle scene when it ends: {won: bool, gold: int}.
 var fight_result: Dictionary = {}
-## The shop/smith being visited: {kind: "shop"|"smith", arg: String}.
-var trade: Dictionary = {}
 
 
 func _ready() -> void:

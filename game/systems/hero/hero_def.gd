@@ -6,8 +6,9 @@ extends Resource
 ## Stat id → base value. Every stat a skill or item references must be listed here.
 @export var base_stats: Dictionary[StringName, float] = {}
 @export var skills: Array[SkillDef] = []
-## Gear the hero starts with, equipped.
-@export var starting_equipment: Array[ItemDef] = []
+## The hero's sword (D-118): always carried, not an item. Its damage type for Attack,
+## abilities and Riposte. (The shield is what Block and Shieldwork use; it has no data.)
+@export var attack_damage_type: StringName = &"slash"
 ## Stat id → hard upper limit, e.g. dodge_chance 0.6 (D-047).
 @export var stat_ceilings: Dictionary[StringName, float] = {}
 
@@ -20,7 +21,6 @@ func create_hero() -> Hero:
 		hero.stats.get_stat(id).ceiling = stat_ceilings[id]
 	for def: SkillDef in skills:
 		hero.add_skill(def)
-	for item: ItemDef in starting_equipment:
-		hero.inventory.equip(hero.inventory.add(item), hero)
+	hero.attack_damage_type = attack_damage_type
 	hero.heal_full()
 	return hero

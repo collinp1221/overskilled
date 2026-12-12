@@ -6,7 +6,7 @@
 
 **Everything is a skill, and you learn by doing.** Every kind of growth should be a skill
 that rises from doing the thing: swinging a sword trains Swordplay, getting hit trains
-resistances, trading trains Bartering, walking quietly trains Stealth. Training minigames
+resistances, healing mid-fight trains Field Medicine, walking quietly trains Stealth. Training minigames
 are focused, fast ways to do the thing.
 
 ## Pitch
