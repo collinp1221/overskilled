@@ -615,3 +615,14 @@ As built (placeholders):
 - **Auto-battle and fast-forward** strike untimed.
 - **Balance:** the reaction bot times strikes too. Rootwarden at the target build: 10% on
   auto, 93% at half-good reactions (was 84%).
+
+### D-090: Basic Attack stays timed; Perfect strikes tightened (2026-12-12)
+From the playtest of D-089:
+- **The basic Attack keeps its timing.** It feels good.
+- **Perfect strikes were too easy** (about ±0.1 s at Swordplay 250). The new values, still placeholders:
+  - base 0.06 → **0.035 s**;
+  - Swordplay growth 0.00012 → **0.00004 s per level**;
+  - ceiling 0.15 → **0.1 s**.
+
+  That gives ±0.048 s at Swordplay 250 and ±0.064 s at 500.
+- **The Good window is unchanged** (±0.2 s at 250).

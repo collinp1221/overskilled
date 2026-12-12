@@ -51,7 +51,7 @@ The real first region, designed and tuned, replacing the sample maps. Plan: `des
   - [x] Turn-based hero turns, Focus as an ability resource (D-088): 2026-12-12
   - [x] Playtest turn-based combat (feels a lot better): 2026-12-12
   - [x] Timed strikes on every attack (D-089): 2026-12-12
-  - [ ] Playtest timed strikes
+  - [x] Playtest timed strikes (Attack keeps timing; Perfect tightened, D-090): 2026-12-12
 - [ ] Parry minigame, back in M2 (D-081), after the new combat is playtested
 - [ ] More skills from combat and exploration (added 2026-12-10, discussion first)
 - [ ] Playtest and tuning

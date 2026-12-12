@@ -50,10 +50,11 @@ targeted enemy; W/S or the arrows move the target; F tries to flee. Logic:
 `hero_use_item(id)` or `hero_flee()` ends the turn. `hero_auto_turn()` plays the default tactic.
 - **Timed strikes (D-089):** every attack the player picks waits for a gold ring that closes
   on the target over `STRIKE_WINDUP` (0.8 s). Space as it meets the outline: within
-  `perfect_strike_window` (0.06 s) **Perfect**, ×1.5 damage; within `strike_window` (0.12 s)
+  `perfect_strike_window` (0.035 s, D-090) **Perfect**, ×1.5 damage; within `strike_window` (0.12 s)
   **Good**, ×1.2. A miss or no press is a normal hit; only the first press counts. The
   multiplier applies to the ability's power (one press for Cleave) and stacks with crits.
-  Swordplay widens both windows (+0.00024 / +0.00012 s per level; ceilings 0.3 / 0.15 s).
+  Swordplay widens both windows (+0.00024 / +0.00004 s per level; ceilings 0.3 / 0.1 s):
+  Perfect is ±0.048 s at Swordplay 250, ±0.064 s at 500.
   Auto-battle and fast-forward strike untimed. Logic: `outgoing`, `begin_strike(now)`,
   `press_strike(now)`, `update(now)`; the balance bot times strikes at `bot_reaction`.
 - **Attack:** single target, power 1.0, free.
@@ -248,6 +249,8 @@ across the top, and a combat log. Speed control x1 / x2 / x4. Full auto resolves
 
 ## Playtest log
 
+- **2026-12-12 (timed strikes, D-089):** Timing on the basic Attack feels good; keep it.
+  Perfects were too easy (±0.1 s at Swordplay 250), so the window was tightened (D-090).
 - **2026-12-12 (turn-based, D-088):** "Turn-based feels a lot better than the autobattle we
   had before." Steps 2–3 on the old auto timeline had felt overwhelming.
 - **2026-12-12 (combat rework step 1):** The dodge window feels good. Placeholder motion

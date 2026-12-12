@@ -824,6 +824,7 @@ func test_strike_grades() -> void:
 	var b := _striking()
 	var impact := Battle.STRIKE_WINDUP
 	assert_eq(b.grade_strike(impact + 0.03, impact), Battle.Strike.PERFECT)
+	assert_eq(b.grade_strike(impact + 0.05, impact), Battle.Strike.GOOD, "Perfect is tighter than a perfect block")
 	assert_eq(b.grade_strike(impact - 0.1, impact), Battle.Strike.GOOD)
 	assert_eq(b.grade_strike(impact - 0.3, impact), Battle.Strike.NONE)
 	assert_eq(b.grade_strike(-1.0, impact), Battle.Strike.NONE)
@@ -865,7 +866,7 @@ func test_swordplay_widens_strike_windows() -> void:
 	var b := Battle.new(hero, [_dummy()] as Array[EnemyDef], 1)
 	var before := [b.strike_window(), b.perfect_strike_window()]
 	assert_almost_eq(float(before[0]), 0.12)
-	assert_almost_eq(float(before[1]), 0.06)
+	assert_almost_eq(float(before[1]), 0.035)
 	hero.get_skill(&"swordplay").restore(250, 0.0, true)
 	hero.get_skill(&"swordplay").apply_to(hero)
 	assert_true(b.strike_window() > float(before[0]))
