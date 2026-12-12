@@ -1047,3 +1047,15 @@ The user's direction, close to Claude's "rifts" pitch:
 - **Tone:** a sincere adventure that turns absurd as the numbers grow. No comedy or parody.
 - **Story:** a real plot with characters and an ending, written later once more is built.
 Supersedes D-056's setting (waking in a starter town); whether any amnesia stays is open.
+
+### D-121: The hub is the Threshold, a platform in the System's void (2026-12-12)
+The user chose Claude's concept A, to feel mysterious and strange:
+- **The Threshold:** a stone platform adrift in the System's void (replaces Ashford as the hub).
+- **Trainers are System constructs** to start (glowing obelisks, no people). People from the
+  worlds may come later.
+- **Stages are picked at one central console** (convenience over a gate per world).
+- **The hub changes visibly throughout the story** (new areas, constructs and more). The
+  mechanism isn't built yet.
+Built as a first pass: map `threshold` with void (`*`, blocked) and platform (`+`) terrain, three
+constructs (Strike Calls, Swinging Sandbags, Shieldwork placeholder) and the console. No inn or
+townsfolk: returning from a stage heals. Saves are version 8 (Ashford → the Threshold's spawn).

@@ -12,9 +12,11 @@ training and combat. Instead there's a **hub** (all training and services; savin
 hand-made, some generated and meant to be repeated (not built yet).
 
 ## Rules
-- **The hub** is Ashford (`Explorer.HUB_MAP`). Its south exit is now the **stage board**
-  (marker kind `stages`): bump it to open the stage list. The hub is where you save (D-033's
-  "world map only" moves to the hub).
+- **The hub** is **the Threshold** (`Explorer.HUB_MAP`, map `threshold`, D-121): a platform
+  adrift in the System's void. Training constructs stand on it, and the **stage console**
+  (marker kind `stages`) in the middle opens the stage list. The hub is where you save (D-033's
+  "world map only" moves to the hub). It's meant to change visibly through the story (not
+  built yet).
 - **Starting a run:** pick an open stage. The hero heals fully and starts at the first map's
   `@`. Each run brings back the stage's normal enemies, elites and guardians. Opened chests,
   used shrines and found secrets stay done for good.

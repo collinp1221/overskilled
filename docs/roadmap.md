@@ -77,6 +77,9 @@ The real first region, designed and tuned, replacing the sample maps. Plan: `des
 - [ ] Playtest the hub + stages prototype
 - [x] Hero level → Battle Experience skill; overall level = sum of skills (D-117): 2026-12-12
 - [x] Gear, crafting, shops and Bartering removed; fixed sword and shield; potions only (D-118): 2026-12-12
+- [x] Setting and tone: System Fantasy, sincere turning absurd (D-120): 2026-12-12
+- [x] The hub becomes the Threshold: platform in the void, constructs, central console (D-121): 2026-12-12
+- [ ] Hub growth through the story (D-121): how and when it changes
 - [ ] Later (user, 2026-12-12): theming and story, including the hub redesign and why there are stages
 - [ ] Playtest and tuning
 

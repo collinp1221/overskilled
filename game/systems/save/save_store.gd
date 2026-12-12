@@ -6,7 +6,7 @@ extends RefCounted
 
 const SLOT_COUNT := 3
 ## 1: hero + world. 2: hero.inventory (items, D-034).
-const VERSION := 7
+const VERSION := 8
 const DEFAULT_DIR := "user://saves"
 
 var dir: String
@@ -165,4 +165,21 @@ func _migrate(data: Dictionary) -> Dictionary:
 				bonuses.erase(source)
 		data["hero"] = hero
 		data["version"] = 7
+	if int(data.get("version", 0)) == 7:
+		# v7 → v8 (D-121): the hub Ashford became the Threshold, a different map. Anyone there
+		# (or resting there) moves to the Threshold's spawn; Ashford's flags and fog are dropped.
+		var world: Dictionary = data.get("world", {})
+		for key: String in ["map_id", "inn_map_id"]:
+			if String(world.get(key, "")) == "ashford":
+				world[key] = "threshold"
+				world[key.replace("map_id", "pos")] = [-1, -1]
+		var kept: Array = []
+		for f: Variant in world.get("flags", []):
+			if not (":ashford:" in String(f)):
+				kept.append(f)
+		world["flags"] = kept
+		var explored: Dictionary = world.get("explored", {})
+		explored.erase("ashford")
+		data["world"] = world
+		data["version"] = 8
 	return data

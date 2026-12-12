@@ -32,7 +32,12 @@ const TERRAIN_COLORS := {
 	"#": Color(0.26, 0.24, 0.27),
 	"_": Color(0.6, 0.55, 0.45),
 	":": Color(0.33, 0.31, 0.31),
+	"*": Color(0.015, 0.012, 0.035),
+	"+": Color(0.2, 0.19, 0.26),
 }
+## The hub's constructs and console (D-121).
+const CONSTRUCT_COLOR := Color(0.45, 0.85, 1.0)
+const CONSOLE_COLOR := Color(0.75, 0.55, 1.0)
 const KEY_DIRS := {
 	KEY_UP: Vector2i.UP, KEY_W: Vector2i.UP,
 	KEY_DOWN: Vector2i.DOWN, KEY_S: Vector2i.DOWN,
@@ -230,6 +235,14 @@ func _draw() -> void:
 	var first := Vector2i(floori(-origin.x / TILE), floori(-origin.y / TILE))
 	var count := Vector2i(ceili(size.x / TILE) + 1, ceili(size.y / TILE) + 1)
 	var font := get_theme_default_font()
+	if map.id == Explorer.HUB_MAP:
+		# The void goes on past the map's edge (D-121).
+		draw_rect(Rect2(Vector2.ZERO, size), TERRAIN_COLORS["*"])
+		for y in range(first.y, first.y + count.y):
+			for x in range(first.x, first.x + count.x):
+				var q := Vector2i(x, y)
+				if not map.in_bounds(q):
+					_draw_terrain_detail("*", Rect2(origin + Vector2(q) * TILE, Vector2(TILE, TILE)), q)
 	for y in range(maxi(first.y, 0), mini(first.y + count.y, map.height)):
 		for x in range(maxi(first.x, 0), mini(first.x + count.x, map.width)):
 			var p := Vector2i(x, y)
@@ -238,7 +251,7 @@ func _draw() -> void:
 			var rect := Rect2(origin + Vector2(p) * TILE, Vector2(TILE, TILE))
 			var t := map.terrain_at(p)
 			draw_rect(rect, TERRAIN_COLORS.get(t, Color.MAGENTA))
-			_draw_terrain_detail(t, rect)
+			_draw_terrain_detail(t, rect, p)
 			var marker := _explorer.visible_marker_at(p)
 			if marker:
 				_draw_marker(marker, rect, font)
@@ -263,7 +276,7 @@ func _draw_sensed(p: Vector2i, rect: Rect2, font: Font) -> void:
 			return
 
 
-func _draw_terrain_detail(t: String, rect: Rect2) -> void:
+func _draw_terrain_detail(t: String, rect: Rect2, p: Vector2i) -> void:
 	match t:
 		"^":
 			draw_colored_polygon(PackedVector2Array([
@@ -276,6 +289,15 @@ func _draw_terrain_detail(t: String, rect: Rect2) -> void:
 			draw_line(rect.position + Vector2(6, 12), rect.position + Vector2(16, 12), Color(0.4, 0.55, 0.85), 2)
 		"#":
 			draw_rect(rect.grow(-1), Color(0.2, 0.19, 0.21), false, 1.0)
+		"*":
+			# The void: faint specks, fixed per tile, a few slowly pulsing.
+			var h := hash(p)
+			if h % 5 == 0:
+				var at := rect.position + Vector2(h % 29 + 2, (h / 29) % 29 + 2)
+				var a := 0.25 + 0.2 * sin(_clock * 0.8 + float(h % 100))
+				draw_circle(at, 1.2 if h % 3 else 1.8, Color(0.7, 0.65, 1.0, a))
+		"+":
+			draw_rect(rect.grow(-1), Color(0.26, 0.25, 0.34), false, 1.0)
 
 
 func _draw_marker(m: MapMarker, rect: Rect2, font: Font) -> void:
@@ -299,11 +321,29 @@ func _draw_marker(m: MapMarker, rect: Rect2, font: Font) -> void:
 			color = Color(0.55, 0.05, 0.1)
 			draw_rect(rect.grow(-1), color)
 			label = "G"
-		"npc", "trainer", "inn", "stages":
-			color = {"npc": Color(0.3, 0.5, 0.9), "trainer": Color(0.95, 0.75, 0.15), "inn": Color(0.6, 0.35, 0.75),
-				"stages": Color(0.85, 0.45, 0.15)}[m.kind]
+		"trainer":
+			# A training construct (D-121): a glowing obelisk.
+			var glow := 0.5 + 0.3 * sin(_clock * 2.0 + c.x * 0.1)
+			draw_circle(c, TILE * 0.48, Color(CONSTRUCT_COLOR, 0.12 * glow))
+			draw_colored_polygon(PackedVector2Array([c + Vector2(0, -15), c + Vector2(7, -4), c + Vector2(5, 13),
+				c + Vector2(-5, 13), c + Vector2(-7, -4)]), Color(0.12, 0.2, 0.28))
+			draw_polyline(PackedVector2Array([c + Vector2(0, -15), c + Vector2(7, -4), c + Vector2(5, 13),
+				c + Vector2(-5, 13), c + Vector2(-7, -4), c + Vector2(0, -15)]), Color(CONSTRUCT_COLOR, 0.6 + 0.4 * glow), 1.5)
+			draw_circle(c + Vector2(0, -2), 2.5, Color(CONSTRUCT_COLOR, glow))
+			label = ""
+		"stages":
+			# The stage console (D-121).
+			var pulse := 0.6 + 0.4 * sin(_clock * 1.5)
+			draw_circle(c, TILE * 0.6, Color(CONSOLE_COLOR, 0.1 * pulse))
+			draw_rect(Rect2(c - Vector2(13, 9), Vector2(26, 16)), Color(0.1, 0.08, 0.16))
+			draw_rect(Rect2(c - Vector2(11, 7), Vector2(22, 10)), Color(CONSOLE_COLOR, 0.35 + 0.4 * pulse))
+			draw_rect(Rect2(c - Vector2(13, 9), Vector2(26, 16)), CONSOLE_COLOR, false, 1.5)
+			draw_line(c + Vector2(0, 7), c + Vector2(0, 13), Color(0.3, 0.25, 0.4), 3)
+			label = ""
+		"npc", "inn":
+			color = {"npc": Color(0.3, 0.5, 0.9), "inn": Color(0.6, 0.35, 0.75)}[m.kind]
 			draw_circle(c, TILE * 0.38, color)
-			label = {"npc": "?", "trainer": "!", "inn": "Z", "stages": "S"}[m.kind]
+			label = {"npc": "?", "inn": "Z"}[m.kind]
 		"chest":
 			color = Color(0.5, 0.45, 0.4) if _explorer.is_opened(m) else Color(0.95, 0.8, 0.2)
 			draw_rect(Rect2(c - Vector2(11, 8), Vector2(22, 16)), color)

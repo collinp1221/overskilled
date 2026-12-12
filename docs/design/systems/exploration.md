@@ -2,7 +2,7 @@
 
 **Status:** Prototype. Rough M1 slice built (D-021, D-026). Since D-114 the world is a hub plus stages ([stages.md](stages.md)); the open-world maps are unreachable for now.
 **Code:** `game/systems/exploration/` (`explorer.gd`, `map_data.gd`, `map_marker.gd`, `terrain.gd`, `world_state.gd`); scene `game/scenes/exploration/`
-**Data:** `game/data/maps/*.map`: region 1 (D-059): `overworld` (Greenhollow, the world map), `ashford` (the starting town), `dripstone_hollow`, `greyfang_caverns`. Design: [../regions/region-1.md](../regions/region-1.md)
+**Data:** `game/data/maps/*.map`: region 1 (D-059): `overworld` (Greenhollow, the world map), `threshold` (the hub, D-121; replaced the town `ashford`), `dripstone_hollow`, `greyfang_caverns`. Design: [../regions/region-1.md](../regions/region-1.md)
 **Tests:** `game/tests/systems/test_explorer.gd`, map checks in `game/tests/data/test_game_data.gd`
 
 ## Purpose
@@ -87,7 +87,7 @@ Placeholder coloured tiles throughout:
 
 ## Map file format
 
-Maps are `game/data/maps/<id>.map`. The world map is `overworld` (one continuous map, D-055). A new game starts at the `@` of `WorldState.START_MAP` (`ashford`, by the inn, D-059). A map may have several `spawn` markers; doors name the one they arrive at (e.g. `door ashford g` arrives at Ashford's gate).
+Maps are `game/data/maps/<id>.map`. The world map is `overworld` (one continuous map, D-055). A new game starts at the `@` of `WorldState.START_MAP` (`threshold`, the hub, D-121). A map may have several `spawn` markers; doors name the one they arrive at (e.g. `door dripstone_hollow @`).
 
 ```
 [map]
@@ -118,7 +118,8 @@ S = shrine swordplay 5 hidden
 ```
 
 - **Terrain:** `.` grass, `"` forest, `=` road (walkable). `^` mountain, `~` water,
-  `#` wall (blocked). `_` floor and `:` cave floor are walkable. Defined in `terrain.gd`.
+  `#` wall (blocked). `_` floor and `:` cave floor are walkable. The hub (D-121): `*` void
+  (blocked; drawn as a speckled dark beyond the map edge too) and `+` platform (walkable). Defined in `terrain.gd`.
 - **Marker kinds:**
 
 | Kind | Args | Behavior |

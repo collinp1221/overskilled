@@ -12,6 +12,9 @@ const TYPES := {
 	"#": {"name": "wall", "walkable": false},
 	"_": {"name": "floor", "walkable": true},
 	":": {"name": "cave floor", "walkable": true},
+	# The hub (D-121): the System's void and the platform adrift in it.
+	"*": {"name": "void", "walkable": false},
+	"+": {"name": "platform", "walkable": true},
 }
 
 

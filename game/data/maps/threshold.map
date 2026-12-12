@@ -1,0 +1,32 @@
+[map]
+name = The Threshold
+ground = +
+save = true
+
+[markers]
+; The hub (D-114, D-121): a platform adrift in the System's void. Constructs train skills;
+; the console in the middle lists the stages.
+@ = spawn
+E = stages
+R = trainer strike_calls
+F = trainer swinging_sandbags
+W = trainer shieldwork_placeholder
+
+[grid]
+**************************
+********+*****************
+***********++++*****+*****
+*****++++++++++++++*******
+***+++++++++++++++++++****
+**+++R++++F++++W+++++++***
+**++++++++++++++++++++++**
+*+++++++++++++++++++++++**
+*++++++++++E++++++++++++**
+**+++++++++++++++++++++***
+**+++++++++++@++++++++****
+***++++++++++++++++++*****
+****+++++++++++++++*******
+******++++++++++**********
+********++++****++********
+***+******+***************
+**************************

@@ -12,7 +12,7 @@ signal message(text: String)
 ## key: String, xp_bonus: float}
 signal fight_started(fight: Dictionary)
 signal minigame_requested(minigame_id: String)
-## The hub's stage board was used (D-114): the scene shows the stage list.
+## The hub's stage console was used (D-114, D-121): the scene shows the stage list.
 signal stage_board_requested
 ## A stage run ended in a clear (D-114). result = {stage_id, name, time, best_time, new_best,
 ## first_clear, gold, secrets_found, secrets_total}. The hero is already back in the hub.
@@ -30,7 +30,8 @@ const ENCOUNTER_GRACE_STEPS := 6  # TODO(tuning)
 const SNEAK_RATE := 0.6  # TODO(tuning)
 ## Share of carried gold lost on defeat outside a stage (in a stage, the run's gold is lost).
 const DEFEAT_GOLD_LOSS := 0.1  # TODO(tuning)
-## The hub (D-114): training, shops, the stage board. Stages start and end here.
+## The hub (D-114, D-121): the Threshold, with training constructs and the stage console.
+## Stages start and end here.
 const HUB_MAP := WorldState.START_MAP
 
 var world: WorldState

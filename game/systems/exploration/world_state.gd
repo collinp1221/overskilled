@@ -5,8 +5,8 @@ extends RefCounted
 
 const NO_POS := Vector2i(-1, -1)
 
-## A new game starts in Ashford, where the hero wakes (D-056, D-059).
-const START_MAP := "ashford"
+## A new game starts in the hub, the Threshold (D-120, D-121).
+const START_MAP := "threshold"
 
 var map_id: String = START_MAP
 ## NO_POS means "use the map's spawn marker".
@@ -16,7 +16,7 @@ var flags: Dictionary[String, bool] = {}
 ## map id → one byte per tile (1 = explored).
 var explored: Dictionary[String, PackedByteArray] = {}
 ## Where the hero wakes after a defeat: the last inn rested at (D-030 proposal).
-## Before any inn, Ashford's spawn (next to its inn).
+## Before any inn, the hub's spawn.
 var inn_map_id: String = START_MAP
 var inn_pos: Vector2i = NO_POS
 ## Placeholder currency until items/economy exist.

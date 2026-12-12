@@ -7,7 +7,7 @@ encounter_rate = 0.05  ; TODO(tuning)
 
 [markers]
 @ = spawn
-T = door ashford g
+T = door threshold @
 D = door dripstone_hollow @
 C = door greyfang_caverns @
 G = guardian rootwarden 2

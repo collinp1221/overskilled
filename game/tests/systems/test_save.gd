@@ -32,7 +32,7 @@ func _played_world() -> WorldState:
 	w.pos = Vector2i(12, 7)
 	w.gold = 321
 	w.set_flag("opened:overworld:12,24")
-	w.inn_map_id = "ashford"
+	w.inn_map_id = "threshold"
 	w.inn_pos = Vector2i(3, 4)
 	var bytes := PackedByteArray()
 	bytes.resize(10)
@@ -63,7 +63,7 @@ func test_round_trip() -> void:
 	assert_eq(w.pos, Vector2i(12, 7))
 	assert_eq(w.gold, 321)
 	assert_true(w.has_flag("opened:overworld:12,24"))
-	assert_eq(w.inn_map_id, "ashford")
+	assert_eq(w.inn_map_id, "threshold")
 	assert_eq(w.inn_pos, Vector2i(3, 4))
 	assert_eq(w.explored["overworld"][3], 1)
 	assert_eq(w.explored["overworld"].size(), 10)
@@ -229,3 +229,16 @@ func test_v6_saves_drop_gear_materials_and_bartering() -> void:
 	assert_eq(hero["inventory"], {"stacks": {"potion": 3}})
 	assert_false((hero["skills"] as Dictionary).has("bartering"))
 	assert_true((hero["xp_bonuses"] as Dictionary).is_empty())
+
+
+func test_v7_saves_move_from_ashford_to_the_threshold() -> void:
+	var data := {"version": 7, "hero": {}, "world": {"map_id": "ashford", "pos": [16, 3],
+		"inn_map_id": "ashford", "inn_pos": [16, 3], "flags": ["found:ashford:3,3", "stage_cleared:greenhollow_trail"],
+		"explored": {"ashford": "AAAA"}}}
+	var w := WorldState.from_save(_store()._migrate(data)["world"])
+	assert_eq(w.map_id, "threshold")
+	assert_eq(w.pos, WorldState.NO_POS, "the Threshold's spawn")
+	assert_eq(w.inn_map_id, "threshold")
+	assert_false(w.has_flag("found:ashford:3,3"))
+	assert_true(w.has_flag("stage_cleared:greenhollow_trail"))
+	assert_false(w.explored.has("ashford"))

@@ -12,7 +12,7 @@ Keep progress between sessions. Everything progression-related must persist.
 ## Rules (agreed, D-033)
 
 - **Save only in the hub** (D-114, was "world map only"). No saving in stages.
-  A map allows saving with `save = true` in its `[map]` header: `ashford` (the hub). `overworld` still has it but is unreachable.
+  A map allows saving with `save = true` in its `[map]` header: `threshold` (the hub, D-121). `overworld` still has it but is unreachable.
 - **Three slots.** The title screen shows each slot's summary, with *Continue* and *New game*.
   A new game only overwrites its slot when the player saves.
 - Saving is manual: status screen (Tab) → *Save*. No autosave (not discussed; see open questions).
@@ -45,6 +45,9 @@ One JSON file per slot: `user://saves/slot_<n>.json` (on Windows:
   5 = Parry renamed Shieldwork (D-101).
   6 = the hero level became the Battle Experience skill (D-117): level L → skill level L - 1,
   XP carried over. The slot summary shows the overall level ("Total Lv").
+  7 = gear, materials and Bartering removed (D-118); potions kept.
+  8 = the hub Ashford became the Threshold (D-121): heroes there move to its spawn, Ashford's
+  flags and fog are dropped.
 
 ## Interactions
 
