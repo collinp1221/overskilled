@@ -4,6 +4,12 @@ extends RefCounted
 ## Holds stats, skills, and the traits/abilities that skills (and later items) grant.
 ## Everything granted is tagged with a source, so it can be cleared and re-applied.
 
+## The hero's name from Earth, entered on a new save (D-122).
+var display_name: String = DEFAULT_NAME
+const DEFAULT_NAME := "Hero"
+## Longest name the new-game prompt accepts.
+const MAX_NAME_LENGTH := 16
+
 var stats := StatBlock.new()
 ## Passive combat behaviors, e.g. &"parry". See docs/design/systems/skills.md.
 var traits := GrantedSet.new()
@@ -164,6 +170,16 @@ func is_alive() -> bool:
 	return hp > 0.0
 
 
+## A name as the game uses it: trimmed, inner whitespace collapsed, at most MAX_NAME_LENGTH
+## characters. Empty → DEFAULT_NAME.
+static func clean_name(raw: String) -> String:
+	var parts: PackedStringArray = []
+	for word: String in raw.strip_edges().split(" ", false):
+		parts.append(word.strip_edges())
+	var n := " ".join(parts).left(MAX_NAME_LENGTH).strip_edges()
+	return n if not n.is_empty() else DEFAULT_NAME
+
+
 ## A won fight's XP trains Battle Experience (D-117). Returns levels gained. Max HP gains
 ## also heal by the same amount.
 func add_combat_xp(amount: float) -> int:
@@ -198,13 +214,14 @@ func to_save() -> Dictionary:
 	var progress := {}
 	for id: StringName in _discovery_progress:
 		progress[String(id)] = _discovery_progress[id]
-	return {"hp": hp, "skills": skills,
+	return {"name": display_name, "hp": hp, "skills": skills,
 		"xp_bonuses": bonuses, "discovery": progress, "inventory": inventory.to_save()}
 
 
 ## Applies saved progress to a fresh hero (from HeroDef.create_hero()). Skills in the
 ## save that no longer exist are skipped. Skills added since keep their defaults.
 func load_save(data: Dictionary) -> void:
+	display_name = clean_name(String(data.get("name", DEFAULT_NAME)))
 	var skills: Dictionary = data.get("skills", {})
 	for key: String in skills:
 		var skill := get_skill(StringName(key))

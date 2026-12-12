@@ -71,8 +71,9 @@ Remove an entry when it's settled, and log the answer in `decisions.md`.
 - **Perspective:** top-down is implied by the tile world map (D-022, D-023). Confirm, including for towns and dungeons?
 - **Stats:** primary vs derived stats? (starter set agreed in D-017)
 - **Number ceiling:** how big should numbers get? (affects D-006)
-- **System Prompts (D-122), to build:** what they look like on screen (a distinct prompt
-  window for discoveries, level-ups, rank-ups?), and whether the System says more than numbers.
+- **System Prompts (D-123):** a first window is built. Open: whether the System ever says more
+  than facts (a voice, hints, things that grow stranger as the story goes), and whether
+  important prompts (a rank, a new skill) should pause the game until dismissed.
 - **Story and setting details (D-120: System Fantasy, sincere tone, plot later):** the hub is the
   Threshold (D-121), but how it grows through the story is open; how the hero arrived and how crossing works; who else can see skills ("mostly" unique); the worlds and which stages share one; how
   the current Ashford trainers fit (people from a world? the System?); the plot, characters and

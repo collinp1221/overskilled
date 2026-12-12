@@ -12,6 +12,9 @@ signal message(text: String)
 ## key: String, xp_bonus: float}
 signal fight_started(fight: Dictionary)
 signal minigame_requested(minigame_id: String)
+## The System tells the hero something (D-122): a skill found or levelled, an XP bonus. The
+## scene shows it as a System Prompt, not a log line.
+signal system_prompt(text: String)
 ## The hub's stage console was used (D-114, D-121): the scene shows the stage list.
 signal stage_board_requested
 ## A stage run ended in a clear (D-114). result = {stage_id, name, time, best_time, new_best,
@@ -155,8 +158,8 @@ func resolve_fight(won: bool, gold: int = 0, enemy_hp_left: float = 0.0, fled: b
 		# A guardian multiplies all training XP for good (D-047): old skills grow fast again.
 		var factor := float(fight.get("xp_bonus", 1.0))
 		if factor > 1.0 and hero.grant_xp_bonus(StringName("guardian:" + key), Hero.TRAINING_XP, factor):
-			message.emit("The %s falls! The way is open. Training XP x%s (now x%s)." % [
-				enemy_name, _fmt(factor), _fmt(hero.stats.get_value(Hero.TRAINING_XP))])
+			message.emit("The %s falls! The way is open." % enemy_name)
+			system_prompt.emit("Training XP x%s (now x%s)." % [_fmt(factor), _fmt(hero.stats.get_value(Hero.TRAINING_XP))])
 		else:
 			message.emit("The %s falls! The way is open." % enemy_name)
 		if in_stage():
@@ -251,7 +254,8 @@ func _use_shrine(m: MapMarker) -> void:
 	# A shrine multiplies one skill's XP for good (D-047).
 	var factor := m.arg(1, "2").to_float()
 	hero.grant_xp_bonus(StringName("shrine:" + _key(m)), Hero.skill_xp_stat(skill.def.id), factor)
-	message.emit("An old shrine of %s! Its XP x%s (now x%s)." % [skill.def.display_name, _fmt(factor),
+	message.emit("An old shrine of %s!" % skill.def.display_name)
+	system_prompt.emit("%s XP x%s (now x%s)." % [skill.def.display_name, _fmt(factor),
 		_fmt(hero.stats.get_value(Hero.skill_xp_stat(skill.def.id)))])
 
 
@@ -372,7 +376,7 @@ static func _clue(m: MapMarker) -> String:
 ## times `count`, plus `bonus` (a secret's level when noticed). See FieldLearning.
 func _learn(event: String, count: int = 1, bonus: float = 0.0) -> void:
 	for line: String in FieldLearning.learn(hero, event, count, bonus):
-		message.emit(line)
+		system_prompt.emit(line)
 
 
 ## Drinks a potion outside a fight (D-118: the bag is potions only). Returns HP healed,

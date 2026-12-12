@@ -242,3 +242,14 @@ func test_v7_saves_move_from_ashford_to_the_threshold() -> void:
 	assert_false(w.has_flag("found:ashford:3,3"))
 	assert_true(w.has_flag("stage_cleared:greenhollow_trail"))
 	assert_false(w.explored.has("ashford"))
+
+
+func test_hero_name_round_trips_and_shows_in_the_slot() -> void:
+	var store := _store()
+	var hero := _played_hero()
+	hero.display_name = "Ada"
+	assert_eq(store.save(1, hero, _played_world()), OK)
+	var h: Hero = store.load_slot(1, _def())["hero"]
+	assert_eq(h.display_name, "Ada")
+	assert_true(store.describe(1).begins_with("Ada · "))
+	assert_eq(Combatant.for_hero(h).display_name, "Ada")

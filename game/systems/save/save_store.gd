@@ -33,7 +33,7 @@ func save(slot: int, hero: Hero, world: WorldState) -> Error:
 	var data := {
 		"version": VERSION,
 		"saved_at": Time.get_datetime_string_from_system(false, true),
-		"summary": {"total_level": hero.total_level(), "map_id": world.map_id, "gold": world.gold},
+		"summary": {"name": hero.display_name, "total_level": hero.total_level(), "map_id": world.map_id, "gold": world.gold},
 		"hero": hero.to_save(),
 		"world": world.to_save(),
 	}
@@ -78,6 +78,8 @@ func describe(slot: int) -> String:
 		return "Empty" if not has_save(slot) else "Unreadable save"
 	var s: Dictionary = data.get("summary", {})
 	var level := "Total Lv %d" % int(s["total_level"]) if s.has("total_level") else "Lv %d" % int(s.get("level", 1))
+	if s.has("name"):
+		level = "%s · %s" % [String(s["name"]), level]
 	return "%s · %s · %d gold · %s" % [level, String(s.get("map_id", "?")).capitalize(),
 		int(s.get("gold", 0)), String(data.get("saved_at", "")).left(16)]
 

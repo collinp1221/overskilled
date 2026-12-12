@@ -14,6 +14,7 @@ Keep progress between sessions. Everything progression-related must persist.
 - **Save only in the hub** (D-114, was "world map only"). No saving in stages.
   A map allows saving with `save = true` in its `[map]` header: `threshold` (the hub, D-121). `overworld` still has it but is unreachable.
 - **Three slots.** The title screen shows each slot's summary, with *Continue* and *New game*.
+  New Game asks for the hero's name first (D-122, D-123). Saves without a name load as "Hero".
   A new game only overwrites its slot when the player saves.
 - Saving is manual: status screen (Tab) → *Save*. No autosave (not discussed; see open questions).
 
@@ -23,8 +24,8 @@ One JSON file per slot: `user://saves/slot_<n>.json` (on Windows:
 `%APPDATA%\Godot\app_userdata\<project name>\saves\`).
 
 ```
-{ version, saved_at, summary: {total_level, map_id, gold},
-  hero:  {hp, level, combat_xp, skills: {<id>: {level, xp, discovered}},
+{ version, saved_at, summary: {name, total_level, map_id, gold},
+  hero:  {name, hp, skills: {<id>: {level, xp, discovered}},
          xp_bonuses: {<source>: {stat, factor}},
          inventory: {stacks: {<id>: n}, gear: [{id, upgrade, slot}]}},
   world: {map_id, pos, flags[], gold, inn_map_id, inn_pos, explored: {<map>: base64},

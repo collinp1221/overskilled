@@ -27,13 +27,34 @@ var sneaking: bool = false
 var fight_result: Dictionary = {}
 
 
+## System Prompts waiting to be shown (D-122). SystemPromptView drains it.
+var system_prompts: Array[String] = []
+var _prompt_view: SystemPromptView
+
+
 func _ready() -> void:
 	_reset(_hero_def().create_hero(), WorldState.new())
+	# One prompt overlay above every scene, so prompts carry over scene changes.
+	var layer := CanvasLayer.new()
+	layer.layer = 50
+	add_child(layer)
+	_prompt_view = SystemPromptView.new()
+	layer.add_child(_prompt_view)
+
+
+## Queues a System Prompt (D-122): the System telling the hero about a skill, a level, a rank
+## or an XP bonus.
+func system_prompt(text: String) -> void:
+	if not text.is_empty():
+		system_prompts.append(text)
 
 
 ## Starts a fresh game that will save to `slot`. Nothing is written until the player saves.
-func new_game(slot: int) -> void:
-	_reset(_hero_def().create_hero(), WorldState.new())
+## `hero_name` is the name the player entered (D-122).
+func new_game(slot: int, hero_name: String = Hero.DEFAULT_NAME) -> void:
+	var hero := _hero_def().create_hero()
+	hero.display_name = Hero.clean_name(hero_name)
+	_reset(hero, WorldState.new())
 	current_slot = slot
 
 
@@ -65,6 +86,9 @@ func _reset(p_hero: Hero, p_world: WorldState) -> void:
 	pending_fight = {}
 	fight_result = {}
 	return_scene = EXPLORATION_SCENE
+	system_prompts.clear()
+	if _prompt_view:
+		_prompt_view.clear()
 
 
 func _hero_def() -> HeroDef:

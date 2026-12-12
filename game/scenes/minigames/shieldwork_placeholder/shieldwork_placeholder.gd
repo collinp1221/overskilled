@@ -9,7 +9,8 @@ var _log: Label
 
 
 func _ready() -> void:
-	Game.hero.discover(SKILL)  # entering a minigame reveals its skill (D-107)
+	if Game.hero.discover(SKILL):  # entering a minigame reveals its skill (D-107)
+		Game.system_prompt(Game.hero.get_skill(SKILL).discovery_line())
 	var box := VBoxContainer.new()
 	box.position = Vector2(80, 80)
 	box.add_theme_constant_override("separation", 18)

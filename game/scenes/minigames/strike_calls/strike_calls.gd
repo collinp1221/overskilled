@@ -72,7 +72,8 @@ var _quitting := false
 
 
 func _ready() -> void:
-	Game.hero.discover(SKILL)  # entering a minigame reveals its skill (D-107)
+	if Game.hero.discover(SKILL):  # entering a minigame reveals its skill (D-107)
+		Game.system_prompt(Game.hero.get_skill(SKILL).discovery_line())
 	# Also check engine args: PowerShell strips a bare `--` when calling tools/godot.ps1.
 	var args := OS.get_cmdline_user_args() + OS.get_cmdline_args()
 	_autoplay = "--autoplay" in args

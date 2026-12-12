@@ -73,6 +73,7 @@ func _ready() -> void:
 	_explorer.map_changed.connect(_on_map_changed)
 	_explorer.stage_board_requested.connect(_on_stage_board)
 	_explorer.stage_cleared.connect(_on_stage_cleared)
+	_explorer.system_prompt.connect(Game.system_prompt)
 	_log = Game.exploration_log
 	var debug_stage := ""
 	if not _autowalk_read:
@@ -365,8 +366,8 @@ func _draw_marker(m: MapMarker, rect: Rect2, font: Font) -> void:
 func _draw_hud(font: Font, map: MapData) -> void:
 	draw_rect(Rect2(0, 0, size.x, 40), Color(0, 0, 0, 0.6))
 	var hero := Game.hero
-	var top := "%s    Total Lv %d    HP %d/%d    Gold %d" % [
-		map.display_name, hero.total_level(), ceili(hero.hp), ceili(hero.max_hp()), Game.world.gold]
+	var top := "%s    %s    Total Lv %d    HP %d/%d    Gold %d" % [
+		hero.display_name, map.display_name, hero.total_level(), ceili(hero.hp), ceili(hero.max_hp()), Game.world.gold]
 	if _explorer.in_stage():
 		top += "    Time %s" % _time_text(Game.world.stage_time)
 	draw_string(font, Vector2(16, 27), top, HORIZONTAL_ALIGNMENT_LEFT, -1, 18)

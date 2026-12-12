@@ -95,3 +95,9 @@ func test_total_level_sums_discovered_skills() -> void:
 	if hidden and not hidden.discovered:
 		hidden.restore(40, 0.0, false)
 		assert_eq(hero.total_level(), before + hero.get_skill(&"swordplay").level, "hidden skills don't count")
+
+
+func test_names_are_cleaned() -> void:
+	assert_eq(Hero.clean_name("  Ada   Lovelace "), "Ada Lovelace")
+	assert_eq(Hero.clean_name("   "), Hero.DEFAULT_NAME)
+	assert_eq(Hero.clean_name("A".repeat(40)).length(), Hero.MAX_NAME_LENGTH)

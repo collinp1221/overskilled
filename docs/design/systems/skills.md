@@ -104,6 +104,12 @@ Every skill starts hidden and appears on the status screen once discovered:
 Code: `Hero.discover`, `Hero.count_discovery` (progress saved under `discovery`),
 `Skill.is_locked`, `CombatLearning.count`, `FieldLearning.learn`.
 
+## System Prompts (D-122, D-123)
+Discovery, level, rank and milestone lines (and XP bonus messages) are **System Prompts**: the
+System talking to the hero. They show in a framed window at the top of the screen
+(`scenes/common/system_prompt_view.gd`, queued with `Game.system_prompt`), not in the
+exploration or battle log. In battle the `learn` and `level_up` events go there.
+
 ## Data
 
 `SkillDef` resources (id, name, effects, XP curve, `xp_multiplier`) in

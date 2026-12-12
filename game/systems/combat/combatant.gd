@@ -22,7 +22,7 @@ var winding_attack: AttackDef
 
 static func for_hero(hero: Hero) -> Combatant:
 	var c := Combatant.new()
-	c.display_name = "Hero"
+	c.display_name = hero.display_name
 	c.is_hero = true
 	c.stats = hero.stats
 	c.hp = hero.hp

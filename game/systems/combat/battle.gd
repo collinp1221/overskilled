@@ -290,7 +290,7 @@ func hero_use_item(item_id: StringName) -> Array[Dictionary]:
 		return []
 	hero_unit.hp = hero.hp
 	var def := ItemDef.load_by_id(item_id)
-	var e := _event("item", "Hero uses a %s and recovers %d HP." % [def.display_name, int(healed)], HERO)
+	var e := _event("item", "%s uses a %s and recovers %d HP." % [hero_unit.display_name, def.display_name, int(healed)], HERO)
 	e["heal"] = healed
 	var events: Array[Dictionary] = [e]
 	# Field Medicine (D-103): healing in a fight teaches it; a bigger heal teaches more.
@@ -304,7 +304,7 @@ func hero_use_item(item_id: StringName) -> Array[Dictionary]:
 func hero_wait() -> Array[Dictionary]:
 	if not is_awaiting_hero():
 		return []
-	var events: Array[Dictionary] = [_event("wait", "The hero waits.", HERO)]
+	var events: Array[Dictionary] = [_event("wait", "%s waits." % hero_unit.display_name, HERO)]
 	events.append_array(_end_hero_turn(100.0))
 	return events
 
@@ -606,12 +606,12 @@ func _resolve_attack(attacker: Combatant, attack: AttackDef, reaction: Reaction)
 	var what := "%s's %s" % [attacker.display_name, attack.display_name]
 	match reaction:
 		Reaction.DODGE:
-			events.append(_event("dodge", "The hero dodges %s!" % what, HERO))
+			events.append(_event("dodge", "%s dodges %s!" % [hero_unit.display_name, what], HERO))
 			events.append_array(_learn("dodged", attack.damage_type, 1.0))
 			return events
 		Reaction.PERFECT_BLOCK:
 			guard -= 1
-			events.append(_event("parry", "Perfect block! The hero parries %s!" % what, HERO))
+			events.append(_event("parry", "Perfect block! %s parries %s!" % [hero_unit.display_name, what], HERO))
 			events.append_array(_learn("parried", attack.damage_type, 1.0))
 			# Steady Guard (Parry 50, D-079): a parry steadies you, giving Focus.
 			var steady := hero_unit.stat(&"parry_focus")
@@ -653,12 +653,12 @@ func _try_flee() -> Array[Dictionary]:
 	if _rng.randf() < chance:
 		_over = true
 		_fled = true
-		var events: Array[Dictionary] = [_event("fled", "The hero escapes!", HERO)]
+		var events: Array[Dictionary] = [_event("fled", "%s escapes!" % hero_unit.display_name, HERO)]
 		# Escape Artist (D-103), and a fled fight teaches like a won one; only losses don't.
 		events.append_array(_learn("fled", &"", 1.0))
 		events.append_array(_apply_learning())
 		return events
-	var failed: Array[Dictionary] = [_event("flee_failed", "The hero tries to flee, but can't get away!", HERO)]
+	var failed: Array[Dictionary] = [_event("flee_failed", "%s tries to flee, but can't get away!" % hero_unit.display_name, HERO)]
 	failed.append_array(_learn("flee_failed", &"", 1.0))
 	return failed
 
@@ -683,7 +683,7 @@ func _hero_act(ability: AbilityDef, target: Combatant = null, mult: float = 1.0)
 		if weakest:
 			targets.append(weakest)
 	if ability.id != &"attack":
-		events.append(_event("ability", "Hero uses %s!" % ability.display_name, HERO))
+		events.append(_event("ability", "%s uses %s!" % [hero_unit.display_name, ability.display_name], HERO))
 	# The hero's fixed sword (D-118): weapon attacks of its damage type.
 	var type := AttackDef.Type.WEAPON
 	var damage_type := hero.attack_damage_type
@@ -900,7 +900,7 @@ func _check_end() -> Array[Dictionary]:
 		return events
 	if not hero_unit.is_alive():
 		_over = true
-		events.append(_event("defeat", "The hero falls...", HERO))
+		events.append(_event("defeat", "%s falls..." % hero_unit.display_name, HERO))
 	elif _alive_enemies().is_empty():
 		_over = true
 		_won = true

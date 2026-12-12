@@ -82,8 +82,8 @@ func _header() -> String:
 	for a: StringName in hero.abilities.ids():
 		var def := AbilityDef.load_by_id(a)
 		abilities.append(def.display_name if def else String(a).capitalize())
-	return "Hero    Total Level %d    HP %d / %d    Gold %d\nTraits: %s    Abilities: %s" % [
-		hero.total_level(), ceili(hero.hp), ceili(hero.max_hp()),
+	return "%s    Total Level %d    HP %d / %d    Gold %d\nTraits: %s    Abilities: %s" % [
+		hero.display_name, hero.total_level(), ceili(hero.hp), ceili(hero.max_hp()),
 		Game.world.gold, ", ".join(traits) if not traits.is_empty() else "None",
 		", ".join(abilities) if not abilities.is_empty() else "None"]
 

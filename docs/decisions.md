@@ -1070,3 +1070,14 @@ The user's answers to the first story questions:
 - **No amnesia:** the hero is a blank slate who knows they came from Earth. Supersedes the rest
   of D-056.
 Not built yet: name entry, and styling messages as System Prompts.
+
+### D-123: Name entry and System Prompt windows (2026-12-12)
+Built D-122's two pieces, as placeholders for the user to judge:
+- **Name entry:** New Game asks "What is your name?" (max 16 characters, whitespace trimmed;
+  an empty name isn't accepted). The name is saved with the hero (`Hero.display_name`), shown
+  on the slot, the exploration HUD, the status screen and in battle text ("Ada dodges...").
+- **System Prompts:** skill discoveries, level-ups, ranks, milestones and XP bonuses (guardian,
+  shrine) now appear as framed "SYSTEM" windows at the top of the screen instead of log
+  lines. Up to three show at once, each for 2.6-6.5 s, and the queue carries over scene
+  changes (`Game.system_prompt`, `SystemPromptView`). The text is unchanged: the System
+  still only states facts; whether it ever says more is open.
