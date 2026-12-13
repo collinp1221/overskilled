@@ -1605,3 +1605,4 @@ content. Draft order (Claude's): Strike Calls at the first fall, Swinging Sandba
 the Trail, Brace Drill on clearing stage 2, the new arc 1 minigame on clearing stage 3. The
 Rootwarden must then be beatable with Strike Calls alone (together with the no-Cleave retune,
 D-178). Not built yet.
+The user kept the drafted order (2026-12-13).

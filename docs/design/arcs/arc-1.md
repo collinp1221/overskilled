@@ -73,7 +73,7 @@ grows through **what enemies do** (attack patterns, groups, statuses), not new b
 In arc 1, the constructs open one by one: the first fall opens one, and each stage clear opens
 another, trickle-feeding the training. (Arc 1 only; later arcs are their own design.)
 
-| Moment | Unlocks (draft order) | Why |
+| Moment | Unlocks (order agreed, D-182) | Why |
 |---|---|---|
 | First fall (the Rootwarden) | Strike Calls (Swordplay) | the loss was hitting too weakly |
 | Clearing the Trail | Swinging Sandbags (Footwork) | stage 2's combos and heavy attacks reward evasion |
@@ -99,7 +99,7 @@ Candidates:
    opening World 2? (Drafted: the pillar, then the console.)
 2. ~~**The settlement:**~~ Maren's people (D-180).
 3. **The new skill or minigame** for arc 1 (it opens on clearing stage 3, D-182).
-7. **The unlock order** (D-182, drafted above).
+7. ~~**The unlock order:**~~ agreed as drafted (D-182).
 4. ~~**Seasons:**~~ removed (D-181): time skips are authored story beats, told through
    dialogue. Within arc 1, World 1 holds still; Maren's aging waits for arc 3's return.
 5. **The Rootwarden without Cleave** (D-178).
