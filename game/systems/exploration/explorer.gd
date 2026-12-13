@@ -299,7 +299,9 @@ func _enter_map(id: String, pos: Vector2i, arrive_symbol: String) -> void:
 
 
 func _start_fight(enemies: Array[String], kind: String, key: String, xp_bonus: float = 1.0) -> void:
-	_fight = {"enemies": enemies, "enemy": enemies[0], "kind": kind, "key": key, "xp_bonus": xp_bonus}
+	# "terrain": the ground under the hero, which the battle is drawn on (D-131).
+	_fight = {"enemies": enemies, "enemy": enemies[0], "kind": kind, "key": key, "xp_bonus": xp_bonus,
+		"terrain": map.terrain_at(world.pos)}
 	fight_started.emit(_fight.duplicate())
 
 

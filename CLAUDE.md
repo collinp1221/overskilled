@@ -45,7 +45,7 @@ Scenes that support it take debug flags: both minigames (Strike Calls, Swinging 
 Exploration has `--autowalk=<U/D/L/R letters>`, a scripted walk, `--sneak` (start in sneak mode) and `--stage=<id>` (start a stage run)
 (it also skips the title with a new game; `--newgame` does that alone, `--name=<name>` names that hero, `--intro` plays the opening first,
 `--nameprompt` opens the title's name prompt).
-Battle (`res://scenes/battle/battle.tscn`) has `--enemies=wolf+bat`, `--flee` (try to flee on the first turn), `--autoreturn`
+Battle (`res://scenes/battle/battle.tscn`) has `--enemies=wolf+bat`, `--terrain=<char or name>` (the ground it's drawn on, e.g. `--terrain=forest`), `--flee` (try to flee on the first turn), `--autoreturn`
 (leave the result screen after 2 s, so autowalk recordings continue through fights), `--autoreact` (dodge or block every
 attack on time), `--auto` (auto-battle) and `--menu=<U/D/E/B keys>` (scripted command-menu keys).
 Pass them as plain args: PowerShell strips a bare `--`, so scenes read both

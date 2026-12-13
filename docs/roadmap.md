@@ -85,6 +85,7 @@ The real first region, designed and tuned, replacing the sample maps. Plan: `des
 - [x] Opening scene on Earth: the wish and the first System Prompt (D-127, D-128): 2026-12-12
 - [x] Visual pass: System windows and construct spaces for training (D-129): 2026-12-12
 - [x] Visual pass: battle as the world with the System overlay (D-130): 2026-12-12
+- [x] Battle backdrop in the colours of the terrain the fight started on (D-131): 2026-12-12
 - [ ] Later (user, 2026-12-12): theming and story, including the hub redesign and why there are stages
 - [ ] Playtest and tuning
 

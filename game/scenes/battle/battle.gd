@@ -12,6 +12,8 @@ extends Control
 const TURN_TIME := 0.9  # seconds between turns at x1  # TODO(tuning)
 const SPEEDS: Array[float] = [1.0, 2.0, 4.0]
 const MAX_LOG := 7
+## Where the fight is drawn when it didn't come from the map (scene run directly).
+const DEFAULT_TERRAIN := "."
 ## The hero is the warm one among the System's cyan (D-129, D-130).
 const HERO_COLOR := Color(1.0, 0.85, 0.62)
 const ENEMY_HP := Color(1.0, 0.45, 0.38)
@@ -53,6 +55,8 @@ var _result_rect := Rect2()
 ## Defeat screen (D-051): the best try at this fight before this one (1.0 = none), and
 ## where the enemy-HP block starts.
 var _prev_best := 1.0
+## The terrain the fight is on (D-131): from Game.pending_fight, or --terrain=<char>.
+var _terrain := DEFAULT_TERRAIN
 var _fight_key := ""
 ## Real-time clock for the telegraph rings (seconds since the scene started). Frame time when
 ## Movie Maker records, so recordings are deterministic.
@@ -101,10 +105,15 @@ var _menu_key_timer := 0.0
 func _ready() -> void:
 	var ids: Array[String] = []
 	var flee := false
+	_terrain = String(Game.pending_fight.get("terrain", DEFAULT_TERRAIN))
+	if _terrain.is_empty():
+		_terrain = DEFAULT_TERRAIN
 	if Game.pending_fight.has("enemies"):
 		ids.assign(Game.pending_fight["enemies"])
 	for arg: String in OS.get_cmdline_user_args() + OS.get_cmdline_args():
-		if arg.begins_with("--enemies=") and ids.is_empty():
+		if arg.begins_with("--terrain="):
+			_terrain = _terrain_arg(arg.trim_prefix("--terrain="))
+		elif arg.begins_with("--enemies=") and ids.is_empty():
 			ids.assign(arg.trim_prefix("--enemies=").replace("+", ",").split(",", false))
 		elif arg == "--autoreturn":
 			_auto_return = true
@@ -561,12 +570,7 @@ func _unit_pos(index: int) -> Vector2:
 
 func _draw() -> void:
 	var font := get_theme_default_font()
-	# The world the fight is in (not the System's void): a dusk sky and the ground (D-130).
-	for k in 30:
-		var band := Rect2(0, size.y * 0.6 * k / 30.0, size.x, size.y * 0.6 / 30.0 + 1.0)
-		draw_rect(band, Color(0.07, 0.08, 0.13).lerp(Color(0.16, 0.15, 0.2), k / 29.0))
-	draw_rect(Rect2(0, size.y * 0.6, size.x, size.y * 0.4), Color(0.12, 0.13, 0.11))
-	draw_line(Vector2(0, size.y * 0.6), Vector2(size.x, size.y * 0.6), Color(0.22, 0.22, 0.2), 2.0)
+	_draw_backdrop()
 	_draw_timeline(font)
 	_draw_unit(font, Battle.HERO, _battle.hero_unit, HERO_COLOR, 34.0)
 	for i in _battle.enemies.size():
@@ -585,6 +589,71 @@ func _draw() -> void:
 		var bt := float(b["age"]) / 0.4
 		draw_arc(b["pos"], lerpf(36.0, 90.0, bt), 0, TAU, 48, Color(1.0, 0.9, 0.4, 1.0 - bt), 6.0 * (1.0 - bt) + 1.0)
 	_draw_hud(font)
+
+
+## The ground the fight started on (D-131): the terrain's own colour, dimmed so the System's
+## overlay reads over it, darker toward the horizon, with a speckled near ground and a horizon
+## silhouette for forest, hills and caves.
+func _draw_backdrop() -> void:
+	var base := TerrainPalette.color(_terrain)
+	var horizon := size.y * 0.42
+	var enclosed := _terrain in TerrainPalette.ENCLOSED
+	# Far: from deep shadow at the top to haze at the horizon.
+	for k in 30:
+		var band := Rect2(0, horizon * k / 30.0, size.x, horizon / 30.0 + 1.0)
+		var f := k / 29.0
+		draw_rect(band, base.darkened(lerpf(0.85 if enclosed else 0.75, 0.5, f)))
+	# Near: the ground, lightening toward the viewer.
+	for k in 20:
+		var band := Rect2(0, horizon + (size.y - horizon) * k / 20.0, size.x, (size.y - horizon) / 20.0 + 1.0)
+		draw_rect(band, base.darkened(lerpf(0.5, 0.3, k / 19.0)))
+	# Texture: tufts, pebbles, shadows (fixed per tile of screen, so it doesn't crawl).
+	for i in 160:
+		var h := hash(i * 7349 + _terrain.unicode_at(0))
+		var fx := float(h % 1000) / 1000.0
+		var fy := pow(float((h / 1000) % 1000) / 1000.0, 0.7)
+		var p := Vector2(fx * size.x, horizon + 6.0 + fy * (size.y - horizon - 6.0))
+		var shade := base.lightened(0.15) if h % 2 else base.darkened(0.25)
+		var w := lerpf(3.0, 9.0, fy)
+		draw_rect(Rect2(p, Vector2(w, maxf(w * 0.4, 1.5))), shade.darkened(lerpf(0.5, 0.3, fy)))
+	_draw_horizon(base, horizon, enclosed)
+
+
+## --terrain= takes a terrain character or its name ("forest"): quotes don't survive PowerShell.
+static func _terrain_arg(value: String) -> String:
+	for c: String in Terrain.TYPES:
+		if value == c or value == String(Terrain.TYPES[c]["name"]):
+			return c
+	return DEFAULT_TERRAIN
+
+
+## A dark silhouette along the horizon: trees, peaks, or rock hanging from a cave roof.
+func _draw_horizon(base: Color, horizon: float, enclosed: bool) -> void:
+	var dark := base.darkened(0.7)
+	if enclosed:
+		dark = base.darkened(0.45)
+		for i in 26:
+			var h := hash(i * 31337)
+			var x := (i + float(h % 100) / 100.0) * size.x / 25.0
+			var len := 30.0 + float(h % 90)
+			draw_colored_polygon(PackedVector2Array([Vector2(x - 18, 0), Vector2(x + 18, 0), Vector2(x, len)]), dark)
+		return
+	match _terrain:
+		"\"":  # forest: a ragged tree line
+			for i in 40:
+				var h := hash(i * 7919)
+				var x := (i + float(h % 100) / 100.0) * size.x / 38.0
+				var tall := 40.0 + float(h % 50)
+				draw_colored_polygon(PackedVector2Array([Vector2(x - 22, horizon), Vector2(x + 22, horizon),
+					Vector2(x, horizon - tall)]), dark)
+		"^":  # hills and peaks
+			var pts := PackedVector2Array([Vector2(0, horizon)])
+			for i in 13:
+				var h := hash(i * 104729)
+				pts.append(Vector2(i * size.x / 12.0, horizon - 40.0 - float(h % 110)))
+			pts.append(Vector2(size.x, horizon))
+			draw_colored_polygon(pts, dark)
+	draw_line(Vector2(0, horizon), Vector2(size.x, horizon), base.darkened(0.6), 2.0)
 
 
 ## The timed strike (D-089): a gold ring closing on the target. Space as it meets the outline.

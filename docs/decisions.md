@@ -1149,3 +1149,12 @@ Everything laid over it is the System's view, in SystemStyle (D-129):
 Layout fixes: the enemy column moved up so a third enemy no longer runs into the log, and the
 resource frame sits below the hero's HP.
 Still unstyled: the world maps and the title screen.
+
+### D-131: Battles are drawn on the ground where they started (2026-12-12)
+The user didn't like D-130's bluish dusk backdrop: the fight is really happening on the map, so
+it should look like it. A fight now carries the terrain under the hero (`"terrain"` in the
+fight data), and battle draws the field in that terrain's colour (the map's own palette, now
+shared as `TerrainPalette`), dimmed so the System's overlay reads over it: darker toward the
+horizon, a speckled near ground, and a horizon silhouette for forest (a tree line), hills
+(peaks) and caves (rock hanging from the roof instead of a sky). Supersedes D-130's backdrop;
+the overlay is unchanged.

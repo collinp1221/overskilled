@@ -116,6 +116,7 @@ func test_random_encounter_and_fight_blocks_movement() -> void:
 	assert_eq(_fights.size(), 1)
 	assert_eq(_fights[0]["enemy"], "bat")
 	assert_eq(_fights[0]["kind"], "random")
+	assert_eq(_fights[0]["terrain"], ex.map.terrain_at(ex.world.pos), "fought on the hero's tile")
 	assert_true((_fights[0]["enemies"] as Array) in [["bat"], ["bat", "slime"]], "a group from the table")
 	assert_true(ex.is_fighting())
 	var pos := ex.world.pos
