@@ -132,9 +132,15 @@ static func _skill_value(s: Skill) -> String:
 	return text
 
 
+## Stats that mean nothing until an ability costs Focus (D-150).
+const FOCUS_STATS: Array[StringName] = [&"focus_max", &"focus_start", &"focus_regen", &"parry_focus"]
+
+
 func _stat_ids() -> Array[StringName]:
 	var out: Array[StringName] = []
 	var all: Array[StringName] = Game.hero.stats.ids()
+	if not Game.hero.uses_focus():
+		all = all.filter(func(id: StringName) -> bool: return not id in FOCUS_STATS)
 	for id: StringName in STAT_ORDER:
 		if id in all:
 			out.append(id)

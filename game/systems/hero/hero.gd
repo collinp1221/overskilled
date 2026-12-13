@@ -66,6 +66,16 @@ func has_skill(id: StringName) -> bool:
 	return _skills.has(id)
 
 
+## Focus means something once an ability costs it (D-150): until then fights and the status
+## screen hide it.
+func uses_focus() -> bool:
+	for id: StringName in abilities.ids():
+		var a := AbilityDef.load_by_id(id)
+		if a and a.focus_cost > 0:
+			return true
+	return false
+
+
 ## Returns null if the hero doesn't have the skill.
 func get_skill(id: StringName) -> Skill:
 	return _skills.get(id, null)

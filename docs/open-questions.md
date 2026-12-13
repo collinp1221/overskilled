@@ -101,6 +101,16 @@ Remove an entry when it's settled, and log the answer in `decisions.md`.
   the first trial's prompts is placeholder, as are Maren's lines. Does the trail teach dodging
   and blocking clearly enough without a tutorial? Is the Rootwarden's return build
   (Lv 3 / 100 / 60 / 40) the right amount of training before the first clear?
+- **A use for gold (D-151):** chests give it and falls take it, but nothing spends it since the
+  shops went (D-118). The user's ideas: unlocking things on the Threshold, or a
+  metaprogression / skill tree (which may clash with skills-only progression, D-117).
+- **Lesson fights on replays (D-151):** all eight of Greenhollow's lesson fights return every
+  run. Keep them, drop them after the first clear, or let an outclassed fight resolve itself?
+- **Progress after a loss (D-151):** the defeat screen no longer shows how close you got
+  (D-147). How should a player see that training is closing the gap?
+- **Time passing in stages (D-151, the user's idea):** time moves on in a stage's world while
+  the hero is on the Threshold; NPCs say new things on later visits (Maren noticing the hero's
+  growth). What drives it (visits, clears, the hero's growth), and how much changes?
 - **"Path home: 1 / ?" (D-145):** should the way home be a visible counter at all, and what
   fills it (stage clears, guardians, worlds)?
 

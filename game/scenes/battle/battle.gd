@@ -808,10 +808,16 @@ func _draw_hud(font: Font) -> void:
 	# Focus pips and Focus abilities under the hero.
 	var hero_pos := _unit_pos(Battle.HERO)
 	var pip_y := hero_pos.y + 118
-	SystemStyle.draw_frame(self, Rect2(hero_pos.x - 104, pip_y - 20, 90 + maxi(_battle.max_focus(),
-		maxi(_battle.max_stamina(), _battle.max_guard())) * 24.0 + 40.0, 88))
-	draw_string(font, Vector2(hero_pos.x - 90, pip_y + 6), "Focus", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, SystemStyle.TEXT)
-	for i in _battle.max_focus():
+	# Focus stays hidden until an ability costs it (D-150).
+	var focus_shown := Game.hero.uses_focus()
+	var rows := 3 if focus_shown else 2
+	SystemStyle.draw_frame(self, Rect2(hero_pos.x - 104, pip_y - 20, 90 + maxi(_battle.max_focus() if focus_shown else 0,
+		maxi(_battle.max_stamina(), _battle.max_guard())) * 24.0 + 40.0, 24.0 * rows + 16.0))
+	if not focus_shown:
+		pip_y -= 24.0
+	else:
+		draw_string(font, Vector2(hero_pos.x - 90, pip_y + 6), "Focus", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, SystemStyle.TEXT)
+	for i in (_battle.max_focus() if focus_shown else 0):
 		# Each pip fills like a pie as fractional Focus builds up (D-060).
 		var c := Vector2(hero_pos.x - 5 + i * 24, pip_y)
 		var fill := clampf(_battle.focus - i, 0.0, 1.0)
@@ -834,7 +840,7 @@ func _draw_hud(font: Font) -> void:
 	for i in _log.size():
 		draw_string(font, Vector2(24, log_top + 30 + i * 23), _log[i]["text"], HORIZONTAL_ALIGNMENT_LEFT,
 			size.x - 32, 17, _log[i]["color"])
-	_draw_command_menu(font, Vector2(hero_pos.x + 110, pip_y - 60), log_top - 18)
+	_draw_command_menu(font, Vector2(hero_pos.x + 110, hero_pos.y + 58), log_top - 18)
 	# Controls / result.
 	var react := "Auto-Battle (Q: Off)" if Game.auto_battle \
 		else "W/S: Choose    Space / Enter: Confirm    Esc: Back    Space: Strike / Dodge    Hold Shift: Block    Q: Auto"

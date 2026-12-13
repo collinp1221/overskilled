@@ -25,6 +25,9 @@ gold, loot, Battle Experience XP, training XP multipliers (D-047), and XP for co
   SPD means more frequent turns (like FF10's CTB).
 - **Focus is the ability resource (D-088, replaces D-029):** abilities cost Focus on the
   hero's own turn, like MP. Attack is free. Items take the turn and cost no Focus.
+  **Hidden until it means something (D-150):** until the hero has an ability that costs Focus
+  (Power Strike comes with Swordplay 1, so after the first training), fights don't show the
+  Focus pips and the status screen hides the Focus stats (`Hero.uses_focus()`).
 - **Rewards (D-030):** gold and loot, **Battle Experience** (the grinding path; the hero level until D-117), and **training XP
   multipliers** from guardians (D-047, formerly cap progress).
 - **Combat-only skills (D-030):** some skills gain XP *only* from combat and

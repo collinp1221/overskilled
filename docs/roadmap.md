@@ -16,9 +16,10 @@ Where things stand (2026-12-12):
   Potions are the only items (D-118).
 - **Training:** Strike Calls and Swinging Sandbags; Shieldwork is a placeholder button.
 
-**Next, in order:** (1) a full playtest by the user, since nearly everything above is
-unplayed; (2) stage 2, deciding the old maps' fate and which world each stage belongs to;
-(3) the Shieldwork minigame; (4) hub growth, once there are stages to clear.
+**Next, in order (2026-12-13, after the first-stage playtest):** (1) finish the first-stage
+tuning: a use for gold, whether lesson fights return on replays, progress feedback after a
+loss, NPCs that change between visits (open questions); (2) the Shieldwork minigame (D-151);
+(3) stage 2, deciding the old maps' fate and which world each stage belongs to; (4) hub growth.
 
 ## Milestones
 

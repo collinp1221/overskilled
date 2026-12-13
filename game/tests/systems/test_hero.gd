@@ -101,3 +101,12 @@ func test_names_are_cleaned() -> void:
 	assert_eq(Hero.clean_name("  Ada   Lovelace "), "Ada Lovelace")
 	assert_eq(Hero.clean_name("   "), Hero.DEFAULT_NAME)
 	assert_eq(Hero.clean_name("A".repeat(40)).length(), Hero.MAX_NAME_LENGTH)
+
+
+func test_focus_is_used_once_an_ability_costs_it() -> void:
+	var hero := (load("res://data/hero/starting_hero.tres") as HeroDef).create_hero()
+	assert_false(hero.uses_focus(), "a new hero has no Focus abilities (D-150)")
+	var sw := hero.get_skill(&"swordplay")
+	sw.restore(1, 0.0, true)
+	sw.apply_to(hero)
+	assert_true(hero.uses_focus(), "Power Strike at Swordplay 1")

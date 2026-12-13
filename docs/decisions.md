@@ -1350,3 +1350,20 @@ encounters are unchanged. Scripted recordings fight with `I` in `--autowalk`.
 Noticed by the user on the Threshold: the taller hero sprite (D-146) was drawn over pylons and
 props standing in front of (below) them. Markers are now sorted against the hero by row, in the
 hub and in stages.
+
+### D-150: Focus stays hidden until an ability costs it (2026-12-13)
+The user's call after the first-stage playtest: on a fresh hero's first run Focus filled up with
+nothing to spend it on (Power Strike needs Swordplay 1, which comes with training). Until the
+hero has an ability that costs Focus, fights hide the Focus pips and the status screen hides the
+Focus stats. Focus still builds underneath; nothing else changes.
+
+### D-151: First-stage follow-ups and direction (2026-12-13)
+From the user's playtest review of Greenhollow Trail:
+- **The Rootwarden stays winnable on a first try** for players very good at dodging and
+  blocking; a new player is expected to fall (D-144 covers the clear).
+- **Next:** finish the first-stage tuning, then the Shieldwork minigame.
+- **Weaknesses** will matter later, once the hero gets elemental magic and abilities with other
+  damage types; the unbuilt equipment system may tie in. Nothing to change now.
+- **Still open** (in open-questions): a use for gold, whether lesson fights return on replays,
+  progress feedback after a loss, and stages where time passes between visits so NPCs like
+  Maren change (the user's idea).
