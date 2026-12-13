@@ -16,9 +16,8 @@ Where things stand (2026-12-12):
   Potions are the only items (D-118).
 - **Training:** Strike Calls and Swinging Sandbags; Shieldwork is a placeholder button.
 
-**Next, in order (2026-12-13, after the first-stage playtest):** (1) finish the first-stage
-tuning: a use for gold, whether lesson fights return on replays, progress feedback after a
-loss, NPCs that change between visits (open questions); (2) the Shieldwork minigame (D-151);
+**Next, in order (2026-12-13, after the first-stage playtest):** (1) ~~first-stage follow-ups~~
+(done: D-152 to D-156); (2) the Shieldwork minigame (D-151);
 (3) stage 2, deciding the old maps' fate and which world each stage belongs to; (4) hub growth.
 
 ## Milestones
@@ -115,6 +114,8 @@ The real first region, designed and tuned, replacing the sample maps. Plan: `des
 - More minigames, more progression layers.
 
 ## Done log
+
+- 2026-12-13: First-stage follow-ups: seasons and Maren's changing lines (D-152), the System's threat assessment (D-153), outclassed fights resolved in passing (D-154), gold calibrates the training constructs (D-156).
 
 - 2026-12-13: Greenhollow Trail rebuilt as the first trial, teaching attack, dodge and block on the way to a designed first fall (D-145).
 - 2026-12-12: Visual pass: every screen in the System's look; hub and stages drawn without squares (D-129 to D-135).

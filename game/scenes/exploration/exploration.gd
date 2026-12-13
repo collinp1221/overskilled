@@ -75,9 +75,13 @@ var _step_timer := 0.0
 ## Remaining scripted steps. Static so the walk continues after a battle or minigame.
 static var _autowalk: String = ""
 static var _autowalk_read := false
-## Overlays (D-114): "" (none), "board" (stage list) or "clear" (stage result).
+## Overlays (D-114): "" (none), "board" (stage list), "clear" (stage result) or "construct"
+## (a training construct's menu, D-156).
 var _overlay := ""
 var _board_cursor := 0
+## The construct whose menu is open, and its cursor: 0 = Train, 1 = Calibrate.
+var _construct_id := ""
+var _construct_cursor := 0
 var _clear_result: Dictionary = {}
 var _retreat_armed := -10.0
 var _clock := 0.0
@@ -102,6 +106,7 @@ func _ready() -> void:
 	_explorer.message.connect(_on_message)
 	_explorer.fight_started.connect(_on_fight_started)
 	_explorer.minigame_requested.connect(_on_minigame_requested)
+	_explorer.construct_opened.connect(_on_construct_opened)
 	_explorer.map_changed.connect(_on_map_changed)
 	_explorer.stage_board_requested.connect(_on_stage_board)
 	_explorer.stage_cleared.connect(_on_stage_cleared)
@@ -119,6 +124,9 @@ func _ready() -> void:
 				_explorer.sneaking = true
 			elif arg.begins_with("--stage="):
 				debug_stage = arg.trim_prefix("--stage=")
+			elif arg.begins_with("--gold="):  # debug: gold, and training open (D-156)
+				Game.world.gold = int(arg.trim_prefix("--gold="))
+				Game.world.set_flag(Explorer.FLAG_TRAINING_OPEN)
 	_explorer.start()
 	if not Game.fight_result.is_empty() and not Game.pending_fight.is_empty():
 		_explorer.resume_fight(Game.pending_fight)
@@ -150,6 +158,11 @@ func _process(delta: float) -> void:
 		queue_redraw()
 		return
 	if not _overlay.is_empty():
+		# Autowalk "I" on a construct's menu trains (D-156).
+		if _overlay == "construct" and not _autowalk.is_empty() and _autowalk[0] == "I" and _clock > _dialog_wait:
+			_autowalk = _autowalk.substr(1)
+			_overlay = ""
+			_explorer.start_training(_construct_id)
 		queue_redraw()
 		return
 	if _explorer.in_stage():
@@ -340,6 +353,12 @@ func _on_stage_board() -> void:
 	_board_cursor = clampi(_board_cursor, 0, maxi(StageDef.load_all().size() - 1, 0))
 
 
+func _on_construct_opened(minigame_id: String) -> void:
+	_construct_id = minigame_id
+	_construct_cursor = 0
+	_overlay = "construct"
+
+
 func _on_stage_cleared(result: Dictionary) -> void:
 	_clear_result = result
 	_overlay = "clear"
@@ -347,6 +366,19 @@ func _on_stage_cleared(result: Dictionary) -> void:
 
 func _overlay_input(key: InputEventKey) -> void:
 	match _overlay:
+		"construct":
+			if key.keycode in [KEY_UP, KEY_W, KEY_DOWN, KEY_S]:
+				_construct_cursor = 1 - _construct_cursor
+			elif key.keycode in [KEY_ESCAPE, KEY_BACKSPACE]:
+				_overlay = ""
+			elif key.keycode in [KEY_SPACE, KEY_ENTER, KEY_E]:
+				if _construct_cursor == 0:
+					_overlay = ""
+					_explorer.start_training(_construct_id)
+				elif _explorer.calibration_cost(_construct_id) > Game.world.gold:
+					_on_message("Not enough gold.")
+				else:
+					_explorer.calibrate(_construct_id)
 		"clear":
 			if key.keycode in [KEY_SPACE, KEY_ENTER, KEY_ESCAPE]:
 				_overlay = ""
@@ -1006,9 +1038,53 @@ func _draw_minimap(map: MapData) -> void:
 	draw_circle(hero_at, t * 0.9 + 1.5 * sin(_clock * 5.0), Color.WHITE)
 
 
+## A training construct's menu (D-156): train, or calibrate it with gold.
+func _draw_construct_menu(font: Font) -> void:
+	var up := ConstructUpgradeDef.load_by_id(StringName(_construct_id))
+	var panel := Rect2((size.x - 520) / 2.0, 150, 520, 300)
+	SystemStyle.draw_window(self, font, panel, up.display_name if up else "Construct")
+	var x := panel.position.x + 40
+	var y := panel.position.y + 80
+	var level := _explorer.calibration(_construct_id)
+	var cost := _explorer.calibration_cost(_construct_id)
+	var calib := "Calibrate   (fully calibrated)"
+	var can := false
+	if up and cost >= 0:
+		calib = "Calibrate   %d gold" % cost
+		can = Game.world.gold >= cost
+	var rows: Array[String] = ["Train", calib]
+	for i in rows.size():
+		var row_y := y + i * 48
+		if i == _construct_cursor:
+			draw_rect(Rect2(x - 16, row_y - 26, panel.size.x - 48, 38), Color(SystemStyle.EDGE, 0.08))
+			draw_rect(Rect2(x - 16, row_y - 26, panel.size.x - 48, 38), Color(SystemStyle.EDGE, 0.3), false, 1.0)
+		var alpha := 1.0 if i == 0 or can else 0.45
+		draw_string(font, Vector2(x, row_y), rows[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(SystemStyle.TEXT, alpha))
+	if up:
+		var skill := Game.hero.get_skill(up.skill_id)
+		var info: Array[String] = [
+			"Calibration %d / %d   Gold %d" % [level, up.costs.size(), Game.world.gold],
+			"%s XP x%s now. Each calibration: x%s." % [skill.def.display_name if skill else String(up.skill_id),
+				_fmt_mult(Game.hero.xp_multiplier(up.skill_id)), _fmt_mult(up.factor)],
+		]
+		for i in info.size():
+			draw_string(font, Vector2(x, y + 116 + i * 26), info[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 16, SystemStyle.DIM_TEXT)
+	draw_string(font, Vector2(panel.position.x, panel.end.y - 22), "W/S: Choose    Space: Select    Esc: Back",
+		HORIZONTAL_ALIGNMENT_CENTER, panel.size.x, 16, SystemStyle.DIM_TEXT)
+
+
+## "1.25", "2" (no trailing zeros).
+static func _fmt_mult(v: float) -> String:
+	var s := "%.2f" % v
+	return s.rstrip("0").rstrip(".")
+
+
 ## The stage board and the stage result (D-114), over the map.
 func _draw_overlay(font: Font) -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0, 0, 0.55))
+	if _overlay == "construct":
+		_draw_construct_menu(font)
+		return
 	var panel := Rect2((size.x - 720) / 2.0, 90, 720, 460)
 	# The console's own window (D-133): the System lists the stages.
 	SystemStyle.draw_window(self, font, panel, "Stage Clear" if _overlay == "clear" else "Stages")

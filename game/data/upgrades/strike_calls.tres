@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ConstructUpgradeDef" format=3]
+
+[ext_resource type="Script" path="res://systems/exploration/construct_upgrade_def.gd" id="1_upg"]
+
+[resource]
+script = ExtResource("1_upg")
+minigame_id = &"strike_calls"
+display_name = "Strike Calls"
+skill_id = &"swordplay"
+costs = Array[int]([60, 180, 450])
+factor = 1.25

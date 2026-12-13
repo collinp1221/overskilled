@@ -69,6 +69,16 @@ const MAPS_DIR := "res://data/maps"
 const KNOWN_MINIGAMES: PackedStringArray = ["strike_calls", "swinging_sandbags", "shieldwork_placeholder"]
 
 
+func test_every_construct_can_be_calibrated() -> void:
+	var hero := (load("res://data/hero/starting_hero.tres") as HeroDef).create_hero()
+	for id: String in KNOWN_MINIGAMES:
+		var up := ConstructUpgradeDef.load_by_id(StringName(id))
+		assert_true(up != null, "%s: no calibration data" % id)
+		if up:
+			assert_true(hero.has_skill(up.skill_id), "%s: unknown skill" % id)
+			assert_false(up.costs.is_empty())
+
+
 func _all_maps() -> Dictionary[String, MapData]:
 	var out: Dictionary[String, MapData] = {}
 	for file: String in DirAccess.get_files_at(MAPS_DIR):

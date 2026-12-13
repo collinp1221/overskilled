@@ -13,6 +13,9 @@ signal message(text: String)
 ## key: String, xp_bonus: float}
 signal fight_started(fight: Dictionary)
 signal minigame_requested(minigame_id: String)
+## A training construct was used once training is open (D-156): the scene shows its menu
+## (train, or calibrate it with gold). start_training() then opens the minigame.
+signal construct_opened(minigame_id: String)
 ## The System tells the hero something (D-122): a skill found or levelled, an XP bonus. The
 ## scene shows it as a System Prompt, not a log line.
 signal system_prompt(text: String)
@@ -137,6 +140,47 @@ static func _lines(packed: PackedStringArray) -> Array[String]:
 func _prompts(lines: Array[String]) -> void:
 	for line: String in lines:
 		system_prompt.emit(line % hero.display_name if line.contains("%s") else line)
+
+
+# --- the training constructs (D-121, D-156) ------------------------------------------
+
+func start_training(minigame_id: String) -> void:
+	minigame_requested.emit(minigame_id)
+
+
+## How far a construct is calibrated: 0 to its number of levels.
+func calibration(minigame_id: String) -> int:
+	var up := ConstructUpgradeDef.load_by_id(StringName(minigame_id))
+	if up == null:
+		return 0
+	var level := 0
+	while level < up.costs.size() and hero.has_xp_bonus(up.source(level + 1)):
+		level += 1
+	return level
+
+
+## Gold for the next calibration, or -1 if there is none.
+func calibration_cost(minigame_id: String) -> int:
+	var up := ConstructUpgradeDef.load_by_id(StringName(minigame_id))
+	var level := calibration(minigame_id)
+	return up.costs[level] if up and level < up.costs.size() else -1
+
+
+## Pays for the next calibration (D-156): the construct's skill XP ×factor, for good.
+func calibrate(minigame_id: String) -> bool:
+	var up := ConstructUpgradeDef.load_by_id(StringName(minigame_id))
+	var cost := calibration_cost(minigame_id)
+	if up == null or cost < 0 or world.gold < cost:
+		return false
+	var level := calibration(minigame_id) + 1
+	if not hero.grant_xp_bonus(up.source(level), Hero.skill_xp_stat(up.skill_id), up.factor):
+		return false
+	world.gold -= cost
+	var skill := hero.get_skill(up.skill_id)
+	system_prompt.emit("Construct calibrated. %s XP x%s (now x%s)." % [
+		skill.def.display_name if skill else String(up.skill_id).capitalize(), _fmt(up.factor),
+		_fmt(hero.xp_multiplier(up.skill_id))])
+	return true
 
 
 ## The marker the hero faces, if the interact key would do something with it (D-146).
@@ -337,7 +381,7 @@ func _interact(m: MapMarker) -> void:
 			dialog.emit("", m.text())
 		"trainer":
 			if is_training_open():
-				minigame_requested.emit(m.arg(0))
+				construct_opened.emit(m.arg(0))
 			else:
 				message.emit(TRAINER_LOCKED)
 		"inn":

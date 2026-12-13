@@ -50,6 +50,12 @@ hand-made, some generated and meant to be repeated (not built yet).
 - Flags in the world state (saved): `story:arrived`, `story:training_open`. A save from before
   the opening (any skill level or stage time) gets both silently.
 - All wording is placeholder for the user to rewrite.
+- **Calibrating the constructs (D-156):** once training is open, using a construct opens its
+  menu: Train, or Calibrate for gold. Each calibration multiplies that construct's skill XP by
+  `factor` (x1.25), up to its number of levels (`data/upgrades/<minigame id>.tres`,
+  `ConstructUpgradeDef`: costs 60 / 180 / 450, all `TODO(tuning)`). They're kept as hero XP
+  bonuses (source `calibration:<id>:<level>`), so they save with the hero and show in stat
+  breakdowns. Gold's first sink since the shops went (D-118).
 
 ### The first trial: Greenhollow Trail (D-145)
 Stage 1 eases the player in and starts the story. A tutorial comes later.

@@ -147,6 +147,10 @@ func grant_xp_bonus(source: StringName, stat_id: StringName, factor: float) -> b
 	return true
 
 
+func has_xp_bonus(source: StringName) -> bool:
+	return _xp_bonuses.has(source)
+
+
 ## A player-facing name for a modifier source, for stat breakdowns:
 ## "Swordplay Lv 46", "Guardian (overworld)", ...
 func describe_source(source: StringName) -> String:
@@ -162,6 +166,9 @@ func describe_source(source: StringName) -> String:
 		"rank":
 			var ranked := get_skill(StringName(text.trim_prefix("rank:")))
 			return "%s Rank (%s)" % [ranked.def.display_name, SkillRanks.get_default().rank_name(ranked.rank())] if ranked else text
+		"calibration":
+			var up := ConstructUpgradeDef.load_by_id(StringName(parts[1])) if parts.size() > 2 else null
+			return "Calibration %s (%s)" % [parts[2], up.display_name] if up else text
 		"guardian", "shrine":
 			var where := " (%s)" % parts[1].capitalize() if parts.size() > 2 else ""
 			return parts[0].capitalize() + where

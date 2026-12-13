@@ -728,8 +728,15 @@ func test_training_is_dark_until_opened() -> void:
 	assert_eq(_minigames.size(), 0)
 	assert_eq(_messages[-1], Explorer.TRAINER_LOCKED)
 	ex.world.set_flag(Explorer.FLAG_TRAINING_OPEN)
+	ex.construct_opened.connect(_on_construct_opened)
 	_use(ex, Vector2i.DOWN)
-	assert_eq(_minigames, ["strike_calls"] as Array[String])
+	assert_eq(_minigames, ["menu:strike_calls"] as Array[String], "the construct's menu (D-156)")
+	ex.start_training("strike_calls")
+	assert_eq(_minigames[-1], "strike_calls")
+
+
+func _on_construct_opened(id: String) -> void:
+	_minigames.append("menu:" + id)
 
 
 func test_the_first_fall_opens_training() -> void:
@@ -866,3 +873,35 @@ func test_elites_and_hurt_heroes_still_fight() -> void:
 	ex.hero.hp = 10.0
 	_use(ex, Vector2i.DOWN)
 	assert_eq(_fights.size(), 2, "badly hurt: the fight is shown")
+
+
+# --- calibrating constructs (D-156) ----------------------------------------------------
+
+func test_gold_calibrates_a_construct() -> void:
+	var ex := _arrive()
+	var up := ConstructUpgradeDef.load_by_id(&"strike_calls")
+	assert_eq(ex.calibration("strike_calls"), 0)
+	ex.world.gold = up.costs[0] - 1
+	assert_false(ex.calibrate("strike_calls"), "not enough gold")
+	ex.world.gold = up.costs[0] + up.costs[1]
+	var before := ex.hero.xp_multiplier(&"swordplay")
+	assert_true(ex.calibrate("strike_calls"))
+	assert_eq(ex.world.gold, up.costs[1])
+	assert_almost_eq(ex.hero.xp_multiplier(&"swordplay"), before * up.factor)
+	assert_eq(ex.calibration_cost("strike_calls"), up.costs[1])
+	assert_true(ex.calibrate("strike_calls"))
+	assert_eq(ex.calibration("strike_calls"), 2)
+	assert_almost_eq(ex.hero.xp_multiplier(&"footwork"), 1.0, 0.0001, "only its own skill")
+	var hero2 := (load("res://data/hero/starting_hero.tres") as HeroDef).create_hero()
+	hero2.load_save(ex.hero.to_save())
+	assert_almost_eq(hero2.xp_multiplier(&"swordplay"), before * up.factor * up.factor, 0.0001, "saved")
+
+
+func test_a_fully_calibrated_construct_costs_nothing_more() -> void:
+	var ex := _arrive()
+	var up := ConstructUpgradeDef.load_by_id(&"swinging_sandbags")
+	ex.world.gold = 100000
+	for i in up.costs.size():
+		assert_true(ex.calibrate("swinging_sandbags"))
+	assert_eq(ex.calibration_cost("swinging_sandbags"), -1)
+	assert_false(ex.calibrate("swinging_sandbags"))

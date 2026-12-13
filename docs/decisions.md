@@ -1393,3 +1393,11 @@ Greenhollow's lesson fights stop costing time on replays, and it scales to every
 A story note from the user: time passes differently on the Threshold than in the worlds the hero
 visits, and the difference isn't consistent or predictable. Recorded in `design/vision.md`.
 The built seasons (D-152) advance one per run, which doesn't match yet: see open-questions.
+
+### D-156: Gold calibrates the training constructs (2026-12-13)
+Claude's proposal, accepted by the user (D-151's open point on gold): gold is spent on the
+Threshold, making training better rather than buying power directly, so skills stay the only
+progression (D-117). Each construct can be calibrated a few times for gold; each calibration
+multiplies its skill's XP (x1.25 per level, costs 60 / 180 / 450, placeholders). Using a
+construct now opens a menu (Train / Calibrate). No skill tree. Harder construct tiers and new
+equipment are the next candidates for gold.

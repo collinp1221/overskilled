@@ -10,7 +10,8 @@ Remove an entry when it's settled, and log the answer in `decisions.md`.
 - **Milestone XP rewards (D-119):** guardians and shrines stay one-time rewards on first
   clears; how they're handed out in stages (which, how big, how they stack) is still open.
 - **Gear and crafting, later (D-118):** to be redesigned as their own progression systems that
-  unlock during the game, maybe under another name. Gold has no sink until then. Later: should Battle Experience's
+  unlock during the game, maybe under another name. Gold's only sink until then is construct
+  calibration (D-156). Later: should Battle Experience's
   DEF and HP move to their own skills (Vitality, a DEF skill)?
 - **Hub and stages (D-114):** what clears unlock besides the next stage; how generated stages
   work and why they're worth repeating; rewards for fast or full-secret replays; whether to keep
@@ -101,9 +102,9 @@ Remove an entry when it's settled, and log the answer in `decisions.md`.
   the first trial's prompts is placeholder, as are Maren's lines. Does the trail teach dodging
   and blocking clearly enough without a tutorial? Is the Rootwarden's return build
   (Lv 3 / 100 / 60 / 40) the right amount of training before the first clear?
-- **A use for gold (D-151):** chests give it and falls take it, but nothing spends it since the
-  shops went (D-118). The user's ideas: unlocking things on the Threshold, or a
-  metaprogression / skill tree (which may clash with skills-only progression, D-117).
+- **Gold beyond calibration (D-156):** construct calibration costs (60 / 180 / 450, x1.25 each)
+  are placeholders. Next candidates: harder construct tiers and new training equipment bought
+  on the Threshold. How much gold should a stage run give against these costs?
 - **Seasons (D-152, D-155):** one season per run is a placeholder, and D-155 says the time
   difference is irregular. Should each visit advance a random amount (say 1 to 4 seasons, shown
   on re-entry)? Should a retry right after a fall cost time too? Should the world itself change
