@@ -1527,3 +1527,13 @@ the story, not only what makes the late layer personal. D-124's layer 3 now hold
 by side: protecting the people the hero meets on return visits (watched aging and changing
 through time drift), and the other System user. It grows into layer 4, the fight to save the
 breaking worlds. D-124's other layers and D-125's ending stand.
+
+### D-173: The hero opens wanting more, not home (2026-12-13)
+Supersedes D-124's first layer. The user saw a clash: the opening (D-127) shows the hero
+unsatisfied, wishing for more, so "find the way home" can't be their first goal. Now the opening
+want is **more**: growth is what they want from the start, merging D-124's first two layers. The
+System still offers a way home (the trial-clear prompt "Path home: 1 / ?" stays), and the hero
+barely bites; that pays off at the reveal, which recasts the wish itself as how the harvester
+found them. The arc runs from "my life isn't enough" through people worth protecting (D-172) to
+learning what the wanting was used for; home returns as the epilogue's question (Earth, or the
+worlds and their people).

@@ -94,15 +94,17 @@ the Threshold. What the wish was about is never said, so the hero stays a blank 
 - "Home" stays ambiguous, not gone.
 - Built as `scenes/intro/` (D-128); its narration is a first draft.
 
-### Why the hero crosses into the worlds (D-124)
+### Why the hero crosses into the worlds (D-124, D-173)
 
 The motive is layered, and each layer is turned over by the reveal that the System is using the
 hero (D-122):
 
-1. **Opening: the way home.** Early System Prompts promise that clearing the trials makes a
-   return to Earth possible. That's the hero's stated goal.
-2. **The real engine: growth itself.** The game quietly shows the hero enjoying getting stronger
-   more than missing home. The rush of growth is what keeps them going, and the player with them.
+1. **Opening: more (D-173).** The hero wished for more (the opening, D-127), and the wish has
+   been answered: growth is what they want from the start, and the engine all the way through.
+   The System offers a way home ("Path home: 1 / ?" on clearing a trial), and the hero barely
+   bites. A quietly odd offer to someone who didn't want to go back; it pays off at the reveal.
+2. *(Merged into 1 by D-173. It was: the way home as the stated goal, growth as the hidden
+   engine.)*
 3. **Mid-game: the people they meet, and someone else.** Two wants grow side by side:
    - **Protecting the people they meet (D-172).** The worlds are revisited (D-170) and time
      drifts between visits (D-155), so the hero watches the people they meet (Maren first) age,
@@ -114,8 +116,14 @@ hero (D-122):
    people they know (D-171). The reveal that their own clears help break the worlds lands on
    those people.
 
-**The reveal recasts all of it:** home was bait, the growth was the hook the System built, the
-other person was a warning, and the hero's clears may be part of what breaks the worlds.
+**The reveal recasts all of it:** the wish for more was how the harvester found them (D-127),
+the growth was the hook the System built, the offer of home was bait, the other person was a
+warning, and the hero's clears may be part of what breaks the worlds.
+
+**The arc (D-173):** from "my life isn't enough", through people worth protecting, to learning
+what their wanting was used for. **Home comes back at the end, changed:** after all that, is home
+Earth, or the worlds and the people in them? That's the epilogue's question (D-127: home stays
+ambiguous, not gone; D-171: a small epilogue choice at most).
 
 **The ending stays fixed** (D-125, kept in D-171): the hero outgrows the System and breaks it.
 At most a small epilogue might let the player choose where the hero goes afterwards; no choice
