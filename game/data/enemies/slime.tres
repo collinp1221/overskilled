@@ -21,11 +21,11 @@ display_name = "Slime"
 family = &"ooze"
 stats = Dictionary[StringName, float]({
 &"blunt_resist": 0.5,
-&"atk": 6.0,
+&"atk": 3.6,
 &"def": 2.0,
 &"fire_resist": -0.5,
 &"hp": 30.0,
-&"spd": 6.0
+&"spd": 10.0
 })
 attacks = Array[ExtResource("1_f5jfp")]([SubResource("Resource_n28aa")])
 xp = 8.0

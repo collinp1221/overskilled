@@ -22,10 +22,10 @@ family = &"plant"
 stats = Dictionary[StringName, float]({
 &"slash_resist": -0.5,
 &"fire_resist": -0.5,
-&"atk": 6.0,
+&"atk": 5.4,
 &"def": 1.0,
 &"hp": 14.0,
-&"spd": 9.0
+&"spd": 10.0
 })
 attacks = Array[ExtResource("1_appvs")]([SubResource("Resource_2rfno")])
 xp = 5.0

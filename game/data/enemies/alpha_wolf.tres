@@ -23,10 +23,10 @@ id = &"alpha_wolf"
 display_name = "Alpha Wolf"
 family = &"beast"
 stats = Dictionary[StringName, float]({
-&"atk": 15.0,
+&"atk": 22.5,
 &"def": 8.0,
 &"hp": 120.0,
-&"spd": 15.0
+&"spd": 10.0
 })
 attacks = Array[ExtResource("1_k5acj")]([SubResource("Resource_r1dq7"), SubResource("Resource_eb6ow")])
 enrage_at = 0.5

@@ -30,10 +30,10 @@ display_name = "Bristleback"
 family = &"beast"
 stats = Dictionary[StringName, float]({
 &"pierce_resist": 0.5,
-&"atk": 18.0,
+&"atk": 10.8,
 &"def": 6.0,
 &"hp": 90.0,
-&"spd": 6.0
+&"spd": 10.0
 })
 attacks = Array[ExtResource("1_4053d")]([SubResource("Resource_lim8b"), SubResource("Resource_11lpq")])
 xp = 22.0

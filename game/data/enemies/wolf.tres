@@ -20,10 +20,10 @@ id = &"wolf"
 display_name = "Wolf"
 family = &"beast"
 stats = Dictionary[StringName, float]({
-&"atk": 10.0,
+&"atk": 13.0,
 &"def": 4.0,
 &"hp": 45.0,
-&"spd": 13.0
+&"spd": 10.0
 })
 attacks = Array[ExtResource("1_rgm1u")]([SubResource("Resource_hbrlh")])
 xp = 14.0

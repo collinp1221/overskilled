@@ -70,20 +70,23 @@ Stage 1 eases the player in and starts the story. A tutorial comes later.
   `enemy` fights in narrows that can't be walked around, so they come in order:
   1. **Meadow** (attacking, strike timing): slime, bat, slime + bat. Skills meet the player here
      (Swordplay, Endurance, Precision).
-  2. **Wood edge** (faster foes): wolf, wolf, wolf + bat. Hitting the faster wolves trains
-     Footwork ("keeping up", D-185).
+  2. **Wood edge** (harder hitters): wolf, wolf, wolf + bat, back to back.
   3. **The bridge** (a heavy hitter): one Bristleback (two until D-183: without Block they killed
      every fresh hero).
   4. **Maren's camp**, then **the Rootwarden's clearing**.
   Arc 1's hero has **Attack only** here (D-183): dodging and blocking are taught by stages 2 and 3.
+  **Every Trail enemy has the hero's base SPD, 10 (the user, 2026-12-13):** speed differences wait
+  until Dodge opens and Footwork can grow, so turns alternate evenly and "keeping up" doesn't
+  fire here. Each enemy's ATK was scaled by its old SPD / 10 to keep its damage per unit of time
+  (slime 3.6, bat 6, wolf 13, Bristleback 10.8, Rootwarden 7.8, sporeling 5.4, Shellback 7,
+  Alpha Wolf 22.5; TODO(tuning)).
 - **Springs** (`spring` marker) on the trail after each lesson heal fully when walked over; the
   last is Maren's campfire, so the hero meets the Rootwarden at full HP.
 - **Grinding up to the Rootwarden (D-184):** a fresh hero can't win against it; replaying the
   trail's fights grows them until they can. The Rootwarden was retuned for Attack only and no
-  Cleave (D-183, D-178): HP 380, ATK 13, DEF 15, no sapling summons (was 560/24/20 with summons),
-  TODO(tuning). Measured: simulated fresh heroes clear the Trail in 3–4 runs (most falls at the
-  Rootwarden, some at the wood edge's wolf + bat), at about Swordplay 118, Endurance 118,
-  Footwork 28 ([../balance.md](../balance.md)).
+  Cleave (D-183, D-178): HP 380, ATK 7.8 at SPD 10 (13 at SPD 6 before), DEF 15, no sapling
+  summons (was 560/24/20 with summons), TODO(tuning). Measured: simulated fresh heroes clear the Trail in about 3 runs (falls at the Rootwarden
+  and the wood edge's wolf + bat), at about Swordplay 108, Endurance 110, Footwork 0 ([../balance.md](../balance.md)).
 - **Off the trail, for after training:** the deep wood (west, entered between the wolf fights)
   and the hills (east, from the river spring). Random encounters, the Alpha pack and the
   Shellback + Bristleback elite guarding treasure, and the secrets.

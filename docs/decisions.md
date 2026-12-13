@@ -1629,3 +1629,10 @@ still lets Maren say "You again?". Arc 1's own new minigame (an open choice) is 
 - Evasion folds into Footwork (dodge window) and Bulwark into Shieldwork (perfect-block window).
 - Battle Experience is removed (supersedes D-117's grinding path): the skills are the grinding.
   Its DEF moves to Endurance (Claude's placeholder, TODO(tuning)).
+
+### D-186: Arc 1's Trail enemies match the hero's speed until Dodge opens (2026-12-13)
+The user, from the playtest: at base stats the hero acted about twice as often as the slime.
+Speed should stay roughly equal until Dodge opens and Footwork can grow. Every Trail enemy now
+has SPD 10 (the hero's base); each one's ATK was scaled by its old SPD / 10 to keep its damage
+per unit of time (TODO(tuning)). "Keeping up" (D-185) therefore doesn't fire on the Trail:
+Footwork starts growing in stage 2, with Dodge.
