@@ -9,7 +9,22 @@ The sample overworld, town and cave are placeholders that will be replaced (user
 per training run, skill levels per XP, and fight win rates for hero builds against
 enemy groups (`--builds=`, `--groups=`, `--seeds=`).
 
-## Stage 1 with Attack only, grinding (2026-12-13, D-183 to D-185)
+## Stage 1 rebuilt for grinding (2026-12-13, D-187)
+
+Maren's camp by the spawn is the only heal; random encounters by zone get harder northward.
+Simulated players (40, auto-battle) walk the road from the camp: they push into the next zone
+once a fight there costs under 25% HP, head home below 50% HP, and try the Rootwarden when they
+reach the clearing above 60% HP. Encounters roll per step at the map's rate (6%, 6 grace steps).
+
+- **Fights to clear:** median 22 (14–27); about 12 minutes at 30 s a fight and 0.25 s a step
+  (real fights with timed strikes likely run longer).
+- **Falls:** 2.5 per player: 44 pushing into the river, 30 at the Rootwarden, 25 walking home.
+  With wolf + wolf in the river (replaced by wolf + bat): 3.4 per player.
+- **Levels at the clear:** Swordplay ~110, Endurance ~122.
+- **Rootwarden HP** 440 / 500 added falls at it (3.6 / 4.8 per player) more than useful
+  grinding (median 12.8 / 14.4 minutes): kept at 380.
+
+## Stage 1 with Attack only, replaying the old lesson trail (2026-12-13, D-183 to D-185; superseded by D-187)
 
 The hero has Attack only on the Trail (no Dodge, Block or Focus), grows only from won fights,
 and replays the trail's fixed fights (healing at the springs) until the Rootwarden falls.

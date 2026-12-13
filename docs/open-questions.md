@@ -98,7 +98,9 @@ Remove an entry when it's settled, and log the answer in `decisions.md`.
 
 - **The opening (D-143, D-145):** the System's wording at arrival and in the first trial's
   prompts is placeholder, as are Maren's lines. Does the Trail teach attacking clearly enough
-  without a tutorial (dodging and blocking moved to stages 2 and 3, D-183)?
+  without a tutorial (dodging and blocking moved to stages 2 and 3, D-183)? Does the grinding
+  loop from Maren's camp (D-187) land in 15–20 minutes, and is the campfire clear enough as the
+  place to heal (it's drawn as a spring for now)?
 - **Training progression (roadmap item 5, to discuss):** how training XP multipliers should
   grow, whether construct calibration (D-156) stays as built, and whether shrines stay.
 - **Gold beyond calibration (D-156):** construct calibration costs (60 / 180 / 450, x1.25 each)

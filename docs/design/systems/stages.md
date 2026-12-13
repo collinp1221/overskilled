@@ -64,39 +64,40 @@ hand-made, some generated and meant to be repeated (not built yet).
   bonuses (source `calibration:<id>:<level>`), so they save with the hero and show in stat
   breakdowns. Gold's first sink since the shops went (D-118).
 
-### The first trial: Greenhollow Trail (D-145)
-Stage 1 eases the player in and starts the story. A tutorial comes later.
-- **The trail** runs north from the spawn, with no random encounters. Its lessons are fixed
-  `enemy` fights in narrows that can't be walked around, so they come in order:
-  1. **Meadow** (attacking, strike timing): slime, bat, slime + bat. Skills meet the player here
-     (Swordplay, Endurance, Precision).
-  2. **Wood edge** (harder hitters): wolf, wolf, wolf + bat, back to back.
-  3. **The bridge** (a heavy hitter): one Bristleback (two until D-183: without Block they killed
-     every fresh hero).
-  4. **Maren's camp**, then **the Rootwarden's clearing**.
-  Arc 1's hero has **Attack only** here (D-183): dodging and blocking are taught by stages 2 and 3.
-  **Every Trail enemy has the hero's base SPD, 10 (the user, 2026-12-13):** speed differences wait
-  until Dodge opens and Footwork can grow, so turns alternate evenly and "keeping up" doesn't
-  fire here. Each enemy's ATK was scaled by its old SPD / 10 to keep its damage per unit of time
-  (slime 3.6, bat 6, wolf 13, Bristleback 10.8, Rootwarden 7.8, sporeling 5.4, Shellback 7,
-  Alpha Wolf 22.5; TODO(tuning)).
-- **Springs** (`spring` marker) on the trail after each lesson heal fully when walked over; the
-  last is Maren's campfire, so the hero meets the Rootwarden at full HP.
-- **Grinding up to the Rootwarden (D-184):** a fresh hero can't win against it; replaying the
-  trail's fights grows them until they can. The Rootwarden was retuned for Attack only and no
-  Cleave (D-183, D-178): HP 380, ATK 7.8 at SPD 10 (13 at SPD 6 before), DEF 15, no sapling
-  summons (was 560/24/20 with summons), TODO(tuning). Measured: simulated fresh heroes clear the Trail in about 3 runs (falls at the Rootwarden
-  and the wood edge's wolf + bat), at about Swordplay 108, Endurance 110, Footwork 0 ([../balance.md](../balance.md)).
-- **Off the trail, for after training:** the deep wood (west, entered between the wolf fights)
-  and the hills (east, from the river spring). Random encounters, the Alpha pack and the
+### The first trial: Greenhollow Trail (D-145, rebuilt for grinding D-187)
+Stage 1 eases the player in and starts the story. A tutorial comes later. Arc 1's hero has
+**Attack only** here (D-183); dodging and blocking are taught by stages 2 and 3. The stage is
+kept **short** (target 15–20 minutes to the Rootwarden): the hero has the fewest mechanics.
+- **Maren's camp is by the spawn (D-187):** Maren, and his campfire (a `spring`), the only place
+  in the stage to heal. The hero pushes out, heads back to the fire when hurt, and pushes further
+  as they grow. The springs along the trail were removed.
+- **Harder the further north (D-187):** random encounters by zone (`[zones]`), roads included
+  (`<zone> *` lines). The camp itself (the tiles around the spawn) is safe.
+  1. **Meadow** (`m`, just north of camp): slime, bat, slime + bat, slime + slime.
+  2. **Wood edge** (`e`, the narrows): wolf, wolf + bat, sporeling ×2, wolf + sporeling.
+  3. **River and bridge** (`r`): Bristleback, Bristleback + slime, Shellback, wolf + bat.
+  4. **The Rootwarden's clearing** (no encounters).
+  The fixed lesson fights (slime, bat, wolves, the bridge's Bristleback) were removed: they don't
+  come back within a run, so they couldn't be ground.
+- **Off the trail:** the deep wood (`c`, west: wolf pairs, sporeling packs, a lone Alpha Wolf)
+  and the hills (`d`, east: Shellbacks and Bristlebacks). Optional, with the Alpha pack and the
   Shellback + Bristleback elite guarding treasure, and the secrets.
+- **Speed (D-186):** every Trail enemy has the hero's base SPD, 10, until Dodge opens and
+  Footwork can grow, so turns alternate evenly and "keeping up" doesn't fire here. Each enemy's
+  ATK was scaled by its old SPD / 10 (slime 3.6, bat 6, wolf 13, Bristleback 10.8, Rootwarden
+  7.8, sporeling 5.4, Shellback 7, Alpha Wolf 22.5; TODO(tuning)).
+- **The Rootwarden (D-183, D-178):** retuned for Attack only and no Cleave: HP 380, ATK 7.8,
+  DEF 15, no sapling summons (was 560/24/20 at SPD 6, with summons), TODO(tuning).
+- **Measured (simulated grinding loop, [../balance.md](../balance.md)):** median 22 fights to the
+  clear (14–27), about 12 minutes at 30 s a fight; about 2.5 falls per player, mostly pushing
+  into the river too early or at the Rootwarden. Swordplay ~110, Endurance ~120 at the clear.
 - **Story:** on the first entry the System frames the stage as a trial (`intro_prompts`); on
   the first clear it counts toward the way home (`clear_prompts`, "Path home: 1 / ?", D-124).
-  **Maren**, a native hunter, camps by the trail: talking to Maren shows the System's scan
-  (Swordplay 14 after thirty winters; the hero passes that within a few training runs, D-120).
-  Maren's lines change with the story (D-152, D-181, `data/dialogue/maren.tres`): the first
-  meeting; after the hero's first fall ("You again?"); after the clear (awe: "What are you?").
-  Her aging moves to arc 3's return to World 1 (an authored time skip).
+  **Maren**, a native hunter: talking to him shows the System's scan (Swordplay 14 after thirty
+  winters; the hero passes that quickly, D-120). His lines change with the story (D-152, D-181,
+  `data/dialogue/maren.tres`, placeholder wording): the first meeting (and the fire is there to
+  rest by); after the hero's first fall ("You again?"); after the clear (awe: "What are you?").
+  His aging moves to arc 3's return to World 1 (an authored time skip).
   A **pale pillar** like the Threshold's old ones stands in the clearing, grown through with
   roots: a hint that the System placed the Rootwarden (D-125).
 

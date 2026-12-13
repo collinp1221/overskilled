@@ -21,7 +21,7 @@ rather than natural, and the console shows another world.
 | System | **learning by doing** (D-184): skills grow from fighting, with ranks and guardian XP multipliers | the training minigames wait for arc 2 |
 | Combat | Attack, then Dodge (Trail clear), then Block (stage 2 clear), weaknesses (D-183) | **no Focus**: it arrives in arc 2 |
 | New minigames | none (D-184) | |
-| People | Maren, then her people | |
+| People | Maren, then his people | |
 | System's voice | neutral facts | "Path home: n / ?" counts the trials |
 | Hub change | dark constructs, a promise of arc 2; the console's second world at the end | |
 
@@ -37,10 +37,11 @@ enemies do** (attack patterns, groups, statuses).
 
 ### 1. Greenhollow Trail (built, D-145)
 
-- **Teaches:** attacking and strike timing, with Attack only (D-183); that falling and fighting
-  again makes you stronger (D-184). **Clearing it opens Dodge.**
+- **Teaches:** attacking and strike timing, with Attack only (D-183); growing by grinding
+  (D-184): push out from Maren's campfire, head back to heal, push further (D-187). Kept short:
+  15–20 minutes. **Clearing it opens Dodge.**
 - **Guardian:** the Rootwarden, retuned for Attack only (HP 380, ATK 7.8, DEF 15, no saplings;
-  TODO(tuning)). Simulated fresh heroes clear in about 3 runs.
+  TODO(tuning)). Simulated players clear in a median 22 fights (about 12–15 minutes).
 - **Speed:** every Trail enemy has the hero's base SPD (10) until Dodge opens and Footwork can
   grow; speed differences start in stage 2.
 - **People / System:** Maren; the first trial; "Path home: 1 / ?"; a pale pillar in the clearing.

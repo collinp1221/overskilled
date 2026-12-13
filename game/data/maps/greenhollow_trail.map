@@ -7,18 +7,10 @@ encounter_rate = 0.06  ; TODO(tuning)
 [markers]
 @ = spawn
 s = sign North: the Rootwarden's clearing. Its roots reach all the way to the river.
-1 = enemy slime
-2 = enemy bat
-3 = enemy slime bat
 g = chest gold 60 hidden
 o = chest gold 40
-w = spring A clear spring. You drink and rest. HP fully restored.
-4 = enemy wolf
-5 = enemy wolf bat
 y = sign The deep wood. The hunters say a wolf pack keeps something in there.
-W = spring A spring by the river. You drink and rest. HP fully restored.
 p = chest item potion 2
-b = enemy bristleback
 z = sign The hills. Shellbacks nest among the rocks.
 H = npc @maren
 f = spring Maren's campfire. You rest by the fire. HP fully restored.
@@ -36,11 +28,15 @@ k = chest gold 100 hidden 10
 v = chest gold 80
 
 [encounters]
-; The first trial (D-145): the trail is safe, its lessons are fixed fights. Only the side areas
-; have random encounters, tuned for after training.  c deep wood  d hills
-c " 0.08 = wolf | sporeling+sporeling+sporeling | wolf+sporeling+sporeling | wolf+wolf
-c . = wolf | sporeling+sporeling
-d . = shellback | bristleback+bristleback | shellback+bat
+; The first trial (D-145), rebuilt for grinding (D-187): Maren's camp by the spawn is the only
+; place to heal, and the further north, the harder the fights. Roads (=) count via "*".
+; m meadow  e wood edge  r river  c deep wood  d hills. TODO(tuning)
+m * = slime | bat | slime+bat | slime+slime
+e * = wolf | wolf+bat | sporeling+sporeling | wolf+sporeling
+r * = bristleback | bristleback+slime | shellback | wolf+bat
+c " 0.08 = wolf+wolf | sporeling+sporeling+sporeling | wolf+sporeling+sporeling | alpha_wolf
+c . = wolf+wolf | sporeling+sporeling+sporeling
+d . = shellback+bat | bristleback+bristleback | shellback+bristleback
 
 [zones]
 ----------------------------------------
@@ -50,39 +46,39 @@ d . = shellback | bristleback+bristleback | shellback+bat
 ----------------------------------------
 ----------------------------------------
 ----------------------------------------
-----------------------------------------
-----------------------------------------
-----------------------------------------
-----------------------------------------
-----------------------------------------
-----------------------------------------
-----------------------------------------
----------------------------ddddddddddd--
---cccccccccccc------------dddddddddddd--
---cccccccccccc------------dddddddddddd--
---cccccccccccc-------------ddddddddddd--
---cccccccccccc-------------ddddddddddd--
---cccccccccccc-------------ddddddddddd--
---cccccccccccc-------------ddddddddddd--
---cccccccccccc-------------ddddddddddd--
---cccccccccccc-------------ddddddddddd--
---cccccccccccccc-----------ddddddddddd--
---cccccccccccccc-----------ddddddddddd--
---cccccccccccc-------------ddddddddddd--
---cccccccccccc-------------ddddddddddd--
---cccccccccccc--------------------------
-----------------------------------------
-----------------------------------------
-----------------------------------------
-----------------------------------------
-----------------------------------------
-----------------------------------------
-----------------------------------------
-----------------------------------------
-----------------------------------------
-----------------------------------------
-----------------------------------------
-----------------------------------------
+--------------rrrrrrrrrrrrr-------------
+--------------rrrrrrrrrrrrr-------------
+--------------rrrrrrrrrrrrr-------------
+--------------rrrrrrrrrrrrr-------------
+--------------rrrrrrrrrrrrr-------------
+--------------rrrrrrrrrrrrr-------------
+--------------rrrrrrrrrrrrr-------------
+-cccccccccccccrrrrrrrrrrrrddddddddddddd-
+-cccccccccccccrrrrrrrrrrrrddddddddddddd-
+-cccccccccccccrrrrrrrrrrrrddddddddddddd-
+-cccccccccccccrrrrrrrrrrrrddddddddddddd-
+-ccccccccccccceeeeeeeeeeeeddddddddddddd-
+-ccccccccccccceeeeeeeeeeeeddddddddddddd-
+-ccccccccccccceeeeeeeeeeeeddddddddddddd-
+-ccccccccccccceeeeeeeeeeeeddddddddddddd-
+-ccccccccccccceeeeeeeeeeeeddddddddddddd-
+-ccccccccccccceeeeeeeeeeeeddddddddddddd-
+-ccccccccccccceeeeeeeeeeeeddddddddddddd-
+-ccccccccccccceeeeeeeeeeeeddddddddddddd-
+-ccccccccccccceeeeeeeeeeeeddddddddddddd-
+-ccccccccccccceeeeeeeeeeeee-------------
+--------------eeeeeeeeeeeee-------------
+--------------eeeeeeeeeeeee-------------
+mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
+mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
+mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
+mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
+mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
+mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
+mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
+mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
+mmmmmmmmmmmmmmm-----------mmmmmmmmmmmmmm
+mmmmmmmmmmmmmmm-----------mmmmmmmmmmmmmm
 ----------------------------------------
 
 [grid]
@@ -94,36 +90,36 @@ d . = shellback | bristleback+bristleback | shellback+bat
 ^^^^^^^^^^^^^^^....=.....^^^^^^^^^^^^^^^
 ^^^^^^^^^^^^^^^^^^n=^^^^^^^^^^^^^^^^^^^^
 ^^^^^^^^^^^^^^^....=...""^^^^^^^^^^^^^^^
-^^^^^^^^^^^^^^.....=H.."".^^^^^^^^^^^^^^
-^^^^^^^^^^^^^^.""..f......^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^.....=..."".^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^.""..=......^^^^^^^^^^^^^^
 ^^^^^^^^^^^^^^.""..=......^^^^^^^^^^^^^^
 ^~~~~~~~~~~~~~~~~~~=~~~~~~~~~~~~~~~~~~~^
-^~~~~~~~~~~~~~~~~~~b~~~~~~~~~~~~~~~~~~~^
+^~~~~~~~~~~~~~~~~~~=~~~~~~~~~~~~~~~~~~~^
 ^~~~~~~~~~~~~~~~~~~=~~~~~~~~~~~~~~~~~~~^
 ^^^^^^^^^^^^^^.....=......^.........^^^^
 ^^q^"""""""""^.....=................^I^^
-^^A^"""""""""^..p..W.........^^.....^r^^
+^^A^"""""""""^..p..=.........^^.....^r^^
 ^^"""""""""""^.....=.....z^...........^^
 ^^""""""""""""^^"""="""^^^^...........^^
-^^""""....""""^^^^^5^^^^^^^......^^...^^
+^^""""....""""^^^^^=^^^^^^^......^^...^^
 ^^""""S...""""^^"""="""^^^^...""".....^^
 ^^""""....""""^^"""="""^^^^...""".....^^
-^^""""""""""""^y^^^4^^^^^^^..^...v....^^
+^^""""""""""""^y^^^=^^^^^^^..^...v....^^
 ^^"""""""""""""""""="""^^^^........^..^^
 ^^"""""""""""""""""="""^^^^...........^^
-^^""""""""""""^^^^^4^^^^^^^.k..^......^^
+^^""""""""""""^^^^^=^^^^^^^.k..^......^^
 ^^"h""""""""""^^"""="""^^^^...........^^
 ^^""""""""""""^^"""="""^^^^^^^^^^^^^^^^^
-^^^^^^^^^^^^^^^....w....^^^^^^^^^^^^^^^^
 ^^^^^^^^^^^^^^^....=....^^^^^^^^^^^^^^^^
-^^^^^^^^^^^^^^^^^^^3^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^....=....^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^=^^^^^^^^^^^^^^^^^^^^
 ^^^^^^.............=...........o..^^^^^^
-^^^^^^^^^^^^^^^^^^^2^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^=^^^^^^^^^^^^^^^^^^^^
 ^^^^^^.............=..............^^^^^^
-^^^^^^^^^^^^^^^^^^^1^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^=^^^^^^^^^^^^^^^^^^^^
 ^^^^^^.............=..............^^^^^^
 ^^^^^^.g"""........=..............^^^^^^
 ^^^^^^.."""........=......""".....^^^^^^
-^^^^^^.."""........=s.....""".....^^^^^^
-^^^^^^.............@......""".....^^^^^^
+^^^^^^.."""........=s.H...""".....^^^^^^
+^^^^^^.............@..f...""".....^^^^^^
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

@@ -5,12 +5,12 @@
 
 [sub_resource type="Resource" id="Resource_hg43t"]
 script = ExtResource("1_ohtvh")
-text = "\"Thirty winters I've hunted this trail, and the Rootwarden still stands. When it raises its roots, get your guard up.\""
+text = "\"Thirty winters I've hunted this trail, and the Rootwarden still stands.\" // \"Rest by my fire when you need to. The further north you go, the harder the wild bites back.\""
 scans = PackedStringArray("Scan: Maren, native hunter.", "Swordplay 14, Footwork 11, Shieldwork 9")
 
 [sub_resource type="Resource" id="Resource_cyjlv"]
 script = ExtResource("1_ohtvh")
-text = "\"You again? The last one who walked into that clearing was carried out, and you walked back in on your own feet.\" // \"How many seasons has it been? You stand straighter than you did. Strange.\""
+text = "\"You again? The wild threw you back, and still you walk in on your own feet.\" // \"How many seasons has it been? You stand straighter than you did. Strange.\""
 scans = PackedStringArray("Scan: Maren, native hunter.", "Swordplay 14, Footwork 11, Shieldwork 9")
 flag = "story:first_fall"
 

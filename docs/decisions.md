@@ -1636,3 +1636,13 @@ Speed should stay roughly equal until Dodge opens and Footwork can grow. Every T
 has SPD 10 (the hero's base); each one's ATK was scaled by its old SPD / 10 to keep its damage
 per unit of time (TODO(tuning)). "Keeping up" (D-185) therefore doesn't fire on the Trail:
 Footwork starts growing in stage 2, with Dodge.
+
+### D-187: Greenhollow Trail rebuilt for grinding from Maren's camp (2026-12-13)
+The user: Maren's campfire moves near the start, and the hero returns there to heal and talk
+with him; the springs are removed. The stage is balanced around grinding outward, fighting
+stronger enemies further out until the Rootwarden can be beaten, and kept fairly short (the
+hero has the fewest combat mechanics). Built (Claude's layout, TODO(tuning)): the camp beside
+the spawn; random encounters by zone, harder northward (meadow, wood edge, river), roads
+included; the fixed lesson fights removed (they couldn't be ground); the deep wood and hills
+stay optional. Target 15–20 minutes; simulated median 22 fights. Maren's lines were adjusted
+(no "get your guard up" before Block exists). Maren is "he" (the user).
