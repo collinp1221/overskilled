@@ -24,8 +24,15 @@ static func draw_window(ci: CanvasItem, font: Font, r: Rect2, header: String = "
 	var hp := r.position + Vector2(18, 18)
 	ci.draw_colored_polygon(PackedVector2Array([hp + Vector2(0, -4), hp + Vector2(4, 0), hp + Vector2(0, 4),
 		hp + Vector2(-4, 0)]), Color(EDGE, alpha))
+	# Narrow windows drop "SYSTEM ·", then the letter spacing, so the header fits inside the frame.
+	var room := r.end.x - (hp.x + 10.0) - 12.0
 	var text := spaced("System") + ("   ·   " + spaced(header) if not header.is_empty() else "")
-	ci.draw_string(font, hp + Vector2(10, 4), text, HORIZONTAL_ALIGNMENT_LEFT, -1, HEADER_SIZE, Color(EDGE, 0.8 * alpha))
+	for option: String in [spaced(header), header.to_upper()]:
+		if header.is_empty() or font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, HEADER_SIZE).x <= room:
+			break
+		text = option
+	ci.draw_string(font, hp + Vector2(10, 4), text, HORIZONTAL_ALIGNMENT_LEFT, room, HEADER_SIZE,
+		Color(EDGE, 0.8 * alpha))
 	return r.position.y + 34.0
 
 
