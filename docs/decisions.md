@@ -1574,3 +1574,11 @@ was the heaviest arc for combat while arc 3's slot was empty) and the user chose
 attack, dodge and block (with weaknesses); Focus abilities arrive in arc 2; magic moves to arc 3,
 the first return to World 1. Not built yet: Focus still unlocks with Swordplay 1 (D-150), and the
 Rootwarden, tuned around Cleave, needs a look when it changes.
+
+### D-179: Arc plans get their own docs; arc 1's skeleton drafted (2026-12-13)
+The user asked to plan arc 1 on the pacing frame before the later progression systems. Each arc
+gets a doc in `design/arcs/`. Claude's draft of arc 1 (`arcs/arc-1.md`): 4 stages at World 1's
+edge (the Trail, a second wild stage teaching attack patterns and weaknesses, a settlement
+teaching groups and statuses, a last trial at a System-placed pillar ending with the console
+showing another world), one new skill or minigame, targets from the pacing frame, and open
+choices for the user. A draft for review.

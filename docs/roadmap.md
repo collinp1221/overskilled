@@ -18,8 +18,8 @@ Where things stand (2026-12-12):
 
 **Next, in order (2026-12-13, after the first-stage playtest):** (1) ~~first-stage follow-ups~~
 (done: D-152 to D-156); (2) ~~the Shieldwork minigame~~ (done: Brace Drill, D-161 to D-167);
-(3) the story and the game's structure, on the pacing framework (D-169, `design/pacing.md`), then
-stage 2 (the old maps are deleted, D-168); (4) hub growth;
+(3) the story and the game's structure, on the pacing framework (D-169, `design/pacing.md`);
+arc 1's skeleton (`design/arcs/arc-1.md`, D-179), then its stages (the old maps are deleted, D-168); (4) hub growth;
 (5) training progression, a discussion first (the user, 2026-12-13): how training XP multipliers
 grow, construct calibration (D-156, a first pass), and whether shrines stay.
 

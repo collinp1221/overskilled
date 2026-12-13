@@ -146,6 +146,8 @@ mechanic comes from that arc's progression layer.
 - **One System beat:** its prompts escalate a step.
 - **One hub change:** the Threshold grows (D-121, constructs → people).
 
+#Arc plans: [arcs/arc-1.md](arcs/arc-1.md) (draft).
+
 ### The content budget this implies
 
 Roughly **25–30 stages, 7 progression layers, 7–14 new skills or minigames, 3 worlds with 2–3
