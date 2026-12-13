@@ -130,7 +130,6 @@ func test_saving_is_hub_only() -> void:
 	# D-114: you save in the hub, never mid-stage.
 	assert_true(Explorer.load_map_file(Explorer.HUB_MAP).allow_save)
 	assert_false(Explorer.load_map_file("greenhollow_trail").allow_save)
-	assert_false(Explorer.load_map_file("greyfang_caverns").allow_save)
 
 
 func test_stage_run_state_round_trips() -> void:

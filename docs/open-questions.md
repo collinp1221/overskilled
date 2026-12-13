@@ -15,7 +15,7 @@ Remove an entry when it's settled, and log the answer in `decisions.md`.
   DEF and HP move to their own skills (Vitality, a DEF skill)?
 - **Hub and stages (D-114):** what clears unlock besides the next stage; how generated stages
   work and why they're worth repeating; rewards for fast or full-secret replays; whether to keep
-  sneaking; what becomes of the old open-world maps. Details in [design/systems/stages.md](design/systems/stages.md).
+  sneaking. Details in [design/systems/stages.md](design/systems/stages.md).
 - **Core loop leftovers:** P6 (escalation layers) in `design/core-loop.md`, for later.
 - **Rare skills that grow fast (idea from the user, for later):** some skills are rare to
   unlock (tiny trigger chance, unusual conditions), but once discovered they level faster
@@ -93,7 +93,6 @@ Remove an entry when it's settled, and log the answer in `decisions.md`.
   windows (D-096, D-098, D-099). The user left it as is until then (2026-12-12).
 - **The mentor and the trainers (D-057):** is the mentor the only trainer (running all three
   minigames), or one trainer among several in town?
-- **One continuous overworld (D-055) is tentative:** revisit when region 2 is built.
 - **Art style:** pixel art, hand-drawn, other? Who makes the art?
 
 ## Revisit after playtesting

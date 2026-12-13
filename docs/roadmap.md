@@ -7,8 +7,8 @@ still holds: every pillar exists in rough form, with placeholder tuning.
 
 Where things stand (2026-12-12):
 - **Structure:** the Threshold hub (D-121, D-132, D-133) with a stage board; one stage,
-  Greenhollow Trail, rebuilt as the first trial: a lesson trail to a first fall by design (D-145). The old open-world maps (overworld, Dripstone Hollow, Greyfang Caverns)
-  are unreachable and await a decision: turn them into stages or delete them.
+  Greenhollow Trail, rebuilt as the first trial: a lesson trail to a first fall by design (D-145). The old open-world maps
+  were deleted (D-168).
 - **Story and look:** System Fantasy (D-120 to D-127), the opening on Earth, name entry,
   System Prompts, and a visual pass that puts every screen in the System's look (D-128 to D-135).
 - **Combat:** turn-based with timed strikes, manual Dodge/Block, Focus abilities, weaknesses
@@ -18,7 +18,7 @@ Where things stand (2026-12-12):
 
 **Next, in order (2026-12-13, after the first-stage playtest):** (1) ~~first-stage follow-ups~~
 (done: D-152 to D-156); (2) ~~the Shieldwork minigame~~ (done: Brace Drill, D-161 to D-167);
-(3) stage 2, deciding the old maps' fate and which world each stage belongs to; (4) hub growth;
+(3) stage 2 (the old maps are deleted, D-168), deciding which world each stage belongs to; (4) hub growth;
 (5) training progression, a discussion first (the user, 2026-12-13): how training XP multipliers
 grow, construct calibration (D-156, a first pass), and whether shrines stay.
 
@@ -105,7 +105,8 @@ The real first region, designed and tuned, replacing the sample maps. Plan: `des
 - [x] Theming and story: setting, the System as villain, the arrival, the hub redesign (D-120 to D-135): 2026-12-12
 - [ ] Full playtest of everything since the hub + stages change (structure, combat step 2, story, new look)
 - [ ] Tuning pass after the playtest (incl. the Rootwarden on auto-battle, ~10% win rate)
-- [ ] Stage 2; decide the old open-world maps (overworld, two caves): stages or delete
+- [ ] Stage 2
+  - [x] Decide the old open-world maps (overworld, two caves): deleted (D-168): 2026-12-13
 - [ ] Which world each stage belongs to (pinned story question, D-124)
 
 ### Later (unordered)

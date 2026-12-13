@@ -75,8 +75,8 @@ XP is applied right away (it isn't combat, so the victory-only rule of D-065 doe
 | Hidden chests (60, 50, 100 gold) | Hills edge, south meadows | 0 | Today's `hidden` chests, now noticed by walking by |
 | Duelist's ring chest | Meadows corner | 0 | Same |
 | Swordplay ×2 shrine | Overworld | 0 | Same |
-| Footwork ×2 shrine | Dripstone Hollow | 5 | Early taste of "come back later" |
-| Shieldwork ×2 shrine | Greyfang Caverns | 10 | |
+| Footwork ×2 shrine | Dripstone Hollow (deleted, D-168) | 5 | Early taste of "come back later" |
+| Shieldwork ×2 shrine | Greyfang Caverns (deleted, D-168) | 10 | |
 | **The Perception spot** | Off-path in the hills | **20** | Proposed: a **Composure ×2** shrine (Composure has none yet) |
 
 Rumors and signs stay the hint layer ("they say the old well isn't dry").

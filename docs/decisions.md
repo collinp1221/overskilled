@@ -1487,3 +1487,11 @@ for Bolt Deflection still counts: an upgrade lists `former_ids`, so an old save 
 same bonus twice. Measured with the balance script, Brace Drill's XP rate is in line with the
 other minigames (10–20% above), so it was left as is; the earlier "several times" was against
 Bolt Deflection.
+
+### D-168: The old open-world maps are deleted (2026-12-13)
+The overworld (Greenhollow), Dripstone Hollow and Greyfang Caverns had been unreachable since
+the hub and stages (D-114). Claude proposed deleting the overworld and rebuilding both caves as
+stage 2; the user chose to delete all three. They're in git history. Their enemies stay as data
+(ember bats, sporelings, the Cinderhide, the Stone Warden; some already appear in Greenhollow
+Trail, battle tests and the balance script). This also retires the one-continuous-overworld
+question (D-055). Stage 2 starts fresh.

@@ -12,7 +12,7 @@ Keep progress between sessions. Everything progression-related must persist.
 ## Rules (agreed, D-033)
 
 - **Save only in the hub** (D-114, was "world map only"). No saving in stages.
-  A map allows saving with `save = true` in its `[map]` header: `threshold` (the hub, D-121). `overworld` still has it but is unreachable.
+  A map allows saving with `save = true` in its `[map]` header: `threshold` (the hub, D-121).
 - **Three slots.** The title screen shows each slot's summary, with *Continue* and *New game*.
   New Game asks for the hero's name first (D-122, D-123). Saves without a name load as "Hero".
   A new game only overwrites its slot when the player saves.

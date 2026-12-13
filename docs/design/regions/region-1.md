@@ -4,6 +4,9 @@
 `game/data/maps/overworld.map` (Greenhollow), `ashford.map`, `dripstone_hollow.map`,
 `greyfang_caverns.map`.
 
+> **Retired (D-168):** the maps this doc describes (`overworld`, `dripstone_hollow`,
+> `greyfang_caverns`) were deleted; they're in git history. This doc is a record.
+>
 > **Stage 1 is now the first trial (D-145):** see [../systems/stages.md](../systems/stages.md).
 > Its layout, pacing targets and the Rootwarden's numbers below are historical.
 >

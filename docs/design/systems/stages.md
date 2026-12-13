@@ -95,8 +95,9 @@ Stage 1 eases the player in and starts the story. A tutorial comes later.
 |---|---|---|---|
 | Greenhollow Trail | `greenhollow_trail` (40×41) | Rootwarden | The first trial (D-145): a lesson trail (meadow → wood edge → bridge → camp → clearing) with the deep wood west and the hills east. 4 secrets: a Swordplay ×2 shrine in the deep wood, three hidden chests (one needs Perception 10). The Alpha Wolf pack guards potions in its den; a Shellback + Bristleback elite guards a 150-gold ledge. |
 
-The old maps (`overworld`, `dripstone_hollow`, `greyfang_caverns`) stay in the repo but are
-unreachable for now; their content may become stages.
+The old open-world maps (`overworld`, `dripstone_hollow`, `greyfang_caverns`) were deleted (D-168);
+they're in git history. Their enemies (ember bats, sporelings, the Cinderhide, the Stone Warden)
+stay as data for later stages.
 
 ## Interactions
 - Exploration: same map format, markers and encounters ([exploration.md](exploration.md)).

@@ -2,7 +2,7 @@
 
 **Status:** Prototype. Rough M1 slice built (D-021, D-026). Since D-114 the world is a hub plus stages ([stages.md](stages.md)); the open-world maps are unreachable for now.
 **Code:** `game/systems/exploration/` (`explorer.gd`, `map_data.gd`, `map_marker.gd`, `terrain.gd`, `world_state.gd`); scene `game/scenes/exploration/`
-**Data:** `game/data/maps/*.map`: region 1 (D-059): `overworld` (Greenhollow, the world map), `threshold` (the hub, D-121; replaced the town `ashford`), `dripstone_hollow`, `greyfang_caverns`. Design: [../regions/region-1.md](../regions/region-1.md)
+**Data:** `game/data/maps/*.map`: region 1 (D-059): `threshold` (the hub, D-121; replaced the town `ashford`) and the stages' maps (`greenhollow_trail`). The open-world maps (`overworld`, `dripstone_hollow`, `greyfang_caverns`, region 1: [../regions/region-1.md](../regions/region-1.md)) were deleted (D-168).
 **Tests:** `game/tests/systems/test_explorer.gd`, map checks in `game/tests/data/test_game_data.gd`
 
 ## Purpose
@@ -90,7 +90,7 @@ Placeholder coloured tiles throughout:
 Maps are drawn without visible tile squares (D-132 hub, D-135 stages): terrain edges blend in
 layers and detail is scattered; the data stays a grid.
 
-Maps are `game/data/maps/<id>.map`. The world map is `overworld` (one continuous map, D-055). A new game starts at the `@` of `WorldState.START_MAP` (`threshold`, the hub, D-121). A map may have several `spawn` markers; doors name the one they arrive at (e.g. `door dripstone_hollow @`).
+Maps are `game/data/maps/<id>.map`. There's no world map since D-114 (the old `overworld` was deleted, D-168). A new game starts at the `@` of `WorldState.START_MAP` (`threshold`, the hub, D-121). A map may have several `spawn` markers; doors name the one they arrive at (e.g. `door cave @`).
 
 ```
 [map]
