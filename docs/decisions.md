@@ -1094,3 +1094,11 @@ The user chose Claude's option 1: the System feeds on growth, and the fast-growi
 Earth is the prize harvest. Enemy escalation is the System feeding the hero challenges to keep
 them growing. At the end the hero grows beyond what the System can contain, and it tries to
 consume them. Supersedes D-124's open villain point. Architects, if any, are still open.
+
+### D-126: Hungrier System Prompts and an overflow climax (2026-12-12)
+The user chose two of Claude's ideas for D-125's harvester System:
+- **Hungrier prompts:** System Prompts start as neutral facts and gain small, strange additions
+  as the story goes on ("Excellent growth." "More."). The prompt window is the villain's voice.
+- **Overflow climax:** at the end, as the hero outgrows the System, the UI breaks: numbers spill
+  out of their boxes, prompts glitch, bars can't hold their values.
+Not built. When and how the prompts change (story beats, total level, both) is open.

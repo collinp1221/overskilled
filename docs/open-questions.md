@@ -77,7 +77,9 @@ Remove an entry when it's settled, and log the answer in `decisions.md`.
 - **The villain (D-125: the System, a harvester of growth):** were there architects, and are
   they gone? Do natives know they're being harvested? What's the other System user's part
   (another harvest, a willing servant, a survivor)? How the final fight works when the System
-  tries to consume the hero, and what "home" really was.
+  tries to consume the hero, and what "home" really was. For D-126: what drives the prompts
+  getting hungrier (story beats, total level, both), and how far the overflow climax breaks
+  the UI.
 - **Story and setting details (D-120: System Fantasy, sincere tone, plot later):** the hub is the
   Threshold (D-121), but how it grows through the story is open; how the hero arrived and how crossing works; who else can see skills ("mostly" unique); the worlds and which stages share one; how
   the current Ashford trainers fit (people from a world? the System?); the plot, characters and

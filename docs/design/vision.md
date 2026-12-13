@@ -105,3 +105,9 @@ absurdly fast, which makes them the best harvest there is. The hero is being far
 - **The ending:** the hero grows beyond what the System can contain. Unable to harvest them
   any longer, it tries to **consume** them outright; its figments are the last enemies.
   The game's absurd numbers (Overskilled) are what break it.
+- **The System Prompts get hungrier (D-126).** Early prompts are neutral facts ("Swordplay
+  rises to 12"). As the story goes on, small strange additions slip in ("Excellent growth."
+  "More." "You are exceeding projections."). The prompt window becomes the villain's voice.
+- **The overflow climax (D-126).** When the hero passes the System's limits, the presentation
+  itself breaks: numbers overflow their boxes, prompts glitch, bars can't hold their values.
+  The absurd numbers become part of the story, not only the joke.
