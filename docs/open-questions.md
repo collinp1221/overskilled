@@ -132,5 +132,3 @@ The user wants to play first, then decide these (D-020):
 ## Technical
 
 - **Exporting builds:** `.map` files aren't Godot resources, so an export preset must include `*.map` (non-resource files filter). Handle this when the first build is made.
-- **Shieldwork's minigame (D-160, D-161):** Bolt Deflection (on the Threshold) or the Brace Drill
-  experiment, or a merge of the two?

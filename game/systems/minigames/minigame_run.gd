@@ -77,7 +77,7 @@ func record_miss() -> void:
 		end()
 
 
-## Points outside the streak (a bonus, e.g. Bolt Deflection's cracked emitter): scaled by the
+## Points outside the streak (a bonus, e.g. Brace Drill's finished hold): scaled by the
 ## tier and the multiplier, but they don't count toward the streak or the tier. Returns them.
 func add_bonus(base_points: float) -> float:
 	if is_over:

@@ -36,12 +36,14 @@ auto; a lone Bristleback 54% on auto, 100% with 50% reactions (it teaches blocki
 ### Training XP per run
 A perfect bot; a run ended when it reaches tier T. Real players score less.
 
-| Run ends at | Time | XP (Strike Calls / Swinging Sandbags) |
+| Run ends at | Time | XP (Strike Calls / Swinging Sandbags / Brace Drill) |
 |---|---|---|
-| Tier 3 | ~15 s | 17 / 17 |
-| Tier 5 | ~25 s | 84 / 90 |
-| Tier 7 | ~35–40 s | 239 / 274 |
-| Tier 9 | ~50 s | 511 / 555 |
+| Tier 3 | ~10–15 s | 17 / 17 / 17 |
+| Tier 5 | ~20–25 s | 84 / 90 / 90 |
+| Tier 7 | ~35–40 s | 239 / 274 / 304 |
+| Tier 9 | ~50 s | 511 / 555 / 625 |
+
+(Brace Drill measured 2026-12-13, D-167.)
 
 ### Skill levels from XP (5 × 1.01^L per level, no multipliers)
 

@@ -157,7 +157,7 @@ func calibration(minigame_id: String) -> int:
 	if up == null:
 		return 0
 	var level := 0
-	while level < up.costs.size() and hero.has_xp_bonus(up.source(level + 1)):
+	while level < up.costs.size() and up.sources(level + 1).any(hero.has_xp_bonus):
 		level += 1
 	return level
 

@@ -52,8 +52,14 @@ func _training() -> void:
 			sb.autoplay_step(b)
 			sb.update(b)
 			b += 0.01
-		print("  tier %d   Strike Calls %3ds  %4d XP    Swinging Sandbags %3ds  %4d XP" % [
-			t, int(a), int(sc.run.get_xp()), int(b), int(sb.run.get_xp())])
+		var bd := BraceGame.new(load("res://data/minigames/brace.tres") as BraceTuning, 7)
+		var c := 0.0
+		while bd.run.tier < t and c < 3600.0 and not bd.run.is_over:
+			bd.autoplay_step(c, 1.0)
+			bd.update(c)
+			c += 0.01
+		print("  tier %d   Strike Calls %3ds  %4d XP    Swinging Sandbags %3ds  %4d XP    Brace Drill %3ds  %4d XP" % [
+			t, int(a), int(sc.run.get_xp()), int(b), int(sb.run.get_xp()), int(c), int(bd.run.get_xp())])
 	print("== Skill levels from XP (Swordplay's curve, no multipliers)")
 	var def := load("res://data/skills/swordplay.tres") as SkillDef
 	for start in [0, 50, 100, 200, 300, 400, 600]:

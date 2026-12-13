@@ -907,3 +907,16 @@ func test_a_fully_calibrated_construct_costs_nothing_more() -> void:
 		assert_true(ex.calibrate("swinging_sandbags"))
 	assert_eq(ex.calibration_cost("swinging_sandbags"), -1)
 	assert_false(ex.calibrate("swinging_sandbags"))
+
+
+func test_calibration_bought_for_bolt_deflection_carries_over_to_brace_drill() -> void:
+	# Brace Drill replaced Bolt Deflection on the Shieldwork construct (D-167).
+	var ex := _arrive()
+	var up := ConstructUpgradeDef.load_by_id(&"brace_drill")
+	ex.hero.grant_xp_bonus(&"calibration:bolt_deflection:1", Hero.skill_xp_stat(&"shieldwork"), up.factor)
+	assert_eq(ex.calibration("brace_drill"), 1, "the old level counts")
+	assert_eq(ex.calibration_cost("brace_drill"), up.costs[1], "the next level is the second")
+	ex.world.gold = up.costs[1]
+	assert_true(ex.calibrate("brace_drill"))
+	assert_eq(ex.calibration("brace_drill"), 2)
+	assert_almost_eq(ex.hero.xp_multiplier(&"shieldwork"), up.factor * up.factor, 0.0001)

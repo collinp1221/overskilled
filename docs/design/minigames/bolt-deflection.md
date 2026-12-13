@@ -1,6 +1,8 @@
-# Bolt Deflection (Shieldwork)
+# Bolt Deflection (Shieldwork, retired)
 
-**Status:** Rough prototype, playable (D-158, reworked in D-159 and D-160). Numbers and the name are placeholders.
+**Status:** Retired (D-167): Brace Drill replaced it as Shieldwork's minigame, and its code, data and
+tests were removed (in git history before D-167). Kept as a record. It was a rough prototype
+(D-158, reworked in D-159 and D-160).
 **Trains:** Shieldwork (block reduction, Max Guard, Riposte)
 **Code:** `game/systems/minigames/bolt_deflection/` (logic), `game/scenes/minigames/bolt_deflection/` (scene)
 **Data:** `game/data/minigames/bolt_deflection.tres`

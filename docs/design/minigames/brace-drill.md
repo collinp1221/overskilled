@@ -1,12 +1,14 @@
-# Brace Drill (Shieldwork, experiment)
+# Brace Drill (Shieldwork)
 
-**Status:** Experiment (D-161; on a beat since D-162), built to compare with Bolt Deflection. Not on the Threshold: run
-the scene directly. Numbers and the name are placeholders.
+**Status:** Prototype, Shieldwork's minigame since D-167 (it replaced Bolt Deflection). Began as an
+experiment (D-161), on a beat since D-162. Numbers and the name are placeholders.
 **Trains:** Shieldwork (training it gives real Shieldwork XP)
 **Code:** `game/systems/minigames/brace/` (logic), `game/scenes/minigames/brace/` (scene)
 **Data:** `game/data/minigames/brace.tres`
 **Tests:** `game/tests/systems/test_brace_game.gd`
-**Play:** `./tools/godot.ps1 --path game res://scenes/minigames/brace/brace.tscn` (`--autostart`, `--autoplay`, `--autofinish=<s>`).
+**Play:** the shield rack construct on the Threshold (`W`, minigame id `brace_drill`; calibration
+in `data/upgrades/brace_drill.tres`), or run the scene directly:
+`./tools/godot.ps1 --path game res://scenes/minigames/brace/brace.tscn` (`--autostart`, `--autoplay`, `--autofinish=<s>`).
 
 Shared rules (endless, one life, ramp, multiplier, score → XP) are in
 [../systems/training-minigames.md](../systems/training-minigames.md).
@@ -83,14 +85,11 @@ rises (1.33 s at 90 BPM, 1.0 s at 120), never under `min_warning` (0.55 s).
 | 2 | 90 | `x.x.x.x.` `x.x.x...` `x...x.x.` | runs, lines |
 | 3 | 100 | `x.x.xx..` `xx..x...` `x.xxx...` | **eighth-note pairs** (on the beat), triangles |
 | 4 | 100 | adds `h---x...` `x.h---..` | **heavy blows** |
-| 5 | 110 | `s---x...` `x.s---..` `h---x.x.` … | **sweeps** |
-| 6 | 110 | `x.xxx.x.` `xxx.x...` `s---x.x.` … | longer runs, tighter shapes |
-| 7 | 120 | `.x.xx.x.` `xx.xx...` `h-x.s---` … | **off-beats** |
+| 5 | 110 | `s--.x...` `x.s---..` `h--.x.x.` … | **sweeps** |
+| 6 | 110 | `x.xxx.x.` `xxx.x...` `s--.x.x.` … | longer runs, tighter shapes |
+| 7 | 120 | `.x.xx.x.` `xx.xx...` `h-..s--.` … | **off-beats** |
 | 8+ | +6 per tier (max 170) | | |
 
-**Measured (bot, 64 s):** tier 11 and ~1,076 Shieldwork XP, several times Bolt Deflection's rate
-(dense phrases mean many more blows per minute). XP per blow needs tuning if this one stays.
-
-## Open
-
-- Keep it, Bolt Deflection, or merge ideas (the user's call after playing both).
+**Measured (perfect bot, balance script, D-167):** in line with the other minigames, about
+10–20% above them. Tier 7: 36 s, 304 XP (Sandbags 274); tier 9: 51 s, 625 XP (Sandbags 555).
+Left as is. Bolt Deflection was the slow one, not this.

@@ -66,7 +66,7 @@ func test_starting_hero_has_all_skills() -> void:
 
 
 const MAPS_DIR := "res://data/maps"
-const KNOWN_MINIGAMES: PackedStringArray = ["strike_calls", "swinging_sandbags", "bolt_deflection"]
+const KNOWN_MINIGAMES: PackedStringArray = ["strike_calls", "swinging_sandbags", "brace_drill"]
 
 
 func test_every_construct_can_be_calibrated() -> void:

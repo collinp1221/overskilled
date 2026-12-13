@@ -1478,3 +1478,12 @@ pair lines (D-165) invited holding and dragging. The rhythm was on the beat grid
 holds like `h---x...` ended half a beat before the next blow, leaving no time to release, press
 and move. Now every hold ends at least a beat before the next blow (checked by a test), and pairs
 are linked by small arrows (osu's follow points) instead of a band that looked like a sweep's path.
+
+### D-167: Brace Drill replaces Bolt Deflection as Shieldwork's minigame (2026-12-13)
+After playing both, the user preferred Brace Drill. It now runs on the Threshold's shield rack
+construct (minigame id `brace_drill`), with its own calibration (same costs and factor). Bolt
+Deflection's code, data and tests are removed (its doc stays, marked retired). Calibration bought
+for Bolt Deflection still counts: an upgrade lists `former_ids`, so an old save can't buy the
+same bonus twice. Measured with the balance script, Brace Drill's XP rate is in line with the
+other minigames (10–20% above), so it was left as is; the earlier "several times" was against
+Bolt Deflection.

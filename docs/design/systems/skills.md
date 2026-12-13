@@ -81,8 +81,8 @@ grants it, so a trait from both a skill and an item survives losing one of them.
 
 Every skill starts hidden and appears on the status screen once discovered:
 - **Training skills:** when you first enter their minigame (or use one of their shrines).
-  Shieldwork trains in Bolt Deflection (D-158; it replaced the +10-levels placeholder button of
-  D-108).
+  Shieldwork trains in Brace Drill (D-167; before it Bolt Deflection, D-158, which replaced the
+  +10-levels placeholder button of D-108).
 - **First-XP skills** (no condition): with their first XP. Evasion, Bulwark, Composure,
   Endurance; the field skills Perception (in practice at once), Stealth. (Bartering was removed, D-118.)
 - **Condition-gated skills:** after a counted number of events (`SkillDef.discovery`, a list of

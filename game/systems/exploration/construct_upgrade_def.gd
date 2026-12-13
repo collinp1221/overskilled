@@ -16,6 +16,9 @@ const DIR := "res://data/upgrades"
 @export var costs: Array[int] = []
 ## XP multiplier each level adds (they stack: ×factor per level).
 @export var factor: float = 1.25
+## Minigame ids this construct ran before (D-167): levels bought under them still count, so a
+## save that calibrated the old minigame can't buy the same bonus again.
+@export var former_ids: Array[StringName] = []
 
 
 static func load_by_id(p_id: StringName) -> ConstructUpgradeDef:
@@ -26,3 +29,11 @@ static func load_by_id(p_id: StringName) -> ConstructUpgradeDef:
 ## The bonus source of a level (1-based), kept by the hero like a shrine's.
 func source(level: int) -> StringName:
 	return StringName("calibration:%s:%d" % [minigame_id, level])
+
+
+## Every source a level may have been bought under: its own, then its former ids'.
+func sources(level: int) -> Array[StringName]:
+	var out: Array[StringName] = [source(level)]
+	for id in former_ids:
+		out.append(StringName("calibration:%s:%d" % [id, level]))
+	return out
