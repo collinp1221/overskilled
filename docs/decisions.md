@@ -1180,3 +1180,10 @@ equipment. Built as scenery props, so the hub can grow by editing its map:
   a stone dais under the console with four light pylons around it, and old pale pillars (whole
   and broken) at the rim. The pillars look older than the constructs: a hint, not lore.
 - The console's stage list and the stage-clear panel are System windows now.
+
+### D-134: The title screen in the System's look (2026-12-12)
+The title screen is the void with stars, the logo in spaced capitals with a soft cyan glow,
+each save slot a System window ("System · Slot 1") with its summary and buttons, and the
+Threshold floating far off on the right (a stone island with its pylons and constructs). The
+name prompt uses the same look. New: `SystemStyle.make_theme()`, a Godot Theme for buttons,
+text fields and panels in the System's colours, so control-based screens can match.

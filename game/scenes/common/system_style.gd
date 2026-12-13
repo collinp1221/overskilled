@@ -107,3 +107,41 @@ static func draw_construct_rect(ci: CanvasItem, r: Rect2, glow: float = 0.0) -> 
 static func draw_construct_circle(ci: CanvasItem, c: Vector2, radius: float, glow: float = 0.0) -> void:
 	ci.draw_circle(c, radius, CONSTRUCT_FILL)
 	ci.draw_arc(c, radius, 0, TAU, 48, Color(EDGE, 0.55 + 0.45 * glow), 1.5)
+
+
+## A Theme for Godot controls in the System's look (D-134): buttons, text fields and panels.
+## Set it on a screen's root (`theme = SystemStyle.make_theme()`); children inherit it.
+static func make_theme() -> Theme:
+	var t := Theme.new()
+	var states := {
+		"normal": [Color(BG, 0.85), Color(EDGE, 0.35), 1],
+		"hover": [Color(0.07, 0.12, 0.2, 0.95), Color(EDGE, 0.75), 1],
+		"pressed": [Color(EDGE, 0.25), EDGE, 1],
+		"focus": [Color(0, 0, 0, 0), EDGE, 2],
+		"disabled": [Color(BG, 0.4), Color(EDGE, 0.12), 1],
+	}
+	for state: String in states:
+		var v: Array = states[state]
+		t.set_stylebox(state, "Button", _box(v[0], v[1], v[2]))
+	t.set_color("font_color", "Button", TEXT)
+	t.set_color("font_hover_color", "Button", Color.WHITE)
+	t.set_color("font_focus_color", "Button", Color.WHITE)
+	t.set_color("font_pressed_color", "Button", Color.WHITE)
+	t.set_color("font_disabled_color", "Button", Color(TEXT, 0.3))
+	t.set_stylebox("normal", "LineEdit", _box(Color(0.02, 0.03, 0.06, 0.95), Color(EDGE, 0.5), 1))
+	t.set_stylebox("focus", "LineEdit", _box(Color(0, 0, 0, 0), EDGE, 2))
+	t.set_color("font_color", "LineEdit", TEXT)
+	t.set_color("font_placeholder_color", "LineEdit", Color(TEXT, 0.35))
+	t.set_color("caret_color", "LineEdit", EDGE)
+	t.set_stylebox("panel", "PanelContainer", _box(BG, Color(EDGE, 0.45), 1, 24))
+	t.set_color("font_color", "Label", TEXT)
+	return t
+
+
+static func _box(bg: Color, border: Color, width: int, margin: float = 10.0) -> StyleBoxFlat:
+	var b := StyleBoxFlat.new()
+	b.bg_color = bg
+	b.border_color = border
+	b.set_border_width_all(width)
+	b.set_content_margin_all(margin)
+	return b

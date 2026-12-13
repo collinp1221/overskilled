@@ -1,6 +1,7 @@
 extends Control
 ## Title screen: pick a save slot to continue, or start a new game in it (D-033).
-## Rough placeholder UI (D-021).
+## The System's look (D-134): the void, the logo, each slot a System window, the Threshold
+## adrift in the distance. Placeholder art (D-021).
 ## New Game asks for the hero's name first (D-122).
 ## Debug: --newgame (or any --autowalk=) skips the title with a new game in slot 1;
 ## --name=<name> names that hero, --intro plays the opening first, --nameprompt opens the name
@@ -10,6 +11,11 @@ var _status: Label
 var _name_panel: Control
 var _name_edit: LineEdit
 var _name_slot := 0
+var _clock := 0.0
+
+const SLOT_POS := Vector2(80, 190)
+const SLOT_SIZE := Vector2(580, 124)
+const SLOT_GAP := 136.0
 
 
 func _ready() -> void:
@@ -18,34 +24,20 @@ func _ready() -> void:
 			_start_new(1, _arg_value("--name=", Hero.DEFAULT_NAME), "--intro" in OS.get_cmdline_user_args()
 				+ OS.get_cmdline_args())
 			return
-	var title := Label.new()
-	title.text = "Overskilled"
-	title.position = Vector2(80, 70)
-	title.add_theme_font_size_override("font_size", 48)
-	add_child(title)
+	theme = SystemStyle.make_theme()
 	var first_button: Button = null
 	for slot in range(1, SaveStore.SLOT_COUNT + 1):
-		var y := 200.0 + (slot - 1) * 110.0
-		var info := Label.new()
-		info.text = "Slot %d:  %s" % [slot, Game.saves.describe(slot)]
-		info.position = Vector2(80, y)
-		info.add_theme_font_size_override("font_size", 20)
-		add_child(info)
-		var cont := _button("Continue", Vector2(80, y + 36))
+		var y := SLOT_POS.y + (slot - 1) * SLOT_GAP
+		var cont := _button("Continue", Vector2(SLOT_POS.x + 18, y + 70))
 		cont.disabled = Game.saves.read(slot).is_empty()
 		cont.pressed.connect(_continue.bind(slot))
-		var fresh := _button("New Game", Vector2(300, y + 36))
+		var fresh := _button("New Game", Vector2(SLOT_POS.x + 236, y + 70))
 		fresh.pressed.connect(_ask_name.bind(slot))
 		if first_button == null:
 			first_button = fresh if cont.disabled else cont
 	_status = Label.new()
-	_status.position = Vector2(80, 560)
+	_status.position = Vector2(80, 606)
 	add_child(_status)
-	var hint := Label.new()
-	hint.text = "A new game only overwrites the slot when you save. Save in the Threshold (Tab → Save)."
-	hint.position = Vector2(80, 620)
-	hint.modulate = Color(1, 1, 1, 0.6)
-	add_child(hint)
 	first_button.grab_focus()
 	_build_name_panel()
 	if "--nameprompt" in OS.get_cmdline_user_args() + OS.get_cmdline_args():
@@ -72,14 +64,8 @@ func _build_name_panel() -> void:
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_name_panel.add_child(center)
-	var box := PanelContainer.new()
+	var box := PanelContainer.new()  # styled by the System theme
 	box.custom_minimum_size = Vector2(500, 0)
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.08, 0.09, 0.13)
-	style.border_color = Color(0.55, 0.85, 1.0, 0.6)
-	style.set_border_width_all(1)
-	style.set_content_margin_all(24)
-	box.add_theme_stylebox_override("panel", style)
 	center.add_child(box)
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 14)
@@ -139,7 +125,7 @@ func _button(text: String, pos: Vector2) -> Button:
 	var b := Button.new()
 	b.text = text
 	b.position = pos
-	b.custom_minimum_size = Vector2(200, 44)
+	b.custom_minimum_size = Vector2(200, 38)
 	add_child(b)
 	return b
 
@@ -155,3 +141,71 @@ func _continue(slot: int) -> void:
 func _start_new(slot: int, hero_name: String, intro: bool = false) -> void:
 	Game.new_game(slot, hero_name)
 	get_tree().change_scene_to_file.call_deferred(Game.INTRO_SCENE if intro else Game.EXPLORATION_SCENE)
+
+
+func _process(delta: float) -> void:
+	_clock += delta
+	queue_redraw()
+
+
+func _draw() -> void:
+	var font := get_theme_default_font()
+	draw_rect(Rect2(Vector2.ZERO, size), SystemStyle.VOID)
+	for i in 240:
+		var h := hash(i * 104729)
+		var p := Vector2(float(h % 1280) / 1280.0 * size.x, float((h / 1280) % 720) / 720.0 * size.y)
+		var a := 0.12 + 0.25 * (0.5 + 0.5 * sin(_clock * 0.6 + float(h % 100)))
+		draw_circle(p, 0.9 if h % 4 else 1.6, Color(0.75, 0.7, 1.0, a))
+	_draw_distant_threshold(Vector2(size.x * 0.78, size.y * 0.5 + sin(_clock * 0.5) * 6.0))
+	# The logo: spaced capitals with a soft glow.
+	var logo := SystemStyle.spaced("Overskilled")
+	for k in 8:  # a soft glow: the same text nudged around a small circle
+		draw_string(font, Vector2(80, 118) + Vector2(2.5, 0).rotated(TAU * k / 8.0), logo, HORIZONTAL_ALIGNMENT_LEFT,
+			-1, 50, Color(SystemStyle.EDGE, 0.07))
+	draw_string(font, Vector2(80, 118), logo, HORIZONTAL_ALIGNMENT_LEFT, -1, 50, SystemStyle.TEXT)
+	draw_line(Vector2(80, 138), Vector2(660, 138), Color(SystemStyle.EDGE, 0.5), 1.0)
+	for slot in range(1, SaveStore.SLOT_COUNT + 1):
+		var r := Rect2(SLOT_POS + Vector2(0, (slot - 1) * SLOT_GAP), SLOT_SIZE)
+		var y := SystemStyle.draw_window(self, font, r, "Slot %d" % slot)
+		var empty := Game.saves.read(slot).is_empty()
+		draw_string(font, Vector2(r.position.x + 18, y + 18), Game.saves.describe(slot), HORIZONTAL_ALIGNMENT_LEFT,
+			r.size.x - 36, 18, SystemStyle.DIM_TEXT if empty else SystemStyle.TEXT)
+	draw_string(font, Vector2(80, size.y - 36), "A new game only overwrites the slot when you save. Save in the Threshold (Tab → Save).",
+		HORIZONTAL_ALIGNMENT_LEFT, -1, 15, SystemStyle.DIM_TEXT)
+
+
+## The Threshold, small and far off: a floating island, a stone top with rock tapering beneath,
+## a violet rim, its pylons and constructs glinting.
+func _draw_distant_threshold(c: Vector2) -> void:
+	for k in 10:  # a soft glow: many faint discs, so no ring edges show
+		draw_circle(c, 120.0 + k * 16.0, Color(0.62, 0.55, 1.0, 0.005))
+	var rx := 170.0
+	var ry := 40.0
+	# Underside: deepest in the middle, jagged.
+	var under := PackedVector2Array([c + Vector2(-rx, 0)])
+	for k in 17:
+		var x := -rx + (k + 0.5) * 2.0 * rx / 17.0
+		var f := 1.0 - pow(x / rx, 2.0)
+		var depth := 150.0 * pow(f, 1.4) * (0.75 + float(hash(k * 7) % 50) / 100.0)
+		under.append(c + Vector2(x, ry * 0.4 + depth))
+	under.append(c + Vector2(rx, 0))
+	draw_colored_polygon(under, Color(0.11, 0.1, 0.15))
+	# The top surface, seen from a little above.
+	var top := PackedVector2Array()
+	for k in 24:
+		var a := TAU * k / 24.0
+		var j := 0.94 + float(hash(k * 13) % 12) / 100.0
+		top.append(c + Vector2(cos(a) * rx * j, sin(a) * ry * j))
+	draw_colored_polygon(top, Color(0.22, 0.21, 0.29))
+	var front := PackedVector2Array()
+	for k in 13:
+		front.append(top[k])  # the near half of the rim
+	draw_polyline(front, Color(0.62, 0.55, 1.0, 0.5), 1.5)
+	for k in 4:  # pylons
+		var p := c + Vector2(-48 + k * 32, -4 + (6 if k in [1, 2] else 0))
+		var glow := 0.5 + 0.5 * sin(_clock * 1.2 + k)
+		draw_line(p, p + Vector2(0, -14), Color(0.13, 0.12, 0.17), 3.0)
+		draw_circle(p + Vector2(0, -19), 2.5, Color(0.75, 0.55, 1.0, 0.5 + 0.5 * glow))
+	for k in 3:  # constructs at the far edge
+		var p := c + Vector2(-70 + k * 70, -22)
+		draw_rect(Rect2(p - Vector2(3, 12), Vector2(6, 12)), Color(0.45, 0.85, 1.0, 0.55))
