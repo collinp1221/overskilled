@@ -5,6 +5,8 @@ extends Node
 const STARTING_HERO := "res://data/hero/starting_hero.tres"
 const EXPLORATION_SCENE := "res://scenes/exploration/exploration.tscn"
 const TITLE_SCENE := "res://scenes/title/title.tscn"
+## The opening on Earth (D-127), played after a new game's name entry.
+const INTRO_SCENE := "res://scenes/intro/intro.tscn"
 
 var hero: Hero
 var world := WorldState.new()

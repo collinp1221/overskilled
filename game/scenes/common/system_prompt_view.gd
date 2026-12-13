@@ -55,40 +55,50 @@ func _draw() -> void:
 		var life: float = p["life"]
 		var alpha := minf(clampf(age / FADE_IN, 0.0, 1.0), clampf((life - age) / FADE_OUT, 0.0, 1.0))
 		var slide := (1.0 - clampf(age / FADE_IN, 0.0, 1.0)) * -10.0
-		var lines := _wrap(font, String(p["text"]), WIDTH - PAD.x * 2.0)
-		var h := PAD.y * 2.0 + 16.0 + lines.size() * 22.0
-		var box := Rect2((get_viewport_rect().size.x - WIDTH) / 2.0, y + slide, WIDTH, h)
-		draw_rect(box, Color(BG, BG.a * alpha))
-		draw_rect(box, Color(EDGE, 0.35 * alpha), false, 1.0)
-		_draw_corners(box, Color(EDGE, 0.95 * alpha))
-		# Header: a small diamond and "SYSTEM".
-		var hp := box.position + Vector2(PAD.x, PAD.y + 6.0)
-		draw_colored_polygon(PackedVector2Array([hp + Vector2(0, -4), hp + Vector2(4, 0), hp + Vector2(0, 4),
-			hp + Vector2(-4, 0)]), Color(EDGE, alpha))
-		draw_string(font, hp + Vector2(10, 4), "S Y S T E M", HORIZONTAL_ALIGNMENT_LEFT, -1, HEADER_SIZE,
-			Color(EDGE, 0.8 * alpha))
-		for i in lines.size():
-			draw_string(font, box.position + Vector2(PAD.x, PAD.y + 16.0 + 17.0 + i * 22.0), lines[i],
-				HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, Color(TEXT, alpha))
+		var h := draw_prompt(self, font, String(p["text"]), Vector2((get_viewport_rect().size.x - WIDTH) / 2.0,
+			y + slide), WIDTH, alpha)
 		y += h + GAP
 
 
+## Draws one System Prompt window with its top-left at `at` on any canvas item (the intro uses
+## it too, larger). Returns its height.
+static func draw_prompt(ci: CanvasItem, font: Font, text: String, at: Vector2, width: float, alpha: float,
+		font_size: int = FONT_SIZE) -> float:
+	var line_h := font_size * 1.3
+	var lines := _wrap(font, text, width - PAD.x * 2.0, font_size)
+	var h := PAD.y * 2.0 + 16.0 + lines.size() * line_h
+	var box := Rect2(at, Vector2(width, h))
+	ci.draw_rect(box, Color(BG, BG.a * alpha))
+	ci.draw_rect(box, Color(EDGE, 0.35 * alpha), false, 1.0)
+	_draw_corners(ci, box, Color(EDGE, 0.95 * alpha))
+	# Header: a small diamond and "SYSTEM".
+	var hp := box.position + Vector2(PAD.x, PAD.y + 6.0)
+	ci.draw_colored_polygon(PackedVector2Array([hp + Vector2(0, -4), hp + Vector2(4, 0), hp + Vector2(0, 4),
+		hp + Vector2(-4, 0)]), Color(EDGE, alpha))
+	ci.draw_string(font, hp + Vector2(10, 4), "S Y S T E M", HORIZONTAL_ALIGNMENT_LEFT, -1, HEADER_SIZE,
+		Color(EDGE, 0.8 * alpha))
+	for i in lines.size():
+		ci.draw_string(font, box.position + Vector2(PAD.x, PAD.y + 16.0 + font_size + i * line_h), lines[i],
+			HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(TEXT, alpha))
+	return h
+
+
 ## Short bright brackets on each corner.
-func _draw_corners(r: Rect2, c: Color) -> void:
+static func _draw_corners(ci: CanvasItem, r: Rect2, c: Color) -> void:
 	var l := 10.0
 	for corner: Vector2 in [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]:
 		var sx := 1.0 if corner.x == r.position.x else -1.0
 		var sy := 1.0 if corner.y == r.position.y else -1.0
-		draw_line(corner, corner + Vector2(l * sx, 0), c, 2.0)
-		draw_line(corner, corner + Vector2(0, l * sy), c, 2.0)
+		ci.draw_line(corner, corner + Vector2(l * sx, 0), c, 2.0)
+		ci.draw_line(corner, corner + Vector2(0, l * sy), c, 2.0)
 
 
-static func _wrap(font: Font, text: String, width: float) -> PackedStringArray:
+static func _wrap(font: Font, text: String, width: float, font_size: int = FONT_SIZE) -> PackedStringArray:
 	var out: PackedStringArray = []
 	var line := ""
 	for word: String in text.split(" "):
 		var next := word if line.is_empty() else line + " " + word
-		if not line.is_empty() and font.get_string_size(next, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x > width:
+		if not line.is_empty() and font.get_string_size(next, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > width:
 			out.append(line)
 			line = word
 		else:

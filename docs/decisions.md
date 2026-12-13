@@ -1110,3 +1110,13 @@ accepted."), and they wake on the Threshold. The System, a harvester of growth (
 people who want to grow. Details in `design/vision.md`. Not built.
 The rest of the story questions are pinned: the user will come back to each when it becomes
 relevant to the work.
+
+### D-128: The opening scene, first pass (2026-12-12)
+Built D-127's opening (`scenes/intro/`), played once after New Game's name entry:
+- A dark room at night (a window onto lit buildings, a glowing screen) under four narration
+  lines, each about 3.6 s.
+- The room flickers and two System Prompts appear: "Desire for growth detected." then
+  "Candidate: <name>. Accepted."
+- Earth fades into the void, and the hero is on the Threshold.
+Space / Enter advances a beat, Esc skips. Loading a save doesn't play it. The narration is
+Claude's first draft (`TODO(story)` in `intro.gd`): the user owns the final text.

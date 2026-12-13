@@ -3,7 +3,8 @@ extends Control
 ## Rough placeholder UI (D-021).
 ## New Game asks for the hero's name first (D-122).
 ## Debug: --newgame (or any --autowalk=) skips the title with a new game in slot 1;
-## --name=<name> names that hero, --nameprompt opens the name prompt for slot 1.
+## --name=<name> names that hero, --intro plays the opening first, --nameprompt opens the name
+## prompt for slot 1.
 
 var _status: Label
 var _name_panel: Control
@@ -14,7 +15,8 @@ var _name_slot := 0
 func _ready() -> void:
 	for arg: String in OS.get_cmdline_user_args() + OS.get_cmdline_args():
 		if arg == "--newgame" or arg.begins_with("--autowalk="):
-			_start_new(1, _arg_value("--name=", Hero.DEFAULT_NAME))
+			_start_new(1, _arg_value("--name=", Hero.DEFAULT_NAME), "--intro" in OS.get_cmdline_user_args()
+				+ OS.get_cmdline_args())
 			return
 	var title := Label.new()
 	title.text = "Overskilled"
@@ -118,7 +120,7 @@ func _confirm_name() -> void:
 	if _name_edit.text.strip_edges().is_empty():
 		_name_edit.placeholder_text = "Please enter a name"
 		return
-	_start_new(_name_slot, _name_edit.text)
+	_start_new(_name_slot, _name_edit.text, true)
 
 
 func _close_name_panel() -> void:
@@ -149,6 +151,7 @@ func _continue(slot: int) -> void:
 		_status.text = "Couldn't load slot %d." % slot
 
 
-func _start_new(slot: int, hero_name: String) -> void:
+## `intro`: play the opening on Earth first (D-127). Debug starts skip it unless --intro.
+func _start_new(slot: int, hero_name: String, intro: bool = false) -> void:
 	Game.new_game(slot, hero_name)
-	get_tree().change_scene_to_file.call_deferred(Game.EXPLORATION_SCENE)
+	get_tree().change_scene_to_file.call_deferred(Game.INTRO_SCENE if intro else Game.EXPLORATION_SCENE)

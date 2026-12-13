@@ -88,6 +88,7 @@ the Threshold. What the wish was about is never said, so the hero stays a blank 
 - **After the reveal** it's how the harvester finds its prey: people who want to grow, grow the
   most. The hero's own wanting made them a target.
 - "Home" stays ambiguous, not gone.
+- Built as `scenes/intro/` (D-128); its narration is a first draft.
 
 ### Why the hero crosses into the worlds (D-124)
 
