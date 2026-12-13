@@ -123,7 +123,7 @@ unarmed blunt.
 | Enemy | Weak | Resists |
 |---|---|---|
 | Slime | fire | blunt |
-| Shellback | blunt | slash |
+| Shellback | blunt | (slash removed, D-142) |
 | Bristleback | | pierce |
 | Sporeling | fire, slash | |
 | Rootwarden | fire | blunt |

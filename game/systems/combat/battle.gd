@@ -35,6 +35,8 @@ const STRIKE_WINDUP_MIN := 0.55  # TODO(tuning)
 const STRIKE_WINDUP_MAX := 1.05  # TODO(tuning)
 ## A hit at least this strong cracks a shell (D-081): Power Strike does, Attack doesn't.
 const SHELL_BREAK_POWER := 2.0  # TODO(tuning)
+## True while a Perfect strike's hits land: they crack shells too (D-142).
+var _perfect_strike: bool = false
 
 var hero: Hero
 var hero_unit: Combatant
@@ -488,7 +490,9 @@ func _strike_events(ability: AbilityDef, target: Combatant, grade: Strike) -> Ar
 			events.append(_event("strike_perfect", "Perfect strike!", HERO))
 		Strike.GREAT:
 			events.append(_event("strike_great", "Great strike!", HERO))
+	_perfect_strike = grade == Strike.PERFECT
 	events.append_array(_hero_act(ability, target, strike_mult(grade)))
+	_perfect_strike = false
 	# Learning rolls after the hit, so a graded strike doesn't shift the damage roll.
 	if grade != Strike.NONE:
 		events.append_array(_learn("struck_perfect" if grade == Strike.PERFECT else "struck_great", &"", 1.0))
@@ -832,7 +836,7 @@ func _hit(attacker: Combatant, target: Combatant, power: float, type: AttackDef.
 		return events
 	var damage := _damage(attacker, target, power, damage_type, type == AttackDef.Type.MAGIC)
 	if target.has_status(&"shelled"):
-		if power >= SHELL_BREAK_POWER - 0.0001:
+		if power >= SHELL_BREAK_POWER - 0.0001 or (attacker.is_hero and _perfect_strike):
 			# The cracking hit lands in full.
 			target.statuses.erase(&"shelled")
 			target.statuses[&"cracked"] = target.enemy_def.shell_crack_turns

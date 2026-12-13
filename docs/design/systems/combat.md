@@ -293,7 +293,8 @@ type, element, power, `windup`, `heavy`, `hits`), XP and a gold range. Drops com
   - **Staggered**: from Power Strike (`AbilityDef.stagger` 0.5): the next turn comes half a
     turn later, a windup included. Cleared when it acts.
   - **Shelled** (`shell_reduction`, e.g. 0.75): takes 25% damage until a hit of power ≥ 2
-    (`SHELL_BREAK_POWER`) cracks it; the cracking hit lands in full. **Cracked** lasts
+    (`SHELL_BREAK_POWER`, e.g. Power Strike) or any **Perfect** timed strike (D-142) cracks
+    it; the cracking hit lands in full. **Cracked** lasts
     `shell_crack_turns` (2) of its turns, then the shell grows back.
   - **Enraged** (`enrage_at`): when HP first drops to that share, SPD × (1 + `enrage_spd`),
     as a `status:enraged` stat modifier.

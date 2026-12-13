@@ -1264,3 +1264,18 @@ The discovery flavour line D-140 dropped from battle ("Every blow you take harde
 little...") now fades in under the new skill's bar, once the row is scanned in, in the System's
 cyan. Full rows only (compact rows have no room); a milestone crossed in the same fight takes
 that line instead.
+
+### D-142: The Shellback is tough but fair (2026-12-12)
+In playtesting the Shellback took far less damage than anything else (user). Three reductions
+stacked: DEF 24 (above the Rootwarden's 22), 50% slash resistance against the hero's fixed sword,
+and a 75% shell only Power Strike could crack, so early hits did the 1-damage minimum. The slash
+resistance was there for the weapon-swap lesson (D-112), which can't be learned since D-118.
+Changes: slash resistance removed (the blunt weakness stays for when weapons return), DEF 24 →
+12 (still twice the Bristleback's), and any Perfect timed strike cracks a shell, so the answer
+is timing, which every hero has, not only a Focus ability.
+
+Measured (100 seeds, bot timing 70% of strikes well, 30% of those Perfect): a fresh hero now
+beats a lone Shellback 80% of the time (was 1%), in ~45 hits; at Lv 2 it takes ~29 hits
+(was 71) and always wins; at Lv 4, ~15 (was 36). A Bristleback of the same HP takes 10 / 7 / 4.
+On auto-battle (no timing, no Focus) an early hero still can't beat it: the shell is meant to
+need a Perfect strike or Power Strike.

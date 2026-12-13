@@ -483,6 +483,17 @@ func test_shell_cuts_damage_until_a_strong_hit_cracks_it() -> void:
 	assert_true(shell.has_status(&"shelled"), "the shell grows back")
 
 
+func test_a_perfect_strike_cracks_a_shell() -> void:
+	# D-142: timing cracks a shell, not only Power Strike.
+	for grade: Battle.Strike in [Battle.Strike.GREAT, Battle.Strike.PERFECT]:
+		var def := _dummy({&"hp": 1000, &"def": 0, &"spd": 1})
+		def.shell_reduction = 0.75
+		var b := Battle.new(_found_hero(), [def] as Array[EnemyDef], 4)
+		_to_hero_turn(b)
+		b._strike_events(AbilityDef.load_by_id(&"attack"), b.enemies[0], grade)
+		assert_eq(b.enemies[0].has_status(&"shelled"), grade != Battle.Strike.PERFECT, "grade %d" % grade)
+
+
 func _damage_dealt(events: Array[Dictionary]) -> float:
 	var total := 0.0
 	for e: Dictionary in events:
