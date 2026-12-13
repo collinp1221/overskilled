@@ -16,9 +16,12 @@ extends Resource
 ## How far in front of its ward a bolt meets the shield.
 @export var guard_distance: float = 64.0
 ## A click this long before impact, or this long after, deflects a blocked bolt (perfect).
-@export var deflect_early: float = 0.09
-@export var deflect_late: float = 0.05
-## A click with no bolt in its window is a whiff: clicks don't count for this long (no spamming).
+@export var deflect_early: float = 0.13
+@export var deflect_late: float = 0.08
+## A click within this of a bolt's impact but outside the deflect window is early or late: that
+## bolt can only be blocked now. Nothing else happens.
+@export var click_reach: float = 0.35
+## A click with no bolt within click_reach is a whiff: clicks don't count for this long (no spamming).
 @export var whiff_lockout: float = 0.35
 ## Seconds a deflected bolt takes to fly back to its emitter.
 @export var return_time: float = 0.35

@@ -19,6 +19,8 @@ var result: Result = Result.PENDING
 var covered: bool = false
 ## A click made for it just before impact (-1 = none).
 var click_time: float = -1.0
+## A click for it came too early or too late: it can only be blocked now.
+var missed_click: bool = false
 
 
 ## 0 at spawn, 1 at impact.

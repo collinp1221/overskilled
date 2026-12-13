@@ -11,6 +11,8 @@ const BOLT_COLOR := Color(0.55, 0.85, 1.0)
 const DEFLECT_COLOR := Color(1.0, 0.86, 0.35)
 const WARD_COLOR := Color(0.7, 0.6, 1.0)
 const BROKEN_COLOR := Color(1.0, 0.35, 0.3)
+## The intercept's target circle: the approach ring closes onto it at impact.
+const TARGET_RADIUS := 22.0
 ## Seconds a judged bolt's effect stays on screen.
 const FX_TIME := 0.45
 
@@ -89,6 +91,7 @@ func _new_run(restart: bool = false) -> void:
 	_game.emitter_struck.connect(_on_emitter_struck)
 	_game.ward_changed.connect(_on_ward_changed)
 	_game.whiffed.connect(_on_whiffed)
+	_game.mistimed.connect(_on_mistimed)
 	_game.run.ended.connect(_on_run_ended)
 	_game.run.tier_changed.connect(_on_tier_changed)
 	_game.move_shield(_shield_pos)
@@ -119,12 +122,16 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
-func _unhandled_input(event: InputEvent) -> void:
+## Clicks are read here, before the GUI, so no control on screen can take them.
+func _input(event: InputEvent) -> void:
 	var mouse := event as InputEventMouseButton
 	if mouse and mouse.pressed and mouse.button_index == MOUSE_BUTTON_LEFT and _state == State.PLAYING:
 		_game.move_shield(_shield_pos)
 		_game.click(_now())
-		return
+		get_viewport().set_input_as_handled()
+
+
+func _unhandled_input(event: InputEvent) -> void:
 	var key := event as InputEventKey
 	if key == null or not key.pressed or key.echo:
 		return
@@ -179,6 +186,10 @@ func _on_whiffed(_now: float) -> void:
 	_popup("too early", _shield_pos + Vector2(0, 60), Color(1, 1, 1, 0.6))
 
 
+func _on_mistimed(bolt: Bolt, early: bool) -> void:
+	_popup("Early" if early else "Late", bolt.intercept + Vector2(0, 44), Color(1, 1, 1, 0.75))
+
+
 func _on_tier_changed(tier: int) -> void:
 	_popup("TIER %d" % tier, Vector2(size.x / 2.0, 70), Color.SKY_BLUE)
 	var params := _game.tuning.tier_params(tier)
@@ -224,12 +235,13 @@ func _draw() -> void:
 	var now := _now() if _game and _state == State.PLAYING else 0.0
 	_draw_emitters(now)
 	_draw_wards()
+	# The shield under the bolts: its approach rings must stay visible while it's in place.
+	if _state == State.PLAYING:
+		_draw_shield(now)
 	if _game and _state != State.READY:
 		_draw_bolts(now)
 		_draw_returns(now)
 	_draw_fx()
-	if _state == State.PLAYING:
-		_draw_shield(now)
 	match _state:
 		State.READY:
 			_draw_center_text(font, "Bolt Deflection  -  Shieldwork Training\n\nEmitters fire bolts of light at the three wards.\nThe shield follows your mouse: put it where the ring closes.\nClick as the bolt strikes to deflect it back at its emitter.\nThree deflects crack an emitter, and mend a broken ward.\nLose all three wards and you start over at tier 1.\n\nMouse: move the shield    Click: deflect\n\nSpace: Start    Esc: Back (Esc while training: Finish)", 21)
@@ -321,8 +333,13 @@ func _draw_bolts(now: float) -> void:
 		var dir := (bolt.intercept - bolt.origin).normalized()
 		# Its path, faint, and the approach ring closing on the intercept point (osu-style).
 		draw_line(bolt.origin, bolt.intercept, Color(BOLT_COLOR, 0.06 + 0.06 * p), 2.0)
-		draw_arc(bolt.intercept, lerpf(80.0, 18.0, p), 0, TAU, 40, Color(DEFLECT_COLOR, 0.25 + 0.75 * p), 3.0)
-		draw_circle(bolt.intercept, 5.0, Color(BOLT_COLOR, 0.3 + 0.5 * p))
+		# Target circle and approach ring (osu-style): click when the ring meets the circle.
+		var target := Color(BOLT_COLOR, 0.25) if bolt.missed_click else Color(BOLT_COLOR, 0.45 + 0.45 * p)
+		draw_circle(bolt.intercept, TARGET_RADIUS, Color(BOLT_COLOR, 0.08 + 0.1 * p))
+		draw_arc(bolt.intercept, TARGET_RADIUS, 0, TAU, 40, target, 2.5)
+		if not bolt.missed_click:
+			draw_arc(bolt.intercept, lerpf(TARGET_RADIUS * 3.5, TARGET_RADIUS, p), 0, TAU, 48,
+				Color(DEFLECT_COLOR, 0.3 + 0.7 * p), 3.0)
 		var head := bolt.position(now)
 		var tail := head - dir * 46.0
 		draw_line(tail, head, Color(BOLT_COLOR, 0.35), 9.0)
@@ -374,9 +391,8 @@ func _draw_shield(now: float) -> void:
 	var r := _game.tuning.shield_radius
 	var locked := _game.is_locked(now)
 	var edge := Color(SystemStyle.EDGE, 0.4) if locked else SystemStyle.EDGE
-	draw_circle(_shield_pos, r, Color(SystemStyle.CONSTRUCT_FILL, 0.55))
+	draw_circle(_shield_pos, r, Color(SystemStyle.CONSTRUCT_FILL, 0.4))
 	draw_arc(_shield_pos, r, 0, TAU, 48, edge, 3.0)
-	draw_arc(_shield_pos, r * 0.62, 0, TAU, 40, Color(edge, edge.a * 0.5), 1.5)
 	draw_circle(_shield_pos, 5.0, edge)
 
 

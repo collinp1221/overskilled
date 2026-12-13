@@ -25,14 +25,18 @@ of Riposte (Shieldwork 250, a counter after a perfect block).
 - **Block:** the shield (radius `shield_radius`, 46) is over a bolt's intercept point when it
   arrives. The intercept is `guard_distance` (64) in front of its ward, along the bolt's path.
   Points 5.
-- **Deflect (perfect):** a block with a click from `deflect_early` (0.09 s) before the impact to
-  `deflect_late` (0.05 s) after it. Points 10, counts double (D-046). The bolt flies back to its
+- **Deflect (perfect):** a block with a click from `deflect_early` (0.13 s) before the impact to
+  `deflect_late` (0.08 s) after it. The approach ring closes onto a fixed target circle at the
+  intercept: click when they meet. The shield is drawn under the rings so they stay visible. Points 10, counts double (D-046). The bolt flies back to its
   emitter (`return_time`, 0.35 s) and takes one of its `emitter_hp` (3) pips.
 - **Cracking an emitter:** its last pip gone, it scores `points_crack` (30, a bonus outside the
   streak: `MinigameRun.add_bonus`), **mends the last broken ward**, and goes dark for
   `rekindle_time` (5 s), then comes back at full strength.
-- **Whiff:** a click with no bolt in its window locks clicks for `whiff_lockout` (0.35 s), so
-  spamming loses deflects. The shield dims while locked.
+- **Early / Late:** a click within `click_reach` (0.35 s) of a bolt's impact but outside its
+  deflect window only costs that bolt's deflect (it can still be blocked; its ring disappears).
+- **Whiff:** a click with no bolt within `click_reach` locks clicks for `whiff_lockout` (0.35 s),
+  so spamming loses deflects. The shield dims while locked. (First playtest: a slightly early
+  click used to lock out the right one, so deflects seemed not to work.)
 - **Ward broken:** a bolt reaches its intercept with the shield elsewhere. The ward breaks, and
   bolts already flying at it pass harmlessly. **Losing all three ends the run** and training
   starts over at tier 1. The wards are the run's lives: an exception to one life (D-073, D-159).

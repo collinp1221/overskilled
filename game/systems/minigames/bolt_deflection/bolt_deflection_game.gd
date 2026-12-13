@@ -13,8 +13,10 @@ signal bolt_judged(bolt: Bolt)
 ## A deflected bolt reached its emitter (cracked: it broke and a ward may be mended).
 signal emitter_struck(emitter: int, cracked: bool)
 signal ward_changed(ward: int, intact: bool)
-## A click with no bolt to deflect: clicks are locked for a moment.
+## A click with no bolt near: clicks are locked for a moment.
 signal whiffed(now: float)
+## A click near a bolt but outside its deflect window (`early` true: before it).
+signal mistimed(bolt: Bolt, early: bool)
 
 const ARENA_CENTER := Vector2(640, 400)
 const WARD_COUNT := 3
@@ -121,20 +123,30 @@ func update(now: float) -> void:
 			_judge(bolt, Bolt.Result.BLOCKED, now)
 
 
-## A click: deflects the bolt in its window (just before impact, or just after a block).
+## A click: deflects the bolt in its window (just before impact, or just after a block). Near
+## a bolt but outside its window, it's early or late: that bolt can only be blocked. Nowhere
+## near a bolt, it's a whiff and clicks lock for a moment.
 func click(now: float) -> void:
 	if run.is_over or is_locked(now):
 		return
 	update(now)  # impacts due by now resolve first, so a late click is judged at its own time
+	var nearest: Bolt = null
 	for bolt: Bolt in bolts:
-		if bolt.is_judged():
+		if bolt.is_judged() or bolt.click_time >= 0.0 or bolt.missed_click:
 			continue
-		if bolt.covered and now <= bolt.impact_time + tuning.deflect_late:
-			_judge(bolt, Bolt.Result.DEFLECTED, now)
+		var dt := now - bolt.impact_time
+		if dt >= -tuning.deflect_early and dt <= tuning.deflect_late:
+			if bolt.covered:
+				_judge(bolt, Bolt.Result.DEFLECTED, now)
+			else:
+				bolt.click_time = now
 			return
-		if not bolt.covered and bolt.click_time < 0.0 and now >= bolt.impact_time - tuning.deflect_early:
-			bolt.click_time = now
-			return
+		if absf(dt) <= tuning.click_reach and (nearest == null or absf(dt) < absf(now - nearest.impact_time)):
+			nearest = bolt
+	if nearest:
+		nearest.missed_click = true
+		mistimed.emit(nearest, now < nearest.impact_time)
+		return
 	_locked_until = now + tuning.whiff_lockout
 	whiffed.emit(now)
 

@@ -91,15 +91,38 @@ func test_a_click_with_the_shield_elsewhere_doesnt_save_the_ward() -> void:
 	assert_eq(b.result, Bolt.Result.HIT)
 
 
-func test_spamming_clicks_locks_them() -> void:
+func test_clicking_with_no_bolt_near_locks_clicks() -> void:
 	var g := _game()
 	var b := _first(g)
 	g.move_shield(b.intercept)
-	g.click(b.impact_time - 0.3)  # too early: a whiff
-	assert_true(g.is_locked(b.impact_time - 0.05))
-	g.click(b.impact_time - 0.05)  # locked: doesn't count
-	g.update(b.impact_time + 0.1)
+	g.click(b.impact_time - 0.8)  # nowhere near: a whiff
+	assert_true(g.is_locked(b.impact_time - 0.5))
+	assert_false(g.is_locked(b.impact_time - 0.3), "only briefly")
+
+
+func test_a_slightly_early_click_costs_only_that_deflect() -> void:
+	var g := _game()
+	var b := _first(g)
+	g.move_shield(b.intercept)
+	g.click(b.impact_time - 0.25)  # early, but near the bolt
+	assert_true(b.missed_click)
+	assert_false(g.is_locked(b.impact_time - 0.2), "no lockout")
+	g.click(b.impact_time - 0.05)  # a second try at the same bolt doesn't count
+	g.update(b.impact_time + 0.2)
 	assert_eq(b.result, Bolt.Result.BLOCKED, "blocked, not deflected")
+	assert_false(g.run.is_over)
+
+
+func test_the_deflect_window_spans_impact() -> void:
+	for offset: float in [-0.12, 0.0, 0.07]:
+		var g := _game()
+		var b := _first(g)
+		g.move_shield(b.intercept)
+		if offset > 0.0:
+			g.update(b.impact_time)
+		g.click(b.impact_time + offset)
+		g.update(b.impact_time + 0.2)
+		assert_eq(b.result, Bolt.Result.DEFLECTED, "click at %+.2f s" % offset)
 
 
 func test_cracking_an_emitter_mends_a_ward_and_darkens_it() -> void:
