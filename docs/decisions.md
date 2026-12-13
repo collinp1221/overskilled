@@ -1646,3 +1646,9 @@ the spawn; random encounters by zone, harder northward (meadow, wood edge, river
 included; the fixed lesson fights removed (they couldn't be ground); the deep wood and hills
 stay optional. Target 15–20 minutes; simulated median 22 fights. Maren's lines were adjusted
 (no "get your guard up" before Block exists). Maren is "he" (the user).
+
+### D-188: Shellbacks softened; NPCs drawn as people (2026-12-13)
+The user: Shellbacks are too tanky, and Maren should look like a person rather than a "?"
+marker. Shellback HP 90 → 75, DEF 12 → 7 (TODO(tuning)): with Attack only and no Power Strike
+in arc 1, the old shell took about 20 hits from a fresh hero; it keeps the highest DEF on the
+Trail. Every `npc` marker is now drawn with the hero's figure in a placeholder hunter palette.

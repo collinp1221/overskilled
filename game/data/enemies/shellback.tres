@@ -22,8 +22,8 @@ family = &"beast"
 stats = Dictionary[StringName, float]({
 &"blunt_resist": -0.5,
 &"atk": 7.0,
-&"def": 12.0,
-&"hp": 90.0,
+&"def": 7.0,
+&"hp": 75.0,
 &"spd": 10.0
 })
 attacks = Array[ExtResource("1_roriq")]([SubResource("Resource_1y2fo")])

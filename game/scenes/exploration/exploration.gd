@@ -68,6 +68,11 @@ const HERO_TUNIC := Color(1.0, 0.72, 0.4)  # the warm one among the System's cya
 const HERO_LEGS := Color(0.3, 0.28, 0.4)
 const HERO_BOOTS := Color(0.2, 0.15, 0.12)
 const HERO_LINE := Color(0.08, 0.06, 0.08)
+const HERO_PALETTE := {"skin": HERO_SKIN, "hair": HERO_HAIR, "tunic": HERO_TUNIC, "legs": HERO_LEGS,
+	"boots": HERO_BOOTS}
+## NPCs are people too: a hunter's greens and browns, grey hair (thirty winters). Placeholder art.
+const NPC_PALETTE := {"skin": Color(0.86, 0.68, 0.52), "hair": Color(0.62, 0.62, 0.6),
+	"tunic": Color(0.34, 0.5, 0.3), "legs": Color(0.4, 0.3, 0.2), "boots": Color(0.22, 0.16, 0.1)}
 const MAX_LOG := 5
 const MAX_LOG_LINES := 7
 const LOG_FONT_SIZE := 17
@@ -464,9 +469,17 @@ func _draw() -> void:
 ## The placeholder hero sprite (D-146): a small figure facing the way they last moved, with a
 ## walk cycle (legs and arms swing, a slight bob). Sneaking (D-104): crouched and dimmer.
 func _draw_hero(center: Vector2) -> void:
-	var f := _explorer.facing
-	var sneak := Game.sneaking
-	var swing := sin(_walk_phase)
+	_draw_figure(center, _explorer.facing, sin(_walk_phase), Game.sneaking, HERO_PALETTE)
+
+
+## A person drawn in code (D-146): the hero, or an NPC with its own palette
+## ({skin, hair, tunic, legs, boots}). `swing` is the walk cycle (0 standing).
+func _draw_figure(center: Vector2, f: Vector2i, swing: float, sneak: bool, pal: Dictionary) -> void:
+	var skin: Color = pal["skin"]
+	var hair: Color = pal["hair"]
+	var tunic: Color = pal["tunic"]
+	var legs: Color = pal["legs"]
+	var boots: Color = pal["boots"]
 	var bob := -absf(swing) * 1.5
 	var alpha := 0.7 if sneak else 1.0
 	var base := center + Vector2(0, 2)
@@ -483,36 +496,36 @@ func _draw_hero(center: Vector2) -> void:
 		var lift := 0.0 if side else maxf(leg * swing, 0.0) * 2.5
 		var top := body_y + 4.0
 		var bottom := base.y + 10.0 - lift
-		_hero_part(Rect2(x - 2.5, top, 5.0, bottom - top), HERO_LEGS, alpha)
-		_hero_part(Rect2(x - 3.0 + (dir * 1.0 if side else 0.0), bottom - 2.5, 6.0, 3.5), HERO_BOOTS, alpha)
+		_hero_part(Rect2(x - 2.5, top, 5.0, bottom - top), legs, alpha)
+		_hero_part(Rect2(x - 3.0 + (dir * 1.0 if side else 0.0), bottom - 2.5, 6.0, 3.5), boots, alpha)
 	# Arms behind the body when seen from the side (the near one is drawn after the body).
 	var arm_swing := -swing * 3.0
 	if side:
-		_hero_part(Rect2(base.x - dir * arm_swing - 2.0, body_y - 4.0, 4.0, 9.0), HERO_SKIN.darkened(0.25), alpha)
+		_hero_part(Rect2(base.x - dir * arm_swing - 2.0, body_y - 4.0, 4.0, 9.0), skin.darkened(0.25), alpha)
 	else:
 		for arm: float in [-1.0, 1.0]:
 			var ay := body_y - 4.0 + arm * arm_swing * 0.6
-			_hero_part(Rect2(base.x + arm * 7.5 - 2.0, ay, 4.0, 9.0), HERO_SKIN, alpha)
+			_hero_part(Rect2(base.x + arm * 7.5 - 2.0, ay, 4.0, 9.0), skin, alpha)
 	# Tunic, with a belt.
-	_hero_part(Rect2(base.x - 6.0, body_y - 6.0, 12.0, 11.0), HERO_TUNIC, alpha)
-	draw_rect(Rect2(base.x - 6.0, body_y + 1.0, 12.0, 2.0), Color(HERO_BOOTS, alpha))
+	_hero_part(Rect2(base.x - 6.0, body_y - 6.0, 12.0, 11.0), tunic, alpha)
+	draw_rect(Rect2(base.x - 6.0, body_y + 1.0, 12.0, 2.0), Color(boots, alpha))
 	if side:
-		_hero_part(Rect2(base.x + dir * arm_swing - 2.0, body_y - 4.0, 4.0, 9.0), HERO_SKIN, alpha)
+		_hero_part(Rect2(base.x + dir * arm_swing - 2.0, body_y - 4.0, 4.0, 9.0), skin, alpha)
 	# Head: face toward the camera, hair from behind, a profile from the side.
 	var head := Vector2(base.x, body_y - 12.0)
 	draw_circle(head, 7.5, Color(HERO_LINE, alpha))
-	draw_circle(head, 6.5, Color(HERO_SKIN, alpha))
+	draw_circle(head, 6.5, Color(skin, alpha))
 	if f == Vector2i.UP:
-		draw_circle(head + Vector2(0, -0.5), 6.5, Color(HERO_HAIR, alpha))
+		draw_circle(head + Vector2(0, -0.5), 6.5, Color(hair, alpha))
 	elif side:
 		draw_colored_polygon(PackedVector2Array([head + Vector2(-dir * 7, -1), head + Vector2(-dir * 4, -6.5),
 			head + Vector2(dir * 3, -6.8), head + Vector2(dir * 6.5, -3), head + Vector2(-dir * 1, -3),
-			head + Vector2(-dir * 2, 4)]), Color(HERO_HAIR, alpha))
+			head + Vector2(-dir * 2, 4)]), Color(hair, alpha))
 		draw_rect(Rect2(head + Vector2(dir * 3.0 - 1.0, -1.0), Vector2(2.0, 2.5)), Color(HERO_LINE, alpha))
 	else:
 		draw_colored_polygon(PackedVector2Array([head + Vector2(-7, -1), head + Vector2(-5, -6.5),
 			head + Vector2(0, -7.8), head + Vector2(5, -6.5), head + Vector2(7, -1), head + Vector2(3, -3.5),
-			head + Vector2(-3, -3.5)]), Color(HERO_HAIR, alpha))
+			head + Vector2(-3, -3.5)]), Color(hair, alpha))
 		for eye: float in [-2.5, 2.5]:
 			draw_rect(Rect2(head + Vector2(eye - 1.0, -0.5), Vector2(2.0, 2.5)), Color(HERO_LINE, alpha))
 
@@ -660,7 +673,7 @@ func _draw_world_detail(t: String, c: Vector2, p: Vector2i) -> void:
 
 ## A soft shadow under things standing on the map.
 func _draw_marker_shadow(m: MapMarker, rect: Rect2) -> void:
-	if m.kind in ["door", "spawn"]:
+	if m.kind in ["door", "spawn", "npc"]:  # people draw their own shadow
 		return
 	var at := rect.get_center() + Vector2(0, TILE * 0.32)
 	draw_set_transform(at, 0.0, Vector2(1.0, 0.32))
@@ -956,10 +969,13 @@ func _draw_marker(m: MapMarker, rect: Rect2, font: Font) -> void:
 		"prop":
 			_draw_prop(m.arg(0), c)
 			label = ""
-		"npc", "inn":
-			color = {"npc": Color(0.3, 0.5, 0.9), "inn": Color(0.6, 0.35, 0.75)}[m.kind]
-			draw_circle(c, TILE * 0.38, color)
-			label = {"npc": "?", "inn": "Z"}[m.kind]
+		"npc":
+			# A person facing the camera, breathing (D-187: Maren looks like a person).
+			_draw_figure(c + Vector2(0, -2), Vector2i.DOWN, 0.0, false, NPC_PALETTE)
+			label = ""
+		"inn":
+			draw_circle(c, TILE * 0.38, Color(0.6, 0.35, 0.75))
+			label = "Z"
 		"chest":
 			var opened := _explorer.is_opened(m)
 			var wood := Color(0.42, 0.3, 0.2) if opened else Color(0.6, 0.4, 0.2)

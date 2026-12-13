@@ -86,6 +86,9 @@ kept **short** (target 15–20 minutes to the Rootwarden): the hero has the fewe
   Footwork can grow, so turns alternate evenly and "keeping up" doesn't fire here. Each enemy's
   ATK was scaled by its old SPD / 10 (slime 3.6, bat 6, wolf 13, Bristleback 10.8, Rootwarden
   7.8, sporeling 5.4, Shellback 7, Alpha Wolf 22.5; TODO(tuning)).
+- **The Shellback, softened (D-188):** HP 75, DEF 7 (was 90 / 12): without Power Strike to
+  crack it (Focus waits for arc 2) it took ~20 hits from a fresh hero. Still the Trail's
+  highest DEF. TODO(tuning).
 - **The Rootwarden (D-183, D-178):** retuned for Attack only and no Cleave: HP 380, ATK 7.8,
   DEF 15, no sapling summons (was 560/24/20 at SPD 6, with summons), TODO(tuning).
 - **Measured (simulated grinding loop, [../balance.md](../balance.md)):** median 22 fights to the
