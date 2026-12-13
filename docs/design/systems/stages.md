@@ -31,8 +31,9 @@ hand-made, some generated and meant to be repeated (not built yet).
 - **In stages:** a faster walk (step delay 0.09 s vs 0.13 s in the hub), a run timer in the HUD,
   and an **auto-map** of explored tiles top right (M toggles it; unopened chests yellow, a seen
   guardian red). Sneaking (C) still works, tentatively (the user may remove it).
-- **Seasons (D-152):** time passes in a stage's world while the hero is away: every run started
-  there is a new season (`WorldState.stage_visits`, saved; `Explorer.season()`). Re-entering
+- **Seasons (D-152, D-155):** time passes in a stage's world while the hero is away. The first
+  run there is season 1; every later run moves it on a random 1 to 4 seasons
+  (`Explorer.SEASONS_MIN/MAX`, `TODO(tuning)`) (`WorldState.stage_visits`, saved; `Explorer.season()`). Re-entering
   shows "World: <name>. Season <n>." NPC lines can depend on the season.
 - **Saved run state:** `WorldState.stage_id`, `stage_gold_start`, `stage_time`, `stage_best_times`, `stage_visits`.
   Saving isn't allowed in stages, so a loaded game is always in the hub.
@@ -80,8 +81,8 @@ Stage 1 eases the player in and starts the story. A tutorial comes later.
   **Maren**, a native hunter, camps by the trail: talking to Maren shows the System's scan
   (Swordplay 14 after thirty winters; the hero passes that within a few training runs, D-120).
   Maren's lines change (D-152, `data/dialogue/maren.tres`): the first meeting; a later season
-  after the hero's first fall ("You again?"); after the clear (awe: "What are you?"); and six
-  seasons on, visibly older, with Footwork slipping from 11 to 10 while the hero only grows.
+  after the hero's first fall ("You again?"); after the clear (awe: "What are you?"); and from season
+  12, visibly older, with Footwork slipping from 11 to 10 while the hero only grows.
   A **pale pillar** like the Threshold's old ones stands in the clearing, grown through with
   roots: a hint that the System placed the Rootwarden (D-125).
 

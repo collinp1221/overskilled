@@ -815,10 +815,11 @@ func test_each_run_is_a_new_season() -> void:
 	assert_true(ex.retreat())
 	_prompts.clear()
 	assert_true(ex.enter_stage(_trial()))
-	assert_eq(ex.season(), 2)
-	assert_true(_prompts.has(Explorer.RETURN_PROMPT % ["Test Stage", 2]), "the System notes the time passed")
+	var now := ex.season()
+	assert_true(now >= 1 + Explorer.SEASONS_MIN and now <= 1 + Explorer.SEASONS_MAX, "1 to 4 seasons pass (D-155)")
+	assert_true(_prompts.has(Explorer.RETURN_PROMPT % ["Test Stage", now]), "the System notes the time passed")
 	var back := WorldState.from_save(ex.world.to_save())
-	assert_eq(back.stage_visits["test_stage"], 2, "saved")
+	assert_eq(back.stage_visits["test_stage"], now, "saved")
 
 
 func _maren_says(season: int, flags: Array[String]) -> String:
@@ -835,7 +836,8 @@ func test_maren_changes_with_time_and_deeds() -> void:
 	assert_true(_maren_says(2, ["story:training_open"]).begins_with("\"You again?"))
 	var cleared: Array[String] = ["story:training_open", "stage_cleared:greenhollow_trail"]
 	assert_true(_maren_says(3, cleared).begins_with("\"The Rootwarden, felled."))
-	assert_true(_maren_says(6, cleared).begins_with("\"My knees"), "seasons later, Maren has aged")
+	assert_eq(_maren_says(11, cleared), _maren_says(3, cleared))
+	assert_true(_maren_says(12, cleared).begins_with("\"My knees"), "seasons later, Maren has aged")
 
 
 # --- outclassed fights (D-154) --------------------------------------------------------

@@ -64,6 +64,9 @@ const PAGE_BREAK := " // "
 ## A Negligible fight resolves without the battle screen (D-154) only when the hero has at
 ## least this share of HP, and has beaten every enemy in it before.
 const AUTO_RESOLVE_HP := 0.5  # TODO(tuning)
+## Seasons that pass in a stage's world between visits (D-155: irregular, unpredictable).
+const SEASONS_MIN := 1  # TODO(tuning)
+const SEASONS_MAX := 4  # TODO(tuning)
 ## Re-entering a stage (D-152): time has passed there. Placeholder wording; world name, season.
 const RETURN_PROMPT := "World: %s. Season %d."
 ## Markers the interact key works on (D-146), fights included (D-148).
@@ -647,7 +650,9 @@ func enter_stage(stage: StageDef) -> bool:
 	world.stage_gold_start = world.gold
 	world.stage_time = 0.0
 	hero.heal_full()
-	world.stage_visits[world.stage_id] = season() + 1
+	# The first visit is season 1; after that the world moves on 1 to 4 seasons (D-155).
+	var passed := 1 if season() == 0 else _rng.randi_range(SEASONS_MIN, SEASONS_MAX)
+	world.stage_visits[world.stage_id] = season() + passed
 	_change_map(stage.maps[0], WorldState.NO_POS, "@")
 	if not world.has_flag("stage_entered:" + world.stage_id):
 		world.set_flag("stage_entered:" + world.stage_id)
@@ -657,7 +662,8 @@ func enter_stage(stage: StageDef) -> bool:
 	return true
 
 
-## The current stage's season (D-152): how many runs have started there. 0 outside stages.
+## The current stage's season (D-152, D-155): 1 on the first visit, then 1 to 4 more each
+## visit. 0 outside stages.
 func season() -> int:
 	return world.stage_visits.get(world.stage_id, 0) if in_stage() else 0
 

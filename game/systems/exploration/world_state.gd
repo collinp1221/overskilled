@@ -30,8 +30,8 @@ var stage_gold_start: int = 0
 var stage_time: float = 0.0
 ## Stage id → fastest clear in seconds.
 var stage_best_times: Dictionary[String, float] = {}
-## Stage id → runs started there: the stage's season (D-152). Time passes in a stage's world
-## while the hero is away, one season a visit.
+## Stage id → the stage's season (D-152). Time passes in a stage's world while the hero is
+## away: 1 to 4 seasons a visit (D-155).
 var stage_visits: Dictionary[String, int] = {}
 
 

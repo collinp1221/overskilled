@@ -105,9 +105,8 @@ Remove an entry when it's settled, and log the answer in `decisions.md`.
 - **Gold beyond calibration (D-156):** construct calibration costs (60 / 180 / 450, x1.25 each)
   are placeholders. Next candidates: harder construct tiers and new training equipment bought
   on the Threshold. How much gold should a stage run give against these costs?
-- **Seasons (D-152, D-155):** one season per run is a placeholder, and D-155 says the time
-  difference is irregular. Should each visit advance a random amount (say 1 to 4 seasons, shown
-  on re-entry)? Should a retry right after a fall cost time too? Should the world itself change
+- **Seasons (D-152, D-155, D-157):** each visit moves a world on 1 to 4 seasons. Should a
+  retry right after a fall cost time too? Should the world itself change
   with the seasons (not just NPC lines)?
 - **Threat thresholds (D-153, D-154):** is 50% reactions the right "typical player" for the
   rating, and does Negligible (all won, 85%+ HP) skip the right fights?

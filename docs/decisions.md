@@ -1401,3 +1401,8 @@ progression (D-117). Each construct can be calibrated a few times for gold; each
 multiplies its skill's XP (x1.25 per level, costs 60 / 180 / 450, placeholders). Using a
 construct now opens a menu (Train / Calibrate). No skill tree. Harder construct tiers and new
 equipment are the next candidates for gold.
+
+### D-157: Seasons pass irregularly (2026-12-13)
+The user's choice, to match D-155: the first visit to a stage is season 1, and every later
+visit moves its world on a random 1 to 4 seasons (placeholder range). Maren's aged line moves
+from season 6 to season 12 to keep a similar number of visits.
