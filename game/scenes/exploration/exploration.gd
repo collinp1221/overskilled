@@ -28,6 +28,12 @@ const TERRAIN_COLORS := TerrainPalette.COLORS
 const CONSTRUCT_COLOR := Color(0.45, 0.85, 1.0)
 ## The hub drawn as a place, not a grid (D-132).
 const HUB_GLIDE := 14.0  # how fast the camera catches up with the hero  # TODO(tuning)
+## The top readout: stats on one line, keys on the next.
+const HUD_HEIGHT := 56.0
+const STAGE_GLIDE := 26.0  # faster in stages, where steps come quicker (D-135)  # TODO(tuning)
+## Terrain drawn in this order (D-135): later layers spill over the edges of earlier ones, so
+## forest, water, rock and walls get organic outlines over the ground.
+const TERRAIN_LAYERS: Array[String] = [".", "=", ":", "_", "\"", "~", "^", "#"]
 const STONE := Color(0.24, 0.23, 0.3)
 const STONE_DARK := Color(0.13, 0.12, 0.17)
 const RIM := Color(0.62, 0.55, 1.0)
@@ -99,7 +105,8 @@ func _process(delta: float) -> void:
 	if _view.x < 0.0 or _view.distance_to(target) > 3.0:
 		_view = target  # first frame, or a jump (map change, respawn)
 	else:
-		_view = _view.lerp(target, 1.0 - exp(-delta * HUB_GLIDE))
+		var glide := HUB_GLIDE if _explorer.map.id == Explorer.HUB_MAP else STAGE_GLIDE
+		_view = _view.lerp(target, 1.0 - exp(-delta * glide))
 	if not _overlay.is_empty():
 		queue_redraw()
 		return
@@ -241,23 +248,8 @@ func _draw() -> void:
 		if not _overlay.is_empty():
 			_draw_overlay(get_theme_default_font())
 		return
-	var first := Vector2i(floori(-origin.x / TILE), floori(-origin.y / TILE))
-	var count := Vector2i(ceili(size.x / TILE) + 1, ceili(size.y / TILE) + 1)
 	var font := get_theme_default_font()
-	for y in range(maxi(first.y, 0), mini(first.y + count.y, map.height)):
-		for x in range(maxi(first.x, 0), mini(first.x + count.x, map.width)):
-			var p := Vector2i(x, y)
-			if not _explorer.is_explored(p):
-				continue
-			var rect := Rect2(origin + Vector2(p) * TILE, Vector2(TILE, TILE))
-			var t := map.terrain_at(p)
-			draw_rect(rect, TERRAIN_COLORS.get(t, Color.MAGENTA))
-			_draw_terrain_detail(t, rect, p)
-			var marker := _explorer.visible_marker_at(p)
-			if marker:
-				_draw_marker(marker, rect, font)
-			else:
-				_draw_sensed(p, rect, font)
+	_draw_world(map, center - (_view + Vector2(0.5, 0.5)) * TILE, font)
 	_draw_hero(center)
 	_draw_hud(font, map)
 	if not _overlay.is_empty():
@@ -267,8 +259,154 @@ func _draw() -> void:
 func _draw_hero(center: Vector2) -> void:
 	# Sneaking (D-104): a dimmer, smaller hero.
 	var hero_r := TILE * (0.3 if Game.sneaking else 0.36)
-	draw_circle(center, hero_r, Color(0.75, 0.8, 0.9, 0.6) if Game.sneaking else Color.WHITE)
+	# The hero is the warm one among the System's cyan (D-129).
+	draw_circle(center, hero_r, Color(0.85, 0.8, 0.75, 0.6) if Game.sneaking else Color(1.0, 0.85, 0.62))
 	draw_circle(center, hero_r, Color.BLACK, false, 2.0)
+
+
+# --- the world maps (D-135) -----------------------------------------------------
+# Same tile data and walking, but no visible squares: terrain blends at its edges, detail is
+# scattered, fog has a soft edge. Placeholder art (D-021).
+
+func _draw_world(map: MapData, origin: Vector2, font: Font) -> void:
+	var t := float(TILE)
+	var first := Vector2i(floori(-origin.x / t) - 1, floori(-origin.y / t) - 1)
+	var last := first + Vector2i(ceili(size.x / t) + 3, ceili(size.y / t) + 3)
+	var lo := Vector2i(maxi(first.x, 0), maxi(first.y, 0))
+	var hi := Vector2i(mini(last.x, map.width), mini(last.y, map.height))
+	# Ground: every explored tile filled (slightly overlapping, so no seams).
+	for y in range(lo.y, hi.y):
+		for x in range(lo.x, hi.x):
+			var p := Vector2i(x, y)
+			if _explorer.is_explored(p):
+				draw_rect(Rect2(origin + Vector2(p) * t, Vector2(t, t)).grow(0.5), TerrainPalette.color(map.terrain_at(p)))
+	# Edges: layer by layer, each edge tile redrawn as an uneven disc that spills over its
+	# neighbours, so borders between terrains wave instead of stepping.
+	for layer: String in TERRAIN_LAYERS:
+		var col := TerrainPalette.color(layer)
+		for y in range(lo.y, hi.y):
+			for x in range(lo.x, hi.x):
+				var p := Vector2i(x, y)
+				if map.terrain_at(p) != layer or not _explorer.is_explored(p) or not _is_terrain_edge(map, p):
+					continue
+				var h := hash(p * 17)
+				var c := origin + (Vector2(p) + Vector2(0.5, 0.5)) * t + _jitter(p, 2.5)
+				draw_circle(c, t * (0.71 + float(h % 12) / 100.0), col)
+	# Detail, row by row so lower things overlap upper ones (tree canopies).
+	for y in range(lo.y, hi.y):
+		for x in range(lo.x, hi.x):
+			var p := Vector2i(x, y)
+			if _explorer.is_explored(p):
+				_draw_world_detail(map.terrain_at(p), origin + (Vector2(p) + Vector2(0.5, 0.5)) * t, p)
+	# Fog: unexplored tiles next to explored ones get dark discs, softening the edge.
+	if map.fog:
+		for y in range(lo.y, hi.y):
+			for x in range(lo.x, hi.x):
+				var p := Vector2i(x, y)
+				if not _explorer.is_explored(p) and _borders_explored(map, p):
+					draw_circle(origin + (Vector2(p) + Vector2(0.5, 0.5)) * t + _jitter(p, 4.0), t * 0.85, Color.BLACK)
+	# Markers and sensed secrets on top.
+	for y in range(lo.y, hi.y):
+		for x in range(lo.x, hi.x):
+			var p := Vector2i(x, y)
+			if not _explorer.is_explored(p):
+				continue
+			var rect := Rect2(origin + Vector2(p) * t, Vector2(t, t))
+			var marker := _explorer.visible_marker_at(p)
+			if marker:
+				_draw_marker_shadow(marker, rect)
+				_draw_marker(marker, rect, font)
+			else:
+				_draw_sensed(p, rect, font)
+
+
+func _is_terrain_edge(map: MapData, p: Vector2i) -> bool:
+	var here := map.terrain_at(p)
+	for d: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+		var q := p + d
+		if map.in_bounds(q) and map.terrain_at(q) != here:
+			return true
+	return false
+
+
+func _borders_explored(map: MapData, p: Vector2i) -> bool:
+	for d: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+		var q := p + d
+		if map.in_bounds(q) and _explorer.is_explored(q):
+			return true
+	return false
+
+
+## Scattered detail for one tile, positioned freely (not on the tile's grid).
+func _draw_world_detail(t: String, c: Vector2, p: Vector2i) -> void:
+	var h := hash(p * 7 + Vector2i(3, 1))
+	var base := TerrainPalette.color(t)
+	match t:
+		".":
+			for k in 2:
+				if (h >> k) % 3 == 0:
+					continue
+				var at := c + _jitter(p + Vector2i(k * 13, 0), 12.0)
+				var g := base.lightened(0.18) if (h >> (k + 2)) % 2 else base.darkened(0.2)
+				draw_line(at, at + Vector2(-3, -5), g, 1.5)
+				draw_line(at, at + Vector2(1, -6), g, 1.5)
+				draw_line(at, at + Vector2(4, -4), g, 1.5)
+			if h % 23 == 0:
+				draw_circle(c + _jitter(p + Vector2i(5, 5), 10.0), 2.0, Color(0.95, 0.9, 0.55))
+		"\"":
+			var at := c + _jitter(p, 5.0)
+			draw_circle(at + Vector2(2, 9), 12.0, Color(0, 0, 0, 0.18))  # shadow
+			draw_circle(at + Vector2(-5, 2), 10.0, base.darkened(0.25))
+			draw_circle(at + Vector2(6, -1), 11.0, base.darkened(0.15))
+			draw_circle(at + Vector2(0, -6), 10.0, base)
+			draw_circle(at + Vector2(-3, -9), 4.0, base.lightened(0.2))
+		"^":
+			var at := c + _jitter(p, 4.0)
+			var w := 13.0 + float(h % 6)
+			var top := at + Vector2(float(h % 7) - 3.0, -15.0)
+			draw_colored_polygon(PackedVector2Array([at + Vector2(-w, 11), top, at + Vector2(w, 11)]), base.darkened(0.15))
+			draw_colored_polygon(PackedVector2Array([at + Vector2(-w, 11), top, at + Vector2(-2, 11)]), base.lightened(0.12))
+		"~":
+			for k in 2:
+				var phase := _clock * 1.5 + float(h % 100) + k * 2.0
+				var at := c + _jitter(p + Vector2i(0, k * 7), 9.0) + Vector2(sin(phase) * 3.0, 0)
+				draw_arc(at, 5.0, PI * 1.15, PI * 1.85, 6, Color(base.lightened(0.35), 0.6), 1.5)
+			if h % 9 == 0:
+				var glint := 0.5 + 0.5 * sin(_clock * 3.0 + float(h % 50))
+				draw_circle(c + _jitter(p + Vector2i(2, 2), 10.0), 1.5, Color(1, 1, 1, 0.6 * glint))
+		"=":
+			for k in 3:
+				if (h >> k) % 2 == 0:
+					draw_circle(c + _jitter(p + Vector2i(k * 5, k), 12.0), 1.5, base.darkened(0.25))
+		"#":
+			var r := Rect2(c - Vector2(TILE, TILE) / 2.0, Vector2(TILE, TILE))
+			var line := base.darkened(0.3)
+			for row in 3:
+				var y := r.position.y + (row + 1) * TILE / 3.0
+				draw_line(Vector2(r.position.x, y), Vector2(r.end.x, y), line, 1.0)
+				var off := 0.0 if (row + p.x) % 2 == 0 else TILE / 2.0
+				var x := r.position.x + off + TILE / 4.0
+				draw_line(Vector2(x, y - TILE / 3.0), Vector2(x, y), line, 1.0)
+		"_":
+			if h % 2 == 0:
+				var y := c.y + float(h % 20) - 10.0
+				draw_line(Vector2(c.x - 14, y), Vector2(c.x + 14, y), base.darkened(0.15), 1.0)
+		":":
+			for k in 2:
+				if (h >> k) % 2 == 0:
+					var at := c + _jitter(p + Vector2i(k * 9, 2), 12.0)
+					draw_circle(at, 2.0 + k, base.darkened(0.2))
+					draw_circle(at + Vector2(-0.5, -0.5), 1.0 + k * 0.5, base.lightened(0.12))
+
+
+## A soft shadow under things standing on the map.
+func _draw_marker_shadow(m: MapMarker, rect: Rect2) -> void:
+	if m.kind in ["door", "spawn"]:
+		return
+	var at := rect.get_center() + Vector2(0, TILE * 0.32)
+	draw_set_transform(at, 0.0, Vector2(1.0, 0.32))
+	draw_circle(Vector2.ZERO, TILE * 0.42, Color(0, 0, 0, 0.3))
+	draw_set_transform(Vector2.ZERO)
 
 
 # --- the hub (D-132) ------------------------------------------------------------
@@ -494,20 +632,32 @@ func _draw_marker(m: MapMarker, rect: Rect2, font: Font) -> void:
 	var color := Color.WHITE
 	match m.kind:
 		"door":
-			color = Color(0.85, 0.55, 0.2)
-			draw_rect(rect.grow(-3), color)
+			# A way through (D-135): a dark opening in a rim of stone.
+			var arch := PackedVector2Array([c + Vector2(-12, 13), c + Vector2(-12, -2), c + Vector2(-7, -10),
+				c + Vector2(0, -13), c + Vector2(7, -10), c + Vector2(12, -2), c + Vector2(12, 13)])
+			draw_colored_polygon(arch, Color(0.4, 0.37, 0.35))
+			var mouth := PackedVector2Array()
+			for v: Vector2 in arch:
+				mouth.append(c + (v - c) * 0.7 + Vector2(0, 4))
+			draw_colored_polygon(mouth, Color(0.04, 0.03, 0.05))
+			label = ""
 		"enemy":
 			color = Color(0.85, 0.2, 0.2)
 			draw_circle(c, TILE * 0.38, color)
+			SystemStyle.draw_lock(self, c, TILE * 0.5, Color(SystemStyle.EDGE, 0.5), 5.0, 1.5)  # the System sees it
 			label = m.arg(0, "?").left(1).to_upper()
 		"elite":
 			color = Color(0.6, 0.1, 0.45)
 			draw_circle(c, TILE * 0.42, Color(1, 0.8, 0.3))
 			draw_circle(c, TILE * 0.36, color)
+			SystemStyle.draw_lock(self, c, TILE * 0.55, Color(1, 0.8, 0.3, 0.8), 6.0, 2.0)
 			label = m.arg(0, "?").left(1).to_upper()
 		"guardian":
 			color = Color(0.55, 0.05, 0.1)
-			draw_rect(rect.grow(-1), color)
+			draw_circle(c, TILE * 0.48, color)
+			draw_circle(c, TILE * 0.48, Color(1, 0.4, 0.35), false, 2.0)
+			var pulse := 0.6 + 0.4 * sin(_clock * 3.0)
+			SystemStyle.draw_lock(self, c, TILE * (0.68 + 0.05 * pulse), Color(1, 0.8, 0.3, pulse), 8.0, 2.5)
 			label = "G"
 		"trainer":
 			# A training construct (D-121): a glowing obelisk.
@@ -536,11 +686,19 @@ func _draw_marker(m: MapMarker, rect: Rect2, font: Font) -> void:
 			draw_circle(c, TILE * 0.38, color)
 			label = {"npc": "?", "inn": "Z"}[m.kind]
 		"chest":
-			color = Color(0.5, 0.45, 0.4) if _explorer.is_opened(m) else Color(0.95, 0.8, 0.2)
-			draw_rect(Rect2(c - Vector2(11, 8), Vector2(22, 16)), color)
+			var opened := _explorer.is_opened(m)
+			var wood := Color(0.42, 0.3, 0.2) if opened else Color(0.6, 0.4, 0.2)
+			draw_rect(Rect2(c - Vector2(11, 6), Vector2(22, 14)), wood)  # box
+			draw_rect(Rect2(c - Vector2(12, 10), Vector2(24, 6)), wood.lightened(0.1))  # lid
+			var band := Color(0.5, 0.45, 0.4) if opened else Color(0.95, 0.8, 0.2)
+			draw_rect(Rect2(c - Vector2(2, 10), Vector2(4, 18)), band)
+			draw_rect(Rect2(c - Vector2(12, 10), Vector2(24, 18)), wood.darkened(0.4), false, 1.0)
 			label = ""
 		"shrine":
 			color = Color(0.4, 0.5, 0.55) if _explorer.is_opened(m) else Color(0.3, 0.95, 0.95)
+			if not _explorer.is_opened(m):
+				draw_circle(c, TILE * 0.6, Color(color, 0.12 + 0.06 * sin(_clock * 2.0)))
+			draw_rect(Rect2(c + Vector2(-9, 8), Vector2(18, 5)), Color(0.45, 0.43, 0.48))  # plinth
 			draw_colored_polygon(PackedVector2Array([c + Vector2(0, -13), c + Vector2(12, 0), c + Vector2(0, 13), c + Vector2(-12, 0)]), color)
 			label = ""
 		"sign":
@@ -554,17 +712,17 @@ func _draw_marker(m: MapMarker, rect: Rect2, font: Font) -> void:
 
 
 func _draw_hud(font: Font, map: MapData) -> void:
-	draw_rect(Rect2(0, 0, size.x, 40), Color(0, 0, 0, 0.6))
+	SystemStyle.draw_frame(self, Rect2(6, 4, size.x - 12, HUD_HEIGHT))  # the System's readout (D-135)
 	var hero := Game.hero
 	var top := "%s    %s    Total Lv %d    HP %d/%d    Gold %d" % [
 		hero.display_name, map.display_name, hero.total_level(), ceili(hero.hp), ceili(hero.max_hp()), Game.world.gold]
 	if _explorer.in_stage():
 		top += "    Time %s" % _time_text(Game.world.stage_time)
-	draw_string(font, Vector2(16, 27), top, HORIZONTAL_ALIGNMENT_LEFT, -1, 18)
+	draw_string(font, Vector2(18, 28), top, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, SystemStyle.TEXT)
 	var keys := "Move: WASD / Arrows   P: Potion (%d)   Tab: Status   C: Sneak %s" % [Game.hero.inventory.count(&"potion"), "On" if Game.sneaking else "Off"]
 	if _explorer.in_stage():
 		keys += "   R: Retreat   M: Map"
-	draw_string(font, Vector2(size.x - 716, 27), keys, HORIZONTAL_ALIGNMENT_RIGHT, 700, 16, Color(1, 1, 1, 0.7))
+	draw_string(font, Vector2(18, 50), keys, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, SystemStyle.DIM_TEXT)
 	if _explorer.in_stage() and _show_minimap:
 		_draw_minimap(map)
 	# Long messages (NPC lines) wrap; the oldest lines drop off past MAX_LOG_LINES.
@@ -575,10 +733,10 @@ func _draw_hud(font: Font, map: MapData) -> void:
 			lines.append({"text": line, "alpha": alpha})
 	lines = lines.slice(maxi(lines.size() - MAX_LOG_LINES, 0))
 	var log_h := 24 * lines.size() + 16
-	draw_rect(Rect2(0, size.y - log_h, size.x, log_h), Color(0, 0, 0, 0.6))
+	SystemStyle.draw_frame(self, Rect2(6, size.y - log_h - 4, size.x - 12, log_h))
 	for i in lines.size():
-		draw_string(font, Vector2(16, size.y - log_h + 26 + i * 24), lines[i]["text"],
-			HORIZONTAL_ALIGNMENT_LEFT, -1, LOG_FONT_SIZE, Color(1, 1, 1, float(lines[i]["alpha"])))
+		draw_string(font, Vector2(18, size.y - log_h + 22 + i * 24), lines[i]["text"],
+			HORIZONTAL_ALIGNMENT_LEFT, -1, LOG_FONT_SIZE, Color(SystemStyle.TEXT, float(lines[i]["alpha"])))
 
 
 
@@ -586,8 +744,9 @@ func _draw_hud(font: Font, map: MapData) -> void:
 ## chests and any guardian seen.
 func _draw_minimap(map: MapData) -> void:
 	var t := MINIMAP_TILE
-	var area := Rect2(size.x - map.width * t - 16, 52, map.width * t, map.height * t)
-	draw_rect(area.grow(4), Color(0, 0, 0, 0.6))
+	var area := Rect2(size.x - map.width * t - 22, HUD_HEIGHT + 48, map.width * t, map.height * t)
+	SystemStyle.draw_window(self, get_theme_default_font(), Rect2(area.position - Vector2(8, 36),
+		area.size + Vector2(16, 44)), "Map")
 	for y in map.height:
 		for x in map.width:
 			var p := Vector2i(x, y)
@@ -601,7 +760,7 @@ func _draw_minimap(map: MapData) -> void:
 				c = Color(0.95, 0.8, 0.2)
 			draw_rect(Rect2(area.position + Vector2(p) * t, Vector2(t, t)), c)
 	var hero_at := area.position + (Vector2(Game.world.pos) + Vector2(0.5, 0.5)) * t
-	draw_circle(hero_at, t * 0.9, Color.WHITE)
+	draw_circle(hero_at, t * 0.9 + 1.5 * sin(_clock * 5.0), Color.WHITE)
 
 
 ## The stage board and the stage result (D-114), over the map.

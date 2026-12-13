@@ -89,6 +89,7 @@ The real first region, designed and tuned, replacing the sample maps. Plan: `des
 - [x] The hub drawn as one floating stone slab, not a grid (D-132): 2026-12-12
 - [x] Hub structures: training equipment, console dais and pylons, old pillars (D-133): 2026-12-12
 - [x] Title screen in the System's look (D-134): 2026-12-12
+- [x] Stage maps drawn without squares; System HUD, log and minimap (D-135): 2026-12-12
 - [ ] Later (user, 2026-12-12): theming and story, including the hub redesign and why there are stages
 - [ ] Playtest and tuning
 

@@ -87,6 +87,9 @@ Placeholder coloured tiles throughout:
 
 ## Map file format
 
+Maps are drawn without visible tile squares (D-132 hub, D-135 stages): terrain edges blend in
+layers and detail is scattered; the data stays a grid.
+
 Maps are `game/data/maps/<id>.map`. The world map is `overworld` (one continuous map, D-055). A new game starts at the `@` of `WorldState.START_MAP` (`threshold`, the hub, D-121). A map may have several `spawn` markers; doors name the one they arrive at (e.g. `door dripstone_hollow @`).
 
 ```

@@ -1187,3 +1187,17 @@ each save slot a System window ("System · Slot 1") with its summary and buttons
 Threshold floating far off on the right (a stone island with its pylons and constructs). The
 name prompt uses the same look. New: `SystemStyle.make_theme()`, a Godot Theme for buttons,
 text fields and panels in the System's colours, so control-based screens can match.
+
+### D-135: The stage maps drawn without squares (2026-12-12)
+Same tile data and walking; only the drawing changed (as with the hub, D-132):
+- Terrain is drawn in layers (ground, road, cave floor, floor, forest, water, rock, walls); each
+  layer's edge tiles spill over their neighbours as uneven discs, so borders wave instead of
+  stepping. Detail is scattered freely: grass tufts and the odd flower, clumped tree canopies
+  with shadows, rocky peaks, drifting water ripples and glints, pebbles, brick courses.
+- Fog has a soft, rounded edge. The camera glides on stages too (faster than on the hub).
+- Markers stand on soft shadows; doors are dark openings in stone, chests have a lid and band,
+  unopened shrines glow on a plinth. Enemies carry the System's lock brackets (gold for elites
+  and guardians), as in battle (D-130).
+- The HUD is a two-line System readout (stats, then keys: they collided once the hero had a
+  name), the message log and the minimap ("Map") are System frames, and the hero is drawn in
+  the warm colour used in battle and training.

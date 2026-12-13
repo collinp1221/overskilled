@@ -6,7 +6,7 @@ extends Control
 ## CanvasLayer, so prompts carry over scene changes. Placeholder look (D-021).
 
 const WIDTH := 560.0
-const TOP := 52.0
+const TOP := 70.0  # below the map HUD (D-135)
 const GAP := 8.0
 const FONT_SIZE := 17
 const HEADER_SIZE := 11
