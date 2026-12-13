@@ -53,6 +53,8 @@ Pass them as plain args: PowerShell strips a bare `--`, so scenes read both
 (`'--groups=wolf,bat'`): unquoted, PowerShell splits them into separate args.
 
 Run the tests after any change to game logic, and before saying the work is done.
+After changing a scene, run it windowed (headless may skip `_draw`) both with and without
+`--autostart` (its title screen), and check the output for `WARNING` as well as `ERROR`.
 
 ## Repo layout
 

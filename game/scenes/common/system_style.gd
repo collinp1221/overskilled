@@ -80,6 +80,8 @@ static func draw_construct_space(ci: CanvasItem, r: Rect2, horizon: float, clock
 			* (horizon - r.position.y))
 		var tw := 0.2 + 0.15 * sin(clock * 0.8 + float(h % 100))
 		ci.draw_circle(p, 1.2 if h % 3 else 1.7, Color(0.7, 0.65, 1.0, tw))
+	if horizon >= r.end.y:
+		return  # no floor (a top-down space)
 	# Floor: a soft band at the horizon, then converging lines and receding rows.
 	var floor := Rect2(r.position.x, horizon, r.size.x, r.end.y - horizon)
 	ci.draw_rect(floor, Color(0.03, 0.05, 0.09))

@@ -219,7 +219,7 @@ func _popup(text: String, pos: Vector2, color: Color) -> void:
 
 func _draw() -> void:
 	var font := get_theme_default_font()
-	SystemStyle.draw_construct_space(self, Rect2(Vector2.ZERO, size), size.y, _elapsed)
+	SystemStyle.draw_construct_space(self, Rect2(Vector2.ZERO, size), size.y, _elapsed)  # no floor: top-down
 	_draw_floor()
 	var now := _now() if _game and _state == State.PLAYING else 0.0
 	_draw_emitters(now)
@@ -259,10 +259,10 @@ func _draw_ellipse(c: Vector2, radii: Vector2, color: Color, width: float) -> vo
 
 
 func _draw_emitters(now: float) -> void:
-	var lit: Array[int] = _game.active_emitters() if _game else [] as Array[int]
-	var positions := _game.emitter_positions if _game else [] as Array[Vector2]
-	if positions.is_empty():
+	if _game == null:
 		return
+	var lit := _game.active_emitters()
+	var positions := _game.emitter_positions
 	for e in positions.size():
 		var p := positions[e]
 		if not e in lit:
