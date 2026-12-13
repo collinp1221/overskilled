@@ -1520,3 +1520,10 @@ and merge in what was new: through return visits (D-170) and time drift (D-155),
 hero meets age, change or are lost, so layer 4 (the worlds breaking) is a fight for people they
 know, and the reveal that the hero's clears help break the worlds lands on them. The ending stays
 D-125's climax; at most a small epilogue choice. Nothing is superseded.
+
+### D-172: Protecting the people they meet is a mid-game want of its own (2026-12-13)
+Amends D-171: the user wants protecting the people met along the way as a want in the middle of
+the story, not only what makes the late layer personal. D-124's layer 3 now holds two wants side
+by side: protecting the people the hero meets on return visits (watched aging and changing
+through time drift), and the other System user. It grows into layer 4, the fight to save the
+breaking worlds. D-124's other layers and D-125's ending stand.

@@ -103,15 +103,16 @@ hero (D-122):
    return to Earth possible. That's the hero's stated goal.
 2. **The real engine: growth itself.** The game quietly shows the hero enjoying getting stronger
    more than missing home. The rush of growth is what keeps them going, and the player with them.
-3. **Mid-game: someone else.** Another person who can use the System appears, perhaps the first
-   person to come to the Threshold (constructs → people, D-121). They're further along.
-4. **Late: the worlds start breaking**, and the hero fights to save them.
-
-**The people on return visits make layer 4 personal (D-171).** The worlds are revisited
-(D-170), and time drifts between visits (D-155), so the hero watches the people they meet
-(Maren first) age, change, or be lost between one visit and the next. By the time the worlds
-break, the hero is fighting for people they know, and the reveal that their own clears help
-break the worlds lands on those people.
+3. **Mid-game: the people they meet, and someone else.** Two wants grow side by side:
+   - **Protecting the people they meet (D-172).** The worlds are revisited (D-170) and time
+     drifts between visits (D-155), so the hero watches the people they meet (Maren first) age,
+     change, or be lost between one visit and the next. Keeping them safe becomes a reason to go
+     back, and to get stronger.
+   - **Someone else.** Another person who can use the System appears, perhaps the first person
+     to come to the Threshold (constructs → people, D-121). They're further along.
+4. **Late: the worlds start breaking**, and the hero fights to save them: by then, a fight for
+   people they know (D-171). The reveal that their own clears help break the worlds lands on
+   those people.
 
 **The reveal recasts all of it:** home was bait, the growth was the hook the System built, the
 other person was a warning, and the hero's clears may be part of what breaks the worlds.
