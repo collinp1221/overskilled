@@ -1279,3 +1279,14 @@ beats a lone Shellback 80% of the time (was 1%), in ~45 hits; at Lv 2 it takes ~
 (was 71) and always wins; at Lv 4, ~15 (was 36). A Bristleback of the same HP takes 10 / 7 / 4.
 On auto-battle (no timing, no Focus) an early hero still can't beat it: the shell is meant to
 need a Perfect strike or Power Strike.
+
+### D-143: The opening at the Threshold; training opens after the first fall (2026-12-12)
+After the Earth intro, the System greets the hero at the Threshold by name and points them at
+the console. Training is locked at first: the constructs are dark and their equipment a faint
+ghost (not yet materialized). The first fall in a stage makes the System unlock them ("Defeat
+recorded. Growth insufficient. Training constructs unlocked. Train, <name>. Grow stronger.").
+Chosen by the user: the player meets the world first, fails, and the System answers with the
+means to grow, which sets up its role as the one handing out power. Added (Claude, for the
+user to confirm): clearing a stage without ever falling also opens training, so a skilled
+player isn't locked out. Story flags live in `WorldState.flags`; old saves skip the opening.
+Wording is placeholder.

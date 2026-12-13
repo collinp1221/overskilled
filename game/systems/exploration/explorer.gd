@@ -36,6 +36,22 @@ const DEFEAT_GOLD_LOSS := 0.1  # TODO(tuning)
 ## The hub (D-114, D-121): the Threshold, with training constructs and the stage console.
 ## Stages start and end here.
 const HUB_MAP := WorldState.START_MAP
+## The opening (D-143): flags in the world state, so they save with it.
+const FLAG_ARRIVED := "story:arrived"
+const FLAG_TRAINING_OPEN := "story:training_open"
+## The System greets a new arrival at the Threshold. Placeholder wording (D-143); "%s" = the name.
+const ARRIVAL_PROMPTS: Array[String] = [
+	"Welcome to the Threshold, %s.",
+	"From here, the System opens the way to other worlds.",
+	"Approach the console. Begin.",
+]
+## The first fall in a stage opens the training constructs.
+const TRAINING_PROMPTS: Array[String] = [
+	"Defeat recorded.",
+	"Growth insufficient. Training constructs unlocked.",
+	"Train, %s. Grow stronger.",
+]
+const TRAINER_LOCKED := "The construct is dark. It doesn't answer you yet."
 
 var world: WorldState
 var hero: Hero
@@ -72,6 +88,29 @@ static func load_map_file(id: String) -> MapData:
 ## Enters the world's current map (at the spawn marker if no position is stored).
 func start() -> void:
 	_enter_map(world.map_id, world.pos, "@")
+	if map.id == HUB_MAP and not world.has_flag(FLAG_ARRIVED):
+		world.set_flag(FLAG_ARRIVED)
+		if hero.total_level() > 0 or not world.stage_best_times.is_empty():
+			world.set_flag(FLAG_TRAINING_OPEN)  # a save from before the opening existed
+		else:
+			_prompts(ARRIVAL_PROMPTS)
+
+
+## Training constructs answer only after the first fall (D-143).
+func is_training_open() -> bool:
+	return world.has_flag(FLAG_TRAINING_OPEN)
+
+
+func _open_training(lines: Array[String]) -> void:
+	if is_training_open():
+		return
+	world.set_flag(FLAG_TRAINING_OPEN)
+	_prompts(lines)
+
+
+func _prompts(lines: Array[String]) -> void:
+	for line: String in lines:
+		system_prompt.emit(line % hero.display_name if line.contains("%s") else line)
 
 
 func is_fighting() -> bool:
@@ -141,6 +180,7 @@ func resolve_fight(won: bool, gold: int = 0, enemy_hp_left: float = 0.0, fled: b
 		_end_run()
 		message.emit("Beaten by the %s, you wake up back in %s. (Lost the run's %d gold.)" % [
 			enemy_name, map.display_name, run_gold])
+		_open_training(TRAINING_PROMPTS)
 		return
 	if not won:
 		var lost := int(world.gold * DEFEAT_GOLD_LOSS)
@@ -205,7 +245,10 @@ func _interact(m: MapMarker) -> void:
 		"npc", "sign":
 			message.emit(m.text())
 		"trainer":
-			minigame_requested.emit(m.arg(0))
+			if is_training_open():
+				minigame_requested.emit(m.arg(0))
+			else:
+				message.emit(TRAINER_LOCKED)
 		"inn":
 			hero.heal_full()
 			world.inn_map_id = map.id
@@ -480,6 +523,8 @@ func _clear_stage() -> void:
 		"secrets_found": secrets["found"], "secrets_total": secrets["total"]}
 	_end_run()
 	stage_cleared.emit(result)
+	# Cleared without ever falling: open training anyway, so it can't stay locked (D-143).
+	_open_training(["Stage complete. Training constructs unlocked."] as Array[String])
 
 
 ## Back to the hub with full HP; the run is over.

@@ -98,15 +98,17 @@ static func draw_construct_space(ci: CanvasItem, r: Rect2, horizon: float, clock
 	ci.draw_line(Vector2(r.position.x, scan), Vector2(r.end.x, scan), Color(GRID, 0.12), 2.0)
 
 
-## A construct shape: dark fill, glowing outline. `glow` 0..1 brightens it.
-static func draw_construct_rect(ci: CanvasItem, r: Rect2, glow: float = 0.0) -> void:
-	ci.draw_rect(r, CONSTRUCT_FILL)
-	ci.draw_rect(r, Color(EDGE, 0.55 + 0.45 * glow), false, 1.5)
+## A construct shape: dark fill, glowing outline. `glow` 0..1 brightens it; `alpha` < 1 is a
+## construct not yet materialized (a faint ghost, D-143).
+static func draw_construct_rect(ci: CanvasItem, r: Rect2, glow: float = 0.0, alpha: float = 1.0) -> void:
+	ci.draw_rect(r, Color(CONSTRUCT_FILL, CONSTRUCT_FILL.a * alpha))
+	ci.draw_rect(r, Color(EDGE, (0.55 + 0.45 * glow) * alpha), false, 1.5)
 
 
-static func draw_construct_circle(ci: CanvasItem, c: Vector2, radius: float, glow: float = 0.0) -> void:
-	ci.draw_circle(c, radius, CONSTRUCT_FILL)
-	ci.draw_arc(c, radius, 0, TAU, 48, Color(EDGE, 0.55 + 0.45 * glow), 1.5)
+static func draw_construct_circle(ci: CanvasItem, c: Vector2, radius: float, glow: float = 0.0,
+		alpha: float = 1.0) -> void:
+	ci.draw_circle(c, radius, Color(CONSTRUCT_FILL, CONSTRUCT_FILL.a * alpha))
+	ci.draw_arc(c, radius, 0, TAU, 48, Color(EDGE, (0.55 + 0.45 * glow) * alpha), 1.5)
 
 
 ## A Theme for Godot controls in the System's look (D-134): buttons, text fields and panels.

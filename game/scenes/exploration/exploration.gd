@@ -26,6 +26,8 @@ const MINIGAME_SCENES := {
 const TERRAIN_COLORS := TerrainPalette.COLORS
 ## The hub's constructs and console (D-121).
 const CONSTRUCT_COLOR := Color(0.45, 0.85, 1.0)
+## Props that are training equipment (D-133): ghosts while training is locked (D-143).
+const EQUIPMENT: Array[String] = ["dummy", "bag_frame", "shield_rack"]
 ## The hub drawn as a place, not a grid (D-132).
 const HUB_GLIDE := 14.0  # how fast the camera catches up with the hero  # TODO(tuning)
 ## The top readout: stats on one line, keys on the next.
@@ -514,27 +516,29 @@ func _draw_prop(type: String, c: Vector2) -> void:
 	draw_circle(Vector2.ZERO, TILE * 0.45, Color(0, 0, 0, 0.35))  # shadow
 	draw_set_transform(Vector2.ZERO)
 	var glow := 0.3 + 0.2 * sin(_clock * 2.0 + c.x * 0.05)
+	# Training equipment is a faint ghost until the System opens training (D-143).
+	var a := 1.0 if type not in EQUIPMENT or _explorer.is_training_open() else 0.22
 	match type:
 		"dummy":
-			SystemStyle.draw_construct_rect(self, Rect2(base + Vector2(-3, -34), Vector2(6, 34)), glow)
-			SystemStyle.draw_construct_rect(self, Rect2(base + Vector2(-13, -26), Vector2(26, 5)), glow)
-			SystemStyle.draw_construct_circle(self, base + Vector2(0, -38), 6.0, glow)
+			SystemStyle.draw_construct_rect(self, Rect2(base + Vector2(-3, -34), Vector2(6, 34)), glow, a)
+			SystemStyle.draw_construct_rect(self, Rect2(base + Vector2(-13, -26), Vector2(26, 5)), glow, a)
+			SystemStyle.draw_construct_circle(self, base + Vector2(0, -38), 6.0, glow, a)
 		"bag_frame":
-			SystemStyle.draw_construct_rect(self, Rect2(base + Vector2(-15, -38), Vector2(4, 38)), glow)
-			SystemStyle.draw_construct_rect(self, Rect2(base + Vector2(11, -38), Vector2(4, 38)), glow)
-			SystemStyle.draw_construct_rect(self, Rect2(base + Vector2(-17, -41), Vector2(34, 4)), glow)
+			SystemStyle.draw_construct_rect(self, Rect2(base + Vector2(-15, -38), Vector2(4, 38)), glow, a)
+			SystemStyle.draw_construct_rect(self, Rect2(base + Vector2(11, -38), Vector2(4, 38)), glow, a)
+			SystemStyle.draw_construct_rect(self, Rect2(base + Vector2(-17, -41), Vector2(34, 4)), glow, a)
 			var sway := sin(_clock * 1.6) * 4.0
-			draw_line(base + Vector2(0, -37), base + Vector2(sway, -22), Color(CONSTRUCT_COLOR, 0.4), 1.0)
-			SystemStyle.draw_construct_rect(self, Rect2(base + Vector2(sway - 5, -22), Vector2(10, 14)), glow)
+			draw_line(base + Vector2(0, -37), base + Vector2(sway, -22), Color(CONSTRUCT_COLOR, 0.4 * a), 1.0)
+			SystemStyle.draw_construct_rect(self, Rect2(base + Vector2(sway - 5, -22), Vector2(10, 14)), glow, a)
 		"shield_rack":
-			SystemStyle.draw_construct_rect(self, Rect2(base + Vector2(-14, -8), Vector2(28, 4)), glow)
+			SystemStyle.draw_construct_rect(self, Rect2(base + Vector2(-14, -8), Vector2(28, 4)), glow, a)
 			for dx: float in [-7.0, 7.0]:
 				var s := base + Vector2(dx, -22)
 				var shield := PackedVector2Array([s + Vector2(-6, -9), s + Vector2(6, -9), s + Vector2(6, 2),
 					s + Vector2(0, 10), s + Vector2(-6, 2)])
-				draw_colored_polygon(shield, SystemStyle.CONSTRUCT_FILL)
+				draw_colored_polygon(shield, Color(SystemStyle.CONSTRUCT_FILL, SystemStyle.CONSTRUCT_FILL.a * a))
 				shield.append(shield[0])
-				draw_polyline(shield, Color(CONSTRUCT_COLOR, 0.55 + 0.45 * glow), 1.5)
+				draw_polyline(shield, Color(CONSTRUCT_COLOR, (0.55 + 0.45 * glow) * a), 1.5)
 		"pylon":
 			var spire := PackedVector2Array([base + Vector2(-5, 0), base + Vector2(5, 0), base + Vector2(2, -30),
 				base + Vector2(-2, -30)])
@@ -660,13 +664,17 @@ func _draw_marker(m: MapMarker, rect: Rect2, font: Font) -> void:
 			SystemStyle.draw_lock(self, c, TILE * (0.68 + 0.05 * pulse), Color(1, 0.8, 0.3, pulse), 8.0, 2.5)
 			label = "G"
 		"trainer":
-			# A training construct (D-121): a glowing obelisk.
+			# A training construct (D-121): a glowing obelisk. Dark until training opens (D-143).
 			var glow := 0.5 + 0.3 * sin(_clock * 2.0 + c.x * 0.1)
+			var lit := _explorer.is_training_open()
+			if not lit:
+				glow = 0.0
 			draw_circle(c, TILE * 0.48, Color(CONSTRUCT_COLOR, 0.12 * glow))
 			draw_colored_polygon(PackedVector2Array([c + Vector2(0, -15), c + Vector2(7, -4), c + Vector2(5, 13),
 				c + Vector2(-5, 13), c + Vector2(-7, -4)]), Color(0.12, 0.2, 0.28))
 			draw_polyline(PackedVector2Array([c + Vector2(0, -15), c + Vector2(7, -4), c + Vector2(5, 13),
-				c + Vector2(-5, 13), c + Vector2(-7, -4), c + Vector2(0, -15)]), Color(CONSTRUCT_COLOR, 0.6 + 0.4 * glow), 1.5)
+				c + Vector2(-5, 13), c + Vector2(-7, -4), c + Vector2(0, -15)]),
+				Color(CONSTRUCT_COLOR, 0.6 + 0.4 * glow) if lit else Color(0.35, 0.38, 0.45, 0.7), 1.5)
 			draw_circle(c + Vector2(0, -2), 2.5, Color(CONSTRUCT_COLOR, glow))
 			label = ""
 		"stages":

@@ -34,6 +34,20 @@ hand-made, some generated and meant to be repeated (not built yet).
 - **Saved run state:** `WorldState.stage_id`, `stage_gold_start`, `stage_time`, `stage_best_times`.
   Saving isn't allowed in stages, so a loaded game is always in the hub.
 
+### The opening (D-143)
+- **Arrival:** the first time a new hero is in the hub (after the Earth intro), the System
+  greets them by name in three System Prompts and points them at the console
+  (`Explorer.ARRIVAL_PROMPTS`).
+- **Training starts locked:** the training constructs are dark and their equipment is a faint
+  ghost; walking into a construct only logs "The construct is dark. It doesn't answer you yet."
+- **The first fall opens it:** falling in a stage for the first time plays
+  `Explorer.TRAINING_PROMPTS` ("Defeat recorded." / "Growth insufficient. Training constructs
+  unlocked." / "Train, <name>. Grow stronger.") and lights the constructs. Clearing a stage
+  without ever falling opens it too, so it can't stay locked.
+- Flags in the world state (saved): `story:arrived`, `story:training_open`. A save from before
+  the opening (any skill level or stage time) gets both silently.
+- All wording is placeholder for the user to rewrite.
+
 ## Data
 `StageDef`: `id`, `display_name`, `description`, `maps` (first = start), `requires`, `order` (board order).
 

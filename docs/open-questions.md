@@ -97,6 +97,10 @@ Remove an entry when it's settled, and log the answer in `decisions.md`.
 
 ## Revisit after playtesting
 
+- **The opening (D-143):** the System's wording at arrival and at the first fall is
+  placeholder. Is a stage clear also opening training the right fallback? Should the first fall
+  happen by design (e.g. a fight the fresh hero can't win), rather than by chance?
+
 - **Ranks (D-078 to D-080):** does +10% per rank feel noticeable, and is the 50/100/250 spacing right? The Rootwarden is a little easier at the target build (63% vs 54%), the Alpha pack a little harder (40% vs 55%). Are the banner and hold times right?
 
 - **Stamina and Guard (D-136 to D-138):** do a start of 1 + 1 and regen of 0.34 / 0.5 per turn

@@ -604,3 +604,100 @@ func test_props_block_and_do_nothing() -> void:
 	assert_eq(ex.world.pos, Vector2i(3, 1))
 	assert_eq(_messages.size(), 0)
 	assert_eq(_fights.size(), 0)
+
+
+# --- the opening (D-143) ------------------------------------------------------------
+
+const MAP_HUB := """[map]
+name = Hub
+ground = .
+
+[markers]
+@ = spawn
+T = trainer strike_calls
+
+[grid]
+@...
+..T.
+"""
+
+var _prompts: Array[String] = []
+var _minigames: Array[String] = []
+
+
+## A hero arriving at the hub. The test keeps no reference to the explorer (no cycles).
+func _arrive(hero_levels: int = 0, world: WorldState = null) -> Explorer:
+	var maps := {"a": MAP_A, "b": MAP_B, Explorer.HUB_MAP: MAP_HUB}
+	var loader := func(id: String) -> MapData: return MapData.parse(id, maps[id])
+	var hero := (load("res://data/hero/starting_hero.tres") as HeroDef).create_hero()
+	if hero_levels > 0:
+		hero.get_skill(&"swordplay").restore(hero_levels, 0.0, true)
+		hero.get_skill(&"swordplay").apply_to(hero)
+	if world == null:
+		world = WorldState.new()
+		world.map_id = Explorer.HUB_MAP
+	var ex := Explorer.new(world, hero, loader, 1)
+	ex.system_prompt.connect(func(t: String) -> void: _prompts.append(t))
+	ex.message.connect(func(t: String) -> void: _messages.append(t))
+	ex.minigame_requested.connect(func(id: String) -> void: _minigames.append(id))
+	ex.start()
+	return ex
+
+
+func _opening_prompts(lines: Array[String]) -> int:
+	return _prompts.filter(func(t: String) -> bool:
+		return lines.any(func(l: String) -> bool: return t == l or (l.contains("%s") and t.begins_with(l.get_slice("%s", 0))))).size()
+
+
+func test_a_new_arrival_is_greeted_once() -> void:
+	var ex := _arrive()
+	assert_eq(_prompts.size(), Explorer.ARRIVAL_PROMPTS.size())
+	assert_true(_prompts[0].contains(ex.hero.display_name), "greeted by name")
+	assert_false(ex.is_training_open())
+	_prompts.clear()
+	_arrive(0, ex.world)
+	assert_eq(_prompts.size(), 0, "only the first time")
+
+
+func test_training_is_dark_until_opened() -> void:
+	var ex := _arrive()
+	ex.try_move(Vector2i.RIGHT)
+	ex.try_move(Vector2i.RIGHT)
+	ex.try_move(Vector2i.DOWN)  # the construct
+	assert_eq(_minigames.size(), 0)
+	assert_eq(_messages[-1], Explorer.TRAINER_LOCKED)
+	ex.world.set_flag(Explorer.FLAG_TRAINING_OPEN)
+	ex.try_move(Vector2i.DOWN)
+	assert_eq(_minigames, ["strike_calls"] as Array[String])
+
+
+func test_the_first_fall_opens_training() -> void:
+	var ex := _arrive()
+	_prompts.clear()
+	assert_true(ex.enter_stage(_stage()))
+	ex.world.pos = Vector2i(0, 0)
+	ex.try_move(Vector2i.DOWN)  # the slimes
+	ex.resolve_fight(false, 0, 0.5)
+	assert_true(ex.is_training_open())
+	assert_eq(_opening_prompts(Explorer.TRAINING_PROMPTS), Explorer.TRAINING_PROMPTS.size())
+	_prompts.clear()
+	assert_true(ex.enter_stage(_stage()))
+	ex.world.pos = Vector2i(0, 0)
+	ex.try_move(Vector2i.DOWN)
+	ex.resolve_fight(false, 0, 0.5)
+	assert_eq(_opening_prompts(Explorer.TRAINING_PROMPTS), 0, "only the first fall")
+
+
+func test_clearing_without_falling_opens_training_too() -> void:
+	var ex := _arrive()
+	assert_true(ex.enter_stage(_stage()))
+	ex.world.pos = Vector2i(1, 2)
+	ex.try_move(Vector2i.DOWN)  # the guardian
+	ex.resolve_fight(true, 5)
+	assert_true(ex.is_training_open())
+
+
+func test_an_old_save_skips_the_opening() -> void:
+	var ex := _arrive(10)
+	assert_eq(_prompts.size(), 0)
+	assert_true(ex.is_training_open())

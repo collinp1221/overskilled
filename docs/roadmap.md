@@ -96,6 +96,7 @@ The real first region, designed and tuned, replacing the sample maps. Plan: `des
 - [x] Stamina and Guard regenerate slowly (D-136); skill ranks raise the regen (D-137); fights start with 1 each (D-138); perfect block reduces instead of negating (D-139): 2026-12-12
 - [x] No prompts over the combat result; new skills marked on their bars, with their flavour line (D-140, D-141): 2026-12-12
 - [x] Shellback tough but fair: no slash resist, DEF 12, Perfect strikes crack shells (D-142): 2026-12-12
+- [x] The opening at the Threshold: greeting, training locked until the first fall (D-143): 2026-12-12
 - [x] Theming and story: setting, the System as villain, the arrival, the hub redesign (D-120 to D-135): 2026-12-12
 - [ ] Full playtest of everything since the hub + stages change (structure, combat step 2, story, new look)
 - [ ] Tuning pass after the playtest (incl. the Rootwarden on auto-battle, ~10% win rate)
