@@ -26,6 +26,11 @@ const MINIGAME_SCENES := {
 const TERRAIN_COLORS := TerrainPalette.COLORS
 ## The hub's constructs and console (D-121).
 const CONSTRUCT_COLOR := Color(0.45, 0.85, 1.0)
+## The hub drawn as a place, not a grid (D-132).
+const HUB_GLIDE := 14.0  # how fast the camera catches up with the hero  # TODO(tuning)
+const STONE := Color(0.24, 0.23, 0.3)
+const STONE_DARK := Color(0.13, 0.12, 0.17)
+const RIM := Color(0.62, 0.55, 1.0)
 const CONSOLE_COLOR := Color(0.75, 0.55, 1.0)
 const KEY_DIRS := {
 	KEY_UP: Vector2i.UP, KEY_W: Vector2i.UP,
@@ -49,6 +54,8 @@ var _board_cursor := 0
 var _clear_result: Dictionary = {}
 var _retreat_armed := -10.0
 var _clock := 0.0
+## The hub's camera, in tiles (D-132): it glides after the hero instead of snapping. x < 0 = unset.
+var _view := Vector2(-1, -1)
 static var _show_minimap := true
 
 
@@ -88,6 +95,11 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_clock += delta
+	var target := Vector2(_explorer.world.pos)
+	if _view.x < 0.0 or _view.distance_to(target) > 3.0:
+		_view = target  # first frame, or a jump (map change, respawn)
+	else:
+		_view = _view.lerp(target, 1.0 - exp(-delta * HUB_GLIDE))
 	if not _overlay.is_empty():
 		queue_redraw()
 		return
@@ -222,17 +234,16 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color.BLACK)
 	var center := size / 2.0
 	var origin := center - (Vector2(_explorer.world.pos) + Vector2(0.5, 0.5)) * TILE
+	if map.id == Explorer.HUB_MAP:
+		_draw_hub(map, center - (_view + Vector2(0.5, 0.5)) * TILE, get_theme_default_font())
+		_draw_hero(center)
+		_draw_hud(get_theme_default_font(), map)
+		if not _overlay.is_empty():
+			_draw_overlay(get_theme_default_font())
+		return
 	var first := Vector2i(floori(-origin.x / TILE), floori(-origin.y / TILE))
 	var count := Vector2i(ceili(size.x / TILE) + 1, ceili(size.y / TILE) + 1)
 	var font := get_theme_default_font()
-	if map.id == Explorer.HUB_MAP:
-		# The void goes on past the map's edge (D-121).
-		draw_rect(Rect2(Vector2.ZERO, size), TERRAIN_COLORS["*"])
-		for y in range(first.y, first.y + count.y):
-			for x in range(first.x, first.x + count.x):
-				var q := Vector2i(x, y)
-				if not map.in_bounds(q):
-					_draw_terrain_detail("*", Rect2(origin + Vector2(q) * TILE, Vector2(TILE, TILE)), q)
 	for y in range(maxi(first.y, 0), mini(first.y + count.y, map.height)):
 		for x in range(maxi(first.x, 0), mini(first.x + count.x, map.width)):
 			var p := Vector2i(x, y)
@@ -247,14 +258,138 @@ func _draw() -> void:
 				_draw_marker(marker, rect, font)
 			else:
 				_draw_sensed(p, rect, font)
-	# Hero
+	_draw_hero(center)
+	_draw_hud(font, map)
+	if not _overlay.is_empty():
+		_draw_overlay(font)
+
+
+func _draw_hero(center: Vector2) -> void:
 	# Sneaking (D-104): a dimmer, smaller hero.
 	var hero_r := TILE * (0.3 if Game.sneaking else 0.36)
 	draw_circle(center, hero_r, Color(0.75, 0.8, 0.9, 0.6) if Game.sneaking else Color.WHITE)
 	draw_circle(center, hero_r, Color.BLACK, false, 2.0)
-	_draw_hud(font, map)
-	if not _overlay.is_empty():
-		_draw_overlay(font)
+
+
+# --- the hub (D-132) ------------------------------------------------------------
+# The Threshold is drawn as one floating slab of stone, not tiles: same map data, same walking.
+
+func _is_platform(map: MapData, p: Vector2i) -> bool:
+	return map.in_bounds(p) and map.terrain_at(p) == "+"
+
+
+## A platform tile with no platform beside it: a loose rock drifting near the edge.
+func _is_fragment(map: MapData, p: Vector2i) -> bool:
+	for d: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+		if _is_platform(map, p + d):
+			return false
+	return true
+
+
+func _draw_hub(map: MapData, origin: Vector2, font: Font) -> void:
+	draw_rect(Rect2(Vector2.ZERO, size), TERRAIN_COLORS["*"])
+	_draw_hub_stars(origin)
+	var main: Array[Vector2i] = []
+	var rocks: Array[Vector2i] = []
+	for y in map.height:
+		for x in map.width:
+			var p := Vector2i(x, y)
+			if _is_platform(map, p):
+				(rocks if _is_fragment(map, p) else main).append(p)
+	var t := float(TILE)
+	# Underside: rough rock hanging below every tile with open void beneath.
+	for p: Vector2i in main:
+		if not _is_platform(map, p + Vector2i.DOWN):
+			var h := hash(p * 7)
+			var top := origin + Vector2(p) * t + Vector2(0, t * 0.6)
+			var depth := t * (0.7 + float(h % 100) / 100.0 * 0.9)
+			draw_colored_polygon(PackedVector2Array([top, top + Vector2(t, 0),
+				top + Vector2(t * 0.75, depth * 0.6), top + Vector2(t * 0.45, depth), top + Vector2(t * 0.15, depth * 0.55)]),
+				STONE_DARK)
+	# The stone: interior tiles filled solid (no seams), edge tiles as jagged rock shapes, so the
+	# outline is angular stone. The rim's glow and edge light go underneath.
+	for p: Vector2i in main:
+		if _is_edge(map, p):
+			var c := origin + (Vector2(p) + Vector2(0.5, 0.5)) * t
+			draw_colored_polygon(_rock_shape(c, hash(p), t * 0.95, t * 1.05), Color(RIM, 0.05))
+			draw_colored_polygon(_rock_shape(c, hash(p), t * 0.74, t * 0.86), Color(RIM, 0.5))
+	for p: Vector2i in main:
+		var c := origin + (Vector2(p) + Vector2(0.5, 0.5)) * t
+		if _is_edge(map, p):
+			draw_colored_polygon(_rock_shape(c, hash(p), t * 0.7, t * 0.82), STONE)
+		else:
+			draw_rect(Rect2(origin + Vector2(p) * t, Vector2(t, t)).grow(0.5), STONE)
+	# Surface: cracks and pits that ignore the tile lines.
+	for p: Vector2i in main:
+		var h := hash(p)
+		var c := origin + (Vector2(p) + Vector2(0.5, 0.5)) * t + _jitter(p, 10.0)
+		if h % 4 == 0:
+			var a := float(h % 628) / 100.0
+			var d := Vector2(cos(a), sin(a)) * t * 0.35
+			draw_polyline(PackedVector2Array([c - d, c + d.rotated(0.6) * 0.3, c + d]), STONE_DARK, 1.5)
+		elif h % 7 == 1:
+			draw_circle(c, 2.0, STONE_DARK)
+	# Loose rocks, bobbing slowly.
+	for p: Vector2i in rocks:
+		_draw_rock(origin + (Vector2(p) + Vector2(0.5, 0.5)) * t, hash(p))
+	# Constructs and the console on top.
+	for p: Vector2i in main:
+		var marker := _explorer.visible_marker_at(p)
+		if marker:
+			_draw_marker(marker, Rect2(origin + Vector2(p) * t, Vector2(t, t)), font)
+
+
+## A platform tile with void on any side (diagonals included): part of the outline.
+func _is_edge(map: MapData, p: Vector2i) -> bool:
+	for dy in range(-1, 2):
+		for dx in range(-1, 2):
+			if not _is_platform(map, p + Vector2i(dx, dy)):
+				return true
+	return false
+
+
+## An angular rock outline around `c`: 8 points at radii between r_min and r_max, fixed per tile.
+func _rock_shape(c: Vector2, h: int, r_min: float, r_max: float) -> PackedVector2Array:
+	var pts := PackedVector2Array()
+	for k in 8:
+		var a := TAU * k / 8.0 + PI / 8.0
+		var r := lerpf(r_min, r_max, float((h >> (k * 3)) % 8) / 7.0)
+		pts.append(c + Vector2(cos(a), sin(a)) * r)
+	return pts
+
+
+## A small fixed offset per tile, so the platform's edge isn't regular.
+func _jitter(p: Vector2i, amount: float) -> Vector2:
+	var h := hash(p * 31)
+	return Vector2(float(h % 200) / 100.0 - 1.0, float((h / 200) % 200) / 100.0 - 1.0) * amount
+
+
+func _draw_rock(c: Vector2, h: int) -> void:
+	c.y += sin(_clock * 0.7 + float(h % 100)) * 4.0
+	var pts := PackedVector2Array()
+	for k in 7:
+		var a := TAU * k / 7.0 + float(h % 50) / 50.0
+		var r := TILE * (0.3 + float((h >> (k * 3)) % 8) / 8.0 * 0.2)
+		pts.append(c + Vector2(cos(a), sin(a) * 0.8) * r)
+	var under := PackedVector2Array()
+	for v: Vector2 in pts:
+		under.append(v + Vector2(0, 6))
+	draw_colored_polygon(under, STONE_DARK)
+	draw_colored_polygon(pts, STONE)
+	pts.append(pts[0])
+	draw_polyline(pts, Color(RIM, 0.35), 1.0)
+
+
+## Stars scattered freely (not on tiles), drifting slower than the platform for depth.
+func _draw_hub_stars(origin: Vector2) -> void:
+	var field := Vector2(1600, 1000)
+	var shift := origin * 0.3
+	for i in 220:
+		var h := hash(i * 104729)
+		var p := Vector2(float(h % 1600), float((h / 1600) % 1000)) + shift
+		p = Vector2(fposmod(p.x, field.x), fposmod(p.y, field.y)) - (field - size) / 2.0
+		var a := 0.15 + 0.25 * (0.5 + 0.5 * sin(_clock * 0.6 + float(h % 100)))
+		draw_circle(p, 0.9 if h % 4 else 1.6, Color(0.75, 0.7, 1.0, a))
 
 
 ## A faint "?" where the hero sensed a secret they can't make out yet (D-077).

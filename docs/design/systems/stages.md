@@ -13,7 +13,8 @@ hand-made, some generated and meant to be repeated (not built yet).
 
 ## Rules
 - **The hub** is **the Threshold** (`Explorer.HUB_MAP`, map `threshold`, D-121): a platform
-  adrift in the System's void. Training constructs stand on it, and the **stage console**
+  adrift in the System's void, drawn as one slab of stone rather than tiles (D-132). Training
+  constructs stand on it, and the **stage console**
   (marker kind `stages`) in the middle opens the stage list. The hub is where you save (D-033's
   "world map only" moves to the hub). It's meant to change visibly through the story (not
   built yet).

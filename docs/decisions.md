@@ -1158,3 +1158,15 @@ shared as `TerrainPalette`), dimmed so the System's overlay reads over it: darke
 horizon, a speckled near ground, and a horizon silhouette for forest (a tree line), hills
 (peaks) and caves (rock hanging from the roof instead of a sky). Supersedes D-130's backdrop;
 the overlay is unchanged.
+
+### D-132: The hub is drawn as a place, not a grid (2026-12-12)
+The user felt the Threshold looked wrong as a grid. Claude's read: visible tile seams make it a
+game board, and the hub isn't terrain to explore. First try (option A of three; the others were
+a composed, non-walkable hub scene, or free movement on the hub only):
+- Same map data and the same tile walking, but drawn as one slab of stone: interior filled
+  solid, angular rock shapes along the edge over a faint violet rim glow, cracks that ignore
+  the tile lines, and rough rock hanging underneath.
+- Single platform tiles are loose rocks bobbing in the void. Stars are scattered freely and
+  drift slower than the platform (parallax).
+- The camera glides after the hero instead of snapping a tile at a time (hub only).
+If it still feels off, the next step is the composed hub scene (option B).
