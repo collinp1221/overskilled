@@ -1511,3 +1511,12 @@ few worlds, returned to across arcs, where characters are developed; time drifti
 visits (D-155) changes each world. Difficulty progression takes the hero to new parts of these
 worlds. The System ties them together and keeps a focus in the story. Open: how many worlds,
 how arcs map onto visits, the System's part in each arc.
+
+### D-171: The hero's want keeps D-124's layers; revisits make the late layer personal (2026-12-13)
+Discussing what the hero wants, Claude proposed a changing want (home → protecting people →
+understanding → a choice at the end) without first checking the existing story canon, which
+already layers the motive (D-124) and fixes the ending (D-125). The user chose to keep the canon
+and merge in what was new: through return visits (D-170) and time drift (D-155), the people the
+hero meets age, change or are lost, so layer 4 (the worlds breaking) is a fight for people they
+know, and the reveal that the hero's clears help break the worlds lands on them. The ending stays
+D-125's climax; at most a small epilogue choice. Nothing is superseded.

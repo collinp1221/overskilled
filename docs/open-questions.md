@@ -132,4 +132,4 @@ The user wants to play first, then decide these (D-020):
 
 - **Exporting builds:** `.map` files aren't Godot resources, so an export preset must include `*.map` (non-resource files filter). Handle this when the first build is made.
 - **The story on the structure (D-170):** how many worlds, how arcs map onto worlds and
-  return visits, and the System's part in each arc. See [design/pacing.md](design/pacing.md).
+  return visits, and when each story layer (D-124, D-171) and System beat (D-125, D-126) lands. See [design/pacing.md](design/pacing.md).

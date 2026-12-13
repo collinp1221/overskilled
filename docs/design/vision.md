@@ -107,8 +107,18 @@ hero (D-122):
    person to come to the Threshold (constructs → people, D-121). They're further along.
 4. **Late: the worlds start breaking**, and the hero fights to save them.
 
+**The people on return visits make layer 4 personal (D-171).** The worlds are revisited
+(D-170), and time drifts between visits (D-155), so the hero watches the people they meet
+(Maren first) age, change, or be lost between one visit and the next. By the time the worlds
+break, the hero is fighting for people they know, and the reveal that their own clears help
+break the worlds lands on those people.
+
 **The reveal recasts all of it:** home was bait, the growth was the hook the System built, the
 other person was a warning, and the hero's clears may be part of what breaks the worlds.
+
+**The ending stays fixed** (D-125, kept in D-171): the hero outgrows the System and breaks it.
+At most a small epilogue might let the player choose where the hero goes afterwards; no choice
+replaces the climax.
 
 ### The villain: the System is a harvester (D-125)
 
