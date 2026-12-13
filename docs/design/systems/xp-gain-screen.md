@@ -13,7 +13,7 @@ moment the game's core promise (absurd, stacking growth) pays off, so it gets ju
 ## Rules
 - **Two screens, one shared bar view.**
   - *Training result:* run summary (score, tier, XP × multiplier) and the trained skill's bar.
-  - *Combat result:* VICTORY / DEFEAT, XP, gold and loot, then every skill bar that moved (Battle Experience first, D-117), every skill that gained XP in the fight, including skills discovered
+  - *Combat result:* VICTORY / DEFEAT (a defeat shows only the System's retrieval lines, D-147), XP, gold and loot, then every skill bar that moved (Battle Experience first, D-117), every skill that gained XP in the fight, including skills discovered
     mid-fight (they start at Lv 0). Hidden skills are not shown.
 - **Which bars:** a snapshot of every skill's level/XP is taken before
   the run or fight (`XpGain.snapshot`). Afterwards, `XpGain.since` lists the bars that moved.

@@ -54,12 +54,10 @@ var _auto_return := false
 var _before: Dictionary = {}
 var _result_view: XpGainView
 var _result_rect := Rect2()
-## Defeat screen (D-051): the best try at this fight before this one (1.0 = none), and
-## where the enemy-HP block starts.
-var _prev_best := 1.0
 ## The terrain the fight is on (D-131): from Game.pending_fight, or --terrain=<char>.
 var _terrain := DEFAULT_TERRAIN
-var _fight_key := ""
+## Seconds since the result screen opened.
+var _result_age := 0.0
 ## Real-time clock for the telegraph rings (seconds since the scene started). Frame time when
 ## Movie Maker records, so recordings are deterministic.
 var _frame_clock := false
@@ -175,7 +173,8 @@ func _process(delta: float) -> void:
 	if _battle.is_over():
 		if _result_view == null:
 			_show_result()
-		if _auto_return and _result_view.is_done():
+		_result_age += delta
+		if _auto_return and _result_done():
 			_auto_return = false
 			get_tree().create_timer(2.0).timeout.connect(_finish)
 	elif _battle.has_outgoing():
@@ -400,8 +399,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if _battle.is_over():
 		if _result_view == null:
 			return
-		if key.keycode in [KEY_SPACE, KEY_ENTER] and not _result_view.is_done():
+		if key.keycode in [KEY_SPACE, KEY_ENTER] and not _result_done():
 			_result_view.skip()
+			_result_age = maxf(_result_age, _retrieval_duration())
 		elif key.keycode in [KEY_SPACE, KEY_ENTER, KEY_ESCAPE]:
 			_finish()
 		return
@@ -446,12 +446,13 @@ func _finish() -> void:
 ## The combat result screen: victory or defeat, rewards, then every XP bar that moved.
 func _show_result() -> void:
 	var gains := XpGain.since(Game.hero, _before)
-	_fight_key = String(Game.pending_fight.get("key", ""))
-	_prev_best = Game.world.best_try(_fight_key)
 	_result_view = XpGainView.new()
 	var extra := _progress_height()
 	# The bars fit the screen: compact rows, then columns, when there are many (D-111).
 	var bars := XpGainView.height_for(gains.size(), size.y - 20.0 - (150.0 + extra + 50.0))
+	if _is_defeat():
+		bars = 0.0  # nothing to show: a lost fight teaches nothing (D-107)
+		_result_view.visible = false
 	var height := 150.0 + extra + bars + 50.0
 	_result_rect = Rect2((size.x - 760.0) / 2.0, maxf((size.y - height) / 2.0, 10.0), 760.0, height)
 	_result_view.position = _result_rect.position + Vector2(50, 140 + extra)
@@ -460,43 +461,58 @@ func _show_result() -> void:
 	_result_view.play(gains)
 
 
-## Height of the defeat screen's "how close you got" block (0 after a win).
+## A defeat (D-147): no stats, just the System pulling the hero out. Placeholder wording
+## (TODO(story)); "%s" = the hero's name. The fall itself is recorded in the hub (D-143).
+const RETRIEVAL_LINES: Array[String] = [
+	"Vital signs failing.",
+	"Candidate preserved.",
+	"Returning %s to the Threshold.",
+]
+## Seconds between retrieval lines; characters typed per second.
+const RETRIEVAL_GAP := 0.7
+const RETRIEVAL_CPS := 45.0
+
+
+func _is_defeat() -> bool:
+	return not _battle.won() and not _battle.fled()
+
+
+## Height of the defeat screen's retrieval block (0 after a win or an escape).
 func _progress_height() -> float:
-	return 0.0 if _battle.won() or _battle.fled() else _battle.enemies.size() * 30.0 + 44.0
+	return RETRIEVAL_LINES.size() * 36.0 - 40.0 if _is_defeat() else 0.0
 
 
-## On a defeat: each enemy's HP left, then how this try compares with the best one.
-func _draw_progress(font: Font, at: Vector2) -> void:
+## Seconds until every retrieval line is fully typed.
+func _retrieval_duration() -> float:
+	var last := RETRIEVAL_LINES.size() - 1
+	return last * RETRIEVAL_GAP + _retrieval_line(last).length() / RETRIEVAL_CPS
+
+
+func _retrieval_line(i: int) -> String:
+	var line := RETRIEVAL_LINES[i]
+	return line % Game.hero.display_name if line.contains("%s") else line
+
+
+## The System's retrieval, typed in line by line in its own voice (D-147).
+func _draw_retrieval(font: Font, at: Vector2) -> void:
 	var width := _result_rect.size.x - 100.0
-	var y := at.y
-	for e: Combatant in _battle.enemies:
-		var share := clampf(e.hp / e.max_hp(), 0.0, 1.0)
-		draw_string(font, Vector2(at.x, y + 15), e.display_name, HORIZONTAL_ALIGNMENT_LEFT, 200, 17)
-		var bar := Rect2(at.x + 210, y + 2, width - 290, 16)
-		draw_rect(bar, Color(0.25, 0.08, 0.08))
-		draw_rect(Rect2(bar.position, Vector2(bar.size.x * share, bar.size.y)), Color(0.85, 0.3, 0.3))
-		draw_string(font, Vector2(at.x, y + 15), _pct(share) + " left", HORIZONTAL_ALIGNMENT_RIGHT, width, 17)
-		y += 30.0
-	var left := _battle.enemy_hp_left()
-	var text := ""
-	var color := Color(1, 1, 1, 0.6)
-	if not _fight_key.is_empty():
-		if _prev_best >= 1.0:
-			text = "First try. Train and come back stronger."
-		elif left < _prev_best:
-			text = "Closer than last time! Best was %s HP left." % _pct(_prev_best)
-			color = Color(1.0, 0.86, 0.35)
-		else:
-			text = "Best try so far: %s HP left." % _pct(_prev_best)
-	if not text.is_empty():
-		draw_string(font, Vector2(at.x, y + 22), text, HORIZONTAL_ALIGNMENT_CENTER, width, 18, color)
+	for i in RETRIEVAL_LINES.size():
+		var t := _result_age - i * RETRIEVAL_GAP
+		if t <= 0.0:
+			break
+		var line := _retrieval_line(i)
+		var shown := line.left(int(t * RETRIEVAL_CPS))
+		var y := at.y + 24.0 + i * 36.0
+		draw_string(font, Vector2(at.x, y), "◆", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, SystemStyle.EDGE)
+		draw_string(font, Vector2(at.x + 22, y), shown, HORIZONTAL_ALIGNMENT_LEFT, width - 22, 20, SystemStyle.TEXT)
+		if shown.length() < line.length() and fmod(_result_age, 0.5) < 0.3:
+			var cx := at.x + 22 + font.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x + 2
+			draw_rect(Rect2(cx, y - 15, 9, 18), Color(SystemStyle.EDGE, 0.8))
 
 
-## "35%", or "<1%" for a sliver.
-static func _pct(share: float) -> String:
-	if share > 0.0 and share < 0.01:
-		return "<1%"
-	return "%d%%" % ceili(share * 100.0)
+## The result screen is finished: bars filled and, after a defeat, the System done speaking.
+func _result_done() -> bool:
+	return _result_view.is_done() and (not _is_defeat() or _result_age >= _retrieval_duration())
 
 
 func _show(events: Array[Dictionary]) -> void:
@@ -907,7 +923,7 @@ func _draw_result(font: Font) -> void:
 	var title := "VICTORY" if won else ("ESCAPED" if _battle.fled() else "DEFEAT")
 	var title_color := Color(0.5, 1, 0.5) if won else (Color(0.7, 0.9, 1.0) if _battle.fled() else Color(1, 0.4, 0.4))
 	draw_string(font, r.position + Vector2(0, 74), title, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 44, title_color)
-	var line := "%s falls. Nothing is learned from a lost fight." % Game.hero.display_name
+	var line := ""
 	if _battle.fled():
 		line = "You got away. No rewards, and nothing learned."
 	if won:
@@ -920,8 +936,8 @@ func _draw_result(font: Font) -> void:
 			line += "    Found: %s" % ", ".join(parts)
 	draw_string(font, r.position + Vector2(20, 110), line, HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 40, 20,
 		Color(1, 1, 1, 0.85))
-	if not won and not _battle.fled():
-		_draw_progress(font, r.position + Vector2(50, 140))
-	var hint := "Space: Skip" if not _result_view.is_done() else "Space / Enter: Continue"
+	if _is_defeat():
+		_draw_retrieval(font, r.position + Vector2(50, 100))
+	var hint := "Space: Skip" if not _result_done() else "Space / Enter: Continue"
 	draw_string(font, r.position + Vector2(0, r.size.y - 22), hint, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 18,
 		Color(1, 1, 1, 0.7))

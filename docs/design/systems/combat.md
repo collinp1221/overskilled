@@ -264,11 +264,12 @@ damage), **Absorb** 1.5 (heals half; elements only). The data test enforces the 
 - **HP carries over between fights.** Inns restore it, which gives towns and inns a purpose.
 - **Defeat:** you wake at the last inn you visited with full HP and lose 10% of your
   carried gold. Nothing else is lost.
-- **Progress on a loss (D-051):** the defeat screen shows each enemy's HP left, so training
-  visibly pays off even before a fight is winnable. Fights from map markers (enemies,
-  elites, guardians) remember the best try (lowest share of enemy HP left, `WorldState.best_tries`,
-  saved): the screen says "Closer than last time!" when a try beats it, else the best so
-  far. Random encounters show HP left only.
+- **The defeat screen (D-147):** DEFEAT, then the System pulls the hero out, typed in line by
+  line: "Vital signs failing." / "Candidate preserved." / "Returning <name> to the Threshold."
+  (placeholder wording, a quiet hint that the System is using the hero, D-122). No enemy HP and no
+  XP bars: a lost fight teaches nothing (D-107). Space skips the typing.
+  Superseded (D-051): the screen used to show each enemy's HP left and the best try. Best tries
+  are still recorded (`WorldState.best_tries`, saved) but not shown.
 
 ### Enemies as data
 `EnemyDef` resources (`data/enemies/<id>.tres`): name, stats (`hp`, `atk`, `def`, `spd`

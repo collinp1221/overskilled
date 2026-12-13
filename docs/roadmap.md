@@ -99,6 +99,7 @@ The real first region, designed and tuned, replacing the sample maps. Plan: `des
 - [x] The opening at the Threshold: greeting, training locked until the first fall (D-143): 2026-12-12
 - [x] Greenhollow Trail as the first trial: lesson fights, springs, Rootwarden retune, Maren (D-145): 2026-12-13
 - [x] Interact key with hints, paged dialog box, placeholder hero sprite with a walk cycle (D-146): 2026-12-13
+- [x] Defeat screen: the System retrieving the hero instead of enemy stats (D-147): 2026-12-13
 - [x] Theming and story: setting, the System as villain, the arrival, the hub redesign (D-120 to D-135): 2026-12-12
 - [ ] Full playtest of everything since the hub + stages change (structure, combat step 2, story, new look)
 - [ ] Tuning pass after the playtest (incl. the Rootwarden on auto-battle, ~10% win rate)

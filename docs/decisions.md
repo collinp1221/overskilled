@@ -1332,3 +1332,11 @@ Asked by the user to make walking around nicer before real art:
   System's cyan. An NPC's System scan (D-145) follows when the box closes.
 - **Hero sprite:** drawn in code: a small figure in the hero's warm colours, facing four ways,
   with a walk cycle. A placeholder until the art pass.
+
+### D-147: The defeat screen is the System retrieving the hero (2026-12-13)
+Asked by the user: drop "Nothing is learned from a lost fight" and the enemy HP stats from the
+defeat screen, and use it for flavour about the System returning the hero to the Threshold.
+Under DEFEAT, the System types three lines: "Vital signs failing." / "Candidate preserved." /
+"Returning <name> to the Threshold." The XP block is hidden too ("No XP gained" said the same
+thing). Supersedes the display part of D-051; best tries are still saved, unused for now.
+Wording is placeholder (Claude's draft); "Candidate preserved" hints at D-122 without saying it.
