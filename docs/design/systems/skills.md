@@ -129,8 +129,8 @@ Base values are in `game/data/hero/starting_hero.tres` (HeroDef).
 | Skill | File | Effects (placeholder numbers) | Training minigame idea |
 |---|---|---|---|
 | Swordplay | `data/skills/swordplay.tres` | +0.075 ATK per level. Power Strike at 1, Cleave at 100 (D-083). No timing windows (D-101) | Strike Calls |
-| Shieldwork (was Parry, D-101) | `data/skills/shieldwork.tres` | +0.06% block reduction per level. Steady Guard at 50, +1 Max Guard at 100 and 500, Riposte at 250. No timing windows (D-101) | Parry minigame (D-081, not built) |
-| Footwork | `data/skills/footwork.tres` | +0.045 SPD per level. Light Step at 50, +1 Max Stamina at 100 and 500. No timing windows (D-101) | Swinging Sandbags |
+| Shieldwork (was Parry, D-101) | `data/skills/shieldwork.tres` | +0.06% block reduction per level. Steady Guard at 50, +1 Max Guard at 100 and 500, Riposte at 250, +0.05 Guard per Turn at each rank (D-137). No timing windows (D-101) | Parry minigame (D-081, not built) |
+| Footwork | `data/skills/footwork.tres` | +0.045 SPD per level. Light Step at 50, +1 Max Stamina at 100 and 500, +0.05 Stamina per Turn at each rank (D-137). No timing windows (D-101) | Swinging Sandbags |
 
 **Ranks (D-078, D-079):** every skill climbs one shared ladder of named ranks (50, 100,
 250, 500, 1,000, …, D-080), and each rank multiplies its per-level effects by 1.1, compounding. See

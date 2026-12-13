@@ -1215,3 +1215,11 @@ carrying over between fights in a stage.
 Balance (150 seeds): small at the target build; the Rootwarden is unchanged, being slow
 between attacks. It bites where enemies attack often: Cinderhide at Lv 4 with half the
 reactions timed well drops from 39% to 24% won, and the hero ends fights with less HP left.
+
+### D-137: Footwork and Shieldwork ranks raise Stamina and Guard regen (2026-12-12)
+Each rank (50, 100, 250, 500, 1000) of Footwork gives +0.05 Stamina per Turn, and of Shieldwork
++0.05 Guard per Turn (TODO(tuning)). Steps on ranks, not a little per level: regen is felt in
+steps, and ranks are where the game says "noticeably better". Max Stamina/Guard is burst (how
+many in a row), regen is sustain (how long). The first region's target build (Footwork 150,
+Shieldwork 125) reaches 0.44 Stamina and 0.6 Guard per turn: still well under one a turn.
+Ranks past 1000 aren't given steps yet.

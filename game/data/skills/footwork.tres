@@ -35,9 +35,49 @@ flat = -0.15
 min_level = 50
 milestone_text = "Light Step: fewer random encounters (-15%)"
 
+[sub_resource type="Resource" id="Resource_sr50"]
+script = ExtResource("2_yppt4")
+stat = &"stamina_regen"
+per_level = 0.0
+flat = 0.05
+min_level = 50
+milestone_text = "+0.05 Stamina per Turn"
+
+[sub_resource type="Resource" id="Resource_sr100"]
+script = ExtResource("2_yppt4")
+stat = &"stamina_regen"
+per_level = 0.0
+flat = 0.05
+min_level = 100
+milestone_text = "+0.05 Stamina per Turn"
+
+[sub_resource type="Resource" id="Resource_sr250"]
+script = ExtResource("2_yppt4")
+stat = &"stamina_regen"
+per_level = 0.0
+flat = 0.05
+min_level = 250
+milestone_text = "+0.05 Stamina per Turn"
+
+[sub_resource type="Resource" id="Resource_sr500"]
+script = ExtResource("2_yppt4")
+stat = &"stamina_regen"
+per_level = 0.0
+flat = 0.05
+min_level = 500
+milestone_text = "+0.05 Stamina per Turn"
+
+[sub_resource type="Resource" id="Resource_sr1000"]
+script = ExtResource("2_yppt4")
+stat = &"stamina_regen"
+per_level = 0.0
+flat = 0.05
+min_level = 1000
+milestone_text = "+0.05 Stamina per Turn"
+
 [resource]
 script = ExtResource("4_nmj64")
 id = &"footwork"
 display_name = "Footwork"
 starts_hidden = true
-effects = Array[ExtResource("1_lsrgi")]([SubResource("Resource_a4bic"), SubResource("Resource_wrn8i"), SubResource("Resource_8vn8t"), SubResource("Resource_st500")])
+effects = Array[ExtResource("1_lsrgi")]([SubResource("Resource_a4bic"), SubResource("Resource_wrn8i"), SubResource("Resource_8vn8t"), SubResource("Resource_st500"), SubResource("Resource_sr50"), SubResource("Resource_sr100"), SubResource("Resource_sr250"), SubResource("Resource_sr500"), SubResource("Resource_sr1000")])

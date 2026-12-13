@@ -204,6 +204,22 @@ func test_hero_has_no_passive_dodge_or_parry() -> void:
 	assert_false(hero.traits.has(&"dodge") or hero.traits.has(&"parry"))
 
 
+func test_footwork_and_shieldwork_ranks_raise_regen() -> void:
+	# D-137: +0.05 per turn at each rank (50, 100, 250, 500, 1000).
+	var hero := _hero_def().create_hero()
+	var stamina := hero.stats.get_value(&"stamina_regen")
+	var guard := hero.stats.get_value(&"guard_regen")
+	hero.get_skill(&"footwork").restore(150, 0.0, true)
+	hero.get_skill(&"footwork").apply_to(hero)
+	hero.get_skill(&"shieldwork").restore(49, 0.0, true)
+	hero.get_skill(&"shieldwork").apply_to(hero)
+	assert_almost_eq(hero.stats.get_value(&"stamina_regen"), stamina + 0.1, 0.0001, "two ranks at Footwork 150")
+	assert_almost_eq(hero.stats.get_value(&"guard_regen"), guard, 0.0001, "no rank yet at 49")
+	hero.get_skill(&"shieldwork").restore(1000, 0.0, true)
+	hero.get_skill(&"shieldwork").apply_to(hero)
+	assert_almost_eq(hero.stats.get_value(&"guard_regen"), guard + 0.25, 0.0001, "five ranks at 1000")
+
+
 func test_enemy_attacks_are_valid() -> void:
 	for file: String in DirAccess.get_files_at(EnemyDef.DIR):
 		if not file.ends_with(".tres"):
