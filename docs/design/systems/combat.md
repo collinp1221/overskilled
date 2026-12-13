@@ -125,7 +125,10 @@ telegraphed, and the player reacts. Full design: [combat-rework.md](combat-rewor
   level, cap 0.11 s; D-099, D-101: only the combat skill Bulwark widens it, and barely) of the impact (just before or after): a **perfect
   block** parries any physical attack (no damage), gives Steady Guard Focus, and lets
   **Riposte** strike back. Without Guard, holding does nothing.
-- Dodge is judged before Block. Stamina and Guard refill by 1 each hero turn.
+- Dodge is judged before Block. Stamina and Guard come back slowly (D-136): each hero turn
+  adds `stamina_regen` (0.34, about 1 per 3 turns) and `guard_regen` (0.5, 1 per 2 turns),
+  both TODO(tuning). They're fractional and their pips fill like Focus's; a press needs a
+  whole point. Both start full each fight.
 - **Auto-battle** (Q, kept for the session): attacks land at once with no reaction. Skipping
   to the end (Tab) does the same for the rest of the fight.
 - Logic: `Battle.manual_reactions`. `step()` stops at an `incoming` event; the scene calls

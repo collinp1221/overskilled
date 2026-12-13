@@ -55,10 +55,12 @@ var manual_reactions: bool = false
 ## Off-manual reactions: the chance a reaction is timed well (0 = never reacts). For the
 ## balance script's "player who reacts" model and recordings.
 var bot_reaction: float = 0.0
-## Dodge charges (Footwork, D-081): one per press, +1 back each hero turn.
-var stamina: int = 0
-## Block charges (Parry, D-081): one per blocked hit, +1 back each hero turn.
-var guard: int = 0
+## Dodge charges (Footwork, D-081): one per press. Fractional: each hero turn adds the
+## stamina_regen stat (D-136), so they come back slowly. Presses need a whole point.
+var stamina: float = 0.0
+## Block charges (Shieldwork, D-081): one per blocked hit. Fractional like Stamina: each hero
+## turn adds guard_regen (D-136).
+var guard: float = 0.0
 ## The attack waiting for a reaction: {attacker, attack, impact (-1 until begun), dodge: "" |
 ## "ok" | "failed"}. Empty when none.
 var incoming: Dictionary = {}
@@ -108,8 +110,22 @@ func _init(p_hero: Hero, enemy_defs: Array[EnemyDef], p_seed: int = 0) -> void:
 	for u: Combatant in _units():
 		u.next_time = _turn_delay(u, 100.0)
 	focus = minf(hero_unit.stat(&"focus_start"), max_focus())
-	stamina = max_stamina()
-	guard = max_guard()
+	stamina = float(max_stamina())
+	guard = float(max_guard())
+
+
+## Fractional points add up in steps like 1/3, so "a whole point" allows for rounding.
+const _WHOLE := 0.999
+
+
+## Whether a Dodge press is possible (a whole Stamina point).
+func can_dodge() -> bool:
+	return stamina >= _WHOLE
+
+
+## Whether a Block can absorb a hit (a whole Guard point).
+func can_block() -> bool:
+	return guard >= _WHOLE
 
 
 func max_stamina() -> int:
@@ -225,8 +241,8 @@ func step() -> Array[Dictionary]:
 	var cost := 100.0
 	if actor.is_hero:
 		focus = minf(focus + hero_unit.stat(&"focus_regen"), max_focus())
-		stamina = mini(stamina + 1, max_stamina())
-		guard = mini(guard + 1, max_guard())
+		stamina = minf(stamina + hero_unit.stat(&"stamina_regen"), max_stamina())
+		guard = minf(guard + hero_unit.stat(&"guard_regen"), max_guard())
 		if flee_pending:
 			events.append_array(_try_flee())
 		elif manual_turns:
@@ -503,11 +519,11 @@ func incoming_progress(now: float) -> float:
 func press_dodge(now: float) -> Array[Dictionary]:
 	if not has_incoming() or float(incoming["impact"]) < 0.0 or incoming["dodge"] != "":
 		return []
-	if stamina < 1:
+	if not can_dodge():
 		return [_event("no_stamina", "Out of Stamina!", HERO)]
 	if (incoming["attack"] as AttackDef).type == AttackDef.Type.MAGIC:
 		return [_event("no_stamina", "Magic can't be dodged!", HERO)]
-	stamina -= 1
+	stamina -= 1.0
 	incoming["dodge"] = "ok" if absf(now - float(incoming["impact"])) <= dodge_window() else "failed"
 	return []
 
@@ -548,7 +564,7 @@ func _judge(impact: float) -> Reaction:
 			return Reaction.DODGE
 		"failed":
 			return Reaction.DODGE_FAILED
-	if guard < 1:
+	if not can_block():
 		return Reaction.NONE
 	var physical := (incoming["attack"] as AttackDef).type != AttackDef.Type.MAGIC
 	var started_near := absf(_block_down - impact) <= perfect_block_window()
@@ -590,10 +606,10 @@ func _land_incoming(reaction: Reaction) -> Array[Dictionary]:
 func _bot_reaction(attack: AttackDef) -> Reaction:
 	if bot_reaction <= 0.0:
 		return Reaction.NONE
-	if stamina >= 1 and attack.type != AttackDef.Type.MAGIC:
-		stamina -= 1
+	if can_dodge() and attack.type != AttackDef.Type.MAGIC:
+		stamina -= 1.0
 		return Reaction.DODGE if _rng.randf() < bot_reaction else Reaction.DODGE_FAILED
-	if guard >= 1:
+	if can_block():
 		var good := _rng.randf() < bot_reaction
 		return Reaction.PERFECT_BLOCK if good and _rng.randf() < 0.3 and attack.type != AttackDef.Type.MAGIC \
 			else (Reaction.BLOCK if good else Reaction.NONE)
@@ -610,7 +626,7 @@ func _resolve_attack(attacker: Combatant, attack: AttackDef, reaction: Reaction)
 			events.append_array(_learn("dodged", attack.damage_type, 1.0))
 			return events
 		Reaction.PERFECT_BLOCK:
-			guard -= 1
+			guard -= 1.0
 			events.append(_event("parry", "Perfect block! %s parries %s!" % [hero_unit.display_name, what], HERO))
 			events.append_array(_learn("parried", attack.damage_type, 1.0))
 			# Steady Guard (Parry 50, D-079): a parry steadies you, giving Focus.
@@ -623,7 +639,7 @@ func _resolve_attack(attacker: Combatant, attack: AttackDef, reaction: Reaction)
 					hero.attack_damage_type, "riposte"))
 			return events
 		Reaction.BLOCK:
-			guard -= 1
+			guard -= 1.0
 			var blocked := _hit(attacker, hero_unit, attack.power * (1.0 - block_reduction()), attack.type,
 				attack.damage_type, attack.display_name)
 			for e: Dictionary in blocked:

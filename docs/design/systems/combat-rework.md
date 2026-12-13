@@ -56,7 +56,7 @@ Hero turns stay turn-based. When an **enemy attacks the hero:**
   - **In the window** (± 0.12 s, TODO(tuning)): no damage.
   - **Outside it:** the full hit, and no second try for this attack.
 - **Stamina:** each press costs 1, hit or miss. The hero has 2 at most and gets +1 back each
-  hero turn (TODO(tuning)).
+  hero turn (TODO(tuning)). Superseded by D-136: +0.34 per hero turn.
 - **Footwork gives:** a wider window, then more max Stamina on its ranks (e.g. +1 at
   Apprentice and Adept). Light Step stays.
 
@@ -66,7 +66,8 @@ Hero turns stay turn-based. When an **enemy attacks the hero:**
   1 **Guard** is spent. Without Guard left, holding does nothing.
 - **Perfect block:** Block **started** within ± 0.06 s of the hit (tighter than a dodge). That
   parries outright: no damage, and Riposte strikes back if unlocked.
-- **Guard:** the hero has 2 at most and gets +1 back each hero turn (TODO(tuning)). It's only
+- **Guard:** the hero has 2 at most and gets +1 back each hero turn (TODO(tuning)). Superseded
+  by D-136: +0.5 per hero turn. It's only
   spent when a hit is blocked, so holding Block through a whole fight drains it on weak
   hits too. That's the cost of not paying attention.
 - **Parry gives:** more reduction, then more max Guard on its ranks. Steady Guard (Focus per

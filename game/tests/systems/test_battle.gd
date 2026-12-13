@@ -202,7 +202,7 @@ func test_timed_dodge_avoids_the_hit() -> void:
 	var e := b.update(1.05)
 	assert_eq(_types(e), ["dodge"])
 	assert_almost_eq(b.hero_unit.hp, hp)
-	assert_eq(b.stamina, b.max_stamina() - 1)
+	assert_almost_eq(b.stamina, float(b.max_stamina() - 1))
 
 
 func test_mistimed_dodge_takes_the_full_hit() -> void:
@@ -212,7 +212,7 @@ func test_mistimed_dodge_takes_the_full_hit() -> void:
 	assert_true(b.update(0.99).is_empty())
 	var e := b.update(1.0)
 	assert_eq(_types(e).slice(0, 2), ["dodge_failed", "hit"])
-	assert_eq(b.stamina, b.max_stamina() - 1)
+	assert_almost_eq(b.stamina, float(b.max_stamina() - 1))
 
 
 func test_dodge_needs_stamina_and_misses_magic() -> void:
@@ -222,7 +222,7 @@ func test_dodge_needs_stamina_and_misses_magic() -> void:
 	assert_true("hit" in _types(b.update(1.5)))
 	var m := _incoming(_hero(), AttackDef.make("Spell", AttackDef.Type.MAGIC))
 	m.press_dodge(1.0)
-	assert_eq(m.stamina, m.max_stamina(), "no Stamina spent on an undodgeable attack")
+	assert_almost_eq(m.stamina, float(m.max_stamina()), 0.0001, "no Stamina spent on an undodgeable attack")
 	assert_true("hit" in _types(m.update(1.5)))
 
 
@@ -234,7 +234,7 @@ func test_held_block_halves_damage_and_spends_guard() -> void:
 	var e := b.update(2.0)
 	assert_true("block" in _types(e))
 	assert_true(_damage_to_hero(e) <= ceilf(full * 0.5) + 1.0, "%s vs %s" % [_damage_to_hero(e), full])
-	assert_eq(b.guard, b.max_guard() - 1)
+	assert_almost_eq(b.guard, float(b.max_guard() - 1))
 
 
 func test_block_released_early_does_nothing() -> void:
@@ -242,7 +242,7 @@ func test_block_released_early_does_nothing() -> void:
 	b.set_block(true, 0.3)
 	b.set_block(false, 0.6)
 	assert_true("hit" in _types(b.update(2.0)))
-	assert_eq(b.guard, b.max_guard())
+	assert_almost_eq(b.guard, float(b.max_guard()))
 
 
 func test_no_guard_no_block() -> void:
@@ -274,13 +274,25 @@ func test_perfect_block_on_magic_is_only_a_block() -> void:
 	assert_true("block" in _types(b.update(2.0)))
 
 
-func test_hero_turns_refill_stamina_and_guard() -> void:
+func test_hero_turns_refill_stamina_and_guard_slowly() -> void:
+	var hero := _hero()
+	var b := Battle.new(hero, [_dummy({&"spd": 1})] as Array[EnemyDef], 1)
+	b.stamina = 0.0
+	b.guard = 0.0
+	b.step()  # the hero's turn: a fraction back (D-136)
+	assert_almost_eq(b.stamina, hero.stats.get_value(&"stamina_regen"))
+	assert_almost_eq(b.guard, hero.stats.get_value(&"guard_regen"))
+	assert_true(b.stamina < 1.0 and b.guard < 1.0, "less than a whole point per turn")
+	assert_false(b.can_dodge())
+	assert_false(b.can_block())
+
+
+func test_fractional_stamina_adds_up_to_a_dodge() -> void:
 	var b := Battle.new(_hero(), [_dummy({&"spd": 1})] as Array[EnemyDef], 1)
-	b.stamina = 0
-	b.guard = 0
-	b.step()  # the hero's turn
-	assert_eq(b.stamina, 1)
-	assert_eq(b.guard, 1)
+	b.stamina = 0.0
+	for i in 3:
+		b.stamina = minf(b.stamina + 1.0 / 3.0, b.max_stamina())
+	assert_true(b.can_dodge(), "three thirds make a whole point")
 
 
 func test_auto_battle_takes_every_hit() -> void:
@@ -413,7 +425,7 @@ func test_combo_hits_need_a_reaction_each() -> void:
 		b.press_dodge(impact)
 		assert_eq(_types(b.update(impact)).count("dodge"), 1)
 		impact += 0.5
-	assert_eq(b.stamina, 0, "two dodges drain the Stamina")
+	assert_almost_eq(b.stamina, 0.0, 0.0001, "two dodges drain the Stamina")
 	assert_eq(_types(b.press_dodge(impact)), ["no_stamina"])
 	assert_true("hit" in _types(b.update(impact + 0.5)), "the third hit lands")
 	assert_false(b.has_incoming())

@@ -1201,3 +1201,17 @@ Same tile data and walking; only the drawing changed (as with the hub, D-132):
 - The HUD is a two-line System readout (stats, then keys: they collided once the hero had a
   name), the message log and the minimap ("Map") are System frames, and the hero is drawn in
   the warm colour used in battle and training.
+
+### D-136: Stamina and Guard regenerate slowly (2026-12-12)
+At +1 each per hero turn, Dodge and Block felt unlimited: two free reactions every turn.
+Now each hero turn adds the `stamina_regen` and `guard_regen` stats (0.34 and 0.5,
+TODO(tuning)): Stamina, the full negation, comes back slower than Guard. Both are
+fractional, like Focus, and a press needs a whole point. They're stats so skills can raise
+them later. Considered and set aside (user): one shared pool (Dodge and Block shouldn't be
+treated as equally potent) and recovering by spending a turn (you get it back only to spend it
+on the next attack). Still open: perfect reactions refunding their cost, and Stamina/Guard
+carrying over between fights in a stage.
+
+Balance (150 seeds): small at the target build; the Rootwarden is unchanged, being slow
+between attacks. It bites where enemies attack often: Cinderhide at Lv 4 with half the
+reactions timed well drops from 39% to 24% won, and the hero ends fights with less HP left.

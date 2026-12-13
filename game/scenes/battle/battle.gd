@@ -378,9 +378,9 @@ func _react_automatically() -> void:
 	var impact := float(_battle.incoming.get("impact", -1.0))
 	if impact < 0.0 or _now() < impact - 0.02:
 		return
-	if _battle.stamina > 0 and String(_battle.incoming["dodge"]) == "":
+	if _battle.can_dodge() and String(_battle.incoming["dodge"]) == "":
 		_dodge()
-	elif _battle.stamina == 0:
+	elif not _battle.can_dodge():
 		_battle.set_block(true, _now())
 
 
@@ -675,8 +675,8 @@ func _draw_key_prompts(font: Font) -> void:
 		return
 	var at := _unit_pos(Battle.HERO) + Vector2(-300, -26)
 	if _battle.has_incoming():
-		_draw_key(font, at, "Space", "Dodge", _battle.stamina > 0)
-		_draw_key(font, at + Vector2(0, 36), "Shift", "Hold to Block", _battle.guard > 0, _battle.is_blocking())
+		_draw_key(font, at, "Space", "Dodge", _battle.can_dodge())
+		_draw_key(font, at + Vector2(0, 36), "Shift", "Hold to Block", _battle.can_block(), _battle.is_blocking())
 	elif _battle.has_outgoing():
 		_draw_key(font, at + Vector2(0, 18), "Space", "Strike", true)
 
@@ -874,11 +874,21 @@ func _draw_target_marker() -> void:
 		Color(1.0, 0.86, 0.35))
 
 
-func _draw_pips(font: Font, at: Vector2, label: String, value: int, most: int, color: Color) -> void:
+## Pips that fill like a pie as a fractional resource comes back (D-060, D-136).
+func _draw_pips(font: Font, at: Vector2, label: String, value: float, most: int, color: Color) -> void:
 	draw_string(font, at + Vector2(0, 6), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 16)
 	for i in most:
 		var c := at + Vector2(85 + i * 24, 0)
-		draw_circle(c, 8, color if i < value else Color(0.25, 0.25, 0.3))
+		var fill := clampf(value - i, 0.0, 1.0)
+		draw_circle(c, 8, Color(0.25, 0.25, 0.3))
+		if fill >= 0.999:
+			draw_circle(c, 8, color)
+		elif fill > 0.0:
+			var pts := PackedVector2Array([c])
+			for k in 25:
+				var ang := -PI / 2.0 + TAU * fill * k / 24.0
+				pts.append(c + Vector2(cos(ang), sin(ang)) * 8.0)
+			draw_colored_polygon(pts, Color(color, 0.75))
 
 
 func _draw_result(font: Font) -> void:
