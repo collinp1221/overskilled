@@ -28,6 +28,8 @@ gold, loot, Battle Experience XP, training XP multipliers (D-047), and XP for co
   **Hidden until it means something (D-150):** until the hero has an ability that costs Focus
   (Power Strike comes with Swordplay 1, so after the first training), fights don't show the
   Focus pips and the status screen hides the Focus stats (`Hero.uses_focus()`).
+  **Moves to arc 2 (D-178, not built yet):** arc 1 fights with attack, dodge and block only;
+  Focus abilities unlock in arc 2. Today they still come with Swordplay 1.
 - **Rewards (D-030):** gold and loot, **Battle Experience** (the grinding path; the hero level until D-117), and **training XP
   multipliers** from guardians (D-047, formerly cap progress).
 - **Combat-only skills (D-030):** some skills gain XP *only* from combat and

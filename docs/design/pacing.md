@@ -128,9 +128,9 @@ mechanic comes from that arc's progression layer.
 
 | Arc | New in combat | Tied to |
 |---|---|---|
-| 1 | timed attacks, dodge (Stamina), block (Guard), Focus abilities, weaknesses (built) | the basics |
-| 2 | **magic**: its own skills, MATK/MDEF and elements (D-052, D-053; can't be dodged, only blocked) | World 2 |
-| 3 | open (e.g. stances, or enemies that need a mechanic in a set order) | |
+| 1 | timed attacks, dodge (Stamina), block (Guard), weaknesses (built) | the basics |
+| 2 | **Focus abilities** (D-178; built, but unlocked in arc 1 today) | |
+| 3 | **magic**: its own skills, MATK/MDEF and elements (D-052, D-053; can't be dodged, only blocked) | the first return to World 1 |
 | 4 | **fused techniques**: fused skills bring abilities that combine both | Fusions |
 | 5 | **gear actives**: equipment with its own moves | Gear that grows |
 | 6 | **limit breaks**: briefly exceeding a cap in a fight, at a cost | Limiters |

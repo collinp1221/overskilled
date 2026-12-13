@@ -137,3 +137,5 @@ The user wants to play first, then decide these (D-020):
   maybe Bonds (deferred, D-176). Open: arc 3's slot without Bonds, the order, how each works. Absorbs the
   training-progression item (XP multipliers, calibration, shrines).
 - **Generated stages (D-114, D-174):** the bulk of the ~25–30 stages, or extras for replay? See [design/pacing.md](design/pacing.md).
+- **Focus in arc 2 (D-178):** what unlocks it (an arc 2 story beat, a System Prompt), and does
+  arc 1's combat (the Rootwarden especially) stay interesting with attack, dodge and block?

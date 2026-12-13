@@ -1567,3 +1567,10 @@ Focus abilities; magic later). It's a fourth pacing clock beside power, content 
 each arc adds a combat mechanic. Claude's draft mapping in `design/pacing.md` (magic in arc 2,
 then mechanics tied to the layers: fused techniques, gear actives, limit breaks, figments that
 break the rules) is a draft; the principle is agreed.
+
+### D-178: Focus abilities unlock in arc 2, magic in arc 3 (2026-12-13)
+The user's thought: Focus needn't be a mechanic in arc 1 if it's too much. Claude agreed (arc 1
+was the heaviest arc for combat while arc 3's slot was empty) and the user chose it: arc 1 is
+attack, dodge and block (with weaknesses); Focus abilities arrive in arc 2; magic moves to arc 3,
+the first return to World 1. Not built yet: Focus still unlocks with Swordplay 1 (D-150), and the
+Rootwarden, tuned around Cleave, needs a look when it changes.
