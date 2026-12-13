@@ -23,13 +23,16 @@ and isn't part of this framework yet.
 
 So an arc holds roughly 3–5 stages. Greenhollow Trail is the first stage of arc 1.
 
-## Three clocks
+## Four clocks
 
-Pacing keeps three clocks in step, and **every arc moves all three**:
+Pacing keeps four clocks in step, and **every arc moves all four**:
 
 - **Power:** how big the numbers are.
 - **Content:** stages, enemies, minigames, systems.
 - **Story:** beats, revelations, places.
+- **Combat depth (D-177):** how much there is to do in a fight. Combat grows more complex as
+  the game goes on (the user): it starts with attacks, dodge, block and Focus abilities, and
+  magic comes later.
 
 The failures to watch for: power outrunning content (nothing left to test it on) and content
 outrunning power (a wall to grind through).
@@ -117,10 +120,27 @@ Each multiplies the layers below it, and is a skill where it can be.
 - **Not picked:** titles, mentors as a layer (the hub's people may still come as hub growth),
   rebirth.
 
+### Combat depth by arc (draft, D-177)
+
+Each arc adds one thing to how you fight; older mechanics stay needed (enemies keep demanding
+them), and auto-battle must keep handling the old ones for grinding. Where it can, the new
+mechanic comes from that arc's progression layer.
+
+| Arc | New in combat | Tied to |
+|---|---|---|
+| 1 | timed attacks, dodge (Stamina), block (Guard), Focus abilities, weaknesses (built) | the basics |
+| 2 | **magic**: its own skills, MATK/MDEF and elements (D-052, D-053; can't be dodged, only blocked) | World 2 |
+| 3 | open (e.g. stances, or enemies that need a mechanic in a set order) | |
+| 4 | **fused techniques**: fused skills bring abilities that combine both | Fusions |
+| 5 | **gear actives**: equipment with its own moves | Gear that grows |
+| 6 | **limit breaks**: briefly exceeding a cap in a fight, at a cost | Limiters |
+| 7 | **figments break the rules**: enemies that ignore or rewrite mechanics you rely on | the System |
+
 ### What each arc holds
 
 - **3–5 stages.** The first an "edge" or "return" stage, the last ending in a guardian.
 - **One new progression layer.**
+- **One new combat mechanic** (D-177).
 - **1–2 new skills or minigames.**
 - **One people beat:** someone met, or met again and changed by time.
 - **One System beat:** its prompts escalate a step.

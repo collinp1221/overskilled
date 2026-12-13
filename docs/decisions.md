@@ -1560,3 +1560,10 @@ Claude proposed definitions for Bonds (a Bond skill per person, bonds with place
 their places growing around them) and questions (can a bonded person die, how many, whether bond
 growth escapes the System's harvest). The user chose to leave Bonds as a possible progression
 system to revisit later. The options are kept in `design/pacing.md`; arc 3's layer slot is open.
+
+### D-177: Combat grows more complex over the game (2026-12-13)
+The user: combat should become more complex as the game goes on (now attacks, dodge, block and
+Focus abilities; magic later). It's a fourth pacing clock beside power, content and story, and
+each arc adds a combat mechanic. Claude's draft mapping in `design/pacing.md` (magic in arc 2,
+then mechanics tied to the layers: fused techniques, gear actives, limit breaks, figments that
+break the rules) is a draft; the principle is agreed.
