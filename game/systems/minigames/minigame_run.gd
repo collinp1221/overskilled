@@ -77,6 +77,26 @@ func record_miss() -> void:
 		end()
 
 
+## Points outside the streak (a bonus, e.g. Bolt Deflection's cracked emitter): scaled by the
+## tier and the multiplier, but they don't count toward the streak or the tier. Returns them.
+func add_bonus(base_points: float) -> float:
+	if is_over:
+		return 0.0
+	var points := base_points * get_tier_value() * get_multiplier()
+	score += points
+	scored.emit(points)
+	return points
+
+
+## Gives a lost life back, up to max_lives (e.g. a mended ward). Returns whether it did.
+func regain_life() -> bool:
+	if is_over or lives >= rules.max_lives:
+		return false
+	lives += 1
+	life_gained.emit(lives)
+	return true
+
+
 ## Ends the run (out of lives, or the player quit).
 func end() -> void:
 	if is_over:

@@ -1415,3 +1415,12 @@ short window around the impact (the user's choice) = a deflect, the perfect. Whi
 lock clicks briefly, so spamming doesn't pay. One life as usual (D-073). Tiers widen turns,
 then add volleys, then speed. It replaces the placeholder button (D-108); the construct's id is
 `bolt_deflection`. Name and numbers are placeholders; iterate from playtesting.
+
+### D-159: Bolt Deflection reworked: guard the wards, deflects crack emitters (2026-12-13)
+The user's call: the first version (a shield circling the hero, D-158) was too close to the
+Swords & Souls shield minigame. Inspired by that game is fine; copying its minigames 1:1 isn't.
+Of three directions, the user chose C: the shield is a free cursor (the user's original "move
+the shield to parts of the screen"), protecting three wards from emitters around the arena;
+deflected bolts fly back and crack the emitters, and a cracked emitter mends a broken ward. The
+wards are the run's lives, an exception to one life (D-073). Supersedes D-158's layout; its
+osu approach rings, click-to-deflect window and whiff lockout stay.

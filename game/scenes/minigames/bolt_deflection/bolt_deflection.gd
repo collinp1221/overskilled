@@ -1,18 +1,17 @@
 extends Control
-## Bolt Deflection scene (Shieldwork training, D-158): rough placeholder presentation. All
-## rules live in BoltDeflectionGame. This draws the state, plays sounds and forwards the mouse:
-## its angle around the hero aims the shield, a click deflects.
-## Debug args: --autofinish=<seconds>, --autostart (skip the title), --autoplay (aiming bot).
+## Bolt Deflection scene (Shieldwork training, D-158, D-159): rough placeholder presentation.
+## All rules live in BoltDeflectionGame. This draws the arena, plays sounds and forwards the
+## mouse: the shield follows it anywhere, a click deflects.
+## Debug args: --autofinish=<seconds>, --autostart (skip the title), --autoplay (guarding bot).
 
 const TUNING := "res://data/minigames/bolt_deflection.tres"
 const SKILL := &"shieldwork"
 
-## The shield ring around the hero, and where bolts appear.
-const RING_RADIUS := 110.0
-const SPAWN_RADIUS := 560.0
 const BOLT_COLOR := Color(0.55, 0.85, 1.0)
 const DEFLECT_COLOR := Color(1.0, 0.86, 0.35)
-## Seconds a judged bolt's effect (spark, bounce) stays on screen.
+const WARD_COLOR := Color(0.7, 0.6, 1.0)
+const BROKEN_COLOR := Color(1.0, 0.35, 0.3)
+## Seconds a judged bolt's effect stays on screen.
 const FX_TIME := 0.45
 
 enum State { READY, PLAYING, OVER }
@@ -29,19 +28,19 @@ var _elapsed := 0.0
 var _run_started := 0.0
 var _start_usec := 0
 var _popups: Array[Dictionary] = []
-## Judged bolts still drawn: {angle, result, at (elapsed)}.
+## Effects: {kind: "spark" | "break" | "crack" | "mend", pos, at (elapsed)}.
 var _fx: Array[Dictionary] = []
 var _result: TrainingResult
 var _session: TrainingSession
 var _quitting := false
 var _coach_text := ""
-## The shield's drawn angle (follows the game's, for the title screen too).
-var _shield_angle := -PI / 2.0
+var _shield_pos := BoltDeflectionGame.ARENA_CENTER
 
 @onready var _block_sfx := _make_player(SfxSynth.thwack())
 @onready var _deflect_sfx := _make_player(SfxSynth.ding())
 @onready var _hit_sfx := _make_player(SfxSynth.buzz())
 @onready var _whiff_sfx := _make_player(SfxSynth.tick())
+@onready var _crack_sfx := _make_player(SfxSynth.fanfare())
 
 
 func _ready() -> void:
@@ -59,6 +58,10 @@ func _ready() -> void:
 		_start()
 
 
+func _exit_tree() -> void:
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
 func _make_player(stream: AudioStream) -> AudioStreamPlayer:
 	var p := AudioStreamPlayer.new()
 	p.stream = stream
@@ -73,10 +76,6 @@ func _now() -> float:
 	return (Time.get_ticks_usec() - _start_usec) / 1_000_000.0
 
 
-func _center() -> Vector2:
-	return Vector2(size.x / 2.0, size.y * 0.56)
-
-
 func _start() -> void:
 	_session = TrainingSession.new()
 	_quitting = false
@@ -87,16 +86,19 @@ func _new_run(restart: bool = false) -> void:
 	_result.hide()
 	_game = BoltDeflectionGame.new(load(TUNING) as BoltDeflectionTuning, 0, RESTART_LEAD_IN if restart else -1.0)
 	_game.bolt_judged.connect(_on_bolt_judged)
+	_game.emitter_struck.connect(_on_emitter_struck)
+	_game.ward_changed.connect(_on_ward_changed)
 	_game.whiffed.connect(_on_whiffed)
 	_game.run.ended.connect(_on_run_ended)
 	_game.run.tier_changed.connect(_on_tier_changed)
-	_game.aim(_shield_angle)
+	_game.move_shield(_shield_pos)
 	if not restart:
 		_popups.clear()
-	_coach_text = "Guard yourself!"
+	_coach_text = "Guard the wards!"
 	_run_started = _elapsed
 	_start_usec = Time.get_ticks_usec()
 	_state = State.PLAYING
+	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN  # the shield is the cursor
 
 
 func _process(delta: float) -> void:
@@ -105,16 +107,14 @@ func _process(delta: float) -> void:
 		_quitting = true
 		_game.run.end()
 	if not _autoplay:
-		var to_mouse := get_local_mouse_position() - _center()
-		if to_mouse.length() > 8.0:
-			_shield_angle = to_mouse.angle()
+		_shield_pos = get_local_mouse_position()
 	if _state == State.PLAYING:
 		var now := _now()
 		if _autoplay:
 			_game.autoplay_step(now)
-			_shield_angle = _game.shield_angle
+			_shield_pos = _game.shield_pos
 		else:
-			_game.aim(_shield_angle)
+			_game.move_shield(_shield_pos)
 		_game.update(now)
 	queue_redraw()
 
@@ -122,7 +122,7 @@ func _process(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	var mouse := event as InputEventMouseButton
 	if mouse and mouse.pressed and mouse.button_index == MOUSE_BUTTON_LEFT and _state == State.PLAYING:
-		_game.aim(_shield_angle)
+		_game.move_shield(_shield_pos)
 		_game.click(_now())
 		return
 	var key := event as InputEventKey
@@ -145,33 +145,48 @@ func _unhandled_input(event: InputEvent) -> void:
 # --- game signals -------------------------------------------------------------
 
 func _on_bolt_judged(bolt: Bolt) -> void:
-	_fx.append({"angle": bolt.angle, "result": bolt.result, "at": _elapsed})
-	var pos := _center() + Vector2.from_angle(bolt.angle) * (RING_RADIUS + 60.0)
+	var pos := bolt.intercept
 	match bolt.result:
 		Bolt.Result.DEFLECTED:
-			_popup("DEFLECT!", pos, DEFLECT_COLOR)
+			_popup("DEFLECT!", pos + Vector2(0, -40), DEFLECT_COLOR)
 			_deflect_sfx.play()
 		Bolt.Result.BLOCKED:
-			_popup("block", pos, Color.LIGHT_GREEN)
+			_popup("block", pos + Vector2(0, -40), Color.LIGHT_GREEN)
+			_fx.append({"kind": "spark", "pos": pos, "dir": (bolt.intercept - bolt.origin).normalized(), "at": _elapsed})
 			_block_sfx.play()
 		Bolt.Result.HIT:
-			_popup("OOF", pos, Color.TOMATO)
 			_hit_sfx.play()
+
+
+func _on_emitter_struck(emitter: int, cracked: bool) -> void:
+	var pos := _game.emitter_positions[emitter]
+	_fx.append({"kind": "crack" if cracked else "spark", "pos": pos, "dir": Vector2.ZERO, "at": _elapsed})
+	if cracked:
+		_popup("EMITTER CRACKED", pos + Vector2(0, -50), DEFLECT_COLOR)
+		_crack_sfx.play()
+	else:
+		_block_sfx.play()
+
+
+func _on_ward_changed(ward: int, intact: bool) -> void:
+	var pos := _game.ward_positions[ward]
+	_fx.append({"kind": "mend" if intact else "break", "pos": pos, "dir": Vector2.ZERO, "at": _elapsed})
+	_popup("WARD MENDED" if intact else "WARD BROKEN", pos + Vector2(0, -60), WARD_COLOR if intact else BROKEN_COLOR)
 
 
 func _on_whiffed(_now: float) -> void:
 	_whiff_sfx.play()
-	_popup("too early", _center() + Vector2(0, RING_RADIUS + 70.0), Color(1, 1, 1, 0.6))
+	_popup("too early", _shield_pos + Vector2(0, 60), Color(1, 1, 1, 0.6))
 
 
 func _on_tier_changed(tier: int) -> void:
-	_popup("TIER %d" % tier, Vector2(size.x / 2.0, 110), Color.SKY_BLUE)
+	_popup("TIER %d" % tier, Vector2(size.x / 2.0, 70), Color.SKY_BLUE)
 	var params := _game.tuning.tier_params(tier)
 	var prev := _game.tuning.tier_params(tier - 1)
 	if params.max_volley > prev.max_volley:
 		_coach_text = "Volleys! More than one."
-	elif params.max_turn > prev.max_turn:
-		_coach_text = "From any side now."
+	elif params.emitters > prev.emitters:
+		_coach_text = "Another emitter wakes."
 	elif params.travel_time < prev.travel_time:
 		_coach_text = "Faster!"
 
@@ -186,6 +201,7 @@ func _on_run_ended(_final_score: float) -> void:
 
 func _finish_session() -> void:
 	_state = State.OVER
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	var mult := Game.hero.xp_multiplier(SKILL)
 	var xp := _session.total_xp
 	var gain := _session.finish(Game.hero, SKILL)
@@ -203,115 +219,173 @@ func _popup(text: String, pos: Vector2, color: Color) -> void:
 
 func _draw() -> void:
 	var font := get_theme_default_font()
-	SystemStyle.draw_construct_space(self, Rect2(Vector2.ZERO, size), size.y * 0.56, _elapsed)
-	_draw_arena()
+	SystemStyle.draw_construct_space(self, Rect2(Vector2.ZERO, size), size.y, _elapsed)
+	_draw_floor()
+	var now := _now() if _game and _state == State.PLAYING else 0.0
+	_draw_emitters(now)
+	_draw_wards()
 	if _game and _state != State.READY:
-		_draw_bolts()
+		_draw_bolts(now)
+		_draw_returns(now)
 	_draw_fx()
-	_draw_hero()
-	_draw_shield()
+	if _state == State.PLAYING:
+		_draw_shield(now)
 	match _state:
 		State.READY:
-			_draw_center_text(font, "Bolt Deflection  -  Shieldwork Training\n\nThe construct fires bolts of light at you from every side.\nMove the mouse to circle your shield toward them.\nWhen the ring closes, the bolt strikes: click then to deflect it.\nOne bolt past your shield and you start over at tier 1.\n\nMouse: aim the shield    Click: deflect\n\nSpace: Start    Esc: Back (Esc while training: Finish)", 22)
+			_draw_center_text(font, "Bolt Deflection  -  Shieldwork Training\n\nEmitters fire bolts of light at the three wards.\nThe shield follows your mouse: put it where the ring closes.\nClick as the bolt strikes to deflect it back at its emitter.\nThree deflects crack an emitter, and mend a broken ward.\nLose all three wards and you start over at tier 1.\n\nMouse: move the shield    Click: deflect\n\nSpace: Start    Esc: Back (Esc while training: Finish)", 21)
 		State.PLAYING, State.OVER:
 			_draw_hud(font)
 	_draw_popups(font)
 
 
-func _draw_arena() -> void:
-	var c := _center()
-	var glow := 0.3 + 0.2 * sin(_elapsed * 2.0)
-	# The construct's emitter ring far out, and the guard ring the shield moves on.
-	draw_arc(c, SPAWN_RADIUS * 0.62, 0, TAU, 96, Color(SystemStyle.GRID, 0.12 + 0.08 * glow), 2.0)
-	draw_arc(c, RING_RADIUS, 0, TAU, 72, Color(SystemStyle.EDGE, 0.18), 1.5)
-	draw_set_transform(c + Vector2(0, 46), 0.0, Vector2(1.0, 0.3))
-	draw_circle(Vector2.ZERO, 70.0, Color(0, 0, 0, 0.35))
-	draw_set_transform(Vector2.ZERO)
+## A flat construct floor: rings and spokes around the wards.
+func _draw_floor() -> void:
+	var c := BoltDeflectionGame.ARENA_CENTER
+	var radii := BoltDeflectionGame.EMITTER_RADII
+	for k in range(1, 5):
+		var f := k / 4.0
+		_draw_ellipse(c, radii * f, Color(SystemStyle.GRID, 0.05 + 0.04 * f), 1.0)
+	for i in BoltDeflectionGame.EMITTER_SLOTS:
+		var a := -PI / 2.0 + TAU * i / BoltDeflectionGame.EMITTER_SLOTS
+		draw_line(c, c + Vector2(cos(a) * radii.x, sin(a) * radii.y), Color(SystemStyle.GRID, 0.06), 1.0)
 
 
-func _draw_bolts() -> void:
-	var c := _center()
-	var now := _now()
+func _draw_ellipse(c: Vector2, radii: Vector2, color: Color, width: float) -> void:
+	var pts := PackedVector2Array()
+	for i in 73:
+		var a := TAU * i / 72.0
+		pts.append(c + Vector2(cos(a) * radii.x, sin(a) * radii.y))
+	draw_polyline(pts, color, width)
+
+
+func _draw_emitters(now: float) -> void:
+	var lit: Array[int] = _game.active_emitters() if _game else [] as Array[int]
+	var positions := _game.emitter_positions if _game else [] as Array[Vector2]
+	if positions.is_empty():
+		return
+	for e in positions.size():
+		var p := positions[e]
+		if not e in lit:
+			SystemStyle.draw_construct_circle(self, p, 18.0, 0.0, 0.25)
+			continue
+		var dark := _game.is_dark(e, now)
+		var glow := 0.0 if dark else 0.5 + 0.5 * sin(_elapsed * 4.0 + e)
+		SystemStyle.draw_construct_circle(self, p, 22.0, glow, 0.5 if dark else 1.0)
+		if not dark:
+			draw_circle(p, 8.0, Color(BOLT_COLOR, 0.5 + 0.4 * glow))
+		# Its strength: one pip per deflect it can still take.
+		var hp: int = _game.emitter_hp[e]
+		for i in _game.tuning.emitter_hp:
+			var pip := p + Vector2((i - (_game.tuning.emitter_hp - 1) / 2.0) * 12.0, 34.0)
+			draw_circle(pip, 3.5, DEFLECT_COLOR if i < hp and not dark else Color(1, 1, 1, 0.15))
+
+
+func _draw_wards() -> void:
+	var positions: Array[Vector2] = []
+	var intact: Array[bool] = []
+	if _game:
+		positions = _game.ward_positions
+		intact = _game.ward_intact
+	else:
+		for i in BoltDeflectionGame.WARD_COUNT:
+			positions.append(BoltDeflectionGame.ARENA_CENTER + Vector2.from_angle(-PI / 2.0 + TAU * i
+				/ BoltDeflectionGame.WARD_COUNT) * BoltDeflectionGame.WARD_RADIUS)
+			intact.append(true)
+	for w in positions.size():
+		var p := positions[w]
+		var ok := intact[w]
+		var bob := 3.0 * sin(_elapsed * 2.0 + w * 2.0) if ok else 0.0
+		var top := p + Vector2(0, -34 + bob)
+		var crystal := PackedVector2Array([top, p + Vector2(16, -6 + bob), p + Vector2(0, 22 + bob), p + Vector2(-16, -6 + bob)])
+		draw_set_transform(p + Vector2(0, 30), 0.0, Vector2(1.0, 0.35))
+		draw_circle(Vector2.ZERO, 26.0, Color(WARD_COLOR, 0.18 if ok else 0.05))
+		draw_set_transform(Vector2.ZERO)
+		if ok:
+			draw_circle(p + Vector2(0, -6 + bob), 30.0, Color(WARD_COLOR, 0.08 + 0.04 * sin(_elapsed * 3.0 + w)))
+			draw_colored_polygon(crystal, Color(WARD_COLOR, 0.55))
+			crystal.append(crystal[0])
+			draw_polyline(crystal, Color(1, 1, 1, 0.9), 2.0)
+		else:
+			# Broken: two dim shards on the floor.
+			draw_colored_polygon(PackedVector2Array([p + Vector2(-18, 20), p + Vector2(-6, 4), p + Vector2(-2, 22)]),
+				Color(WARD_COLOR, 0.25))
+			draw_colored_polygon(PackedVector2Array([p + Vector2(4, 22), p + Vector2(12, 0), p + Vector2(20, 20)]),
+				Color(WARD_COLOR, 0.25))
+
+
+func _draw_bolts(now: float) -> void:
 	for bolt: Bolt in _game.bolts:
 		if now < bolt.spawn_time:
 			continue
 		var p := bolt.progress(now)
-		var dir := Vector2.from_angle(bolt.angle)
-		var hit_at := c + dir * RING_RADIUS
-		# The approach ring (osu-style): closes on the impact point as the bolt arrives.
-		var ring_alpha := 0.25 + 0.75 * p
-		draw_arc(hit_at, lerpf(70.0, 16.0, p), 0, TAU, 40, Color(DEFLECT_COLOR, ring_alpha), 3.0)
-		draw_circle(hit_at, 5.0, Color(BOLT_COLOR, 0.25 + 0.5 * p))
-		# The bolt: a streak of light flying in along its line.
-		var radius := lerpf(SPAWN_RADIUS, RING_RADIUS, p)
-		var head := c + dir * radius
-		var tail := c + dir * (radius + 46.0)
+		var dir := (bolt.intercept - bolt.origin).normalized()
+		# Its path, faint, and the approach ring closing on the intercept point (osu-style).
+		draw_line(bolt.origin, bolt.intercept, Color(BOLT_COLOR, 0.06 + 0.06 * p), 2.0)
+		draw_arc(bolt.intercept, lerpf(80.0, 18.0, p), 0, TAU, 40, Color(DEFLECT_COLOR, 0.25 + 0.75 * p), 3.0)
+		draw_circle(bolt.intercept, 5.0, Color(BOLT_COLOR, 0.3 + 0.5 * p))
+		var head := bolt.position(now)
+		var tail := head - dir * 46.0
 		draw_line(tail, head, Color(BOLT_COLOR, 0.35), 9.0)
 		draw_line(tail, head, Color(1, 1, 1, 0.9), 3.0)
 		draw_circle(head, 7.0, Color(BOLT_COLOR, 0.9))
 		draw_circle(head, 3.5, Color.WHITE)
 
 
-## Judged bolts: a spark on a block, a bolt flung back on a deflect, a flash on a hit.
+## Deflected bolts flying home, gold.
+func _draw_returns(now: float) -> void:
+	for r: Dictionary in _game.returns:
+		var from: Vector2 = r["from"]
+		var to := _game.emitter_positions[int(r["emitter"])]
+		var k := clampf((now - float(r["left"])) / maxf(float(r["arrive"]) - float(r["left"]), 0.001), 0.0, 1.0)
+		var head := from.lerp(to, k)
+		var dir := (to - from).normalized()
+		draw_line(head - dir * 50.0, head, Color(DEFLECT_COLOR, 0.4), 9.0)
+		draw_line(head - dir * 50.0, head, Color(1, 1, 1, 0.9), 3.0)
+		draw_circle(head, 7.0, DEFLECT_COLOR)
+
+
 func _draw_fx() -> void:
-	var c := _center()
 	var alive: Array[Dictionary] = []
 	for f: Dictionary in _fx:
 		var age: float = _elapsed - float(f["at"])
-		if age > FX_TIME:
+		var life := FX_TIME * (2.0 if f["kind"] in ["crack", "break", "mend"] else 1.0)
+		if age > life:
 			continue
 		alive.append(f)
-		var k := age / FX_TIME
-		var dir := Vector2.from_angle(float(f["angle"]))
-		var at := c + dir * RING_RADIUS
-		match int(f["result"]):
-			Bolt.Result.DEFLECTED:
-				var head := c + dir * lerpf(RING_RADIUS, SPAWN_RADIUS, k)
-				draw_line(head, head - dir * 50.0, Color(DEFLECT_COLOR, 1.0 - k), 4.0)
-				draw_arc(at, 12.0 + 50.0 * k, 0, TAU, 32, Color(DEFLECT_COLOR, 1.0 - k), 3.0)
-			Bolt.Result.BLOCKED:
-				for i in 5:
-					var spread := dir.rotated((i - 2) * 0.45) * (10.0 + 40.0 * k)
+		var k := age / life
+		var at: Vector2 = f["pos"]
+		match String(f["kind"]):
+			"spark":
+				var dir: Vector2 = f["dir"]
+				for i in 6:
+					var spread := (-dir if dir != Vector2.ZERO else Vector2.UP).rotated((i - 2.5) * 0.5) * (10.0 + 40.0 * k)
 					draw_circle(at + spread, 3.0 * (1.0 - k), Color(BOLT_COLOR, 1.0 - k))
-			Bolt.Result.HIT:
-				draw_circle(c, 40.0 + 30.0 * k, Color(1.0, 0.3, 0.25, 0.4 * (1.0 - k)))
+			"crack":
+				draw_arc(at, 20.0 + 70.0 * k, 0, TAU, 40, Color(DEFLECT_COLOR, 1.0 - k), 4.0)
+			"break":
+				draw_arc(at, 20.0 + 60.0 * k, 0, TAU, 40, Color(BROKEN_COLOR, 1.0 - k), 4.0)
+			"mend":
+				draw_arc(at, 80.0 - 60.0 * k, 0, TAU, 40, Color(WARD_COLOR, 1.0 - k), 4.0)
 	_fx = alive
 
 
-func _draw_hero() -> void:
-	var c := _center()
-	var skin := Color(0.96, 0.8, 0.66)
-	var tunic := Color(0.3, 0.55, 0.95)
-	draw_rect(Rect2(c.x - 14, c.y + 8, 11, 30), tunic.darkened(0.35))
-	draw_rect(Rect2(c.x + 3, c.y + 8, 11, 30), tunic.darkened(0.35))
-	draw_rect(Rect2(c.x - 18, c.y - 26, 36, 38), tunic)
-	draw_circle(Vector2(c.x, c.y - 42), 16, skin)
-	draw_arc(Vector2(c.x, c.y - 46), 16, PI, TAU, 16, Color(0.35, 0.22, 0.12), 8.0)
-
-
-## The shield: a curved plate on the guard ring, facing out toward `_shield_angle`.
-func _draw_shield() -> void:
-	var c := _center()
-	var half := deg_to_rad(_game.tuning.shield_half_arc if _game else 28.0)
-	var locked := _game != null and _state == State.PLAYING and _game.is_locked(_now())
-	var edge := Color(SystemStyle.EDGE, 0.45) if locked else SystemStyle.EDGE
-	var pts := PackedVector2Array()
-	var steps := 14
-	for i in steps + 1:
-		pts.append(c + Vector2.from_angle(_shield_angle - half + 2.0 * half * i / steps) * (RING_RADIUS + 9.0))
-	for i in range(steps, -1, -1):
-		pts.append(c + Vector2.from_angle(_shield_angle - half + 2.0 * half * i / steps) * (RING_RADIUS - 9.0))
-	draw_colored_polygon(pts, Color(SystemStyle.CONSTRUCT_FILL, 0.95))
-	pts.append(pts[0])
-	draw_polyline(pts, edge, 2.5)
-	draw_circle(c + Vector2.from_angle(_shield_angle) * RING_RADIUS, 4.0, edge)
+## The shield, where the mouse is: a round construct shield, dimmed while clicks are locked.
+func _draw_shield(now: float) -> void:
+	var r := _game.tuning.shield_radius
+	var locked := _game.is_locked(now)
+	var edge := Color(SystemStyle.EDGE, 0.4) if locked else SystemStyle.EDGE
+	draw_circle(_shield_pos, r, Color(SystemStyle.CONSTRUCT_FILL, 0.55))
+	draw_arc(_shield_pos, r, 0, TAU, 48, edge, 3.0)
+	draw_arc(_shield_pos, r * 0.62, 0, TAU, 40, Color(edge, edge.a * 0.5), 1.5)
+	draw_circle(_shield_pos, 5.0, edge)
 
 
 func _draw_hud(font: Font) -> void:
 	var run := _game.run
 	draw_string(font, Vector2(30, 50), "Score %d" % int(run.score), HORIZONTAL_ALIGNMENT_LEFT, -1, 30)
 	draw_string(font, Vector2(30, 90), "x%d   Streak %d" % [run.get_multiplier(), run.streak], HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color.GOLD)
-	draw_string(font, Vector2(30, 125), "Tier %d" % run.tier, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, SystemStyle.EDGE)
+	draw_string(font, Vector2(30, 125), "Tier %d   Wards %d / %d" % [run.tier, run.lives, run.rules.max_lives],
+		HORIZONTAL_ALIGNMENT_LEFT, -1, 20, SystemStyle.EDGE)
 	_draw_readout(font)
 	_draw_session_line(font)
 	if _autoplay:
@@ -322,19 +396,19 @@ func _draw_popups(font: Font) -> void:
 	var alive: Array[Dictionary] = []
 	for p: Dictionary in _popups:
 		var age: float = _elapsed - float(p["born"])
-		if age > 0.7:
+		if age > 0.8:
 			continue
 		alive.append(p)
 		var color: Color = p["color"]
-		color.a *= 1.0 - age / 0.7
-		draw_string(font, (p["pos"] as Vector2) + Vector2(-100, -age * 40), p["text"],
-			HORIZONTAL_ALIGNMENT_CENTER, 200, 22, color)
+		color.a *= 1.0 - age / 0.8
+		draw_string(font, (p["pos"] as Vector2) + Vector2(-120, -age * 40), p["text"],
+			HORIZONTAL_ALIGNMENT_CENTER, 240, 20, color)
 	_popups = alive
 
 
 func _draw_center_text(font: Font, text: String, font_size: int) -> void:
-	SystemStyle.draw_window(self, font, Rect2(220, 140, 840, 420), "Training Construct")
-	draw_multiline_string(font, Vector2(240, 210), text, HORIZONTAL_ALIGNMENT_CENTER, 800, font_size, -1,
+	SystemStyle.draw_window(self, font, Rect2(200, 130, 880, 440), "Training Construct")
+	draw_multiline_string(font, Vector2(220, 200), text, HORIZONTAL_ALIGNMENT_CENTER, 840, font_size, -1,
 		SystemStyle.TEXT)
 
 

@@ -108,3 +108,25 @@ func test_xp_from_score() -> void:
 	var run := MinigameRun.new(_rules())
 	run.record_hit(50.0)
 	assert_almost_eq(run.get_xp(), 5.0)
+
+
+func test_a_bonus_scores_without_touching_the_streak() -> void:
+	var rules := MinigameRules.new()
+	var run := MinigameRun.new(rules)
+	run.record_hit(10.0)
+	var streak := run.streak
+	var tier_hits := run.tier_hits
+	assert_almost_eq(run.add_bonus(30.0), 30.0)
+	assert_eq(run.streak, streak)
+	assert_eq(run.tier_hits, tier_hits)
+
+
+func test_a_life_can_be_regained_up_to_the_max() -> void:
+	var rules := MinigameRules.new()
+	rules.starting_lives = 3
+	rules.max_lives = 3
+	var run := MinigameRun.new(rules)
+	assert_false(run.regain_life(), "already full")
+	run.record_miss()
+	assert_true(run.regain_life())
+	assert_eq(run.lives, 3)
