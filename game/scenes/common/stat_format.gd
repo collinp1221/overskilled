@@ -18,7 +18,7 @@ const NAMES := {
 	&"stamina_regen": "Stamina per Turn", &"guard_regen": "Guard per Turn",
 	&"stamina_start": "Starting Stamina", &"guard_start": "Starting Guard",
 	&"dodge_window": "Dodge Window", &"perfect_block_window": "Perfect Block Window",
-	&"block_reduction": "Block Reduction",
+	&"block_reduction": "Block Reduction", &"perfect_block_bonus": "Perfect Block Bonus",
 	&"strike_window": "Strike Window", &"perfect_strike_window": "Perfect Strike Window",
 }
 
@@ -29,7 +29,7 @@ static func stat_name(id: StringName) -> String:
 
 static func is_percent(id: StringName) -> bool:
 	var s := String(id)
-	return s.ends_with("_chance") or s.ends_with("_resist") or s.ends_with("_slayer") or id in [&"stealth", &"item_heal_bonus", &"flee_bonus", &"great_strike_bonus", &"perfect_strike_bonus", &"encounter_rate", &"victory_heal", &"block_reduction"]
+	return s.ends_with("_chance") or s.ends_with("_resist") or s.ends_with("_slayer") or id in [&"stealth", &"item_heal_bonus", &"flee_bonus", &"great_strike_bonus", &"perfect_strike_bonus", &"encounter_rate", &"victory_heal", &"block_reduction", &"perfect_block_bonus"]
 
 
 ## A stat's value: "27.6", "12.04%".

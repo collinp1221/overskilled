@@ -267,8 +267,25 @@ func test_perfect_block_parries_any_physical_attack_and_ripostes() -> void:
 		var types := _types(e)
 		assert_true("parry" in types, "block started at %s" % down)
 		assert_true("riposte" in types)
-		assert_almost_eq(b.hero_unit.hp, hp)
+		assert_true(b.hero_unit.hp < hp, "a perfect block still lets a little through (D-139)")
 		assert_true(b.enemies[0].hp < b.enemies[0].max_hp(), "riposte dealt damage")
+
+
+func test_perfect_block_stops_more_than_a_block() -> void:
+	# D-139: block reduction x (1 + perfect_block_bonus), capped.
+	var smash := AttackDef.make("Smash", AttackDef.Type.NATURAL, 20.0)  # big enough to compare
+	var plain := _incoming(_hero(), smash, 7)
+	var full := _damage_to_hero(plain.update(2.0))
+	var blocked := _incoming(_hero(), smash, 7)
+	blocked.set_block(true, 0.3)
+	var block_dmg := _damage_to_hero(blocked.update(2.0))
+	var perfect := _incoming(_hero(), smash, 7)
+	perfect.set_block(true, 1.0)
+	var perfect_dmg := _damage_to_hero(perfect.update(2.0))
+	assert_true(perfect_dmg > 0.0 and perfect_dmg < block_dmg and block_dmg < full, "full %s, block %s, perfect %s" % [full, block_dmg, perfect_dmg])
+	assert_almost_eq(perfect.perfect_block_reduction(), minf(perfect.block_reduction() * 1.5, Battle.PERFECT_BLOCK_CAP))
+	_give(perfect.hero, &"perfect_block_bonus", 10.0)
+	assert_almost_eq(perfect.perfect_block_reduction(), Battle.PERFECT_BLOCK_CAP, 0.0001, "capped")
 
 
 func test_perfect_block_on_magic_is_only_a_block() -> void:

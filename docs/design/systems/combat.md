@@ -123,7 +123,9 @@ telegraphed, and the player reacts. Full design: [combat-rework.md](combat-rewor
 - **Block** (hold Shift, 1 **Guard**): held at the impact, damage × (1 − `block_reduction`).
   Started within `perfect_block_window` (0.078 s base, +0.000021 s per **Bulwark**
   level, cap 0.11 s; D-099, D-101: only the combat skill Bulwark widens it, and barely) of the impact (just before or after): a **perfect
-  block** parries any physical attack (no damage), gives Steady Guard Focus, and lets
+  block** parries any physical attack: it blocks more, not all (D-139): damage ×
+  (1 − `block_reduction` × (1 + `perfect_block_bonus`)), the reduction capped at 90%
+  (bonus 0.5, both TODO(tuning); 50% block → 75%). It still gives Steady Guard Focus and lets
   **Riposte** strike back. Without Guard, holding does nothing.
 - Dodge is judged before Block. Stamina and Guard come back slowly (D-136): each hero turn
   adds `stamina_regen` (0.34, about 1 per 3 turns) and `guard_regen` (0.5, 1 per 2 turns),

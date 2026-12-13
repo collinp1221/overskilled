@@ -1237,3 +1237,16 @@ make even a single wolf land hits before any reaction is possible.
 Balance (150 seeds): guardian fights are long enough that the start barely matters (Rootwarden
 unchanged). Cinderhide at Lv 4 with half the reactions timed well: 39% won before D-136, 24%
 after it, 32% now (the seeded fights shift); the Alpha pack at Lv 4 ends with less HP (40% left).
+
+### D-139: A perfect block blocks more, not everything (2026-12-12)
+A perfect block used to take no damage, which was too strong (user). Now it multiplies the
+damage blocked: reduction = `block_reduction` × (1 + `perfect_block_bonus`), capped at 90%
+(bonus 0.5 and cap TODO(tuning)). With the base 50% block, a perfect block stops 75%; at the
+first region's target build (59%), 89%. Steady Guard Focus and Riposte still trigger, and it
+still costs 1 Guard. The bonus is a stat, so a skill can raise it later. Dodge is now the only
+reaction that takes no damage.
+
+Balance: little change in the script, whose bot makes only 30% of its good blocks perfect.
+Noted while measuring: the Rootwarden attacks about 0.4 times per hero turn, less than the
+combined regen, so reactions never run short there; its difficulty is a damage race, which is
+why D-136 to D-139 didn't move its numbers.

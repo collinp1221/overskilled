@@ -524,6 +524,10 @@ func _show(events: Array[Dictionary]) -> void:
 			"parry":
 				_bursts.append({"pos": _unit_pos(Battle.HERO), "age": 0.0})
 				_popups.append({"target": target, "text": "PERFECT", "age": 0.0, "color": Color(1.0, 0.85, 0.3), "size": 32})
+				if e.has("damage"):  # what still got through (D-139)
+					_animate(target, "block", Vector2.LEFT)
+					_popups.append({"target": target, "text": "%d" % int(e["damage"]), "age": 0.0,
+						"color": Color(0.7, 0.9, 1.0), "offset": -34.0})
 			"block":
 				_flash[target] = 0.15
 				_animate(target, "block", Vector2.LEFT)

@@ -152,6 +152,15 @@ func block_reduction() -> float:
 	return clampf(hero_unit.stat(&"block_reduction"), 0.0, 0.95)
 
 
+## A perfect block blocks more, not everything (D-139): the block reduction times
+## (1 + perfect_block_bonus), capped so some damage always gets through.
+const PERFECT_BLOCK_CAP := 0.9  # TODO(tuning)
+
+
+func perfect_block_reduction() -> float:
+	return clampf(block_reduction() * (1.0 + hero_unit.stat(&"perfect_block_bonus")), 0.0, PERFECT_BLOCK_CAP)
+
+
 ## Most Focus the hero can hold: the focus_max stat, whole points (D-060).
 func max_focus() -> int:
 	return floori(hero_unit.stat(&"focus_max") + 0.0001)
@@ -628,7 +637,14 @@ func _resolve_attack(attacker: Combatant, attack: AttackDef, reaction: Reaction)
 			return events
 		Reaction.PERFECT_BLOCK:
 			guard -= 1.0
-			events.append(_event("parry", "Perfect block! %s parries %s!" % [hero_unit.display_name, what], HERO))
+			# Most of the hit is stopped, not all of it (D-139).
+			var parried := _hit(attacker, hero_unit, attack.power * (1.0 - perfect_block_reduction()), attack.type,
+				attack.damage_type, attack.display_name)
+			for e: Dictionary in parried:
+				if e["type"] == "hit":
+					e["type"] = "parry"
+					e["text"] = "Perfect block! " + String(e["text"])
+			events.append_array(parried)
 			events.append_array(_learn("parried", attack.damage_type, 1.0))
 			# Steady Guard (Parry 50, D-079): a parry steadies you, giving Focus.
 			var steady := hero_unit.stat(&"parry_focus")

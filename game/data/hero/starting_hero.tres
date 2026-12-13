@@ -61,6 +61,7 @@ base_stats = Dictionary[StringName, float]({
 &"mdef": 5.0,
 &"notice_radius": 1.0,
 &"ooze_slayer": 0.0,
+&"perfect_block_bonus": 0.5,
 &"perfect_block_window": 0.078,
 &"perfect_strike_bonus": 0.5,
 &"perfect_strike_window": 0.022,

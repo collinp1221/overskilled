@@ -93,7 +93,7 @@ The real first region, designed and tuned, replacing the sample maps. Plan: `des
 - [x] Hub structures: training equipment, console dais and pylons, old pillars (D-133): 2026-12-12
 - [x] Title screen in the System's look (D-134): 2026-12-12
 - [x] Stage maps drawn without squares; System HUD, log and minimap (D-135): 2026-12-12
-- [x] Stamina and Guard regenerate slowly (D-136); skill ranks raise the regen (D-137); fights start with 1 each (D-138): 2026-12-12
+- [x] Stamina and Guard regenerate slowly (D-136); skill ranks raise the regen (D-137); fights start with 1 each (D-138); perfect block reduces instead of negating (D-139): 2026-12-12
 - [x] Theming and story: setting, the System as villain, the arrival, the hub redesign (D-120 to D-135): 2026-12-12
 - [ ] Full playtest of everything since the hub + stages change (structure, combat step 2, story, new look)
 - [ ] Tuning pass after the playtest (incl. the Rootwarden on auto-battle, ~10% win rate)
