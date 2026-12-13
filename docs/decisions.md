@@ -1367,3 +1367,11 @@ From the user's playtest review of Greenhollow Trail:
 - **Still open** (in open-questions): a use for gold, whether lesson fights return on replays,
   progress feedback after a loss, and stages where time passes between visits so NPCs like
   Maren change (the user's idea).
+
+### D-152: Seasons in stages, and NPCs whose lines change (2026-12-13)
+The user's idea (D-151), built with Claude's proposal: time passes in a stage's world while the
+hero is on the Threshold, one season per run started there ("World: Greenhollow. Season 3." on
+re-entry). NPCs can have lines that depend on the season, world flags and the hero's total
+level (`DialogueDef`, `npc @<id>`). Maren has four: the first meeting, "You again?" after the
+first fall, awe after the clear, and age after six seasons (natives age and their skills slip
+while the hero only grows, a quiet tie to the harvester, D-125). All wording is placeholder.

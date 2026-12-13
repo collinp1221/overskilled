@@ -58,6 +58,8 @@ const TRAINING_PROMPTS: Array[String] = [
 const TRAINER_LOCKED := "The construct is dark. It doesn't answer you yet."
 ## An explicit page break in NPC and sign text (D-146). The scene also pages long text itself.
 const PAGE_BREAK := " // "
+## Re-entering a stage (D-152): time has passed there. Placeholder wording; world name, season.
+const RETURN_PROMPT := "World: %s. Season %d."
 ## Markers the interact key works on (D-146), fights included (D-148).
 const INTERACTABLE: PackedStringArray = ["npc", "sign", "chest", "shrine", "trainer", "inn", "stages",
 	"enemy", "elite", "guardian"]
@@ -296,6 +298,9 @@ func _interact(m: MapMarker) -> void:
 		"guardian":
 			_start_fight([m.arg(0, "guardian")] as Array[String], "guardian", _key(m), m.arg(1, "1").to_float())
 		"npc":
+			if m.text().begins_with("@"):
+				_talk(m.text().trim_prefix("@"))
+				return
 			var said := m.spoken()
 			var speaker := ""
 			var colon := said.find(": ")
@@ -540,11 +545,29 @@ func enter_stage(stage: StageDef) -> bool:
 	world.stage_gold_start = world.gold
 	world.stage_time = 0.0
 	hero.heal_full()
+	world.stage_visits[world.stage_id] = season() + 1
 	_change_map(stage.maps[0], WorldState.NO_POS, "@")
 	if not world.has_flag("stage_entered:" + world.stage_id):
 		world.set_flag("stage_entered:" + world.stage_id)
 		_prompts(_lines(stage.intro_prompts))
+	else:
+		system_prompt.emit(RETURN_PROMPT % [stage.display_name, season()])
 	return true
+
+
+## The current stage's season (D-152): how many runs have started there. 0 outside stages.
+func season() -> int:
+	return world.stage_visits.get(world.stage_id, 0) if in_stage() else 0
+
+
+## An NPC with lines that change over time (D-152): `npc @<dialogue id>`.
+func _talk(dialogue_id: String) -> void:
+	var def := DialogueDef.load_by_id(StringName(dialogue_id))
+	var line := def.pick(world, season(), hero.total_level()) if def else null
+	if line == null:
+		return
+	_pending_scans.assign(line.scans)
+	dialog.emit(def.speaker, line.text)
 
 
 ## Leaves the stage for the hub, keeping everything found and learned (D-114).

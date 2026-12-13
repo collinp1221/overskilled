@@ -108,9 +108,8 @@ Remove an entry when it's settled, and log the answer in `decisions.md`.
   run. Keep them, drop them after the first clear, or let an outclassed fight resolve itself?
 - **Progress after a loss (D-151):** the defeat screen no longer shows how close you got
   (D-147). How should a player see that training is closing the gap?
-- **Time passing in stages (D-151, the user's idea):** time moves on in a stage's world while
-  the hero is on the Threshold; NPCs say new things on later visits (Maren noticing the hero's
-  growth). What drives it (visits, clears, the hero's growth), and how much changes?
+- **Seasons (D-152):** one season per run is a placeholder. Should a retry right after a fall
+  cost a season too? Should the world itself change with the seasons (not just NPC lines)?
 - **"Path home: 1 / ?" (D-145):** should the way home be a visible counter at all, and what
   fills it (stage clears, guardians, worlds)?
 

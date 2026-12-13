@@ -795,3 +795,37 @@ func test_clear_prompts_play_on_the_first_clear_only() -> void:
 		_use(ex, Vector2i.DOWN)  # the guardian
 		ex.resolve_fight(true, 5)
 		assert_eq(_prompts.count("Trial complete."), 1 if run == 0 else 0)
+
+
+# --- seasons and changing NPCs (D-152) ------------------------------------------------
+
+func test_each_run_is_a_new_season() -> void:
+	var ex := _arrive()
+	ex.world.set_flag(Explorer.FLAG_TRAINING_OPEN)
+	assert_eq(ex.season(), 0, "none in the hub")
+	assert_true(ex.enter_stage(_trial()))
+	assert_eq(ex.season(), 1)
+	assert_true(ex.retreat())
+	_prompts.clear()
+	assert_true(ex.enter_stage(_trial()))
+	assert_eq(ex.season(), 2)
+	assert_true(_prompts.has(Explorer.RETURN_PROMPT % ["Test Stage", 2]), "the System notes the time passed")
+	var back := WorldState.from_save(ex.world.to_save())
+	assert_eq(back.stage_visits["test_stage"], 2, "saved")
+
+
+func _maren_says(season: int, flags: Array[String]) -> String:
+	var world := WorldState.new()
+	for f: String in flags:
+		world.set_flag(f)
+	return DialogueDef.load_by_id(&"maren").pick(world, season, 0).text
+
+
+func test_maren_changes_with_time_and_deeds() -> void:
+	var first := _maren_says(1, [])
+	assert_true(first.begins_with("\"Thirty winters"))
+	assert_eq(_maren_says(2, []), first, "no fall yet: nothing new to say")
+	assert_true(_maren_says(2, ["story:training_open"]).begins_with("\"You again?"))
+	var cleared: Array[String] = ["story:training_open", "stage_cleared:greenhollow_trail"]
+	assert_true(_maren_says(3, cleared).begins_with("\"The Rootwarden, felled."))
+	assert_true(_maren_says(6, cleared).begins_with("\"My knees"), "seasons later, Maren has aged")

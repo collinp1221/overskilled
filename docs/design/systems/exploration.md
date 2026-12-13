@@ -137,6 +137,9 @@ S = shrine swordplay 5 hidden
 - **Draw order by row (D-149):** markers on rows below the hero are drawn after the hero, so
   pillars, pylons and constructs cover the hero standing behind them. The hero's row switches
   halfway through a step. Shadows always stay under the hero.
+- **NPCs who change (D-152):** a `DialogueDef` (`data/dialogue/*.tres`) has a speaker and an
+  ordered list of `DialogueLine`s, each with text, scans and conditions: `min_season`, a world
+  `flag`, `min_total_level`. The NPC says the last line whose conditions hold.
 - **Marker kinds:**
 
 | Kind | Args | Behavior |
@@ -153,7 +156,7 @@ S = shrine swordplay 5 hidden
 | `prop` | `<type>` | Scenery (D-133): blocks the way, nothing to interact with. Types: `dummy`, `bag_frame`, `shield_rack`, `pillar`, `broken_pillar`, `pylon` (`MapMarker.PROP_TYPES`, drawn by the scene) |
 | `inn` | none | Rest: full HP, and the hero wakes here after a defeat |
 | `spring` | free text (optional) | Walk over it to restore full HP, every time; no encounter roll on it (D-145) |
-| `npc` / `sign` | free text | Interact to read, in a dialog box (D-146). An NPC's text may start with a speaker (`Maren: ...`, shown as the box's name tab), may hold page breaks (` // `), and can add System Prompts after ` \| `, shown when the box closes (D-145): `npc Maren: "Hi." // "Bye." \| Scan: Maren. \| Swordplay 14` |
+| `npc` / `sign` | free text | Interact to read, in a dialog box (D-146). An NPC's text may start with a speaker (`Maren: ...`, shown as the box's name tab), may hold page breaks (` // `), and can add System Prompts after ` \| `, shown when the box closes (D-145): `npc Maren: "Hi." // "Bye." \| Scan: Maren. \| Swordplay 14`. `npc @<id>` instead uses lines that change over time (D-152): `data/dialogue/<id>.tres` |
 
 - **Random encounters (D-054):** a tile's zone (from `[zones]`, `-` if none or no section)
   and terrain pick the most specific `[encounters]` line: zone+terrain, then zone+`*`,
