@@ -1340,3 +1340,8 @@ Under DEFEAT, the System types three lines: "Vital signs failing." / "Candidate 
 "Returning <name> to the Threshold." The XP block is hidden too ("No XP gained" said the same
 thing). Supersedes the display part of D-051; best tries are still saved, unused for now.
 Wording is placeholder (Claude's draft); "Candidate preserved" hints at D-122 without saying it.
+
+### D-148: Fights start with the interact key too (2026-12-13)
+The user's call on D-146's open point: walking into an enemy, elite or guardian only turns the
+hero to it, like everything else; Space starts the fight ("Space: Fight" hint). Random
+encounters are unchanged. Scripted recordings fight with `I` in `--autowalk`.

@@ -181,16 +181,16 @@ func test_bad_encounter_lines_are_errors() -> void:
 
 # --- interactions --------------------------------------------------------------
 
-func test_enemy_bump_fight_then_gone() -> void:
+func test_enemy_fight_on_interact_then_gone() -> void:
 	var ex := _explorer()
-	ex.try_move(Vector2i.DOWN)  # bump enemy at 0,1
+	_use(ex, Vector2i.DOWN)  # bump enemy at 0,1
 	assert_eq(ex.world.pos, Vector2i(0, 0))
 	assert_eq(_fights.size(), 1)
 	assert_eq(_fights[0]["enemies"], ["slime", "bat"] as Array[String], "markers can hold a group")
 	ex.resolve_fight(true, 7)
 	assert_eq(ex.world.gold, 7, "battle gold is added")
 	assert_eq(ex.visible_marker_at(Vector2i(0, 1)), null)
-	ex.try_move(Vector2i.DOWN)
+	_use(ex, Vector2i.DOWN)
 	assert_eq(ex.world.pos, Vector2i(0, 1))
 
 
@@ -211,7 +211,7 @@ func test_fleeing_leaves_the_enemy_and_the_hero_in_place() -> void:
 func test_guardian_multiplies_training_xp() -> void:
 	var ex := _explorer()
 	ex.world.pos = Vector2i(1, 2)
-	ex.try_move(Vector2i.DOWN)
+	_use(ex, Vector2i.DOWN)
 	assert_eq(_fights[0]["kind"], "guardian")
 	ex.resolve_fight(true)
 	assert_almost_eq(ex.hero.stats.get_value(Hero.TRAINING_XP), 2.0)
@@ -349,6 +349,15 @@ func test_walking_into_things_only_faces_them() -> void:
 	assert_true(ex.interactable_ahead() == null, "nothing there")
 
 
+func test_walking_into_an_enemy_does_not_fight_it() -> void:
+	var ex := _explorer()
+	ex.try_move(Vector2i.DOWN)  # the slime and bat
+	assert_eq(_fights.size(), 0, "D-148: fights need the interact key too")
+	assert_eq(ex.interactable_ahead().kind, "enemy")
+	ex.interact()
+	assert_eq(_fights.size(), 1)
+
+
 func test_a_sign_reads_without_a_speaker() -> void:
 	var ex := _explorer()
 	ex.dialog.connect(func(who: String, t: String) -> void: _dialogs.append([who, t]))
@@ -393,7 +402,7 @@ func test_defeat_wakes_at_last_inn_and_costs_gold() -> void:
 	ex.world.inn_map_id = "b"
 	ex.world.inn_pos = Vector2i(3, 0)
 	ex.world.gold = 100
-	ex.try_move(Vector2i.DOWN)  # bump the enemy
+	_use(ex, Vector2i.DOWN)  # bump the enemy
 	ex.hero.hp = 0.0
 	ex.resolve_fight(false)
 	assert_eq(ex.map.id, "b")
@@ -406,12 +415,12 @@ func test_best_try_is_kept_per_fight() -> void:
 	var ex := _explorer()
 	ex.world.inn_map_id = "a"  # a defeat wakes the hero here, next to the enemy again
 	ex.world.inn_pos = Vector2i(0, 0)
-	ex.try_move(Vector2i.DOWN)
+	_use(ex, Vector2i.DOWN)
 	var key: String = _fights[0]["key"]
 	assert_almost_eq(ex.world.best_try(key), 1.0, 0.0001, "never tried")
 	ex.resolve_fight(false, 0, 0.6)
 	assert_almost_eq(ex.world.best_try(key), 0.6)
-	ex.try_move(Vector2i.DOWN)
+	_use(ex, Vector2i.DOWN)
 	ex.resolve_fight(false, 0, 0.8)
 	assert_almost_eq(ex.world.best_try(key), 0.6, 0.0001, "a worse try doesn't replace the best")
 	assert_true(ex.world.record_try(key, 0.3), "closer than before")
@@ -427,7 +436,7 @@ func test_best_tries_are_saved() -> void:
 
 func test_resume_fight_after_scene_change() -> void:
 	var ex := _explorer()
-	ex.try_move(Vector2i.DOWN)
+	_use(ex, Vector2i.DOWN)
 	var fight := _fights[0]
 	var fresh := _explorer()
 	fresh.resume_fight(fight)
@@ -439,7 +448,7 @@ func test_resume_fight_after_scene_change() -> void:
 
 func _beat_enemy_at(ex: Explorer, from: Vector2i, dir: Vector2i) -> void:
 	ex.world.pos = from
-	ex.try_move(dir)
+	_use(ex, dir)
 	ex.resolve_fight(true)
 
 
@@ -594,7 +603,7 @@ func test_falling_in_a_stage_loses_only_the_runs_gold() -> void:
 	ex.world.gold = 160  # 60 gained this run
 	ex.hero.hp = 1.0
 	ex.world.pos = Vector2i(0, 0)
-	ex.try_move(Vector2i.DOWN)  # the slimes
+	_use(ex, Vector2i.DOWN)  # the slimes
 	ex.resolve_fight(false, 0, 0.5)
 	assert_false(ex.in_stage())
 	assert_eq(ex.map.id, Explorer.HUB_MAP)
@@ -608,7 +617,7 @@ func test_beating_the_guardian_clears_the_stage() -> void:
 	ex.stage_cleared.connect(func(r: Dictionary) -> void: results.append(r))
 	ex.world.stage_time = 42.0
 	ex.world.pos = Vector2i(1, 2)
-	ex.try_move(Vector2i.DOWN)
+	_use(ex, Vector2i.DOWN)
 	ex.resolve_fight(true, 5)
 	assert_eq(results.size(), 1)
 	assert_true(ex.world.is_stage_cleared(&"test_stage"))
@@ -626,7 +635,7 @@ func test_replaying_a_stage_brings_back_its_foes_but_not_its_chests() -> void:
 	var ex := _in_stage()
 	ex.world.pos = Vector2i(1, 2)
 	_use(ex, Vector2i.LEFT)  # chest
-	ex.try_move(Vector2i.DOWN)  # guardian
+	_use(ex, Vector2i.DOWN)  # guardian
 	ex.resolve_fight(true)
 	assert_true(ex.enter_stage(_stage()))
 	assert_true(ex.visible_marker_at(Vector2i(1, 3)) != null, "the guardian is back")
@@ -728,14 +737,14 @@ func test_the_first_fall_opens_training() -> void:
 	_prompts.clear()
 	assert_true(ex.enter_stage(_stage()))
 	ex.world.pos = Vector2i(0, 0)
-	ex.try_move(Vector2i.DOWN)  # the slimes
+	_use(ex, Vector2i.DOWN)  # the slimes
 	ex.resolve_fight(false, 0, 0.5)
 	assert_true(ex.is_training_open())
 	assert_eq(_opening_prompts(Explorer.TRAINING_PROMPTS), Explorer.TRAINING_PROMPTS.size())
 	_prompts.clear()
 	assert_true(ex.enter_stage(_stage()))
 	ex.world.pos = Vector2i(0, 0)
-	ex.try_move(Vector2i.DOWN)
+	_use(ex, Vector2i.DOWN)
 	ex.resolve_fight(false, 0, 0.5)
 	assert_eq(_opening_prompts(Explorer.TRAINING_PROMPTS), 0, "only the first fall")
 
@@ -744,7 +753,7 @@ func test_clearing_without_falling_opens_training_too() -> void:
 	var ex := _arrive()
 	assert_true(ex.enter_stage(_stage()))
 	ex.world.pos = Vector2i(1, 2)
-	ex.try_move(Vector2i.DOWN)  # the guardian
+	_use(ex, Vector2i.DOWN)  # the guardian
 	ex.resolve_fight(true, 5)
 	assert_true(ex.is_training_open())
 
@@ -783,6 +792,6 @@ func test_clear_prompts_play_on_the_first_clear_only() -> void:
 		assert_true(ex.enter_stage(_trial()))
 		_prompts.clear()
 		ex.world.pos = Vector2i(1, 2)
-		ex.try_move(Vector2i.DOWN)  # the guardian
+		_use(ex, Vector2i.DOWN)  # the guardian
 		ex.resolve_fight(true, 5)
 		assert_eq(_prompts.count("Trial complete."), 1 if run == 0 else 0)

@@ -1,7 +1,7 @@
 class_name Explorer
 extends RefCounted
 ## Exploration rules (D-022 to D-025): tile movement, doors between maps, fog of war,
-## interacting with markers (D-146: face them and interact; walking into an enemy still fights),
+## interacting with markers (D-146, D-148: face them and interact, enemies too),
 ## noticing hidden things (Perception, D-077), random encounters.
 ## Node-free: the scene calls try_move() / interact() and reacts to the signals.
 ## See docs/design/systems/exploration.md.
@@ -58,10 +58,9 @@ const TRAINING_PROMPTS: Array[String] = [
 const TRAINER_LOCKED := "The construct is dark. It doesn't answer you yet."
 ## An explicit page break in NPC and sign text (D-146). The scene also pages long text itself.
 const PAGE_BREAK := " // "
-## Markers the interact key works on (D-146). Walking into fight markers still starts the fight.
+## Markers the interact key works on (D-146), fights included (D-148).
 const INTERACTABLE: PackedStringArray = ["npc", "sign", "chest", "shrine", "trainer", "inn", "stages",
 	"enemy", "elite", "guardian"]
-const FIGHT_KINDS: PackedStringArray = ["enemy", "elite", "guardian"]
 
 var world: WorldState
 var hero: Hero
@@ -169,9 +168,7 @@ func try_move(dir: Vector2i) -> void:
 		return
 	var marker := visible_marker_at(target)
 	if marker and marker.blocks():
-		if marker.kind in FIGHT_KINDS:
-			_interact(marker)  # walking into an enemy fights it
-		return
+		return  # walking into something only turns to face it (D-146, D-148)
 	if not map.is_walkable(target):
 		return
 	world.pos = target

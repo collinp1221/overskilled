@@ -125,7 +125,7 @@ S = shrine swordplay 5 hidden
   (blocked; drawn as a speckled dark beyond the map edge too) and `+` platform (walkable). Defined in `terrain.gd`.
 - **Interacting (D-146):** the hero faces the way they last moved (a blocked move still turns
   them). **Space** (or Enter, or E) uses the marker they face; walking into a marker only turns
-  them to it, except enemies, elites and guardians, which still fight when walked into. What the
+  them to it, enemies, elites and guardians included (D-148): fights start with Space too. What the
   hero faces gets a hint over it ("Space: Read", "Space: Talk", ...); opened chests and used
   shrines get none. Code: `Explorer.facing`, `interactable_ahead()`, `interact()`.
 - **Dialog box (D-146):** NPCs and signs speak in a box at the bottom of the screen instead of
@@ -140,7 +140,7 @@ S = shrine swordplay 5 hidden
 |---|---|---|
 | `spawn` | none | Arrival point (`@` by convention) |
 | `door` | `<map> [<symbol>]` | Step on it to go to that map, arriving on `<symbol>` |
-| `enemy` | `<enemy id> [<enemy id>...]` | Visible. Walk into it (or interact) to fight that group. Gone once beaten, back when you next enter the map (D-040) |
+| `enemy` | `<enemy id> [<enemy id>...]` | Visible. Interact to fight that group. Gone once beaten, back when you next enter the map (D-040) |
 | `elite` | `<enemy id> [<enemy id>...]` | Like enemy, but never respawns. Guards treasure and paths |
 | `guardian` | `<id> <xp factor>` | Like enemy. Beating it multiplies all training XP by the factor, once (D-047) |
 | `chest` | `gold <n>` or `item <item id> [<count>]` | Interact to open once |
