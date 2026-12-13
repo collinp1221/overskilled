@@ -1135,3 +1135,17 @@ look run by the System, and skill gains should be framed as System windows. One 
   "Construct" readout window. The hero keeps warm colours, the only real thing in the space.
 Also fixed: the status screen's list now scrolls (it ran behind the buttons).
 Still unstyled: battle itself, exploration's world maps, the title screen.
+
+### D-130: Battle's look: the world, with the System's overlay (2026-12-12)
+Fights happen in the worlds, so the battlefield stays the world (a dusk sky and the ground).
+Everything laid over it is the System's view, in SystemStyle (D-129):
+- Turn order in a System frame; the hero is warm-coloured (as in training), enemies keep
+  their own colours.
+- Enemies get lock brackets and a scan readout: a thin red gauge, the name, HP in small text.
+  Targeting locks on with pulsing gold brackets.
+- The hero's Focus, Stamina and Guard sit in a small frame; the command menus are System
+  windows ("Command", "Abilities", "Items"); the log is the "Combat Log" window; key prompts
+  are cyan-edged caps.
+Layout fixes: the enemy column moved up so a third enemy no longer runs into the log, and the
+resource frame sits below the hero's HP.
+Still unstyled: the world maps and the title screen.

@@ -20,15 +20,33 @@ const CORNER := 10.0
 ## A framed System window. `header` follows "SYSTEM" in the header line ("" for none).
 ## Returns the y where content can start (below the header).
 static func draw_window(ci: CanvasItem, font: Font, r: Rect2, header: String = "", alpha: float = 1.0) -> float:
-	ci.draw_rect(r, Color(BG, BG.a * alpha))
-	ci.draw_rect(r, Color(EDGE, 0.35 * alpha), false, 1.0)
-	draw_corners(ci, r, Color(EDGE, 0.95 * alpha))
+	draw_frame(ci, r, alpha)
 	var hp := r.position + Vector2(18, 18)
 	ci.draw_colored_polygon(PackedVector2Array([hp + Vector2(0, -4), hp + Vector2(4, 0), hp + Vector2(0, 4),
 		hp + Vector2(-4, 0)]), Color(EDGE, alpha))
 	var text := spaced("System") + ("   ·   " + spaced(header) if not header.is_empty() else "")
 	ci.draw_string(font, hp + Vector2(10, 4), text, HORIZONTAL_ALIGNMENT_LEFT, -1, HEADER_SIZE, Color(EDGE, 0.8 * alpha))
 	return r.position.y + 34.0
+
+
+## A window without a header line (small readouts).
+static func draw_frame(ci: CanvasItem, r: Rect2, alpha: float = 1.0) -> void:
+	ci.draw_rect(r, Color(BG, BG.a * alpha))
+	ci.draw_rect(r, Color(EDGE, 0.35 * alpha), false, 1.0)
+	draw_corners(ci, r, Color(EDGE, 0.95 * alpha))
+
+
+## Lock-on brackets around a circle of `radius` at `c` (the System marking something it sees).
+static func draw_lock(ci: CanvasItem, c: Vector2, radius: float, color: Color, length: float = 9.0,
+		width: float = 2.0) -> void:
+	draw_corners(ci, Rect2(c - Vector2(radius, radius), Vector2(radius, radius) * 2.0), color, length, width)
+
+
+## A thin System gauge: dark track, a fill, a cyan edge.
+static func draw_gauge(ci: CanvasItem, r: Rect2, fraction: float, fill: Color) -> void:
+	ci.draw_rect(r, Color(0.06, 0.09, 0.14, 0.95))
+	ci.draw_rect(Rect2(r.position, Vector2(r.size.x * clampf(fraction, 0.0, 1.0), r.size.y)), fill)
+	ci.draw_rect(r, Color(EDGE, 0.45), false, 1.0)
 
 
 ## Short bright brackets on each corner.

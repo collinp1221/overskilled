@@ -12,6 +12,12 @@ extends Control
 const TURN_TIME := 0.9  # seconds between turns at x1  # TODO(tuning)
 const SPEEDS: Array[float] = [1.0, 2.0, 4.0]
 const MAX_LOG := 7
+## The hero is the warm one among the System's cyan (D-129, D-130).
+const HERO_COLOR := Color(1.0, 0.85, 0.62)
+const ENEMY_HP := Color(1.0, 0.45, 0.38)
+## Command windows: header line height above the first entry.
+const MENU_TOP := 30.0
+const HERO_HP := Color(0.45, 0.9, 0.5)
 const TIMELINE_LEN := 8
 const ENEMY_COLORS := {
 	&"slime": Color(0.35, 0.8, 0.4), &"bat": Color(0.5, 0.4, 0.6), &"ember_bat": Color(0.95, 0.45, 0.15),
@@ -549,16 +555,20 @@ func _unit_pos(index: int) -> Vector2:
 	if index == Battle.HERO:
 		return Vector2(size.x * 0.25, size.y * 0.45)
 	var n := _battle.enemies.size()
-	var spacing := minf(130.0, 340.0 / maxf(n - 1, 1))
-	return Vector2(size.x * 0.7, size.y * 0.45 + (index - (n - 1) / 2.0) * spacing)
+	var spacing := minf(124.0, 300.0 / maxf(n - 1, 1))
+	return Vector2(size.x * 0.7, size.y * 0.41 + (index - (n - 1) / 2.0) * spacing)
 
 
 func _draw() -> void:
 	var font := get_theme_default_font()
-	draw_rect(Rect2(Vector2.ZERO, size), Color(0.1, 0.09, 0.12))
-	draw_rect(Rect2(0, size.y * 0.6, size.x, size.y * 0.4), Color(0.14, 0.13, 0.16))
+	# The world the fight is in (not the System's void): a dusk sky and the ground (D-130).
+	for k in 30:
+		var band := Rect2(0, size.y * 0.6 * k / 30.0, size.x, size.y * 0.6 / 30.0 + 1.0)
+		draw_rect(band, Color(0.07, 0.08, 0.13).lerp(Color(0.16, 0.15, 0.2), k / 29.0))
+	draw_rect(Rect2(0, size.y * 0.6, size.x, size.y * 0.4), Color(0.12, 0.13, 0.11))
+	draw_line(Vector2(0, size.y * 0.6), Vector2(size.x, size.y * 0.6), Color(0.22, 0.22, 0.2), 2.0)
 	_draw_timeline(font)
-	_draw_unit(font, Battle.HERO, _battle.hero_unit, Color.WHITE, 34.0)
+	_draw_unit(font, Battle.HERO, _battle.hero_unit, HERO_COLOR, 34.0)
 	for i in _battle.enemies.size():
 		var e := _battle.enemies[i]
 		_draw_unit(font, i, e, ENEMY_COLORS.get(e.enemy_def.id, Color(0.8, 0.3, 0.3)), 28.0)
@@ -606,8 +616,8 @@ func _draw_key_prompts(font: Font) -> void:
 func _draw_key(font: Font, at: Vector2, key: String, action: String, usable: bool, lit := false) -> void:
 	var alpha := 1.0 if usable else 0.35
 	var cap := Rect2(at, Vector2(64, 28))
-	draw_rect(cap, Color(0.7, 0.9, 1.0, 0.35) if lit else Color(0.12, 0.13, 0.2, 0.9 * alpha))
-	draw_rect(cap, Color(1, 1, 1, 0.85 * alpha), false, 2.0)
+	draw_rect(cap, Color(SystemStyle.EDGE, 0.35) if lit else Color(SystemStyle.BG, 0.9 * alpha))
+	draw_rect(cap, Color(SystemStyle.EDGE, 0.85 * alpha), false, 1.5)
 	draw_string(font, at + Vector2(0, 20), key, HORIZONTAL_ALIGNMENT_CENTER, 64, 15, Color(1, 1, 1, alpha))
 	draw_string(font, at + Vector2(74, 20), action if usable else "%s (empty)" % action,
 		HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(1, 1, 1, alpha))
@@ -654,11 +664,15 @@ func _draw_unit(font: Font, index: int, u: Combatant, color: Color, radius: floa
 		draw_circle(pos.lerp(body, 0.5), radius, Color(color, 0.25 * (1.0 - t)))
 	draw_circle(body, radius, color)
 	draw_circle(body, radius, Color.BLACK, false, 2.0)
-	var bar := Rect2(pos + Vector2(-60, radius + 10), Vector2(120, 10))
-	draw_rect(bar, Color(0.25, 0.08, 0.08))
-	draw_rect(Rect2(bar.position, Vector2(bar.size.x * clampf(u.hp / u.max_hp(), 0.0, 1.0), bar.size.y)), Color(0.3, 0.85, 0.35))
-	draw_string(font, pos + Vector2(-90, radius + 40), "%s  %d/%d" % [u.display_name, ceili(u.hp), ceili(u.max_hp())],
-		HORIZONTAL_ALIGNMENT_CENTER, 180, 16)
+	# The System's scan of it (D-130): lock brackets on enemies, a gauge and a name readout.
+	if not u.is_hero and u.is_alive():
+		SystemStyle.draw_lock(self, body, radius + 6.0, Color(SystemStyle.EDGE, 0.45))
+	var bar := Rect2(pos + Vector2(-60, radius + 10), Vector2(120, 8))
+	SystemStyle.draw_gauge(self, bar, u.hp / u.max_hp(), HERO_HP if u.is_hero else ENEMY_HP)
+	draw_string(font, pos + Vector2(-90, radius + 38), u.display_name, HORIZONTAL_ALIGNMENT_CENTER, 180, 16,
+		SystemStyle.TEXT if u.is_alive() else SystemStyle.DIM_TEXT)
+	draw_string(font, pos + Vector2(-90, radius + 54), "%d / %d" % [ceili(u.hp), ceili(u.max_hp())],
+		HORIZONTAL_ALIGNMENT_CENTER, 180, 12, SystemStyle.DIM_TEXT)
 	if u.winding_attack and u.is_alive():
 		draw_string(font, body + Vector2(-20, -radius - 8), "!", HORIZONTAL_ALIGNMENT_CENTER, 40, 34, Color(1.0, 0.35, 0.3))
 	if not u.is_hero and u.is_alive():
@@ -669,7 +683,7 @@ func _draw_unit(font: Font, index: int, u: Combatant, color: Color, radius: floa
 				tags.append(STATUS_TAGS[id][0])
 				tag_color = STATUS_TAGS[id][1]
 		if not tags.is_empty():
-			draw_string(font, pos + Vector2(-110, radius + 60), ", ".join(tags), HORIZONTAL_ALIGNMENT_CENTER, 220, 14,
+			draw_string(font, pos + Vector2(-110, radius + 72), ", ".join(tags), HORIZONTAL_ALIGNMENT_CENTER, 220, 14,
 				tag_color if tags.size() == 1 else Color(1, 0.85, 0.6))
 		# Known weaknesses and resistances (D-112), right of the enemy.
 		var known := EnemyKnowledge.tag_text(Game.world, u.enemy_def)
@@ -679,30 +693,33 @@ func _draw_unit(font: Font, index: int, u: Combatant, color: Color, radius: floa
 
 
 func _draw_timeline(font: Font) -> void:
-	draw_rect(Rect2(0, 0, size.x, 56), Color(0, 0, 0, 0.5))
 	if _battle.is_over():
 		return
-	draw_string(font, Vector2(16, 34), "Next", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(1, 1, 1, 0.6))
+	# Turn order, as the System predicts it (D-130).
+	SystemStyle.draw_frame(self, Rect2(8, 8, 70 + TIMELINE_LEN * 118.0, 48))
+	draw_string(font, Vector2(20, 37), "Next", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, SystemStyle.DIM_TEXT)
 	var x := 70.0
 	var marked: Dictionary[Combatant, bool] = {}
 	for u: Combatant in _battle.preview(TIMELINE_LEN):
-		var c: Color = Color.WHITE if u.is_hero else ENEMY_COLORS.get(u.enemy_def.id, Color(0.8, 0.3, 0.3))
-		draw_rect(Rect2(x, 12, 110, 32), c.darkened(0.5))
-		draw_rect(Rect2(x, 12, 110, 32), c, false, 2.0)
-		draw_string(font, Vector2(x, 34), u.display_name, HORIZONTAL_ALIGNMENT_CENTER, 110, 15)
+		var c: Color = HERO_COLOR if u.is_hero else ENEMY_COLORS.get(u.enemy_def.id, Color(0.8, 0.3, 0.3))
+		draw_rect(Rect2(x, 16, 110, 32), Color(c.darkened(0.6), 0.9))
+		draw_rect(Rect2(x, 16, 110, 32), Color(c, 0.8), false, 1.5)
+		draw_string(font, Vector2(x, 38), u.display_name, HORIZONTAL_ALIGNMENT_CENTER, 110, 15, SystemStyle.TEXT)
 		if u.winding_attack and not marked.has(u):
 			# Its next turn is the heavy attack (D-081).
 			marked[u] = true
-			draw_rect(Rect2(x, 12, 110, 32), Color(1.0, 0.3, 0.25), false, 3.0)
-			draw_string(font, Vector2(x + 92, 36), "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color(1.0, 0.35, 0.3))
+			draw_rect(Rect2(x, 16, 110, 32), Color(1.0, 0.3, 0.25), false, 3.0)
+			draw_string(font, Vector2(x + 92, 40), "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color(1.0, 0.35, 0.3))
 		x += 118.0
 
 
 func _draw_hud(font: Font) -> void:
 	# Focus pips and Focus abilities under the hero.
 	var hero_pos := _unit_pos(Battle.HERO)
-	var pip_y := hero_pos.y + 100
-	draw_string(font, Vector2(hero_pos.x - 90, pip_y + 6), "Focus", HORIZONTAL_ALIGNMENT_LEFT, -1, 16)
+	var pip_y := hero_pos.y + 118
+	SystemStyle.draw_frame(self, Rect2(hero_pos.x - 104, pip_y - 20, 90 + maxi(_battle.max_focus(),
+		maxi(_battle.max_stamina(), _battle.max_guard())) * 24.0 + 40.0, 88))
+	draw_string(font, Vector2(hero_pos.x - 90, pip_y + 6), "Focus", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, SystemStyle.TEXT)
 	for i in _battle.max_focus():
 		# Each pip fills like a pie as fractional Focus builds up (D-060).
 		var c := Vector2(hero_pos.x - 5 + i * 24, pip_y)
@@ -722,11 +739,11 @@ func _draw_hud(font: Font) -> void:
 		Color(0.95, 0.8, 0.45))
 	# Log.
 	var log_top := size.y - 24 * MAX_LOG - 20
-	draw_rect(Rect2(0, log_top, size.x, size.y - log_top), Color(0, 0, 0, 0.55))
+	SystemStyle.draw_window(self, font, Rect2(8, log_top - 18, size.x - 16, size.y - log_top + 10), "Combat Log")
 	for i in _log.size():
-		draw_string(font, Vector2(16, log_top + 26 + i * 24), _log[i]["text"], HORIZONTAL_ALIGNMENT_LEFT,
+		draw_string(font, Vector2(24, log_top + 30 + i * 23), _log[i]["text"], HORIZONTAL_ALIGNMENT_LEFT,
 			size.x - 32, 17, _log[i]["color"])
-	_draw_command_menu(font, Vector2(hero_pos.x + 110, pip_y - 40), log_top)
+	_draw_command_menu(font, Vector2(hero_pos.x + 110, pip_y - 60), log_top - 18)
 	# Controls / result.
 	var react := "Auto-Battle (Q: Off)" if Game.auto_battle \
 		else "W/S: Choose    Space / Enter: Confirm    Esc: Back    Space: Strike / Dodge    Hold Shift: Block    Q: Auto"
@@ -742,31 +759,33 @@ func _draw_command_menu(font: Font, at: Vector2, log_top: float) -> void:
 	if not _battle.is_awaiting_hero() or Game.auto_battle:
 		return
 	var root := _entries(Menu.ROOT)
-	at.y = minf(at.y, log_top - (16 + root.size() * 26.0) - 10)
+	at.y = minf(at.y, log_top - (MENU_TOP + 8 + root.size() * 26.0) - 10)
 	var root_active := _menu == Menu.ROOT or (_menu == Menu.TARGET and _target_back == Menu.ROOT)
-	_draw_menu_window(font, at, 170, root, int(_cursor[Menu.ROOT]), root_active)
+	_draw_menu_window(font, at, 170, root, int(_cursor[Menu.ROOT]), root_active, "Command")
 	var sub := Menu.ABILITIES if _menu == Menu.ABILITIES or (_menu == Menu.TARGET and _target_back == Menu.ABILITIES) \
 		else (Menu.ITEMS if _menu == Menu.ITEMS else Menu.ROOT)
 	if sub != Menu.ROOT:
-		_draw_menu_window(font, at + Vector2(180, 0), 240, _entries(sub), int(_cursor[sub]), _menu == sub)
+		_draw_menu_window(font, at + Vector2(180, 0), 240, _entries(sub), int(_cursor[sub]), _menu == sub,
+			"Abilities" if sub == Menu.ABILITIES else "Items")
 	if _menu == Menu.TARGET:
 		_draw_target_marker()
 
 
 ## One command window: a box, its entries (greyed when unusable) and a cursor when active.
 func _draw_menu_window(font: Font, at: Vector2, width: float, entries: Array[Dictionary],
-		cursor: int, active: bool) -> void:
+		cursor: int, active: bool, header: String = "") -> void:
 	const ROW := 26.0
-	var rect := Rect2(at, Vector2(width, 16 + maxi(entries.size(), 1) * ROW))
-	draw_rect(rect, Color(0.08, 0.1, 0.22, 0.92))
-	draw_rect(rect, Color(1, 1, 1, 0.85 if active else 0.4), false, 2.0)
+	var rect := Rect2(at, Vector2(width, MENU_TOP + 8 + maxi(entries.size(), 1) * ROW))
+	SystemStyle.draw_window(self, font, rect, header, 1.0 if active else 0.6)
+	at.y += MENU_TOP - 8
 	if entries.is_empty():
-		draw_string(font, at + Vector2(28, 8 + ROW * 0.72), "Nothing", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(1, 1, 1, 0.35))
+		draw_string(font, at + Vector2(28, 8 + ROW * 0.72), "Nothing", HORIZONTAL_ALIGNMENT_LEFT, -1, 16,
+			Color(SystemStyle.TEXT, 0.35))
 	for i in entries.size():
 		var y := at.y + 8 + i * ROW
 		var alpha := (1.0 if entries[i]["usable"] else 0.35) * (1.0 if active else 0.6)
 		draw_string(font, Vector2(at.x + 28, y + ROW * 0.72), entries[i]["text"], HORIZONTAL_ALIGNMENT_LEFT,
-			width - 34, 16, Color(1, 1, 1, alpha))
+			width - 34, 16, Color(SystemStyle.TEXT, alpha))
 		if i == clampi(cursor, 0, entries.size() - 1):
 			var c := Vector2(at.x + 16, y + ROW * 0.5)
 			draw_colored_polygon(PackedVector2Array([c + Vector2(-6, -6), c + Vector2(4, 0), c + Vector2(-6, 6)]),
@@ -777,9 +796,13 @@ func _draw_menu_window(font: Font, at: Vector2, width: float, entries: Array[Dic
 func _draw_target_marker() -> void:
 	if _target >= _battle.enemies.size() or not _battle.enemies[_target].is_alive():
 		return
-	var pos := _unit_pos(_target) + Vector2(-52, 0)
-	var c := Color(1.0, 0.86, 0.35)
-	draw_colored_polygon(PackedVector2Array([pos + Vector2(-14, -10), pos + Vector2(0, 0), pos + Vector2(-14, 10)]), c)
+	# The System locks on (D-130): bright gold brackets, pulsing, plus the pointer.
+	var center := _unit_pos(_target) + _anim_offset(_target)
+	var pulse := 0.5 + 0.5 * sin(_now() * 6.0)
+	SystemStyle.draw_lock(self, center, 40.0 + 3.0 * pulse, Color(1.0, 0.86, 0.35), 14.0, 3.0)
+	var pos := _unit_pos(_target) + Vector2(-58, 0)
+	draw_colored_polygon(PackedVector2Array([pos + Vector2(-14, -10), pos + Vector2(0, 0), pos + Vector2(-14, 10)]),
+		Color(1.0, 0.86, 0.35))
 
 
 func _draw_pips(font: Font, at: Vector2, label: String, value: int, most: int, color: Color) -> void:
