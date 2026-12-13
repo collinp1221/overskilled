@@ -134,6 +134,9 @@ S = shrine swordplay 5 hidden
   the scene calls `end_dialog()` on close, which releases any held System Prompts.
 - **The hero sprite (D-146):** a placeholder drawn in code (tunic, hair, face) that faces the
   way they move and has a walk cycle synced to the camera's glide. Real art comes later.
+- **Draw order by row (D-149):** markers on rows below the hero are drawn after the hero, so
+  pillars, pylons and constructs cover the hero standing behind them. The hero's row switches
+  halfway through a step. Shadows always stay under the hero.
 - **Marker kinds:**
 
 | Kind | Args | Behavior |

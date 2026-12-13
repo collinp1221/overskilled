@@ -88,6 +88,8 @@ var _dialog_page := 0
 var _dialog_shown := 0.0
 ## Walk cycle phase (D-146): advances with the distance the view glides, so feet match the ground.
 var _walk_phase := 0.0
+## Markers on rows in front of the hero, drawn after the hero (D-149): [marker, rect] pairs.
+var _front: Array = []
 
 
 func _ready() -> void:
@@ -394,6 +396,9 @@ func _draw() -> void:
 		_draw_world(map, center - (_view + Vector2(0.5, 0.5)) * TILE, get_theme_default_font())
 	var font := get_theme_default_font()
 	_draw_hero(center)
+	for pair: Array in _front:
+		_draw_marker(pair[0], pair[1], font)
+	_front.clear()
 	_draw_interact_hint(center, font)
 	_draw_hud(font, map)
 	if _dialog_open():
@@ -515,7 +520,7 @@ func _draw_world(map: MapData, origin: Vector2, font: Font) -> void:
 			var marker := _explorer.visible_marker_at(p)
 			if marker:
 				_draw_marker_shadow(marker, rect)
-				_draw_marker(marker, rect, font)
+				_draw_or_defer(marker, rect, font)
 			else:
 				_draw_sensed(p, rect, font)
 
@@ -683,7 +688,17 @@ func _draw_hub(map: MapData, origin: Vector2, font: Font) -> void:
 	for p: Vector2i in main:
 		var marker := _explorer.visible_marker_at(p)
 		if marker:
-			_draw_marker(marker, Rect2(origin + Vector2(p) * t, Vector2(t, t)), font)
+			_draw_or_defer(marker, Rect2(origin + Vector2(p) * t, Vector2(t, t)), font)
+
+
+## Draw order by row (D-149): a marker on a row in front of (below) the hero is drawn after the
+## hero, so tall things like pillars and constructs cover the hero standing behind them. The
+## hero's row is where they are drawn (the gliding view), switching halfway through a step.
+func _draw_or_defer(marker: MapMarker, rect: Rect2, font: Font) -> void:
+	if float(marker.pos.y) > _view.y + 0.5:
+		_front.append([marker, rect])
+	else:
+		_draw_marker(marker, rect, font)
 
 
 ## A platform tile with void on any side (diagonals included): part of the outline.

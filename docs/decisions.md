@@ -1345,3 +1345,8 @@ Wording is placeholder (Claude's draft); "Candidate preserved" hints at D-122 wi
 The user's call on D-146's open point: walking into an enemy, elite or guardian only turns the
 hero to it, like everything else; Space starts the fight ("Space: Fight" hint). Random
 encounters are unchanged. Scripted recordings fight with `I` in `--autowalk`.
+
+### D-149: Objects in front of the hero draw over them (2026-12-13)
+Noticed by the user on the Threshold: the taller hero sprite (D-146) was drawn over pylons and
+props standing in front of (below) them. Markers are now sorted against the hero by row, in the
+hub and in stages.
