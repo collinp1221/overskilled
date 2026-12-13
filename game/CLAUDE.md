@@ -50,6 +50,10 @@ tests/           test runner + tests, mirroring source paths (tests/systems/test
 - Test files: `tests/**/test_*.gd`, `extends TestCase`. Each `func test_*() -> void` is one test.
 - Asserts: `assert_eq`, `assert_almost_eq` (use it for floats), `assert_true`, `assert_false`.
 - A new instance is made per test method, so tests don't share state.
+- A GDScript runtime error (`SCRIPT ERROR`) inside a test fails it, with the error listed under its
+  `FAIL` line: the runner catches script errors with a `Logger`, since the error aborts the test
+  before its asserts run. Script errors outside any test fail the run too. Engine errors and
+  `push_error`/`push_warning` don't fail a test (some tests trigger them on purpose).
 - Run with `./tools/test.ps1`. After adding a new `class_name`, run it with `-Import`
   so the global class cache picks it up (otherwise you get "Could not find type" errors).
 
