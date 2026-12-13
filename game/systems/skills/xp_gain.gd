@@ -22,6 +22,9 @@ var grants: Array[Dictionary] = []
 var milestones: Array[Dictionary] = []
 ## Skills scale per-level grants by their rank bonus (D-078). The hero level bar doesn't.
 var ranked: bool = false
+## Discovered during this fight or run (D-140): the result screen marks the bar as new, in
+## place of a System Prompt.
+var discovered: bool = false
 
 
 ## Bar progress in "levels": level + fill. The animation moves between these two.
@@ -77,12 +80,14 @@ static func since(hero: Hero, snap: Dictionary) -> Array[XpGain]:
 		var s := hero.get_skill(id)
 		if not s.discovered:
 			continue
-		var before: Dictionary = skills.get(id, {"level": 0, "xp": 0.0})
+		var before: Dictionary = skills.get(id, {"level": 0, "xp": 0.0, "discovered": false})
 		var lvl: int = before["level"]
 		var xp: float = before["xp"]
 		if s.level == lvl and is_equal_approx(s.xp, xp):
 			continue
-		out.append(for_skill(s, lvl, xp))
+		var g := for_skill(s, lvl, xp)
+		g.discovered = not bool(before.get("discovered", false))
+		out.append(g)
 	return out
 
 

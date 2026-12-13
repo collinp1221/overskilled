@@ -72,7 +72,12 @@ func test_hidden_skill_shows_once_discovered() -> void:
 	hero.train(&"secret", 10.0)
 	assert_eq(XpGain.since(hero, snap).size(), 0, "still hidden")
 	secret.discovered = true
-	assert_eq(XpGain.since(hero, snap).size(), 1)
+	var gains := XpGain.since(hero, snap)
+	assert_eq(gains.size(), 1)
+	assert_true(gains[0].discovered, "new since the snapshot: marked on the result screen (D-140)")
+	var again := XpGain.snapshot(hero)
+	hero.train(&"secret", 10.0)
+	assert_false(XpGain.since(hero, again)[0].discovered, "already known")
 
 
 # --- XpBarTimeline ------------------------------------------------------------

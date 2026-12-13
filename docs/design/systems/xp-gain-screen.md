@@ -40,6 +40,9 @@ moment the game's core promise (absurd, stacking growth) pays off, so it gets ju
 - **Milestones** crossed (ability or trait unlocks, e.g. Cleave at Swordplay 100) appear
   in gold under the bar with a fanfare when the bar reaches that level.
 - A fanfare plays when a bar that gained levels finishes.
+- **New skills** (discovered since the snapshot, `XpGain.discovered`, D-140): the row is
+  scanned in left to right by a cyan line, gets a pulsing gold "NEW SKILL" tag after its level
+  ("NEW" on compact rows) and gold corner brackets. This replaces the System Prompt in battle.
 - **Skip:** Space / Enter during the animation jumps every bar to its end. Pressing again
   continues (training: train again; combat: back to the map). Esc in training still leaves.
 

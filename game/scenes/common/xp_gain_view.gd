@@ -30,6 +30,8 @@ const GOLD := Color(1.0, 0.86, 0.35)
 ## How long a rank-up holds its bar, and how long its banner shows.
 const RANK_HOLD := 0.9  # TODO(tuning)
 const BANNER_TIME := 1.6  # TODO(tuning)
+## A newly discovered skill's row (D-140): scanned in by the System, then marked "NEW SKILL".
+const REVEAL_TIME := 0.6  # TODO(tuning)
 
 var _gains: Array[XpGain] = []
 var _timelines: Array[XpBarTimeline] = []
@@ -287,6 +289,9 @@ func _draw_row(font: Font, i: int) -> void:
 	var lv_color := Color.WHITE.lerp(GOLD, minf(pop * 1.5 + (0.6 if ups > 0 else 0.0), 1.0))
 	lv_color.a = alpha
 	_draw_scaled(font, lv_text, lv_pos, text_size, 1.0 + 0.6 * pop, lv_color)
+	if g.discovered:
+		var lv_w := font.get_string_size(lv_text, HORIZONTAL_ALIGNMENT_LEFT, -1, text_size).x
+		_draw_new_tag(font, Vector2(lv_pos.x + lv_w + 14, text_y), compact)
 	# Levels gained, right-aligned, growing a little with the count.
 	if ups > 0:
 		# Compact rows (narrow columns) show just "+44", so long names still fit.
@@ -341,6 +346,34 @@ func _draw_row(font: Font, i: int) -> void:
 		var gold_line := compact and shown > 0
 		draw_string(font, Vector2(x, bar.end.y + (17.0 if compact else 22.0)), line, HORIZONTAL_ALIGNMENT_LEFT, width,
 			14 if compact else 16, GOLD if gold_line else Color(0.6, 1.0, 0.6, alpha))
+	if g.discovered:
+		_draw_reveal(rect)
+
+
+## "NEW SKILL", in a small gold frame after the level, pulsing gently.
+func _draw_new_tag(font: Font, at: Vector2, compact: bool) -> void:
+	var size_px := 12 if compact else 14
+	var text := SystemStyle.spaced("NEW SKILL") if not compact else "NEW"
+	var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size_px).x
+	var h := size_px + 8.0
+	var box := Rect2(at.x, at.y - h + 4.0, w + 14.0, h)
+	var glow := 0.55 + 0.45 * sin(_t * 4.0)
+	draw_rect(box, Color(GOLD, 0.12 + 0.1 * glow))
+	draw_rect(box, Color(GOLD, 0.5 + 0.5 * glow), false, 1.5)
+	draw_string(font, Vector2(box.position.x + 7.0, at.y - 1.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, size_px, GOLD)
+
+
+## A new skill's row is scanned in left to right, then keeps gold corner brackets.
+func _draw_reveal(rect: Rect2) -> void:
+	var r := rect.grow_individual(8, 4, 8, -2)
+	var reveal := clampf(_t / REVEAL_TIME, 0.0, 1.0)
+	if reveal < 1.0:
+		var edge := r.position.x + r.size.x * reveal
+		draw_rect(Rect2(edge, r.position.y, r.end.x - edge, r.size.y), Color(SystemStyle.BG, 1.0))
+		draw_rect(Rect2(edge - 2.0, r.position.y, 3.0, r.size.y), Color(SystemStyle.EDGE, 0.9))
+		draw_rect(Rect2(edge - 24.0, r.position.y, 22.0, r.size.y), Color(SystemStyle.EDGE, 0.12))
+	var settle := exp(-maxf(_t - REVEAL_TIME, 0.0) * 1.5)
+	SystemStyle.draw_corners(self, r, Color(GOLD, 0.45 + 0.55 * settle), 10.0, 2.0)
 
 
 ## Skill bars take their rank's color (D-078); the hero bar stays gold.

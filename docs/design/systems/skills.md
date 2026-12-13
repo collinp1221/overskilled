@@ -108,7 +108,9 @@ Code: `Hero.discover`, `Hero.count_discovery` (progress saved under `discovery`)
 Discovery, level, rank and milestone lines (and XP bonus messages) are **System Prompts**: the
 System talking to the hero. They show in a framed window at the top of the screen
 (`scenes/common/system_prompt_view.gd`, queued with `Game.system_prompt`), not in the
-exploration or battle log. In battle the `learn` and `level_up` events go there.
+exploration or battle log. **Not in battle** (D-140): skill gains there happen at the end and
+the result screen's bars already show them, so `learn` and `level_up` show only as bars, and a
+skill discovered in the fight is marked "NEW SKILL" on its bar.
 
 ## Data
 

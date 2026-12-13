@@ -29,7 +29,9 @@ const ENEMY_COLORS := {
 	&"rootwarden": Color(0.3, 0.5, 0.25), &"alpha_wolf": Color(0.45, 0.45, 0.52),
 }
 ## Events shown as System Prompts instead of log lines (D-122): skills learned, levels gained.
-const SYSTEM_PROMPT_EVENTS: PackedStringArray = ["learn", "level_up"]
+## Skill gains (learn, level_up) show on the result screen's bars, not as prompts or log
+## lines (D-140): prompts would cover the result.
+const RESULT_ONLY_EVENTS: PackedStringArray = ["learn", "level_up"]
 const LOG_COLORS := {
 	"learn": Color(1.0, 0.85, 0.3), "level_up": Color(1.0, 0.85, 0.3), "victory": Color(0.5, 1.0, 0.5),
 	"defeat": Color(1.0, 0.4, 0.4), "focus": Color(0.5, 0.85, 1.0), "riposte": Color(0.5, 0.85, 1.0),
@@ -500,8 +502,8 @@ static func _pct(share: float) -> String:
 func _show(events: Array[Dictionary]) -> void:
 	for e: Dictionary in events:
 		var type: String = e["type"]
-		if type in SYSTEM_PROMPT_EVENTS:
-			Game.system_prompt(e["text"])  # the System speaks (D-122), not the log
+		if type in RESULT_ONLY_EVENTS:
+			pass
 		elif not String(e["text"]).is_empty():
 			_add_log(e["text"], LOG_COLORS.get(type, Color.WHITE))
 		var target: int = e["target"]

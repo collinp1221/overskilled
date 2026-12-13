@@ -1250,3 +1250,11 @@ Balance: little change in the script, whose bot makes only 30% of its good block
 Noted while measuring: the Rootwarden attacks about 0.4 times per hero turn, less than the
 combined regen, so reactions never run short there; its difficulty is a damage race, which is
 why D-136 to D-139 didn't move its numbers.
+
+### D-140: No System Prompts over the combat result; new skills marked on their bars (2026-12-12)
+Skill gain prompts covered the victory and defeat screen (user). In battle, `learn` and
+`level_up` events no longer raise prompts or log lines: the result bars already show them. A
+skill discovered during the fight gets its own moment on its bar instead: the row is scanned in,
+with a pulsing gold "NEW SKILL" tag and gold corner brackets. The discovery flavour lines
+("You start to feel the blow coming...") aren't shown in battle for now. Prompts elsewhere
+(exploration, minigame discovery) are unchanged.
