@@ -1495,3 +1495,12 @@ stage 2; the user chose to delete all three. They're in git history. Their enemi
 (ember bats, sporelings, the Cinderhide, the Stone Warden; some already appear in Greenhollow
 Trail, battle tests and the balance script). This also retires the one-continuous-overworld
 question (D-055). Stage 2 starts fresh.
+
+### D-169: A pacing framework: 15–20 hours, about ×10 per arc (2026-12-13)
+The user asked for a framework for pacing the game's content, ahead of the story discussion
+(including whether the game uses several worlds). The user's answers: **15–20 hours** of main
+content as a base; headline numbers growing **about ×10 per arc** to start with; the post-game
+later. Claude's proposal, drafted in `design/pacing.md`: units (moment, trip, stage, arc of
+2–3 h, so about 6–8 arcs), three clocks (power, content, story) that every arc moves, a new
+progression layer per arc, guardians as the main gates checked with the balance script, and
+reward-cadence targets. How stages are grouped into worlds and story stays open.

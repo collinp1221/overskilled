@@ -131,3 +131,6 @@ The user wants to play first, then decide these (D-020):
 ## Technical
 
 - **Exporting builds:** `.map` files aren't Godot resources, so an export preset must include `*.map` (non-resource files filter). Handle this when the first build is made.
+- **The game's structure (D-169):** one world with regions, a world per arc, a few worlds
+  revisited, or the System's trials as the axis? Part of the story discussion. Options in
+  [design/pacing.md](design/pacing.md).

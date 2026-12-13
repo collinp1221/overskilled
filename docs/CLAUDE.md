@@ -14,6 +14,7 @@ pick up work by reading the root CLAUDE.md, `roadmap.md` and the relevant system
 | `design/minigames/<name>.md` | One training minigame: concept, rules, tiers, scoring | Shared rules live in `systems/training-minigames.md`. Don't repeat them |
 | `design/m2-plan.md` | The current milestone's agreed plan and order of work | Tick steps in `roadmap.md`; keep this for the scope and answers |
 | `design/regions/<region>.md` | One world region: layout, zones, enemies, secrets, pacing targets | Draft for review; mark what's agreed |
+| `design/pacing.md` | How content, power and story are spaced: units, arcs, escalation, gates | Draft; refine as the story and structure are decided |
 | `design/balance.md` | Measured pacing (XP per run, levels per XP, fight win rates) | Re-measure with the balance script after tuning changes |
 | `roadmap.md` | Milestones, current focus, done items | Move items to Done with the date |
 | `decisions.md` | Numbered decision log | Append only. Supersede old entries, never delete them |
