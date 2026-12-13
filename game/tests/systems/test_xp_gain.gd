@@ -15,6 +15,7 @@ func _hero() -> Hero:
 	var hidden := SkillDef.new()
 	hidden.id = &"secret"
 	hidden.starts_hidden = true
+	hidden.discovery_text = "Something stirs..."
 	hero.add_skill(hidden)
 	return hero
 
@@ -75,6 +76,7 @@ func test_hidden_skill_shows_once_discovered() -> void:
 	var gains := XpGain.since(hero, snap)
 	assert_eq(gains.size(), 1)
 	assert_true(gains[0].discovered, "new since the snapshot: marked on the result screen (D-140)")
+	assert_eq(gains[0].discovery_text, "Something stirs...", "its flavour line comes along (D-141)")
 	var again := XpGain.snapshot(hero)
 	hero.train(&"secret", 10.0)
 	assert_false(XpGain.since(hero, again)[0].discovered, "already known")

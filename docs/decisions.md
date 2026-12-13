@@ -1258,3 +1258,9 @@ skill discovered during the fight gets its own moment on its bar instead: the ro
 with a pulsing gold "NEW SKILL" tag and gold corner brackets. The discovery flavour lines
 ("You start to feel the blow coming...") aren't shown in battle for now. Prompts elsewhere
 (exploration, minigame discovery) are unchanged.
+
+### D-141: A new skill's flavour line shows under its result bar (2026-12-12)
+The discovery flavour line D-140 dropped from battle ("Every blow you take hardens you a
+little...") now fades in under the new skill's bar, once the row is scanned in, in the System's
+cyan. Full rows only (compact rows have no room); a milestone crossed in the same fight takes
+that line instead.

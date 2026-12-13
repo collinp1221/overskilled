@@ -346,6 +346,12 @@ func _draw_row(font: Font, i: int) -> void:
 		var gold_line := compact and shown > 0
 		draw_string(font, Vector2(x, bar.end.y + (17.0 if compact else 22.0)), line, HORIZONTAL_ALIGNMENT_LEFT, width,
 			14 if compact else 16, GOLD if gold_line else Color(0.6, 1.0, 0.6, alpha))
+	# A new skill's flavour line, faded in once the row is scanned (D-141). Full rows only, and
+	# milestones take the line if any were crossed.
+	if g.discovered and not compact and shown == 0 and not g.discovery_text.is_empty():
+		var a := clampf((_t - REVEAL_TIME) / 0.4, 0.0, 1.0)
+		draw_string(font, Vector2(x, bar.end.y + 44), g.discovery_text, HORIZONTAL_ALIGNMENT_LEFT, width, 15,
+			Color(SystemStyle.EDGE, 0.85 * a * alpha))
 	if g.discovered:
 		_draw_reveal(rect)
 

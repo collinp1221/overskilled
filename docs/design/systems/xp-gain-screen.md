@@ -43,6 +43,8 @@ moment the game's core promise (absurd, stacking growth) pays off, so it gets ju
 - **New skills** (discovered since the snapshot, `XpGain.discovered`, D-140): the row is
   scanned in left to right by a cyan line, gets a pulsing gold "NEW SKILL" tag after its level
   ("NEW" on compact rows) and gold corner brackets. This replaces the System Prompt in battle.
+  Its discovery flavour line (`discovery_text`) fades in under the effect line, in the System's
+  cyan (D-141); full rows only, and a crossed milestone takes that line instead.
 - **Skip:** Space / Enter during the animation jumps every bar to its end. Pressing again
   continues (training: train again; combat: back to the map). Esc in training still leaves.
 

@@ -25,6 +25,9 @@ var ranked: bool = false
 ## Discovered during this fight or run (D-140): the result screen marks the bar as new, in
 ## place of a System Prompt.
 var discovered: bool = false
+## The skill's discovery flavour line ("You start to feel the blow coming..."), shown under a
+## new skill's bar (D-141). Empty when there is none or the skill isn't new.
+var discovery_text: String = ""
 
 
 ## Bar progress in "levels": level + fill. The animation moves between these two.
@@ -87,6 +90,8 @@ static func since(hero: Hero, snap: Dictionary) -> Array[XpGain]:
 			continue
 		var g := for_skill(s, lvl, xp)
 		g.discovered = not bool(before.get("discovered", false))
+		if g.discovered:
+			g.discovery_text = s.def.discovery_text
 		out.append(g)
 	return out
 
