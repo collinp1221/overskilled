@@ -43,7 +43,7 @@ hand-made, some generated and meant to be repeated (not built yet).
 - **The first fall opens it:** falling in a stage for the first time plays
   `Explorer.TRAINING_PROMPTS` ("Defeat recorded." / "Growth insufficient. Training constructs
   unlocked." / "Train, <name>. Grow stronger.") and lights the constructs. Clearing a stage
-  without ever falling opens it too, so it can't stay locked.
+  without ever falling opens it too, so it can't stay locked (confirmed, D-144).
 - Flags in the world state (saved): `story:arrived`, `story:training_open`. A save from before
   the opening (any skill level or stage time) gets both silently.
 - All wording is placeholder for the user to rewrite.

@@ -1290,3 +1290,7 @@ means to grow, which sets up its role as the one handing out power. Added (Claud
 user to confirm): clearing a stage without ever falling also opens training, so a skilled
 player isn't locked out. Story flags live in `WorldState.flags`; old saves skip the opening.
 Wording is placeholder.
+
+### D-144: The stage-clear fallback for opening training stays (2026-12-12)
+Confirmed by the user: clearing a stage without ever falling also opens training (D-143), so a
+skilled player is never locked out of it.
