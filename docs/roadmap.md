@@ -2,19 +2,23 @@
 
 ## Current focus
 
-**Breadth first (D-021):** get a rough version of every pillar into the game before
-polishing any. All three pillars now exist in rough form: training (Strike Calls),
-exploration (overworld, town, cave) and combat (speed timeline, Focus, learn by doing).
-Save/load exists (3 slots, world map only). Items are potions only since D-118 (gear, crafting and shops removed, to return as their own systems).
-Two training minigames exist (Strike Calls, Swinging Sandbags), skills use big numbers with a
-soft cap (D-047), and result screens animate XP gains (D-048). The status screen breaks every
-stat down by source (D-049), which completes M1. **Now: M2, the real first region** ([design/m2-plan.md](design/m2-plan.md), D-055).
-Region 1 ([design/regions/region-1.md](design/regions/region-1.md), D-057, D-058) is built: its
-enemies and maps (Greenhollow, Ashford, two caves) replaced the sample world (D-059). Perception (D-077) and
-significant skill levels (D-078, D-079) are built. Next: your playtest and tuning pass. The
-Parry minigame moved to a later wave (D-076).
-**Structure change (D-114):** the open world became a hub plus stages; first prototype built
-([design/systems/stages.md](design/systems/stages.md)). Next topics: theming and story (incl. the hub).
+**M2, the real opening (D-055), reshaped as a hub plus stages (D-114).** Breadth first (D-021)
+still holds: every pillar exists in rough form, with placeholder tuning.
+
+Where things stand (2026-12-12):
+- **Structure:** the Threshold hub (D-121, D-132, D-133) with a stage board; one stage,
+  Greenhollow Trail. The old open-world maps (overworld, Dripstone Hollow, Greyfang Caverns)
+  are unreachable and await a decision: turn them into stages or delete them.
+- **Story and look:** System Fantasy (D-120 to D-127), the opening on Earth, name entry,
+  System Prompts, and a visual pass that puts every screen in the System's look (D-128 to D-135).
+- **Combat:** turn-based with timed strikes, manual Dodge/Block, Focus abilities, weaknesses
+  (D-081 to D-112). Progression is skills only; overall level = sum of skills (D-117).
+  Potions are the only items (D-118).
+- **Training:** Strike Calls and Swinging Sandbags; Shieldwork is a placeholder button.
+
+**Next, in order:** (1) a full playtest by the user, since nearly everything above is
+unplayed; (2) stage 2, deciding the old maps' fate and which world each stage belongs to;
+(3) the Shieldwork minigame; (4) hub growth, once there are stages to clear.
 
 ## Milestones
 
@@ -44,11 +48,11 @@ The real first region, designed and tuned, replacing the sample maps. Plan: `des
 - [x] Significant skill levels: ranks, rank bonus, three rank unlocks (D-078, D-079): 2026-12-10
 - [x] Perception field skill; noticing replaces searching (D-077): 2026-12-10
 - [x] Sample maps removed: 2026-12-10
-- [ ] Combat rework: manual Dodge/Block, telegraphs, fast-forward (D-081 to D-083; `design/systems/combat-rework.md`)
+- [x] Combat rework: manual Dodge/Block, telegraphs, fast-forward (D-081 to D-083; `design/systems/combat-rework.md`): 2026-12-12
   - [x] Step 1, the core: rings, Dodge + Stamina, Block + Guard, perfect block, auto toggle: 2026-12-12
   - [x] Playtest the feel (dodge window good; motion added; keys off WASD): 2026-12-12
   - [x] Step 2: elite/guardian patterns, statuses, Power Strike, Cleave at 100, balance: 2026-12-12
-  - [ ] Playtest step 2
+  - [-] ~~Playtest step 2~~: folded into the next full playtest
   - [x] Step 3: fast-forward: 2026-12-12 (removed after playtesting, D-105)
   - [x] Turn-based hero turns, Focus as an ability resource (D-088): 2026-12-12
   - [x] Playtest turn-based combat (feels a lot better): 2026-12-12
@@ -56,8 +60,8 @@ The real first region, designed and tuned, replacing the sample maps. Plan: `des
   - [x] Playtest timed strikes (Attack keeps timing; Perfect tightened, D-090): 2026-12-12
 - [x] Rework the in-combat action menu: FF-style commands Attack / Abilities / Magic / Items / Wait / Flee (D-109): 2026-12-12
 - [x] Enemy weaknesses: named tiers, region 1 table, revealed on first hit, mid-fight weapon swap (D-112): 2026-12-12
-- [ ] Parry minigame, back in M2 (D-081), after the new combat is playtested
-  - [x] Placeholder: a button in Ashford gives +10 Shieldwork levels (D-108): 2026-12-12
+- [ ] Shieldwork minigame (was Parry; back in M2, D-081)
+  - [x] Placeholder: a button gives +10 Shieldwork levels (D-108), now at the Threshold's shield rack (D-133): 2026-12-12
 - [ ] More skills from combat and exploration (added 2026-12-10, discussion first)
   - [x] Precision, learned by timed strikes; crits removed (D-100): 2026-12-12
   - [x] Evasion and Bulwark take the timing windows; Precision gets the strike windows;
@@ -74,7 +78,6 @@ The real first region, designed and tuned, replacing the sample maps. Plan: `des
         exploration mechanics in general, as one discussion. Combat skills and mechanics come first.
   - [ ] Revisit milestones once this wave's skills are in
 - [x] Hub + stages prototype: stage board, Greenhollow Trail, retreat / fall / clear, faster walk, auto-map (D-114): 2026-12-12
-- [ ] Playtest the hub + stages prototype
 - [x] Hero level → Battle Experience skill; overall level = sum of skills (D-117): 2026-12-12
 - [x] Gear, crafting, shops and Bartering removed; fixed sword and shield; potions only (D-118): 2026-12-12
 - [x] Setting and tone: System Fantasy, sincere turning absurd (D-120): 2026-12-12
@@ -90,17 +93,25 @@ The real first region, designed and tuned, replacing the sample maps. Plan: `des
 - [x] Hub structures: training equipment, console dais and pylons, old pillars (D-133): 2026-12-12
 - [x] Title screen in the System's look (D-134): 2026-12-12
 - [x] Stage maps drawn without squares; System HUD, log and minimap (D-135): 2026-12-12
-- [ ] Later (user, 2026-12-12): theming and story, including the hub redesign and why there are stages
-- [ ] Playtest and tuning
+- [x] Theming and story: setting, the System as villain, the arrival, the hub redesign (D-120 to D-135): 2026-12-12
+- [ ] Full playtest of everything since the hub + stages change (structure, combat step 2, story, new look)
+- [ ] Tuning pass after the playtest (incl. the Rootwarden on auto-battle, ~10% win rate)
+- [ ] Stage 2; decide the old open-world maps (overworld, two caves): stages or delete
+- [ ] Which world each stage belongs to (pinned story question, D-124)
 
 ### Later (unordered)
 - Strike Calls: playtest pass (see "Revisit after playtesting"), then doubles, holds, combos, real art/audio.
 - Swinging Sandbags: playtest the wave version (D-043), then tuning.
 - Gear (maybe under another name) and crafting as their own progression systems, unlocked later (D-118).
+- How milestone multipliers are handed out; tactics for auto-battle.
 - More minigames, more progression layers.
 
 ## Done log
 
+- 2026-12-12: Visual pass: every screen in the System's look; hub and stages drawn without squares (D-129 to D-135).
+- 2026-12-12: Story foundation: System Fantasy, the System as villain, the opening on Earth, name entry, System Prompts (D-120 to D-128).
+- 2026-12-12: Hub + stages replace the open world (D-114); skills-only progression (D-117); gear removed for now (D-118).
+- 2026-12-12: Combat rework: turn-based, timed strikes, Dodge/Block, Focus, weaknesses (D-081 to D-112).
 - 2026-12-09: Project set up (M0).
 - 2026-12-09: Core loop and pillars agreed (D-008 to D-014).
 - 2026-12-10: Significant skill levels: named ranks on a shared ladder, +10% per rank, rank-up banners, Light Step / Steady Guard / Recovery (D-078, D-079).
