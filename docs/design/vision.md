@@ -93,5 +93,15 @@ hero (D-122):
 4. **Late: the worlds start breaking**, and the hero fights to save them.
 
 **The reveal recasts all of it:** home was bait, the growth was the hook the System built, the
-other person was a warning, and the hero's clears may be part of what breaks the worlds. Who or
-what the villain is (the System, its architects) is still open.
+other person was a warning, and the hero's clears may be part of what breaks the worlds.
+
+### The villain: the System is a harvester (D-125)
+
+The System feeds on **growth**. Every level gained in its worlds is something it takes.
+Natives grow slowly and yield little. Someone from Earth can see the System fully and grows
+absurdly fast, which makes them the best harvest there is. The hero is being farmed.
+- **Escalation is feeding.** The System sends ever-stronger enemies to keep the hero growing,
+  which is why the foes climb from slimes to dragons to angels and demons.
+- **The ending:** the hero grows beyond what the System can contain. Unable to harvest them
+  any longer, it tries to **consume** them outright; its figments are the last enemies.
+  The game's absurd numbers (Overskilled) are what break it.

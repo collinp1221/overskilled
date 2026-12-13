@@ -1088,3 +1088,9 @@ stated goal at the start (promised by the System), growth itself is the real eng
 System user appears mid-game, and late on the worlds start breaking. The reveal that the System
 is using the hero (D-122) turns each layer over. Details in `design/vision.md`. Still open:
 how the System, or its architects, is the villain.
+
+### D-125: The villain is the System, a harvester of growth (2026-12-12)
+The user chose Claude's option 1: the System feeds on growth, and the fast-growing hero from
+Earth is the prize harvest. Enemy escalation is the System feeding the hero challenges to keep
+them growing. At the end the hero grows beyond what the System can contain, and it tries to
+consume them. Supersedes D-124's open villain point. Architects, if any, are still open.
