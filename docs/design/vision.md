@@ -78,3 +78,20 @@ the scale the hero reaches, played straight.
 
 A real plot, with characters and an ending. It gets written later, once more of the game is
 built. Open points are in [../open-questions.md](../open-questions.md).
+
+### Why the hero crosses into the worlds (D-124)
+
+The motive is layered, and each layer is turned over by the reveal that the System is using the
+hero (D-122):
+
+1. **Opening: the way home.** Early System Prompts promise that clearing the trials makes a
+   return to Earth possible. That's the hero's stated goal.
+2. **The real engine: growth itself.** The game quietly shows the hero enjoying getting stronger
+   more than missing home. The rush of growth is what keeps them going, and the player with them.
+3. **Mid-game: someone else.** Another person who can use the System appears, perhaps the first
+   person to come to the Threshold (constructs → people, D-121). They're further along.
+4. **Late: the worlds start breaking**, and the hero fights to save them.
+
+**The reveal recasts all of it:** home was bait, the growth was the hook the System built, the
+other person was a warning, and the hero's clears may be part of what breaks the worlds. Who or
+what the villain is (the System, its architects) is still open.

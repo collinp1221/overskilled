@@ -1081,3 +1081,10 @@ Built D-122's two pieces, as placeholders for the user to judge:
   lines. Up to three show at once, each for 2.6-6.5 s, and the queue carries over scene
   changes (`Game.system_prompt`, `SystemPromptView`). The text is unchanged: the System
   still only states facts; whether it ever says more is open.
+
+### D-124: The hero's motive is layered (2026-12-12)
+The user chose Claude's layered approach to why the hero crosses into the worlds: home is the
+stated goal at the start (promised by the System), growth itself is the real engine, another
+System user appears mid-game, and late on the worlds start breaking. The reveal that the System
+is using the hero (D-122) turns each layer over. Details in `design/vision.md`. Still open:
+how the System, or its architects, is the villain.

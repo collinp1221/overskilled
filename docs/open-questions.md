@@ -74,6 +74,8 @@ Remove an entry when it's settled, and log the answer in `decisions.md`.
 - **System Prompts (D-123):** a first window is built. Open: whether the System ever says more
   than facts (a voice, hints, things that grow stranger as the story goes), and whether
   important prompts (a rank, a new skill) should pause the game until dismissed.
+- **The villain (D-124):** the System itself, its architects, or both? What it wants from the
+  hero, why it needs someone from Earth, and how you fight a System you level up through.
 - **Story and setting details (D-120: System Fantasy, sincere tone, plot later):** the hub is the
   Threshold (D-121), but how it grows through the story is open; how the hero arrived and how crossing works; who else can see skills ("mostly" unique); the worlds and which stages share one; how
   the current Ashford trainers fit (people from a world? the System?); the plot, characters and
