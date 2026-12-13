@@ -11,6 +11,7 @@ var _log: Label
 func _ready() -> void:
 	if Game.hero.discover(SKILL):  # entering a minigame reveals its skill (D-107)
 		Game.system_prompt(Game.hero.get_skill(SKILL).discovery_line())
+	theme = SystemStyle.make_theme()  # System buttons (D-134)
 	var box := VBoxContainer.new()
 	box.position = Vector2(110, 190)
 	box.add_theme_constant_override("separation", 18)

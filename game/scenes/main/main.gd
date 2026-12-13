@@ -27,6 +27,7 @@ var _first_row: Button
 
 
 func _ready() -> void:
+	theme = SystemStyle.make_theme()  # System buttons (D-134)
 	_label.add_theme_font_size_override("font_size", 18)
 	_label.position = Vector2(48, 44)
 	_label.size = Vector2(1180, 70)
