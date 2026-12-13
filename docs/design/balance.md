@@ -15,9 +15,12 @@ The hero has Attack only on the Trail (no Dodge, Block or Focus), grows only fro
 and replays the trail's fixed fights (healing at the springs) until the Rootwarden falls.
 40 simulated fresh heroes on auto-battle (no timed strikes, so Precision stays 0):
 
-- **Runs to clear:** 2 (10 heroes), 3 (19), 4 (11).
-- **Falls:** 66 at the Rootwarden, 15 at the wood edge's wolf + bat (the third fight in a row).
-- **Levels at the clear (mean):** Swordplay 155, Endurance 45, Footwork 20 (keeping up).
+- **Runs to clear:** 2 (7 heroes), 3 (27), 4 (6).
+- **Levels at the clear (mean):** Swordplay 117, Endurance 106, Footwork 21 (keeping up); max HP 130.
+- **Swordplay vs Endurance (playtest, 2026-12-13):** Swordplay outgrew Endurance (155 vs 45):
+  a hit's size is measured against the target's max HP, and enemies have far less HP than the
+  hero. Fixed with Endurance rolling on every hit taken (was 30%) and Swordplay 15 XP a roll
+  (was 25), which keeps the clear at 2–4 runs.
 - **Rootwarden (HP 380, ATK 13, DEF 15, no summons), single fight, no skills but Swordplay:**
   0% at Swordplay 0 and 60, 70% at 100, 100% at 150.
 - **The bridge:** two Bristlebacks back to back were 0% for a fresh hero without Block; one is

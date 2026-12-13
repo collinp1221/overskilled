@@ -82,8 +82,8 @@ Stage 1 eases the player in and starts the story. A tutorial comes later.
   trail's fights grows them until they can. The Rootwarden was retuned for Attack only and no
   Cleave (D-183, D-178): HP 380, ATK 13, DEF 15, no sapling summons (was 560/24/20 with summons),
   TODO(tuning). Measured: simulated fresh heroes clear the Trail in 2–4 runs (most falls at the
-  Rootwarden, some at the wood edge's wolf + bat), at about Swordplay 155, Endurance 45,
-  Footwork 20 ([../balance.md](../balance.md)).
+  Rootwarden, some at the wood edge's wolf + bat), at about Swordplay 117, Endurance 106,
+  Footwork 21 ([../balance.md](../balance.md)).
 - **Off the trail, for after training:** the deep wood (west, entered between the wolf fights)
   and the hills (east, from the river spring). Random encounters, the Alpha pack and the
   Shellback + Bristleback elite guarding treasure, and the secrets.

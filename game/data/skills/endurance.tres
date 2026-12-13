@@ -20,6 +20,7 @@ milestone_text = "Recovery: heal 5% HP after each won fight"
 
 [sub_resource type="Resource" id="Resource_pjoen"]
 script = ExtResource("4_cmi5u")
+chance = 1.0
 xp = 25.0
 
 [sub_resource type="Resource" id="Resource_def"]

@@ -201,10 +201,10 @@ trigger = <event> [filter] → chance, xp
 | Skill | Trigger (placeholder numbers) | Grants |
 |---|---|---|
 | **Precision** | `struck_great` → 100%, 3 XP; `struck_perfect` → 100%, 9 XP (D-100); `struck_missed` (a mistimed press) → 100%, 1 XP (D-101) | +`great_strike_bonus` 0.00048 and +`perfect_strike_bonus` 0.0012 per level (Perfect ×1.9 at 250, ×3.4 at 1000); strike windows +0.00001 / +0.000005 s per level (D-101) |
-| **Swordplay** (D-185) | `dealt_damage` → 30%, 25 XP × the hit's size | +ATK 0.075/level; Power Strike, Cleave (usable once Focus opens) |
+| **Swordplay** (D-185) | `dealt_damage` → 30%, 15 XP × the hit's size | +ATK 0.075/level; Power Strike, Cleave (usable once Focus opens) |
 | **Footwork** (D-185, absorbs Evasion) | `dodged` → 100%, 6 XP; `dodge_failed` → 100%, 2 XP; `kept_up` (a hit landed on a faster enemy) → 30%, 10 XP | +SPD, Stamina milestones, +`dodge_window` 0.000044 s/level |
 | **Shieldwork** (D-185, absorbs Bulwark) | `parried` (perfect block) → 100%, 6 XP; `blocked` → 100%, 2 XP | Guard, block reduction, +`perfect_block_window` 0.000021 s/level |
-| **Endurance** | `took_damage` → 30%, XP scales with damage as % of max HP | +HP; +0.05 DEF/level (D-185, TODO(tuning)) |
+| **Endurance** | `took_damage` → 100% (30% until the arc 1 playtest), 25 XP, scaled with damage as % of max HP | +HP; +0.05 DEF/level (D-185, TODO(tuning)) |
 | **Beast / Plant / Ooze / Construct Slayer** (D-103) | `defeated` an enemy of that family → 100%, 5 XP × its size (max HP vs the hero's, 0.5–5) | +`<family>_slayer`: +0.2% damage to that family per level, linear, uncapped |
 | **Field Medicine** (D-103) | `healed` with an item in a fight → 100%, 6 XP × the heal's size | +`item_heal_bonus` 0.2% per level; applies in and out of fights |
 | **Escape Artist** (D-103) | `fled` → 100%, 6 XP; `flee_failed` → 100%, 2 XP | +`flee_bonus` 0.2% per level, multiplies the flee chance before the clamp |
