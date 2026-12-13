@@ -306,15 +306,27 @@ func _draw_strikes(now: float) -> void:
 	for s: BraceStrike in shown:
 		if not s.holding:
 			_draw_projectile(s, s.approach(now))
-	# Pairs, half a beat apart (D-165): a line links them, under the targets.
+	# Pairs, half a beat apart (D-165): small arrows from the first to the second (osu's follow
+	# points), not a band, which read as a path to drag along (D-166). Under the targets.
 	for s: BraceStrike in shown:
 		var f := s.follows
 		if f != null and f in _game.strikes:
-			var k := 0.35 + 0.45 * f.approach(now)
-			draw_line(f.start, s.start, Color(_strike_color(s), 0.18 * k), TARGET_RADIUS * 0.9)
-			draw_line(f.start, s.start, Color(_strike_color(s), 0.7 * k), 3.0)
+			_draw_follow_points(f.start, s.start, Color(_strike_color(s), 0.4 + 0.5 * f.approach(now)))
 	for s: BraceStrike in shown:
 		_draw_target(s, now)
+
+
+## Arrows spaced along the gap between two targets, pointing from `from` to `to`.
+func _draw_follow_points(from: Vector2, to: Vector2, color: Color) -> void:
+	var gap := to - from
+	var dir := gap.normalized()
+	var length := gap.length() - TARGET_RADIUS * 2.0
+	var count := clampi(int(length / 26.0), 1, 5)
+	for i in count:
+		var at := from + dir * (TARGET_RADIUS + length * (i + 0.5) / count)
+		var side := dir.orthogonal() * 8.0
+		draw_polyline(PackedVector2Array([at - dir * 5.0 + side, at + dir * 5.0, at - dir * 5.0 - side]),
+			color, 3.0)
 
 
 func _strike_color(s: BraceStrike) -> Color:

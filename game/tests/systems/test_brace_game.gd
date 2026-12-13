@@ -258,3 +258,25 @@ func test_blows_half_a_beat_apart_are_paired_and_off_beats_tick() -> void:
 	assert_eq(ticks.size(), 0, "no tick before the off-beat")
 	g.update(off)
 	assert_eq(ticks.size(), 1, "one tick, on the off-beat blow")
+
+
+func test_a_hold_ends_a_beat_before_the_next_blow() -> void:
+	# In half-beats: a hold at k with d dashes ends at k + max(d, 1); the next blow, or the next
+	# phrase's first (at the bar's end at the soonest), comes 2 or more later (D-166).
+	var t := BraceTuning.make_default()
+	for tier in t.tiers.size():
+		for phrase: String in t.tiers[tier].phrases:
+			var bar := ceili(phrase.length() / 8.0) * 8
+			for k in phrase.length():
+				if not phrase[k] in ["h", "s"]:
+					continue
+				var d := 0
+				while k + d + 1 < phrase.length() and phrase[k + d + 1] == "-":
+					d += 1
+				var end := k + maxi(d, 1)
+				var next := bar
+				for j in range(k + 1, phrase.length()):
+					if phrase[j] in ["x", "h", "s"]:
+						next = j
+						break
+				assert_true(next - end >= 2, "tier %d %s: a beat after the hold" % [tier + 1, phrase])

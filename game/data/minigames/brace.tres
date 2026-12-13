@@ -31,26 +31,26 @@ shapes = PackedStringArray("line", "jump", "triangle")
 [sub_resource type="Resource" id="Resource_yi262"]
 script = ExtResource("3_5h6q7")
 bpm = 100.0
-phrases = PackedStringArray("x.x.xx..", "h---x...", "x.h---..", "xx..x...")
+phrases = PackedStringArray("x.x.xx..", "h--.x...", "x.h---..", "xx..x...")
 shapes = PackedStringArray("line", "jump", "triangle")
 
 [sub_resource type="Resource" id="Resource_gsyd0"]
 script = ExtResource("3_5h6q7")
 bpm = 110.0
-phrases = PackedStringArray("s---x...", "x.s---..", "h---x.x.", "x.xxx...")
+phrases = PackedStringArray("s--.x...", "x.s---..", "h--.x.x.", "x.xxx...")
 shapes = PackedStringArray("line", "jump", "triangle")
 
 [sub_resource type="Resource" id="Resource_vljqr"]
 script = ExtResource("3_5h6q7")
 bpm = 110.0
-phrases = PackedStringArray("x.xxx.x.", "xxx.x...", "s---x.x.", "x.h---x.")
+phrases = PackedStringArray("x.xxx.x.", "xxx.x...", "s--.x.x.", "x.h--.x.")
 shapes = PackedStringArray("line", "jump", "triangle")
 spacing = 140.0
 
 [sub_resource type="Resource" id="Resource_25paq"]
 script = ExtResource("3_5h6q7")
 bpm = 120.0
-phrases = PackedStringArray(".x.xx.x.", "xx.xx...", "h-x.s---", "xxx.s---")
+phrases = PackedStringArray(".x.xx.x.", "xx.xx...", "h-..s--.", "xxx.s--.")
 shapes = PackedStringArray("line", "jump", "triangle")
 spacing = 140.0
 

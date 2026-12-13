@@ -60,9 +60,14 @@ stomps and blows stay in step when a tier changes the tempo.
 
 **Half-beats (D-165):** a blow landing between two stomps gets a **tick** as it lands (the
 stomp's drum, higher and softer), so the half-beat is heard; and a blow landing half a beat
-after the one before it is **linked to it by a line** under the targets (osu's streams), so a
-pair reads as one quick double before it lands. (Playtest: tier 3's 4th blow, on the "and" of
+after the one before it is **linked to it by small arrows** under the targets (osu's follow
+points), so a pair reads as one quick double before it lands. (A solid band was tried first; it
+looked like a sweep's path and invited holding and dragging, D-166.) (Playtest: tier 3's 4th blow, on the "and" of
 beat 3, felt out of sync.)
+
+**After a hold (D-166):** a hold ends at least a beat before the next blow, the next phrase's
+first included (`h--.x...`, not `h---x...`), so there's time to let go, press again and move.
+A test checks every phrase.
 
 **Tempo changes (D-163):** the first playtest found a sudden tempo change hard to adjust to. Now
 a new tempo gets its own **count-in**: 4 stomps at it with no blows before the next phrase (the

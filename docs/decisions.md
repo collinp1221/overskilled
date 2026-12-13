@@ -1471,3 +1471,10 @@ The user's playtest: tier 3's 4th blow felt out of sync. It's on the "and" of be
 brings eighth notes), but only beats were audible and nothing marked it. The user chose two of
 Claude's options: a softer, higher tick sounds when a blow lands between stomps, and blows half a
 beat apart are drawn linked by a line. (Moving eighth notes to a later tier was not chosen.)
+
+### D-166: Brace Drill: a beat after every hold; pairs linked by arrows, not a band (2026-12-13)
+The user's playtest: the blow after a hold felt timed from the click, not the release, and the
+pair lines (D-165) invited holding and dragging. The rhythm was on the beat grid as written, but
+holds like `h---x...` ended half a beat before the next blow, leaving no time to release, press
+and move. Now every hold ends at least a beat before the next blow (checked by a test), and pairs
+are linked by small arrows (osu's follow points) instead of a band that looked like a sweep's path.

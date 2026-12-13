@@ -60,16 +60,17 @@ static func make_default() -> BraceTuning:
 	t.rules.tiers_per_life = 0
 	t.rules.hits_per_tier = PackedInt32Array([8, 10, 12, 12, 14, 16])
 	t.rules.xp_rate = 0.1
-	# One character per half-beat, one bar (4 beats) per phrase (D-164). Quarter notes first,
+	# One character per half-beat, one bar (4 beats) per phrase (D-164). A hold ends at least a
+	# beat before the next blow, the next phrase's first included (D-166). Quarter notes first,
 	# then eighth-note pairs on the beat, heavy blows, sweeps, longer runs, then off-beats.
 	var shapes: Array[String] = ["line", "jump", "triangle"]
 	t.tiers = [
 		BraceTier.make(90.0, ["x...x...", "x.x.x..."], ["jump"]),
 		BraceTier.make(90.0, ["x.x.x.x.", "x.x.x...", "x...x.x."], ["line", "jump"]),
 		BraceTier.make(100.0, ["x.x.xx..", "xx..x...", "x.xxx..."], shapes),
-		BraceTier.make(100.0, ["x.x.xx..", "h---x...", "x.h---..", "xx..x..."], shapes),
-		BraceTier.make(110.0, ["s---x...", "x.s---..", "h---x.x.", "x.xxx..."], shapes),
-		BraceTier.make(110.0, ["x.xxx.x.", "xxx.x...", "s---x.x.", "x.h---x."], shapes, 0, 140.0),
-		BraceTier.make(120.0, [".x.xx.x.", "xx.xx...", "h-x.s---", "xxx.s---"], shapes, 0, 140.0),
+		BraceTier.make(100.0, ["x.x.xx..", "h--.x...", "x.h---..", "xx..x..."], shapes),
+		BraceTier.make(110.0, ["s--.x...", "x.s---..", "h--.x.x.", "x.xxx..."], shapes),
+		BraceTier.make(110.0, ["x.xxx.x.", "xxx.x...", "s--.x.x.", "x.h--.x."], shapes, 0, 140.0),
+		BraceTier.make(120.0, [".x.xx.x.", "xx.xx...", "h-..s--.", "xxx.s--."], shapes, 0, 140.0),
 	] as Array[BraceTier]
 	return t
