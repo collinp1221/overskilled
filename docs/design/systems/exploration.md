@@ -168,6 +168,7 @@ S = shrine swordplay 5 hidden
 | `prop` | `<type>` | Scenery (D-133): blocks the way, nothing to interact with. Types: `dummy`, `bag_frame`, `shield_rack`, `pillar`, `broken_pillar`, `pylon` (`MapMarker.PROP_TYPES`, drawn by the scene) |
 | `inn` | none | Rest: full HP, and the hero wakes here after a defeat |
 | `spring` | free text (optional) | Walk over it to restore full HP, every time; no encounter roll on it (D-145) |
+| `campfire` | free text (optional) | A spring drawn as a campfire (D-187): same healing, e.g. Maren's camp |
 | `npc` / `sign` | free text | Interact to read, in a dialog box (D-146). An NPC's text may start with a speaker (`Maren: ...`, shown as the box's name tab), may hold page breaks (` // `), and can add System Prompts after ` \| `, shown when the box closes (D-145): `npc Maren: "Hi." // "Bye." \| Scan: Maren. \| Swordplay 14`. `npc @<id>` instead uses lines that change over time (D-152): `data/dialogue/<id>.tres` |
 
 - **Random encounters (D-054):** a tile's zone (from `[zones]`, `-` if none or no section)

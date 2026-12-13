@@ -68,7 +68,7 @@ hand-made, some generated and meant to be repeated (not built yet).
 Stage 1 eases the player in and starts the story. A tutorial comes later. Arc 1's hero has
 **Attack only** here (D-183); dodging and blocking are taught by stages 2 and 3. The stage is
 kept **short** (target 15–20 minutes to the Rootwarden): the hero has the fewest mechanics.
-- **Maren's camp is by the spawn (D-187):** Maren, and his campfire (a `spring`), the only place
+- **Maren's camp is by the spawn (D-187):** Maren, and his campfire (a `campfire` marker, a spring drawn as fire), the only place
   in the stage to heal. The hero pushes out, heads back to the fire when hurt, and pushes further
   as they grow. The springs along the trail were removed.
 - **Harder the further north (D-187):** random encounters by zone (`[zones]`), roads included

@@ -983,6 +983,9 @@ func _draw_marker(m: MapMarker, rect: Rect2, font: Font) -> void:
 			var shine := 0.35 + 0.2 * sin(_clock * 2.0 + c.y * 0.05)
 			draw_arc(c + Vector2(-2, -1), TILE * 0.18, PI * 1.1, PI * 1.7, 8, Color(1, 1, 1, shine), 2.0)
 			label = ""
+		"campfire":
+			_draw_campfire(c)
+			label = ""
 		"sign":
 			draw_rect(Rect2(c - Vector2(10, 9), Vector2(20, 12)), Color(0.75, 0.6, 0.4))
 			draw_line(c + Vector2(0, 3), c + Vector2(0, 13), Color(0.5, 0.38, 0.25), 3)
@@ -991,6 +994,42 @@ func _draw_marker(m: MapMarker, rect: Rect2, font: Font) -> void:
 			return
 	if not label.is_empty():
 		draw_string(font, rect.position + Vector2(0, 22), label, HORIZONTAL_ALIGNMENT_CENTER, TILE, 18, Color.WHITE)
+
+
+## A campfire (D-187): a warm glow, a ring of stones, crossed logs and a flickering flame.
+func _draw_campfire(c: Vector2) -> void:
+	var t := _clock
+	var flicker := 0.5 + 0.25 * sin(t * 7.0) + 0.15 * sin(t * 11.3 + 1.7)
+	draw_circle(c, TILE * (0.62 + 0.04 * flicker), Color(1.0, 0.55, 0.2, 0.10 + 0.05 * flicker))
+	draw_circle(c, TILE * 0.42, Color(1.0, 0.6, 0.25, 0.10))
+	var base := c + Vector2(0, 6)
+	# Stones around the fire.
+	for i in 8:
+		var ang := TAU * i / 8.0
+		var p := base + Vector2(cos(ang) * 11.0, sin(ang) * 5.0)
+		draw_circle(p, 3.2, Color(0.42, 0.4, 0.38))
+		draw_circle(p + Vector2(-0.8, -0.8), 1.6, Color(0.55, 0.53, 0.5))
+	# Crossed logs.
+	var wood := Color(0.45, 0.28, 0.15)
+	draw_line(base + Vector2(-9, 3), base + Vector2(9, -3), wood, 4.0)
+	draw_line(base + Vector2(-9, -3), base + Vector2(9, 3), wood.darkened(0.2), 4.0)
+	draw_circle(base, 3.0, Color(1.0, 0.45, 0.15, 0.9))  # embers
+	# The flame: three tongues swaying out of step, outer red, then orange, then yellow.
+	var layers: Array = [[Color(0.95, 0.3, 0.1, 0.9), 1.0], [Color(1.0, 0.6, 0.15, 0.95), 0.72], [Color(1.0, 0.92, 0.5), 0.42]]
+	for layer: Array in layers:
+		var col: Color = layer[0]
+		var k: float = layer[1]
+		for j in 3:
+			var off := float(j - 1)
+			var sway := sin(t * (5.0 + j) + j * 2.1) * 2.0 * k
+			var h := (13.0 + 3.0 * sin(t * (8.0 + j * 1.3) + j)) * k * (1.0 if j == 1 else 0.75)
+			var w := 5.0 * k
+			var foot := base + Vector2(off * 4.0 * k, -1)
+			draw_colored_polygon(PackedVector2Array([foot + Vector2(-w, 0), foot + Vector2(sway * 0.5 - w * 0.4, -h * 0.55),
+				foot + Vector2(sway, -h), foot + Vector2(sway * 0.5 + w * 0.4, -h * 0.55), foot + Vector2(w, 0)]), col)
+	# A spark now and then.
+	var sp := fmod(t * 0.9, 1.0)
+	draw_circle(base + Vector2(sin(t * 3.0) * 4.0, -12.0 - sp * 14.0), 1.2, Color(1.0, 0.8, 0.4, 1.0 - sp))
 
 
 func _draw_hud(font: Font, map: MapData) -> void:

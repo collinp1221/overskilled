@@ -279,7 +279,7 @@ func try_move(dir: Vector2i) -> void:
 	if marker and marker.kind == "door":
 		_use_door(marker)
 		return
-	if marker and marker.kind == "spring":
+	if marker and marker.kind in ["spring", "campfire"]:  # a campfire is a spring drawn as fire (D-187)
 		_use_spring(marker)
 		return  # a safe spot: no encounter here
 	_roll_encounter()
