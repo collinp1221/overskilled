@@ -1504,3 +1504,10 @@ later. Claude's proposal, drafted in `design/pacing.md`: units (moment, trip, st
 2–3 h, so about 6–8 arcs), three clocks (power, content, story) that every arc moves, a new
 progression layer per arc, guardians as the main gates checked with the balance script, and
 reward-cadence targets. How stages are grouped into worlds and story stays open.
+
+### D-170: A few worlds, revisited, with the System as the thread (2026-12-13)
+The game's structure, chosen by the user from the pacing draft's options (C with some of D): a
+few worlds, returned to across arcs, where characters are developed; time drifting between
+visits (D-155) changes each world. Difficulty progression takes the hero to new parts of these
+worlds. The System ties them together and keeps a focus in the story. Open: how many worlds,
+how arcs map onto visits, the System's part in each arc.

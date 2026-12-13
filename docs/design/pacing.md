@@ -1,8 +1,7 @@
 # Pacing framework
 
 **Status:** Draft (D-169). The length, the escalation speed and leaving the post-game for later
-are the user's answers; the rest is Claude's proposal, to refine. How the game is structured
-(worlds, arcs, revisits) is open: see *Structure* below.
+are the user's answers, and so is the structure (D-170); the rest is Claude's proposal, to refine.
 
 How content, power and story are spaced over the game, so each can be designed against targets
 and checked with the balance script ([balance.md](balance.md)).
@@ -66,20 +65,21 @@ figments of the System).
 - A new system (layer) every arc.
 - A "the numbers just jumped" moment at least once per arc.
 
-## Structure (open)
+## Structure (D-170)
 
-How stages are grouped into places and story is undecided (the user, 2026-12-13: multiple
-worlds are one approach, not a requirement). Options:
+**A few worlds, revisited, with the System as the thread** (options C and D of the draft):
 
-- **A. One world, many regions.** Classic: arcs are regions of one world; the Threshold is the
-  way in.
-- **B. A world per arc (or two).** Variety; the enemy staircase maps onto worlds (fantasy →
-  infernal and celestial → the System).
-- **C. A few worlds, revisited.** Two or three worlds, returned to across arcs; time drifting
-  unpredictably (D-155) means each return finds the world changed (Maren older, a village grown
-  or ruined, new enemies).
-- **D. The System as the axis.** Stages are the System's trials, and the places are what it
-  shows the hero; the story is about the System more than about any world.
+- **Two or three worlds**, each returned to across arcs. Time drifts unpredictably between
+  visits (D-155), so each return finds the world changed: people older, places grown or ruined,
+  new threats. The worlds carry the **characters** (Maren is the first).
+- **Difficulty takes you to new parts of a world.** A return visit goes further in: deeper,
+  higher, past what stopped you before, where stronger enemies live. A world's regions are its
+  difficulty bands.
+- **The System is the thread.** Its trials and prompts tie the worlds together, and the story
+  keeps a focus on it (the hero doesn't know yet that it's using them, D-122).
+
+Not decided yet: how many worlds, how arcs map onto worlds and visits, and the System's part in
+each arc. That's the story discussion.
 
 ## Not yet covered
 

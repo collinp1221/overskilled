@@ -52,7 +52,8 @@ _(Add more as they come up.)_
 - **The hero is a human from Earth**, dropped into a strange in-between space: the hub. It
   will be reworked into something that is **not a town**.
 - From the hub the hero can **cross into fantasy worlds**, plural. Some stages share a world,
-  some are in different worlds.
+  some are in different worlds. **A few worlds, revisited** (D-170): each return finds a world
+  changed, and goes further into it; the System is the thread between them.
 - **These worlds are governed by Skills** (the System). The hero is (mostly) unique in being
   able to **see and fully understand** skills, and exceptional in that their **growth rate is
   far beyond** that of the worlds' inhabitants. This is the story reason for "everything is a
