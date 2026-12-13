@@ -1582,3 +1582,7 @@ edge (the Trail, a second wild stage teaching attack patterns and weaknesses, a 
 teaching groups and statuses, a last trial at a System-placed pillar ending with the console
 showing another world), one new skill or minigame, targets from the pacing frame, and open
 choices for the user. A draft for review.
+
+### D-180: Arc 1's settlement is Maren's people (2026-12-13)
+The user chose Maren's people for arc 1's third stage (the first people beat: a village under
+threat), so the arc's characters grow from the one already met.

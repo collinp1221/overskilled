@@ -50,7 +50,7 @@ grows through **what enemies do** (attack patterns, groups, statuses), not new b
 - **Guardian:** to decide (the Cinderhide as the guardian, or a new one).
 - **System:** "Path home: 2 / ?".
 
-### 3. The settlement (Maren's people?)
+### 3. The settlement: Maren's people (D-180)
 
 - **The first people beat:** a village under threat. The hero is already the strongest person
   they've ever seen (the System's scan of villagers, like Maren's).
@@ -80,7 +80,7 @@ Candidates:
 
 1. **What ends arc 1:** a big guardian at the pillar, an event at the village, or the System
    opening World 2? (Drafted: the pillar, then the console.)
-2. **The settlement:** Maren's people, or somewhere else?
+2. ~~**The settlement:**~~ Maren's people (D-180).
 3. **The new skill or minigame** for arc 1.
 4. **Seasons now that stages share a world (D-170):** seasons are counted per stage today
    (`stage_visits`); with four stages in World 1, they should probably be counted per world.
