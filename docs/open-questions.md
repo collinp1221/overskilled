@@ -77,7 +77,7 @@ Remove an entry when it's settled, and log the answer in `decisions.md`.
 - **Story questions are pinned (D-127):** the entries below are parked until the work needs
   them. Raise each one when it becomes relevant, not before.
 - **The villain (D-125: the System, a harvester of growth):** were there architects, and are
-  they gone? Do natives know they're being harvested? What's the other System user's part
+  they gone (the hub's old pillars, D-133, could be theirs)? Do natives know they're being harvested? What's the other System user's part
   (another harvest, a willing servant, a survivor)? How the final fight works when the System
   tries to consume the hero, and what "home" really was. For D-126: what drives the prompts
   getting hungrier (story beats, total level, both), and how far the overflow climax breaks

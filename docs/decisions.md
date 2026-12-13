@@ -1170,3 +1170,13 @@ a composed, non-walkable hub scene, or free movement on the hub only):
   drift slower than the platform (parallax).
 - The camera glides after the hero instead of snapping a tile at a time (hub only).
 If it still feels off, the next step is the composed hub scene (option B).
+
+### D-133: Structures on the Threshold (2026-12-12)
+The user found the redrawn hub (D-132) better but empty, and asked for structures and training
+equipment. Built as scenery props, so the hub can grow by editing its map:
+- New marker kind `prop <type>`: blocks the way, does nothing when bumped, drawn by type.
+- The Threshold map grew (26×17 → 31×20) and now has a training ground along the north edge,
+  each construct beside its equipment (a dummy, a bag frame, a shield rack, all System-made),
+  a stone dais under the console with four light pylons around it, and old pale pillars (whole
+  and broken) at the rim. The pillars look older than the constructs: a hint, not lore.
+- The console's stage list and the stage-clear panel are System windows now.

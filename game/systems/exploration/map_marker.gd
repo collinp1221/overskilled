@@ -5,7 +5,11 @@ extends RefCounted
 ## See docs/design/systems/exploration.md for the kinds.
 
 ## Kinds you bump into instead of stepping onto.
-const BLOCKING_KINDS: PackedStringArray = ["enemy", "elite", "guardian", "npc", "sign", "trainer", "inn", "chest", "shrine", "stages"]
+const BLOCKING_KINDS: PackedStringArray = ["enemy", "elite", "guardian", "npc", "sign", "trainer", "inn", "chest", "shrine",
+	"stages", "prop"]
+## Scenery (D-133): `prop <type>` blocks the way and does nothing when bumped; the scene draws
+## it by type. The types it knows how to draw:
+const PROP_TYPES: PackedStringArray = ["dummy", "bag_frame", "shield_rack", "pillar", "broken_pillar", "pylon"]
 
 var symbol: String
 var kind: String

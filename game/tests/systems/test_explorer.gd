@@ -35,10 +35,11 @@ ground = .
 @ = spawn
 X = door a D
 I = inn
+P = prop pillar
 
 [grid]
 @X..I
-.....
+....P
 """
 
 var _messages: PackedStringArray = []
@@ -593,3 +594,13 @@ func test_drinking_a_potion_on_the_map() -> void:
 	ex.hero.hp = 10.0
 	assert_almost_eq(ex.drink_potion(), 50.0)
 	assert_eq(ex.hero.inventory.count(&"potion"), 0)
+
+
+func test_props_block_and_do_nothing() -> void:
+	var ex := _explorer()
+	ex._enter_map("b", Vector2i(3, 1), "@")
+	_messages.clear()
+	ex.try_move(Vector2i.RIGHT)  # the pillar
+	assert_eq(ex.world.pos, Vector2i(3, 1))
+	assert_eq(_messages.size(), 0)
+	assert_eq(_fights.size(), 0)

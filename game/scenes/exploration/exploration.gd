@@ -329,6 +329,15 @@ func _draw_hub(map: MapData, origin: Vector2, font: Font) -> void:
 			draw_polyline(PackedVector2Array([c - d, c + d.rotated(0.6) * 0.3, c + d]), STONE_DARK, 1.5)
 		elif h % 7 == 1:
 			draw_circle(c, 2.0, STONE_DARK)
+	# The console's dais: a ring of paler stone with an engraved circle the pylons stand on.
+	for p: Vector2i in main:
+		var m := _explorer.visible_marker_at(p)
+		if m and m.kind == "stages":
+			var c := origin + (Vector2(p) + Vector2(0.5, 0.5)) * t
+			draw_circle(c, t * 3.0, STONE.lightened(0.06))
+			draw_arc(c, t * 3.0, 0, TAU, 64, STONE_DARK, 2.0)
+			draw_arc(c, t * 3.6, 0, TAU, 72, Color(CONSOLE_COLOR, 0.25 + 0.1 * sin(_clock * 1.5)), 1.5)
+			draw_arc(c, t * 1.6, 0, TAU, 48, Color(CONSOLE_COLOR, 0.18), 1.0)
 	# Loose rocks, bobbing slowly.
 	for p: Vector2i in rocks:
 		_draw_rock(origin + (Vector2(p) + Vector2(0.5, 0.5)) * t, hash(p))
@@ -356,6 +365,60 @@ func _rock_shape(c: Vector2, h: int, r_min: float, r_max: float) -> PackedVector
 		var r := lerpf(r_min, r_max, float((h >> (k * 3)) % 8) / 7.0)
 		pts.append(c + Vector2(cos(a), sin(a)) * r)
 	return pts
+
+
+## Hub scenery (D-133), drawn larger than its tile, standing on it. Training equipment is
+## System-made (dark, edged in the constructs' cyan); the pillars are old pale stone, older than
+## the constructs; pylons hold a floating crystal.
+func _draw_prop(type: String, c: Vector2) -> void:
+	var base := c + Vector2(0, TILE * 0.38)
+	draw_set_transform(base, 0.0, Vector2(1.0, 0.3))
+	draw_circle(Vector2.ZERO, TILE * 0.45, Color(0, 0, 0, 0.35))  # shadow
+	draw_set_transform(Vector2.ZERO)
+	var glow := 0.3 + 0.2 * sin(_clock * 2.0 + c.x * 0.05)
+	match type:
+		"dummy":
+			SystemStyle.draw_construct_rect(self, Rect2(base + Vector2(-3, -34), Vector2(6, 34)), glow)
+			SystemStyle.draw_construct_rect(self, Rect2(base + Vector2(-13, -26), Vector2(26, 5)), glow)
+			SystemStyle.draw_construct_circle(self, base + Vector2(0, -38), 6.0, glow)
+		"bag_frame":
+			SystemStyle.draw_construct_rect(self, Rect2(base + Vector2(-15, -38), Vector2(4, 38)), glow)
+			SystemStyle.draw_construct_rect(self, Rect2(base + Vector2(11, -38), Vector2(4, 38)), glow)
+			SystemStyle.draw_construct_rect(self, Rect2(base + Vector2(-17, -41), Vector2(34, 4)), glow)
+			var sway := sin(_clock * 1.6) * 4.0
+			draw_line(base + Vector2(0, -37), base + Vector2(sway, -22), Color(CONSTRUCT_COLOR, 0.4), 1.0)
+			SystemStyle.draw_construct_rect(self, Rect2(base + Vector2(sway - 5, -22), Vector2(10, 14)), glow)
+		"shield_rack":
+			SystemStyle.draw_construct_rect(self, Rect2(base + Vector2(-14, -8), Vector2(28, 4)), glow)
+			for dx: float in [-7.0, 7.0]:
+				var s := base + Vector2(dx, -22)
+				var shield := PackedVector2Array([s + Vector2(-6, -9), s + Vector2(6, -9), s + Vector2(6, 2),
+					s + Vector2(0, 10), s + Vector2(-6, 2)])
+				draw_colored_polygon(shield, SystemStyle.CONSTRUCT_FILL)
+				shield.append(shield[0])
+				draw_polyline(shield, Color(CONSTRUCT_COLOR, 0.55 + 0.45 * glow), 1.5)
+		"pylon":
+			var spire := PackedVector2Array([base + Vector2(-5, 0), base + Vector2(5, 0), base + Vector2(2, -30),
+				base + Vector2(-2, -30)])
+			draw_colored_polygon(spire, STONE_DARK)
+			var bob := sin(_clock * 1.2 + c.x * 0.03) * 3.0
+			var gem := base + Vector2(0, -42 + bob)
+			draw_circle(gem, 12.0, Color(CONSOLE_COLOR, 0.12 + 0.08 * glow))
+			draw_colored_polygon(PackedVector2Array([gem + Vector2(0, -8), gem + Vector2(5, 0), gem + Vector2(0, 8),
+				gem + Vector2(-5, 0)]), Color(CONSOLE_COLOR, 0.7 + 0.3 * glow))
+		"pillar", "broken_pillar":
+			var pale := Color(0.42, 0.4, 0.46)
+			var tall := 44.0 if type == "pillar" else 22.0
+			draw_rect(Rect2(base + Vector2(-9, -5), Vector2(18, 5)), pale.darkened(0.2))  # plinth
+			draw_rect(Rect2(base + Vector2(-6, -tall), Vector2(12, tall - 5)), pale)
+			draw_line(base + Vector2(-2, -tall + 3), base + Vector2(-2, -8), pale.lightened(0.15), 1.0)
+			draw_line(base + Vector2(3, -tall + 3), base + Vector2(3, -8), pale.darkened(0.2), 1.0)
+			if type == "pillar":
+				draw_rect(Rect2(base + Vector2(-9, -tall - 4), Vector2(18, 5)), pale.darkened(0.1))  # capital
+			else:
+				draw_colored_polygon(PackedVector2Array([base + Vector2(-6, -tall), base + Vector2(-1, -tall - 6),
+					base + Vector2(2, -tall - 2), base + Vector2(6, -tall - 7), base + Vector2(6, -tall)]), pale)
+				draw_rect(Rect2(base + Vector2(9, -6), Vector2(10, 6)), pale.darkened(0.15))  # a fallen piece
 
 
 ## A small fixed offset per tile, so the platform's edge isn't regular.
@@ -465,6 +528,9 @@ func _draw_marker(m: MapMarker, rect: Rect2, font: Font) -> void:
 			draw_rect(Rect2(c - Vector2(13, 9), Vector2(26, 16)), CONSOLE_COLOR, false, 1.5)
 			draw_line(c + Vector2(0, 7), c + Vector2(0, 13), Color(0.3, 0.25, 0.4), 3)
 			label = ""
+		"prop":
+			_draw_prop(m.arg(0), c)
+			label = ""
 		"npc", "inn":
 			color = {"npc": Color(0.3, 0.5, 0.9), "inn": Color(0.6, 0.35, 0.75)}[m.kind]
 			draw_circle(c, TILE * 0.38, color)
@@ -542,10 +608,10 @@ func _draw_minimap(map: MapData) -> void:
 func _draw_overlay(font: Font) -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0, 0, 0.55))
 	var panel := Rect2((size.x - 720) / 2.0, 90, 720, 460)
-	draw_rect(panel, Color(0.08, 0.1, 0.2, 0.95))
-	draw_rect(panel, Color(1, 1, 1, 0.8), false, 2.0)
+	# The console's own window (D-133): the System lists the stages.
+	SystemStyle.draw_window(self, font, panel, "Stage Clear" if _overlay == "clear" else "Stages")
 	var x := panel.position.x + 32
-	var y := panel.position.y + 50
+	var y := panel.position.y + 62
 	if _overlay == "clear":
 		var r := _clear_result
 		draw_string(font, Vector2(panel.position.x, y), "STAGE CLEAR", HORIZONTAL_ALIGNMENT_CENTER, panel.size.x, 40,
@@ -566,17 +632,17 @@ func _draw_overlay(font: Font) -> void:
 		for i in lines.size():
 			draw_string(font, Vector2(x + 140, y + 120 + i * 40), lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 24)
 		draw_string(font, Vector2(panel.position.x, panel.end.y - 24), "Space: Back to the Hub",
-			HORIZONTAL_ALIGNMENT_CENTER, panel.size.x, 16, Color(1, 1, 1, 0.6))
+			HORIZONTAL_ALIGNMENT_CENTER, panel.size.x, 16, SystemStyle.DIM_TEXT)
 		return
-	draw_string(font, Vector2(x, y), "Stages", HORIZONTAL_ALIGNMENT_LEFT, -1, 30)
 	var stages := StageDef.load_all()
 	for i in stages.size():
 		var st := stages[i]
-		var row_y := y + 50 + i * 84
+		var row_y := y + 10 + i * 84
 		var open := _explorer.is_stage_open(st)
 		var alpha := 1.0 if open else 0.4
 		if i == _board_cursor:
-			draw_rect(Rect2(x - 12, row_y - 24, panel.size.x - 40, 78), Color(1, 1, 1, 0.08))
+			draw_rect(Rect2(x - 12, row_y - 24, panel.size.x - 40, 78), Color(SystemStyle.EDGE, 0.08))
+			draw_rect(Rect2(x - 12, row_y - 24, panel.size.x - 40, 78), Color(SystemStyle.EDGE, 0.3), false, 1.0)
 			draw_colored_polygon(PackedVector2Array([Vector2(x - 6, row_y - 12), Vector2(x + 4, row_y - 6),
 				Vector2(x - 6, row_y)]), Color(1.0, 0.86, 0.35))
 		var status := "Locked"
@@ -587,15 +653,16 @@ func _draw_overlay(font: Font) -> void:
 				status = "Cleared   Best %s   %s" % [_time_text(Game.world.stage_best_times.get(String(st.id), 0.0)), status]
 			else:
 				status = "New   " + status
-		draw_string(font, Vector2(x + 14, row_y), st.display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(1, 1, 1, alpha))
+		draw_string(font, Vector2(x + 14, row_y), st.display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 22,
+			Color(SystemStyle.TEXT, alpha))
 		draw_string(font, Vector2(x + 14, row_y), status, HORIZONTAL_ALIGNMENT_RIGHT, panel.size.x - 80, 16,
 			Color(1.0, 0.86, 0.35, alpha))
 		var desc := _wrap(font, st.description, panel.size.x - 80, 15)
 		for j in mini(desc.size(), 2):
 			draw_string(font, Vector2(x + 14, row_y + 24 + j * 19), desc[j], HORIZONTAL_ALIGNMENT_LEFT, -1, 15,
-				Color(1, 1, 1, 0.7 * alpha))
+				Color(SystemStyle.TEXT, 0.7 * alpha))
 	draw_string(font, Vector2(panel.position.x, panel.end.y - 24), "W/S: Choose    Space / Enter: Go    Esc: Back",
-		HORIZONTAL_ALIGNMENT_CENTER, panel.size.x, 16, Color(1, 1, 1, 0.6))
+		HORIZONTAL_ALIGNMENT_CENTER, panel.size.x, 16, SystemStyle.DIM_TEXT)
 
 
 ## Splits text into lines no wider than `width`, breaking at spaces.

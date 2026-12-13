@@ -133,6 +133,7 @@ S = shrine swordplay 5 hidden
 | `shrine` | `<skill> <xp factor>` | Bump once to multiply that skill's XP by the factor (default 2) |
 | `trainer` | `<minigame id>` | Bump to open the minigame |
 | `stages` | none | The hub's stage board: bump to pick a stage (D-114, [stages.md](stages.md)) |
+| `prop` | `<type>` | Scenery (D-133): blocks the way, nothing happens on a bump. Types: `dummy`, `bag_frame`, `shield_rack`, `pillar`, `broken_pillar`, `pylon` (`MapMarker.PROP_TYPES`, drawn by the scene) |
 | `inn` | none | Rest: full HP, and the hero wakes here after a defeat |
 | `npc` / `sign` | free text | Bump to read |
 

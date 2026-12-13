@@ -114,6 +114,8 @@ func test_map_markers_reference_real_things() -> void:
 						assert_true(ItemDef.load_by_id(StringName(mk.arg(1))) != null, "%s: unknown item '%s'" % [where, mk.arg(1)])
 					else:
 						assert_eq(mk.arg(0), "gold", "%s: chest is 'gold <n>' or 'item <id> [n]'" % where)
+				"prop":
+					assert_true(mk.arg(0) in MapMarker.PROP_TYPES, "%s: unknown prop type '%s'" % [where, mk.arg(0)])
 				"spawn", "npc", "sign", "inn", "stages":
 					pass
 				_:
