@@ -268,7 +268,8 @@ damage), **Absorb** 1.5 (heals half; elements only). The data test enforces the 
 - **Defeat:** you wake at the last inn you visited with full HP and lose 10% of your
   carried gold. Nothing else is lost.
 - **The defeat screen (D-147):** DEFEAT, then the System pulls the hero out, typed in line by
-  line: "Vital signs failing." / "Candidate preserved." / "Returning <name> to the Threshold."
+  line: "Vital signs failing." / "Hostile integrity: 25%." (the enemies' HP left, D-153) /
+  "Candidate preserved." / "Returning <name> to the Threshold."
   (placeholder wording, a quiet hint that the System is using the hero, D-122). No enemy HP and no
   XP bars: a lost fight teaches nothing (D-107). Space skips the typing.
   Superseded (D-051): the screen used to show each enemy's HP left and the best try. Best tries

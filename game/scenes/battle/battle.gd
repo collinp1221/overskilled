@@ -465,6 +465,7 @@ func _show_result() -> void:
 ## (TODO(story)); "%s" = the hero's name. The fall itself is recorded in the hub (D-143).
 const RETRIEVAL_LINES: Array[String] = [
 	"Vital signs failing.",
+	"Hostile integrity: %s.",  # how close the fight was (D-153): the enemies' HP left
 	"Candidate preserved.",
 	"Returning %s to the Threshold.",
 ]
@@ -490,6 +491,9 @@ func _retrieval_duration() -> float:
 
 func _retrieval_line(i: int) -> String:
 	var line := RETRIEVAL_LINES[i]
+	if line.begins_with("Hostile integrity"):
+		var left := _battle.enemy_hp_left()
+		return line % ("<1%" if left > 0.0 and left < 0.01 else "%d%%" % ceili(left * 100.0))
 	return line % Game.hero.display_name if line.contains("%s") else line
 
 

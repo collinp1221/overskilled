@@ -829,3 +829,40 @@ func test_maren_changes_with_time_and_deeds() -> void:
 	var cleared: Array[String] = ["story:training_open", "stage_cleared:greenhollow_trail"]
 	assert_true(_maren_says(3, cleared).begins_with("\"The Rootwarden, felled."))
 	assert_true(_maren_says(6, cleared).begins_with("\"My knees"), "seasons later, Maren has aged")
+
+
+# --- outclassed fights (D-154) --------------------------------------------------------
+
+func test_a_negligible_fight_with_known_foes_resolves_in_passing() -> void:
+	var ex := _explorer()
+	_use(ex, Vector2i.DOWN)  # slime + bat: Negligible for a new hero, but never beaten
+	assert_eq(_fights.size(), 1, "a first meeting is always fought")
+	ex.resolve_fight(true, 3)
+	assert_true(ex.world.has_flag("beaten:slime") and ex.world.has_flag("beaten:bat"))
+	ex._change_map("b", WorldState.NO_POS, "@")
+	ex._change_map("a", WorldState.NO_POS, "@")  # the slime and bat are back
+	ex.world.pos = Vector2i(0, 0)
+	var gold := ex.world.gold
+	var xp := ex.hero.get_skill(Hero.BATTLE_EXPERIENCE).xp
+	_use(ex, Vector2i.DOWN)
+	assert_eq(_fights.size(), 1, "no battle screen this time")
+	assert_false(ex.is_fighting())
+	assert_true(ex.visible_marker_at(Vector2i(0, 1)) == null, "beaten")
+	assert_true(ex.world.gold > gold, "gold earned")
+	assert_true(ex.hero.get_skill(Hero.BATTLE_EXPERIENCE).xp > xp or ex.hero.get_skill_level(Hero.BATTLE_EXPERIENCE) > 0,
+		"XP earned")
+
+
+func test_elites_and_hurt_heroes_still_fight() -> void:
+	var ex := _explorer()
+	ex.world.set_flag("beaten:wolf")
+	ex.world.pos = Vector2i(5, 1)
+	_use(ex, Vector2i.RIGHT)  # the elite wolf
+	assert_eq(_fights.size(), 1, "elites are never resolved in passing")
+	ex.resolve_fight(true)
+	ex.world.set_flag("beaten:slime")
+	ex.world.set_flag("beaten:bat")
+	ex.world.pos = Vector2i(0, 0)
+	ex.hero.hp = 10.0
+	_use(ex, Vector2i.DOWN)
+	assert_eq(_fights.size(), 2, "badly hurt: the fight is shown")

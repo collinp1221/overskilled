@@ -57,6 +57,9 @@ var manual_reactions: bool = false
 ## Off-manual reactions: the chance a reaction is timed well (0 = never reacts). For the
 ## balance script's "player who reacts" model and recordings.
 var bot_reaction: float = 0.0
+## A what-if fight (D-153, the System's threat assessment): no XP, loot, learning or rewards.
+## The hero's HP still changes: the caller restores it.
+var simulate: bool = false
 ## Dodge charges (Footwork, D-081): one per press. Fractional: each hero turn adds the
 ## stamina_regen stat (D-136), so they come back slowly. Presses need a whole point.
 var stamina: float = 0.0
@@ -947,6 +950,9 @@ func _check_end() -> Array[Dictionary]:
 
 func _give_rewards() -> Array[Dictionary]:
 	var events: Array[Dictionary] = []
+	if simulate:
+		rewards = {"xp": 0.0, "gold": 0, "levels": 0, "items": {}}
+		return events
 	var xp := 0.0
 	var gold := 0
 	var enemy_hp := 0.0
@@ -989,6 +995,8 @@ func _give_rewards() -> Array[Dictionary]:
 ## Rolls learn-by-doing XP and holds it until the fight is won (D-065). No events yet.
 func _learn(event: String, damage_type: StringName, significance: float,
 		family: StringName = &"") -> Array[Dictionary]:
+	if simulate:
+		return []
 	var rolled := CombatLearning.roll(hero, event, damage_type, significance, _rng, family)
 	for id: StringName in rolled:
 		_pending_xp[id] = _pending_xp.get(id, 0.0) + rolled[id]

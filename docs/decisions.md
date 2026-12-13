@@ -1375,3 +1375,21 @@ re-entry). NPCs can have lines that depend on the season, world flags and the he
 level (`DialogueDef`, `npc @<id>`). Maren has four: the first meeting, "You again?" after the
 first fall, awe after the clear, and age after six seasons (natives age and their skills slip
 while the hero only grows, a quiet tie to the harvester, D-125). All wording is placeholder.
+
+### D-153: The System's threat assessment (2026-12-13)
+Claude's proposal, accepted by the user (D-151's open points on progress after a loss and lesson
+fights). The fight hint shows a threat rating, Negligible / Low / Moderate / High / Severe, from
+12 simulated fights at full HP with a typical player's reactions (50%). It drops as the hero
+trains, so progress shows before the next try. The defeat screen gains one retrieval line,
+"Hostile integrity: <enemies' HP left>." Thresholds and sim counts are placeholders.
+
+### D-154: Outclassed fights resolve in passing (2026-12-13)
+Claude's proposal, accepted by the user: a normal enemy or random encounter the System rates
+Negligible is fought off-screen if the hero has beaten all its enemies before and has half HP or
+more. Rewards and learning are real. Elites and guardians are always fought. This is how
+Greenhollow's lesson fights stop costing time on replays, and it scales to every stage.
+
+### D-155: Time runs differently in the worlds (2026-12-13)
+A story note from the user: time passes differently on the Threshold than in the worlds the hero
+visits, and the difference isn't consistent or predictable. Recorded in `design/vision.md`.
+The built seasons (D-152) advance one per run, which doesn't match yet: see open-questions.

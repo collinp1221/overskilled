@@ -104,12 +104,12 @@ Remove an entry when it's settled, and log the answer in `decisions.md`.
 - **A use for gold (D-151):** chests give it and falls take it, but nothing spends it since the
   shops went (D-118). The user's ideas: unlocking things on the Threshold, or a
   metaprogression / skill tree (which may clash with skills-only progression, D-117).
-- **Lesson fights on replays (D-151):** all eight of Greenhollow's lesson fights return every
-  run. Keep them, drop them after the first clear, or let an outclassed fight resolve itself?
-- **Progress after a loss (D-151):** the defeat screen no longer shows how close you got
-  (D-147). How should a player see that training is closing the gap?
-- **Seasons (D-152):** one season per run is a placeholder. Should a retry right after a fall
-  cost a season too? Should the world itself change with the seasons (not just NPC lines)?
+- **Seasons (D-152, D-155):** one season per run is a placeholder, and D-155 says the time
+  difference is irregular. Should each visit advance a random amount (say 1 to 4 seasons, shown
+  on re-entry)? Should a retry right after a fall cost time too? Should the world itself change
+  with the seasons (not just NPC lines)?
+- **Threat thresholds (D-153, D-154):** is 50% reactions the right "typical player" for the
+  rating, and does Negligible (all won, 85%+ HP) skip the right fights?
 - **"Path home: 1 / ?" (D-145):** should the way home be a visible counter at all, and what
   fills it (stage clears, guardians, worlds)?
 

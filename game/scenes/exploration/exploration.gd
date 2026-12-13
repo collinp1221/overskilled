@@ -56,6 +56,9 @@ const INTERACT_VERBS := {"npc": "Talk", "sign": "Read", "chest": "Open", "shrine
 	"trainer": "Train", "inn": "Rest", "stages": "Stages", "enemy": "Fight", "elite": "Fight",
 	"guardian": "Fight"}
 ## The placeholder hero sprite (D-146): drawn in code until real art.
+## Threat ratings on the fight hint (D-153), Negligible to Severe.
+const THREAT_COLORS: Array[Color] = [Color(0.6, 0.65, 0.7), Color(0.55, 0.95, 0.55), Color(1.0, 0.86, 0.35),
+	Color(1.0, 0.6, 0.3), Color(1.0, 0.35, 0.3)]
 const HERO_SKIN := Color(0.96, 0.8, 0.66)
 const HERO_HAIR := Color(0.36, 0.23, 0.15)
 const HERO_TUNIC := Color(1.0, 0.72, 0.4)  # the warm one among the System's cyan (D-129)
@@ -311,11 +314,23 @@ func _draw_interact_hint(center: Vector2, font: Font) -> void:
 	var at := center + (Vector2(m.pos) - _view) * TILE
 	SystemStyle.draw_lock(self, at, TILE * 0.62, Color(SystemStyle.EDGE, 0.55 + 0.25 * sin(_clock * 4.0)), 6.0, 1.5)
 	var text := "Space: %s" % INTERACT_VERBS.get(m.kind, "Use")
+	# A fight also shows the System's threat assessment (D-153).
+	var threat_text := ""
+	var threat_color := SystemStyle.TEXT
+	var group := Explorer.fight_group(m)
+	if not group.is_empty():
+		var level: int = _explorer.threat(group)["level"]
+		threat_text = "   Threat: %s" % Threat.name_of(level)
+		threat_color = THREAT_COLORS[level]
 	var tw := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
-	var box := Rect2(at + Vector2(-tw / 2.0 - 9, -TILE * 0.62 - 30 + 2.0 * sin(_clock * 3.0)), Vector2(tw + 18, 22))
+	var ttw := font.get_string_size(threat_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
+	var box := Rect2(at + Vector2(-(tw + ttw) / 2.0 - 9, -TILE * 0.62 - 30 + 2.0 * sin(_clock * 3.0)),
+		Vector2(tw + ttw + 18, 22))
 	draw_rect(box, Color(SystemStyle.BG, 0.92))
 	draw_rect(box, Color(SystemStyle.EDGE, 0.7), false, 1.0)
 	draw_string(font, box.position + Vector2(9, 16), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, SystemStyle.TEXT)
+	if not threat_text.is_empty():
+		draw_string(font, box.position + Vector2(9 + tw, 16), threat_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, threat_color)
 
 
 # --- stages (D-114) -------------------------------------------------------------
