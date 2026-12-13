@@ -1320,3 +1320,15 @@ the fights were random). The user chose Claude's proposal:
   and soon passes them. A pale pillar like the Threshold's is grown into the Rootwarden's
   clearing: the System put it there (D-125, unsaid).
 All wording is placeholder. A tutorial comes later, once a few stages exist.
+
+### D-146: An interact key, a dialog box, and a placeholder hero sprite (2026-12-13)
+Asked by the user to make walking around nicer before real art:
+- **Interact key:** Space (also Enter, E) uses what the hero faces; walking into things only
+  turns the hero to them. Enemies still fight when walked into (Claude's call: walking into a
+  monster reads as attacking it). The faced thing gets a "Space: <verb>" hint and System lock
+  brackets.
+- **Dialog box:** NPCs and signs speak in a paged box (typed-in text, name tab for speakers,
+  ` // ` page breaks) instead of the log. It's drawn warm, as the world's voice, not in the
+  System's cyan. An NPC's System scan (D-145) follows when the box closes.
+- **Hero sprite:** drawn in code: a small figure in the hero's warm colours, facing four ways,
+  with a walk cycle. A placeholder until the art pass.

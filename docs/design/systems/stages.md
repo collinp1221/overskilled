@@ -39,7 +39,7 @@ hand-made, some generated and meant to be repeated (not built yet).
   greets them by name in three System Prompts and points them at the console
   (`Explorer.ARRIVAL_PROMPTS`).
 - **Training starts locked:** the training constructs are dark and their equipment is a faint
-  ghost; walking into a construct only logs "The construct is dark. It doesn't answer you yet."
+  ghost; using a construct only logs "The construct is dark. It doesn't answer you yet."
 - **The first fall opens it:** falling in a stage for the first time plays
   `Explorer.TRAINING_PROMPTS` ("Defeat recorded." / "Growth insufficient. Training constructs
   unlocked." / "Train, <name>. Grow stronger.") and lights the constructs. Clearing a stage

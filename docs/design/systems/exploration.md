@@ -123,23 +123,34 @@ S = shrine swordplay 5 hidden
 - **Terrain:** `.` grass, `"` forest, `=` road (walkable). `^` mountain, `~` water,
   `#` wall (blocked). `_` floor and `:` cave floor are walkable. The hub (D-121): `*` void
   (blocked; drawn as a speckled dark beyond the map edge too) and `+` platform (walkable). Defined in `terrain.gd`.
+- **Interacting (D-146):** the hero faces the way they last moved (a blocked move still turns
+  them). **Space** (or Enter, or E) uses the marker they face; walking into a marker only turns
+  them to it, except enemies, elites and guardians, which still fight when walked into. What the
+  hero faces gets a hint over it ("Space: Read", "Space: Talk", ...); opened chests and used
+  shrines get none. Code: `Explorer.facing`, `interactable_ahead()`, `interact()`.
+- **Dialog box (D-146):** NPCs and signs speak in a box at the bottom of the screen instead of
+  the log: text types in, Space finishes the page, then pages on; long text pages itself
+  (3 lines a page). Movement waits while it's open. `Explorer.dialog(speaker, text)`;
+  the scene calls `end_dialog()` on close, which releases any held System Prompts.
+- **The hero sprite (D-146):** a placeholder drawn in code (tunic, hair, face) that faces the
+  way they move and has a walk cycle synced to the camera's glide. Real art comes later.
 - **Marker kinds:**
 
 | Kind | Args | Behavior |
 |---|---|---|
 | `spawn` | none | Arrival point (`@` by convention) |
 | `door` | `<map> [<symbol>]` | Step on it to go to that map, arriving on `<symbol>` |
-| `enemy` | `<enemy id> [<enemy id>...]` | Visible. Bump to fight that group. Gone once beaten, back when you next enter the map (D-040) |
+| `enemy` | `<enemy id> [<enemy id>...]` | Visible. Walk into it (or interact) to fight that group. Gone once beaten, back when you next enter the map (D-040) |
 | `elite` | `<enemy id> [<enemy id>...]` | Like enemy, but never respawns. Guards treasure and paths |
 | `guardian` | `<id> <xp factor>` | Like enemy. Beating it multiplies all training XP by the factor, once (D-047) |
-| `chest` | `gold <n>` or `item <item id> [<count>]` | Bump to open once |
-| `shrine` | `<skill> <xp factor>` | Bump once to multiply that skill's XP by the factor (default 2) |
-| `trainer` | `<minigame id>` | Bump to open the minigame |
-| `stages` | none | The hub's stage board: bump to pick a stage (D-114, [stages.md](stages.md)) |
-| `prop` | `<type>` | Scenery (D-133): blocks the way, nothing happens on a bump. Types: `dummy`, `bag_frame`, `shield_rack`, `pillar`, `broken_pillar`, `pylon` (`MapMarker.PROP_TYPES`, drawn by the scene) |
+| `chest` | `gold <n>` or `item <item id> [<count>]` | Interact to open once |
+| `shrine` | `<skill> <xp factor>` | Interact once to multiply that skill's XP by the factor (default 2) |
+| `trainer` | `<minigame id>` | Interact to open the minigame |
+| `stages` | none | The hub's stage board: interact to pick a stage (D-114, [stages.md](stages.md)) |
+| `prop` | `<type>` | Scenery (D-133): blocks the way, nothing to interact with. Types: `dummy`, `bag_frame`, `shield_rack`, `pillar`, `broken_pillar`, `pylon` (`MapMarker.PROP_TYPES`, drawn by the scene) |
 | `inn` | none | Rest: full HP, and the hero wakes here after a defeat |
 | `spring` | free text (optional) | Walk over it to restore full HP, every time; no encounter roll on it (D-145) |
-| `npc` / `sign` | free text | Bump to read. An NPC's text can add System Prompts after ` \| ` (D-145): `npc Maren: "Hi." \| Scan: Maren. \| Swordplay 14` |
+| `npc` / `sign` | free text | Interact to read, in a dialog box (D-146). An NPC's text may start with a speaker (`Maren: ...`, shown as the box's name tab), may hold page breaks (` // `), and can add System Prompts after ` \| `, shown when the box closes (D-145): `npc Maren: "Hi." // "Bye." \| Scan: Maren. \| Swordplay 14` |
 
 - **Random encounters (D-054):** a tile's zone (from `[zones]`, `-` if none or no section)
   and terrain pick the most specific `[encounters]` line: zone+terrain, then zone+`*`,

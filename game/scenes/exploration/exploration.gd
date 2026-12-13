@@ -1,7 +1,8 @@
 extends Control
 ## Exploration scene: rough placeholder presentation (D-021). All rules live in
 ## Explorer. This draws the map, forwards input and switches scenes.
-## Debug args: --autowalk=<letters> walks a path of U/D/L/R steps (for recordings); --sneak
+## Debug args: --autowalk=<letters> walks a path of U/D/L/R steps, I presses the interact key
+## (for recordings); --sneak
 ## starts in sneak mode; --stage=<id> starts a run of that stage (from the hub).
 ## Hub and stages (D-114): the hub's stage board opens a stage list; in a stage, R retreats
 ## (press twice), M toggles the auto-map, and clearing it shows a result panel.
@@ -46,6 +47,21 @@ const KEY_DIRS := {
 	KEY_LEFT: Vector2i.LEFT, KEY_A: Vector2i.LEFT,
 	KEY_RIGHT: Vector2i.RIGHT, KEY_D: Vector2i.RIGHT,
 }
+## Dialog box (D-146): text reveal speed, lines per page.
+const DIALOG_CPS := 70.0  # TODO(tuning)
+const DIALOG_LINES := 3
+const DIALOG_FONT_SIZE := 20
+## The interact hint over what the hero faces (D-146).
+const INTERACT_VERBS := {"npc": "Talk", "sign": "Read", "chest": "Open", "shrine": "Touch",
+	"trainer": "Train", "inn": "Rest", "stages": "Stages", "enemy": "Fight", "elite": "Fight",
+	"guardian": "Fight"}
+## The placeholder hero sprite (D-146): drawn in code until real art.
+const HERO_SKIN := Color(0.96, 0.8, 0.66)
+const HERO_HAIR := Color(0.36, 0.23, 0.15)
+const HERO_TUNIC := Color(1.0, 0.72, 0.4)  # the warm one among the System's cyan (D-129)
+const HERO_LEGS := Color(0.3, 0.28, 0.4)
+const HERO_BOOTS := Color(0.2, 0.15, 0.12)
+const HERO_LINE := Color(0.08, 0.06, 0.08)
 const MAX_LOG := 5
 const MAX_LOG_LINES := 7
 const LOG_FONT_SIZE := 17
@@ -65,6 +81,13 @@ var _clock := 0.0
 ## The hub's camera, in tiles (D-132): it glides after the hero instead of snapping. x < 0 = unset.
 var _view := Vector2(-1, -1)
 static var _show_minimap := true
+## The open dialog (D-146): its pages, the page shown, and how many characters are revealed.
+var _dialog_speaker := ""
+var _dialog_pages: PackedStringArray = []
+var _dialog_page := 0
+var _dialog_shown := 0.0
+## Walk cycle phase (D-146): advances with the distance the view glides, so feet match the ground.
+var _walk_phase := 0.0
 
 
 func _ready() -> void:
@@ -78,6 +101,7 @@ func _ready() -> void:
 	_explorer.stage_board_requested.connect(_on_stage_board)
 	_explorer.stage_cleared.connect(_on_stage_cleared)
 	_explorer.system_prompt.connect(Game.system_prompt)
+	_explorer.dialog.connect(_on_dialog)
 	_log = Game.exploration_log
 	var debug_stage := ""
 	if not _autowalk_read:
@@ -108,7 +132,18 @@ func _process(delta: float) -> void:
 		_view = target  # first frame, or a jump (map change, respawn)
 	else:
 		var glide := HUB_GLIDE if _explorer.map.id == Explorer.HUB_MAP else STAGE_GLIDE
+		var before := _view
 		_view = _view.lerp(target, 1.0 - exp(-delta * glide))
+		_walk_phase += before.distance_to(_view) * PI  # one step per tile
+	if _view.distance_to(target) < 0.03:
+		_walk_phase = 0.0  # standing
+	if _dialog_open():
+		_dialog_shown += delta * DIALOG_CPS
+		if not _autowalk.is_empty() and _autowalk[0] == "I" and _page_done() and _clock > _dialog_wait:
+			_autowalk = _autowalk.substr(1)
+			_advance_dialog()
+		queue_redraw()
+		return
 	if not _overlay.is_empty():
 		queue_redraw()
 		return
@@ -129,6 +164,9 @@ func _held_direction() -> Vector2i:
 		var c := _autowalk[0]
 		_autowalk = _autowalk.substr(1)
 		match c:
+			"I":
+				_explorer.interact()
+				_dialog_wait = _clock + 1.2
 			"U": return Vector2i.UP
 			"D": return Vector2i.DOWN
 			"L": return Vector2i.LEFT
@@ -144,8 +182,17 @@ func _unhandled_input(event: InputEvent) -> void:
 	var key := event as InputEventKey
 	if key == null or not key.pressed or key.echo:
 		return
+	if _dialog_open():
+		if key.keycode in [KEY_SPACE, KEY_ENTER, KEY_E]:
+			_advance_dialog()
+		elif key.keycode == KEY_ESCAPE:
+			_close_dialog()
+		return
 	if not _overlay.is_empty():
 		_overlay_input(key)
+		return
+	if key.keycode in [KEY_SPACE, KEY_ENTER, KEY_E]:
+		_explorer.interact()
 		return
 	if key.keycode == KEY_R and _explorer.in_stage():
 		if _clock - _retreat_armed <= RETREAT_CONFIRM:
@@ -169,6 +216,104 @@ func _unhandled_input(event: InputEvent) -> void:
 		_explorer.drink_potion()
 	elif key.keycode == KEY_TAB or key.keycode == KEY_ESCAPE:
 		get_tree().change_scene_to_file(STATUS_SCENE)
+
+
+# --- dialog (D-146) ---------------------------------------------------------------
+
+func _dialog_open() -> bool:
+	return not _dialog_pages.is_empty()
+
+
+func _page_done() -> bool:
+	return _dialog_shown >= _dialog_pages[_dialog_page].length()
+
+
+## Autowalk recordings wait this long on each page.
+var _dialog_wait := 0.0
+
+
+func _on_dialog(speaker: String, text: String) -> void:
+	_dialog_speaker = speaker
+	_dialog_pages = []
+	var font := get_theme_default_font()
+	var width := _dialog_rect().size.x - 56
+	for part: String in text.split(Explorer.PAGE_BREAK):
+		var lines := _wrap(font, part.strip_edges(), width, DIALOG_FONT_SIZE)
+		for i in range(0, lines.size(), DIALOG_LINES):
+			_dialog_pages.append("\n".join(lines.slice(i, i + DIALOG_LINES)))
+	_dialog_page = 0
+	_dialog_shown = 0.0
+
+
+## Space: finish revealing the page, else the next page, else close.
+func _advance_dialog() -> void:
+	if not _page_done():
+		_dialog_shown = _dialog_pages[_dialog_page].length()
+	elif _dialog_page + 1 < _dialog_pages.size():
+		_dialog_page += 1
+		_dialog_shown = 0.0
+		_dialog_wait = _clock + 1.2
+	else:
+		_close_dialog()
+
+
+func _close_dialog() -> void:
+	_dialog_pages = []
+	_explorer.end_dialog()
+
+
+func _dialog_rect() -> Rect2:
+	var w := minf(size.x - 80.0, 860.0)
+	return Rect2((size.x - w) / 2.0, size.y - 176.0, w, 150.0)
+
+
+func _draw_dialog(font: Font) -> void:
+	var r := _dialog_rect()
+	# The world's voice, not the System's (D-146): warm, plain edges.
+	draw_rect(r, Color(0.07, 0.06, 0.08, 0.96))
+	draw_rect(r, Color(HERO_TUNIC, 0.75), false, 2.0)
+	draw_rect(r.grow(-5), Color(HERO_TUNIC, 0.2), false, 1.0)
+	if not _dialog_speaker.is_empty():
+		var tw := font.get_string_size(_dialog_speaker, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
+		var tab := Rect2(r.position + Vector2(20, -30), Vector2(tw + 28, 32))
+		draw_rect(tab, Color(0.07, 0.06, 0.08, 0.96))
+		draw_rect(tab, Color(HERO_TUNIC, 0.75), false, 2.0)
+		draw_string(font, tab.position + Vector2(14, 23), _dialog_speaker, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, HERO_TUNIC)
+	var page := _dialog_pages[_dialog_page]
+	var shown := page.left(int(_dialog_shown))
+	var lines := shown.split("\n")
+	for i in lines.size():
+		draw_string(font, r.position + Vector2(28, 42 + i * 32), lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1,
+			DIALOG_FONT_SIZE, Color(0.95, 0.92, 0.88))
+	if _page_done():
+		var last := _dialog_page + 1 >= _dialog_pages.size()
+		var hint := "Space: Close" if last else "Space: Next"
+		if _dialog_pages.size() > 1:
+			hint = "%d/%d    %s" % [_dialog_page + 1, _dialog_pages.size(), hint]
+		draw_string(font, Vector2(r.position.x, r.end.y - 14), hint, HORIZONTAL_ALIGNMENT_RIGHT, r.size.x - 46,
+			14, Color(0.8, 0.75, 0.7, 0.7))
+		if not last:
+			var a := 0.5 + 0.5 * sin(_clock * 6.0)
+			var c := Vector2(r.end.x - 26, r.end.y - 20 + 2.0 * sin(_clock * 4.0))
+			draw_colored_polygon(PackedVector2Array([c + Vector2(-6, -4), c + Vector2(6, -4), c + Vector2(0, 4)]),
+				Color(HERO_TUNIC, a))
+
+
+## What the hero faces gets a key hint (D-146).
+func _draw_interact_hint(center: Vector2, font: Font) -> void:
+	if _dialog_open() or not _overlay.is_empty() or _explorer.is_fighting():
+		return
+	var m := _explorer.interactable_ahead()
+	if m == null or (m.kind in ["chest", "shrine"] and _explorer.is_opened(m)):
+		return
+	var at := center + (Vector2(m.pos) - _view) * TILE
+	SystemStyle.draw_lock(self, at, TILE * 0.62, Color(SystemStyle.EDGE, 0.55 + 0.25 * sin(_clock * 4.0)), 6.0, 1.5)
+	var text := "Space: %s" % INTERACT_VERBS.get(m.kind, "Use")
+	var tw := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
+	var box := Rect2(at + Vector2(-tw / 2.0 - 9, -TILE * 0.62 - 30 + 2.0 * sin(_clock * 3.0)), Vector2(tw + 18, 22))
+	draw_rect(box, Color(SystemStyle.BG, 0.92))
+	draw_rect(box, Color(SystemStyle.EDGE, 0.7), false, 1.0)
+	draw_string(font, box.position + Vector2(9, 16), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, SystemStyle.TEXT)
 
 
 # --- stages (D-114) -------------------------------------------------------------
@@ -245,25 +390,78 @@ func _draw() -> void:
 	var origin := center - (Vector2(_explorer.world.pos) + Vector2(0.5, 0.5)) * TILE
 	if map.id == Explorer.HUB_MAP:
 		_draw_hub(map, center - (_view + Vector2(0.5, 0.5)) * TILE, get_theme_default_font())
-		_draw_hero(center)
-		_draw_hud(get_theme_default_font(), map)
-		if not _overlay.is_empty():
-			_draw_overlay(get_theme_default_font())
-		return
+	else:
+		_draw_world(map, center - (_view + Vector2(0.5, 0.5)) * TILE, get_theme_default_font())
 	var font := get_theme_default_font()
-	_draw_world(map, center - (_view + Vector2(0.5, 0.5)) * TILE, font)
 	_draw_hero(center)
+	_draw_interact_hint(center, font)
 	_draw_hud(font, map)
+	if _dialog_open():
+		_draw_dialog(font)
 	if not _overlay.is_empty():
 		_draw_overlay(font)
 
 
+## The placeholder hero sprite (D-146): a small figure facing the way they last moved, with a
+## walk cycle (legs and arms swing, a slight bob). Sneaking (D-104): crouched and dimmer.
 func _draw_hero(center: Vector2) -> void:
-	# Sneaking (D-104): a dimmer, smaller hero.
-	var hero_r := TILE * (0.3 if Game.sneaking else 0.36)
-	# The hero is the warm one among the System's cyan (D-129).
-	draw_circle(center, hero_r, Color(0.85, 0.8, 0.75, 0.6) if Game.sneaking else Color(1.0, 0.85, 0.62))
-	draw_circle(center, hero_r, Color.BLACK, false, 2.0)
+	var f := _explorer.facing
+	var sneak := Game.sneaking
+	var swing := sin(_walk_phase)
+	var bob := -absf(swing) * 1.5
+	var alpha := 0.7 if sneak else 1.0
+	var base := center + Vector2(0, 2)
+	# Ground shadow.
+	draw_set_transform(base + Vector2(0, 11), 0.0, Vector2(1.0, 0.4))
+	draw_circle(Vector2.ZERO, 9.0, Color(0, 0, 0, 0.35))
+	draw_set_transform(Vector2.ZERO)
+	var body_y := base.y + bob + (2.0 if sneak else 0.0)
+	var side := f.x != 0
+	var dir := float(f.x) if side else 1.0
+	# Legs: sideways they stride forward and back; front and back they step up and down.
+	for leg: float in [-1.0, 1.0]:
+		var x := base.x + (dir * leg * swing * 3.5 if side else leg * 3.5)
+		var lift := 0.0 if side else maxf(leg * swing, 0.0) * 2.5
+		var top := body_y + 4.0
+		var bottom := base.y + 10.0 - lift
+		_hero_part(Rect2(x - 2.5, top, 5.0, bottom - top), HERO_LEGS, alpha)
+		_hero_part(Rect2(x - 3.0 + (dir * 1.0 if side else 0.0), bottom - 2.5, 6.0, 3.5), HERO_BOOTS, alpha)
+	# Arms behind the body when seen from the side (the near one is drawn after the body).
+	var arm_swing := -swing * 3.0
+	if side:
+		_hero_part(Rect2(base.x - dir * arm_swing - 2.0, body_y - 4.0, 4.0, 9.0), HERO_SKIN.darkened(0.25), alpha)
+	else:
+		for arm: float in [-1.0, 1.0]:
+			var ay := body_y - 4.0 + arm * arm_swing * 0.6
+			_hero_part(Rect2(base.x + arm * 7.5 - 2.0, ay, 4.0, 9.0), HERO_SKIN, alpha)
+	# Tunic, with a belt.
+	_hero_part(Rect2(base.x - 6.0, body_y - 6.0, 12.0, 11.0), HERO_TUNIC, alpha)
+	draw_rect(Rect2(base.x - 6.0, body_y + 1.0, 12.0, 2.0), Color(HERO_BOOTS, alpha))
+	if side:
+		_hero_part(Rect2(base.x + dir * arm_swing - 2.0, body_y - 4.0, 4.0, 9.0), HERO_SKIN, alpha)
+	# Head: face toward the camera, hair from behind, a profile from the side.
+	var head := Vector2(base.x, body_y - 12.0)
+	draw_circle(head, 7.5, Color(HERO_LINE, alpha))
+	draw_circle(head, 6.5, Color(HERO_SKIN, alpha))
+	if f == Vector2i.UP:
+		draw_circle(head + Vector2(0, -0.5), 6.5, Color(HERO_HAIR, alpha))
+	elif side:
+		draw_colored_polygon(PackedVector2Array([head + Vector2(-dir * 7, -1), head + Vector2(-dir * 4, -6.5),
+			head + Vector2(dir * 3, -6.8), head + Vector2(dir * 6.5, -3), head + Vector2(-dir * 1, -3),
+			head + Vector2(-dir * 2, 4)]), Color(HERO_HAIR, alpha))
+		draw_rect(Rect2(head + Vector2(dir * 3.0 - 1.0, -1.0), Vector2(2.0, 2.5)), Color(HERO_LINE, alpha))
+	else:
+		draw_colored_polygon(PackedVector2Array([head + Vector2(-7, -1), head + Vector2(-5, -6.5),
+			head + Vector2(0, -7.8), head + Vector2(5, -6.5), head + Vector2(7, -1), head + Vector2(3, -3.5),
+			head + Vector2(-3, -3.5)]), Color(HERO_HAIR, alpha))
+		for eye: float in [-2.5, 2.5]:
+			draw_rect(Rect2(head + Vector2(eye - 1.0, -0.5), Vector2(2.0, 2.5)), Color(HERO_LINE, alpha))
+
+
+## One outlined part of the hero sprite.
+func _hero_part(r: Rect2, color: Color, alpha: float) -> void:
+	draw_rect(r.grow(1.0), Color(HERO_LINE, alpha))
+	draw_rect(r, Color(color, alpha))
 
 
 # --- the world maps (D-135) -----------------------------------------------------
@@ -734,7 +932,7 @@ func _draw_hud(font: Font, map: MapData) -> void:
 	if _explorer.in_stage():
 		top += "    Time %s" % _time_text(Game.world.stage_time)
 	draw_string(font, Vector2(18, 28), top, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, SystemStyle.TEXT)
-	var keys := "Move: WASD / Arrows   P: Potion (%d)   Tab: Status   C: Sneak %s" % [Game.hero.inventory.count(&"potion"), "On" if Game.sneaking else "Off"]
+	var keys := "Move: WASD / Arrows   Space: Interact   P: Potion (%d)   Tab: Status   C: Sneak %s" % [Game.hero.inventory.count(&"potion"), "On" if Game.sneaking else "Off"]
 	if _explorer.in_stage():
 		keys += "   R: Retreat   M: Map"
 	draw_string(font, Vector2(18, 50), keys, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, SystemStyle.DIM_TEXT)

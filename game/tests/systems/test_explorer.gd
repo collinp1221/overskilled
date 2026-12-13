@@ -13,7 +13,7 @@ G = guardian boss 2
 $ = chest gold 10
 h = chest gold 99 hidden
 S = shrine swordplay 2 hidden
-N = npc hello there | Scan: Someone. | Swordplay 3
+N = npc Tess: Hello there. // Bye. | Scan: Someone. | Swordplay 3
 L = elite wolf
 
 [grid]
@@ -37,14 +37,17 @@ X = door a D
 I = inn
 P = prop pillar
 W = spring
+R = sign Read me: nothing here.
 
 [grid]
 @X..I
 W...P
+.R...
 """
 
 var _messages: PackedStringArray = []
 var _fights: Array[Dictionary] = []
+var _dialogs: Array = []
 
 
 func _explorer() -> Explorer:
@@ -219,9 +222,9 @@ func test_chest_opens_once() -> void:
 	var ex := _explorer()
 	ex.world.pos = Vector2i(0, 1)
 	ex.world.set_flag("defeated:a:0,1")
-	ex.try_move(Vector2i.DOWN)
+	_use(ex, Vector2i.DOWN)
 	assert_eq(ex.world.gold, 10)
-	ex.try_move(Vector2i.DOWN)
+	_use(ex, Vector2i.DOWN)
 	assert_eq(ex.world.gold, 10)
 
 
@@ -233,7 +236,7 @@ func test_hidden_chest_is_noticed_by_walking_near() -> void:
 	ex.try_move(Vector2i.DOWN)  # (2, 1): next to it
 	assert_true(ex.visible_marker_at(chest.pos) != null)
 	assert_true(_messages.has("You notice a chest tucked out of sight!"))
-	ex.try_move(Vector2i.DOWN)  # visible now, so it blocks: open it
+	_use(ex, Vector2i.DOWN)  # visible now, so it blocks: open it
 	assert_eq(ex.world.gold, 99)
 
 
@@ -241,9 +244,9 @@ func test_hidden_shrine_multiplies_one_skill_once() -> void:
 	var ex := _explorer()
 	ex.world.pos = Vector2i(3, 4)
 	ex.try_move(Vector2i.LEFT)  # next to the shrine: noticed
-	ex.try_move(Vector2i.LEFT)
+	_use(ex, Vector2i.LEFT)
 	assert_almost_eq(ex.hero.xp_multiplier(&"swordplay"), 2.0)
-	ex.try_move(Vector2i.LEFT)
+	_use(ex, Vector2i.LEFT)
 	assert_almost_eq(ex.hero.xp_multiplier(&"swordplay"), 2.0, 0.0001, "only once")
 	assert_almost_eq(ex.hero.xp_multiplier(&"footwork"), 1.0, 0.0001, "other skills unchanged")
 
@@ -312,13 +315,46 @@ func test_perception_milestones_widen_notice_range() -> void:
 	assert_almost_eq(ex.sight_radius(), 5.5, 0.0001, "sight +1 at 100 (D-080)")
 
 
-func test_npc_talks() -> void:
+## Face a direction and press the interact key (D-146).
+func _use(ex: Explorer, dir: Vector2i) -> void:
+	ex.try_move(dir)
+	ex.interact()
+
+
+func test_npc_talks_in_a_dialog() -> void:
 	var ex := _explorer()
 	ex.system_prompt.connect(func(t: String) -> void: _prompts.append(t))
+	ex.dialog.connect(func(who: String, t: String) -> void: _dialogs.append([who, t]))
 	ex.world.pos = Vector2i(5, 4)
 	ex.try_move(Vector2i.RIGHT)
-	assert_eq(_messages[-1], "hello there")
+	assert_eq(_dialogs.size(), 0, "walking into an NPC only turns to face them (D-146)")
+	assert_true(ex.interactable_ahead() != null)
+	ex.interact()
+	assert_eq(_dialogs, [["Tess", "Hello there. // Bye."]])
+	assert_eq(_prompts.size(), 0, "the scan waits for the dialog to close")
+	ex.end_dialog()
 	assert_eq(_prompts, ["Scan: Someone.", "Swordplay 3"] as Array[String], "the System's scan (D-145)")
+
+
+func test_walking_into_things_only_faces_them() -> void:
+	var ex := _explorer()
+	ex.world.pos = Vector2i(0, 1)
+	ex.world.set_flag("defeated:a:0,1")
+	ex.try_move(Vector2i.DOWN)  # the chest
+	assert_eq(ex.world.gold, 0)
+	assert_eq(ex.facing, Vector2i.DOWN)
+	assert_eq(ex.interactable_ahead().kind, "chest")
+	ex.try_move(Vector2i.RIGHT)
+	assert_eq(ex.facing, Vector2i.RIGHT)
+	assert_true(ex.interactable_ahead() == null, "nothing there")
+
+
+func test_a_sign_reads_without_a_speaker() -> void:
+	var ex := _explorer()
+	ex.dialog.connect(func(who: String, t: String) -> void: _dialogs.append([who, t]))
+	ex._enter_map("b", Vector2i(1, 1), "@")
+	_use(ex, Vector2i.DOWN)  # the sign
+	assert_eq(_dialogs, [["", "Read me: nothing here."]])
 
 
 func test_a_spring_heals_every_time_you_walk_over_it() -> void:
@@ -346,7 +382,7 @@ func test_inn_heals_and_sets_respawn() -> void:
 	var ex := _explorer()
 	ex._enter_map("b", Vector2i(3, 0), "@")
 	ex.hero.hp = 1.0
-	ex.try_move(Vector2i.RIGHT)  # bump the inn
+	_use(ex, Vector2i.RIGHT)  # bump the inn
 	assert_almost_eq(ex.hero.hp, ex.hero.max_hp())
 	assert_eq(ex.world.inn_map_id, "b")
 	assert_eq(ex.world.inn_pos, Vector2i(3, 0))
@@ -544,7 +580,7 @@ func test_a_locked_stage_does_not_open() -> void:
 func test_retreat_keeps_the_runs_gold_and_loot() -> void:
 	var ex := _in_stage()
 	ex.world.pos = Vector2i(1, 2)
-	ex.try_move(Vector2i.LEFT)  # open the 10-gold chest
+	_use(ex, Vector2i.LEFT)  # open the 10-gold chest
 	assert_eq(ex.world.gold, 110)
 	assert_true(ex.retreat())
 	assert_false(ex.in_stage())
@@ -589,14 +625,14 @@ func test_beating_the_guardian_clears_the_stage() -> void:
 func test_replaying_a_stage_brings_back_its_foes_but_not_its_chests() -> void:
 	var ex := _in_stage()
 	ex.world.pos = Vector2i(1, 2)
-	ex.try_move(Vector2i.LEFT)  # chest
+	_use(ex, Vector2i.LEFT)  # chest
 	ex.try_move(Vector2i.DOWN)  # guardian
 	ex.resolve_fight(true)
 	assert_true(ex.enter_stage(_stage()))
 	assert_true(ex.visible_marker_at(Vector2i(1, 3)) != null, "the guardian is back")
 	ex.world.pos = Vector2i(1, 2)
 	var gold := ex.world.gold
-	ex.try_move(Vector2i.LEFT)
+	_use(ex, Vector2i.LEFT)
 	assert_eq(ex.world.gold, gold, "the chest stays empty")
 
 
@@ -679,11 +715,11 @@ func test_training_is_dark_until_opened() -> void:
 	var ex := _arrive()
 	ex.try_move(Vector2i.RIGHT)
 	ex.try_move(Vector2i.RIGHT)
-	ex.try_move(Vector2i.DOWN)  # the construct
+	_use(ex, Vector2i.DOWN)  # the construct
 	assert_eq(_minigames.size(), 0)
 	assert_eq(_messages[-1], Explorer.TRAINER_LOCKED)
 	ex.world.set_flag(Explorer.FLAG_TRAINING_OPEN)
-	ex.try_move(Vector2i.DOWN)
+	_use(ex, Vector2i.DOWN)
 	assert_eq(_minigames, ["strike_calls"] as Array[String])
 
 

@@ -1,8 +1,9 @@
 class_name Explorer
 extends RefCounted
 ## Exploration rules (D-022 to D-025): tile movement, doors between maps, fog of war,
-## bumping into markers, noticing hidden things (Perception, D-077), random encounters.
-## Node-free: the scene calls try_move() and reacts to the signals.
+## interacting with markers (D-146: face them and interact; walking into an enemy still fights),
+## noticing hidden things (Perception, D-077), random encounters.
+## Node-free: the scene calls try_move() / interact() and reacts to the signals.
 ## See docs/design/systems/exploration.md.
 
 signal map_changed(map: MapData)
@@ -20,6 +21,9 @@ signal stage_board_requested
 ## A stage run ended in a clear (D-114). result = {stage_id, name, time, best_time, new_best,
 ## first_clear, gold, secrets_found, secrets_total}. The hero is already back in the hub.
 signal stage_cleared(result: Dictionary)
+## Someone speaks, or a sign is read (D-146): the scene shows a dialog box. `speaker` is "" for
+## signs. `text` may hold page breaks (PAGE_BREAK). Call end_dialog() when it's closed.
+signal dialog(speaker: String, text: String)
 
 const MAPS_DIR := "res://data/maps"
 ## Fog reveal radius and notice radius come from the hero's sight_radius / notice_radius
@@ -52,6 +56,12 @@ const TRAINING_PROMPTS: Array[String] = [
 	"Train, %s. Grow stronger.",
 ]
 const TRAINER_LOCKED := "The construct is dark. It doesn't answer you yet."
+## An explicit page break in NPC and sign text (D-146). The scene also pages long text itself.
+const PAGE_BREAK := " // "
+## Markers the interact key works on (D-146). Walking into fight markers still starts the fight.
+const INTERACTABLE: PackedStringArray = ["npc", "sign", "chest", "shrine", "trainer", "inn", "stages",
+	"enemy", "elite", "guardian"]
+const FIGHT_KINDS: PackedStringArray = ["enemy", "elite", "guardian"]
 
 var world: WorldState
 var hero: Hero
@@ -59,6 +69,8 @@ var map: MapData
 ## Sneak mode (D-104), toggled by the player: fewer random encounters, and each step in an
 ## encounter area teaches Stealth. The scene also slows the walk.
 var sneaking := false
+## The way the hero looks (D-146): set by every move, even a blocked one. interact() uses it.
+var facing := Vector2i.DOWN
 
 var _load_map: Callable
 var _rng := RandomNumberGenerator.new()
@@ -66,6 +78,8 @@ var _rng := RandomNumberGenerator.new()
 ## or a return from battle starts with grace steps).
 var _steps_since_encounter := 0
 var _fight: Dictionary = {}
+## System Prompts held until the open dialog closes (D-146).
+var _pending_scans: Array[String] = []
 
 
 ## `map_loader`: Callable(id: String) -> MapData. Defaults to reading game/data/maps.
@@ -119,6 +133,29 @@ func _prompts(lines: Array[String]) -> void:
 		system_prompt.emit(line % hero.display_name if line.contains("%s") else line)
 
 
+## The marker the hero faces, if the interact key would do something with it (D-146).
+func interactable_ahead() -> MapMarker:
+	var m := visible_marker_at(world.pos + facing)
+	return m if m and m.kind in INTERACTABLE else null
+
+
+## The interact key (D-146): use whatever the hero faces.
+func interact() -> void:
+	if is_fighting():
+		return
+	var m := interactable_ahead()
+	if m:
+		_interact(m)
+
+
+## The dialog box was closed: the System's scan of the speaker, if any, follows (D-145).
+func end_dialog() -> void:
+	var scans := _pending_scans
+	_pending_scans = []
+	for line: String in scans:
+		system_prompt.emit(line)
+
+
 func is_fighting() -> bool:
 	return not _fight.is_empty()
 
@@ -126,12 +163,14 @@ func is_fighting() -> bool:
 func try_move(dir: Vector2i) -> void:
 	if is_fighting():
 		return
+	facing = dir
 	var target := world.pos + dir
 	if not map.in_bounds(target):
 		return
 	var marker := visible_marker_at(target)
 	if marker and marker.blocks():
-		_interact(marker)
+		if marker.kind in FIGHT_KINDS:
+			_interact(marker)  # walking into an enemy fights it
 		return
 	if not map.is_walkable(target):
 		return
@@ -260,11 +299,16 @@ func _interact(m: MapMarker) -> void:
 		"guardian":
 			_start_fight([m.arg(0, "guardian")] as Array[String], "guardian", _key(m), m.arg(1, "1").to_float())
 		"npc":
-			message.emit(m.spoken())
-			for line: String in m.scans():
-				system_prompt.emit(line)
+			var said := m.spoken()
+			var speaker := ""
+			var colon := said.find(": ")
+			if colon > 0 and colon <= 30 and not said.left(colon).contains("\""):
+				speaker = said.left(colon)
+				said = said.substr(colon + 2)
+			_pending_scans.assign(m.scans())
+			dialog.emit(speaker, said)
 		"sign":
-			message.emit(m.text())
+			dialog.emit("", m.text())
 		"trainer":
 			if is_training_open():
 				minigame_requested.emit(m.arg(0))
