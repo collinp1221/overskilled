@@ -11,8 +11,7 @@ Remove an entry when it's settled, and log the answer in `decisions.md`.
   clears; how they're handed out in stages (which, how big, how they stack) is still open.
 - **Gear and crafting, later (D-118):** to be redesigned as their own progression systems that
   unlock during the game, maybe under another name. Gold's only sink until then is construct
-  calibration (D-156). Later: should Battle Experience's
-  DEF and HP move to their own skills (Vitality, a DEF skill)?
+  calibration (D-156).
 - **Hub and stages (D-114):** what clears unlock besides the next stage; how generated stages
   work and why they're worth repeating; rewards for fast or full-secret replays; whether to keep
   sneaking. Details in [design/systems/stages.md](design/systems/stages.md).
@@ -97,10 +96,9 @@ Remove an entry when it's settled, and log the answer in `decisions.md`.
 
 ## Revisit after playtesting
 
-- **The opening (D-143, D-145):** the System's wording at arrival, at the first fall and in
-  the first trial's prompts is placeholder, as are Maren's lines. Does the trail teach dodging
-  and blocking clearly enough without a tutorial? Is the Rootwarden's return build
-  (Lv 3 / 100 / 60 / 40) the right amount of training before the first clear?
+- **The opening (D-143, D-145):** the System's wording at arrival and in the first trial's
+  prompts is placeholder, as are Maren's lines. Does the Trail teach attacking clearly enough
+  without a tutorial (dodging and blocking moved to stages 2 and 3, D-183)?
 - **Training progression (roadmap item 5, to discuss):** how training XP multipliers should
   grow, whether construct calibration (D-156) stays as built, and whether shrines stay.
 - **Gold beyond calibration (D-156):** construct calibration costs (60 / 180 / 450, x1.25 each)
@@ -134,5 +132,12 @@ The user wants to play first, then decide these (D-020):
   maybe Bonds (deferred, D-176). Open: arc 3's slot without Bonds, the order, how each works. Absorbs the
   training-progression item (XP multipliers, calibration, shrines).
 - **Generated stages (D-114, D-174):** the bulk of the ~25–30 stages, or extras for replay? See [design/pacing.md](design/pacing.md).
-- **Focus in arc 2 (D-178):** what unlocks it (an arc 2 story beat, a System Prompt), and does
-  arc 1's combat (the Rootwarden especially) stay interesting with attack, dodge and block?
+- **Focus in arc 2 (D-178):** what unlocks it (an arc 2 story beat, a System Prompt; the hero's
+  `focus` mechanic needs a trigger, D-183), and does arc 1's combat stay interesting with
+  Attack, Dodge and Block?
+- **How the training minigames multiply (arc 2, D-184):** direct XP to their skill, a rate
+  multiplier on the skill's fight XP (for a while or permanently; calibration raising it), or
+  both? And does the Learning meta-skill join arc 2's training layer or move later?
+- **Arc 1 grinding pace (D-184, D-185):** fight XP rates (Swordplay 30% × 25 XP per hit,
+  keeping up 30% × 10, Endurance's new DEF 0.05/level) and the Rootwarden (380/13/15) are
+  first guesses; simulated fresh heroes clear the Trail in 2–4 runs. Tune with playtesting.

@@ -44,7 +44,7 @@ var enemies: Array[Combatant] = []
 ## Fractional: each hero turn adds the focus_regen stat (D-060). Actions cost whole points.
 var focus: float = 0.0
 var turn_count: int = 0
-## Filled in when the battle is won: {xp: float, gold: int, levels: int, items: {name: count}}
+## Filled in when the battle is won: {gold: int, items: {name: count}}
 var rewards: Dictionary = {}
 ## False for fights that can't be fled (guardians, D-062).
 var allow_flee: bool = true
@@ -124,14 +124,24 @@ func _init(p_hero: Hero, enemy_defs: Array[EnemyDef], p_seed: int = 0) -> void:
 const _WHOLE := 0.999
 
 
-## Whether a Dodge press is possible (a whole Stamina point).
+## Whether a Dodge press is possible (the hero has Dodge, D-183, and a whole Stamina point).
 func can_dodge() -> bool:
-	return stamina >= _WHOLE
+	return dodge_open() and stamina >= _WHOLE
 
 
-## Whether a Block can absorb a hit (a whole Guard point).
+## Whether a Block can absorb a hit (the hero has Block, D-183, and a whole Guard point).
 func can_block() -> bool:
-	return guard >= _WHOLE
+	return block_open() and guard >= _WHOLE
+
+
+## Dodge opens with the Swinging Sandbags construct (D-183).
+func dodge_open() -> bool:
+	return hero.has_mechanic(Hero.DODGE)
+
+
+## Block opens with the Brace Drill construct (D-183).
+func block_open() -> bool:
+	return hero.has_mechanic(Hero.BLOCK)
 
 
 func max_stamina() -> int:
@@ -211,15 +221,20 @@ func hero_abilities() -> Array[AbilityDef]:
 		out.append(basic)
 	for id: StringName in hero.abilities.ids():
 		var a := _ability(id)
-		if a:
+		if a and _usable(a):
 			out.append(a)
 	return out
+
+
+## Focus abilities wait until the hero's Focus is open (D-178, arc 2).
+func _usable(a: AbilityDef) -> bool:
+	return a.focus_cost <= 0 or hero.has_mechanic(Hero.FOCUS)
 
 
 ## The hero has the ability and enough Focus for it.
 func can_use(ability_id: StringName) -> bool:
 	var a := _ability(ability_id)
-	return not _over and a != null and focus >= a.focus_cost - 0.0001 \
+	return not _over and a != null and focus >= a.focus_cost - 0.0001 and _usable(a) \
 		and (ability_id == &"attack" or hero.abilities.has(ability_id))
 
 
@@ -534,7 +549,7 @@ func incoming_progress(now: float) -> float:
 ## The Dodge key. Costs 1 Stamina, timed or not. In the window around the impact the
 ## attack misses; outside it the dodge fails and the hit lands in full (no second try).
 func press_dodge(now: float) -> Array[Dictionary]:
-	if not has_incoming() or float(incoming["impact"]) < 0.0 or incoming["dodge"] != "":
+	if not has_incoming() or float(incoming["impact"]) < 0.0 or incoming["dodge"] != "" or not dodge_open():
 		return []
 	if not can_dodge():
 		return [_event("no_stamina", "Out of Stamina!", HERO)]
@@ -885,6 +900,9 @@ func _hit(attacker: Combatant, target: Combatant, power: float, type: AttackDef.
 		events.append_array(_learn("took_damage", damage_type, _significance(damage, target)))
 	elif attacker.is_hero:
 		events.append_array(_learn("dealt_damage", damage_type, _significance(damage, target)))
+		# Keeping up (D-185): landing a hit on a faster enemy trains speed (Footwork).
+		if target.stat(&"spd") > attacker.stat(&"spd"):
+			events.append_array(_learn("kept_up", &"", 1.0))
 	if not target.is_alive():
 		events.append(_event("defeated", "%s is defeated!" % target.display_name, ti))
 		if not target.is_hero and target.enemy_def:
@@ -951,17 +969,13 @@ func _check_end() -> Array[Dictionary]:
 func _give_rewards() -> Array[Dictionary]:
 	var events: Array[Dictionary] = []
 	if simulate:
-		rewards = {"xp": 0.0, "gold": 0, "levels": 0, "items": {}}
+		rewards = {"gold": 0, "items": {}}
 		return events
-	var xp := 0.0
 	var gold := 0
 	var enemy_hp := 0.0
 	for e: Combatant in enemies:
-		xp += e.enemy_def.xp
 		gold += _rng.randi_range(e.enemy_def.gold_min, maxi(e.enemy_def.gold_min, e.enemy_def.gold_max))
 		enemy_hp += e.max_hp()
-	var levels := hero.add_combat_xp(xp)
-	hero_unit.hp = hero.hp  # leveling up raises current HP too
 	var items: Dictionary[String, int] = {}
 	for e: Combatant in enemies:
 		for drop: DropDef in e.enemy_def.drops:
@@ -969,15 +983,13 @@ func _give_rewards() -> Array[Dictionary]:
 			if def and _rng.randf() < drop.chance:
 				hero.inventory.add(def, drop.count)
 				items[def.display_name] = items.get(def.display_name, 0) + drop.count
-	rewards = {"xp": xp, "gold": gold, "levels": levels, "items": items}
-	events.append(_event("victory", "Victory! +%d XP, +%d gold." % [int(xp), gold], HERO))
+	rewards = {"gold": gold, "items": items}
+	events.append(_event("victory", "Victory! +%d gold." % gold, HERO))
 	if not items.is_empty():
 		var parts: PackedStringArray = []
 		for item_name: String in items:
 			parts.append("%s ×%d" % [item_name, items[item_name]] if items[item_name] > 1 else item_name)
 		events.append(_event("loot", "Found: %s." % ", ".join(parts), HERO))
-	if levels > 0:
-		events.append(_event("level_up", "Battle Experience rises to %d!" % hero.get_skill_level(Hero.BATTLE_EXPERIENCE), HERO))
 	var fight_size := clampf(enemy_hp / maxf(hero.max_hp(), 1.0), 0.5, 3.0)  # TODO(tuning)
 	events.append_array(_learn("won_fight", &"", fight_size))
 	events.append_array(_apply_learning())

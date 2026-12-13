@@ -11,3 +11,4 @@ maps = PackedStringArray("greenhollow_trail")
 order = 1
 intro_prompts = PackedStringArray("World: Greenhollow.", "Trial 1. Objective: defeat the Rootwarden.", "Begin, %s.")
 clear_prompts = PackedStringArray("Trial 1 complete.", "Path home: 1 / ?")
+clear_mechanics = PackedStringArray("dodge")

@@ -13,7 +13,7 @@ moment the game's core promise (absurd, stacking growth) pays off, so it gets ju
 ## Rules
 - **Two screens, one shared bar view.**
   - *Training result:* run summary (score, tier, XP × multiplier) and the trained skill's bar.
-  - *Combat result:* VICTORY / DEFEAT (a defeat shows only the System's retrieval lines, D-147), XP, gold and loot, then every skill bar that moved (Battle Experience first, D-117), every skill that gained XP in the fight, including skills discovered
+  - *Combat result:* VICTORY / DEFEAT (a defeat shows only the System's retrieval lines, D-147), gold and loot, then every skill bar that moved (Battle Experience first until it was removed, D-185), every skill that gained XP in the fight, including skills discovered
     mid-fight (they start at Lv 0). Hidden skills are not shown.
 - **Which bars:** a snapshot of every skill's level/XP is taken before
   the run or fight (`XpGain.snapshot`). Afterwards, `XpGain.since` lists the bars that moved.
@@ -36,7 +36,7 @@ moment the game's core promise (absurd, stacking growth) pays off, so it gets ju
   A bell rings, rising one step of a major pentatonic scale per level and held at the top.
   The rings are throttled so fast rushes stay readable.
 - **Live effect line** under the bar: what the levels so far grant (e.g. "+1.35 SPD
-  +0.54% dodge chance", Battle Experience: "+2 ATK ..."). It counts up with the bar.
+  +0.54% dodge chance", Swordplay: "+0.075 ATK ..."). It counts up with the bar.
 - **Milestones** crossed (ability or trait unlocks, e.g. Cleave at Swordplay 100) appear
   in gold under the bar with a fanfare when the bar reaches that level.
 - A fanfare plays when a bar that gained levels finishes.

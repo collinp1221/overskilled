@@ -7,21 +7,23 @@ still holds: every pillar exists in rough form, with placeholder tuning.
 
 Where things stand (2026-12-12):
 - **Structure:** the Threshold hub (D-121, D-132, D-133) with a stage board; one stage,
-  Greenhollow Trail, rebuilt as the first trial: a lesson trail to a first fall by design (D-145). The old open-world maps
+  Greenhollow Trail, rebuilt as the first trial (D-145); since D-184 a trail you grind up to the Rootwarden. The old open-world maps
   were deleted (D-168).
 - **Story and look:** System Fantasy (D-120 to D-127), the opening on Earth, name entry,
   System Prompts, and a visual pass that puts every screen in the System's look (D-128 to D-135).
 - **Combat:** turn-based with timed strikes, manual Dodge/Block, Focus abilities, weaknesses
-  (D-081 to D-112). Progression is skills only; overall level = sum of skills (D-117).
+  (D-081 to D-112). Arc 1 opens Attack, then Dodge, then Block; Focus waits for arc 2 (D-178,
+  D-183). Progression is skills only, all learned in fights in arc 1 (D-184, D-185).
   Potions are the only items (D-118).
-- **Training:** Strike Calls, Swinging Sandbags and Brace Drill (Shieldwork, D-167).
+- **Training:** Strike Calls, Swinging Sandbags and Brace Drill (Shieldwork, D-167); dark until
+  arc 2, where they become a multiplier on fight-learned growth (D-184).
 
 **Next, in order (2026-12-13, after the first-stage playtest):** (1) ~~first-stage follow-ups~~
 (done: D-152 to D-156); (2) ~~the Shieldwork minigame~~ (done: Brace Drill, D-161 to D-167);
 (3) the story and the game's structure, on the pacing framework (D-169, `design/pacing.md`);
 arc 1's skeleton (`design/arcs/arc-1.md`, D-179), then its stages (the old maps are deleted, D-168); (4) hub growth;
-(5) training progression, a discussion first (the user, 2026-12-13): how training XP multipliers
-grow, construct calibration (D-156, a first pass), and whether shrines stay.
+(5) training progression, now arc 2's system (D-184): how the minigames multiply fight-learned
+growth, construct calibration (D-156, a first pass), and whether shrines stay.
 
 ## Milestones
 
@@ -118,6 +120,8 @@ The real first region, designed and tuned, replacing the sample maps. Plan: `des
 - More minigames, more progression layers.
 
 ## Done log
+
+- 2026-12-13: Arc 1 becomes learning by doing (D-184): training waits for arc 2, the first fall is no longer a beat; Swordplay, Footwork and Shieldwork learn in fights, Evasion and Bulwark fold in, Battle Experience removed (D-185); Attack only on the Trail, Dodge and Block open on stage clears (D-183); Focus gated to arc 2 (D-178); the Rootwarden and the bridge retuned.
 
 - 2026-12-13: Brace Drill, the user's first-person osu idea (D-161), put on a beat (D-162 to D-166) and made Shieldwork's minigame on the Threshold, replacing Bolt Deflection (D-167).
 

@@ -49,17 +49,6 @@ func test_milestone_already_passed_is_not_shown() -> void:
 	assert_eq(XpGain.since(hero, snap)[0].milestones.size(), 0)
 
 
-func test_battle_experience_is_an_ordinary_skill_bar() -> void:
-	var hero := (load("res://data/hero/starting_hero.tres") as HeroDef).create_hero()
-	var snap := XpGain.snapshot(hero)
-	hero.add_combat_xp(51.0)
-	var gains := XpGain.since(hero, snap)
-	assert_eq(gains.size(), 1)
-	assert_eq(gains[0].label, "Battle Experience")
-	assert_eq(gains[0].to_level, 1)
-	assert_almost_eq(float(gains[0].stat_gains(1)[0]["delta"]), 2.0, 0.0001, "+2 ATK per level")
-
-
 func test_nothing_moved_means_no_bars() -> void:
 	var hero := _hero()
 	var snap := XpGain.snapshot(hero)

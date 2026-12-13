@@ -11,7 +11,7 @@
 ## Purpose
 
 The reason to train (D-008). Fights test the hero's build, and they pay out
-gold, loot, Battle Experience XP, training XP multipliers (D-047), and XP for combat-only skills.
+gold, loot, XP multipliers (D-047), and XP for the skills learned by doing (all of them in arc 1, D-185).
 
 ## Agreed
 
@@ -28,12 +28,17 @@ gold, loot, Battle Experience XP, training XP multipliers (D-047), and XP for co
   **Hidden until it means something (D-150):** until the hero has an ability that costs Focus
   (Power Strike comes with Swordplay 1, so after the first training), fights don't show the
   Focus pips and the status screen hides the Focus stats (`Hero.uses_focus()`).
-  **Moves to arc 2 (D-178, not built yet):** arc 1 fights with attack, dodge and block only;
-  Focus abilities unlock in arc 2. Today they still come with Swordplay 1.
-- **Rewards (D-030):** gold and loot, **Battle Experience** (the grinding path; the hero level until D-117), and **training XP
-  multipliers** from guardians (D-047, formerly cap progress).
-- **Combat-only skills (D-030):** some skills gain XP *only* from combat and
-  can't be trained with minigames. Training skills get **no** XP from combat.
+  **Moves to arc 2 (D-178, built):** skills still grant Focus abilities, but fights only offer
+  them once the hero's Focus mechanic is open (`Hero.has_mechanic(Hero.FOCUS)`, arc 2; what opens
+  it is open).
+- **Mechanics open one by one (D-183):** a new hero has Attack only. **Dodge** opens on clearing
+  the Trail, **Block** on clearing arc 1's second stage (`StageDef.clear_mechanics`). Until then
+  the key prompts, Stamina and Guard are hidden and the auto-battle bot can't react either.
+  Saved with the hero (`mechanics`); saves from before keep both.
+- **Rewards (D-030):** gold and loot, and **XP multipliers** from guardians (D-047; every skill
+  since D-185). Battle Experience was removed (D-185).
+- **Learning by doing (D-030, D-185):** combat skills gain XP from fight events. Since D-185
+  Swordplay, Footwork and Shieldwork learn in fights too (before, minigames only).
 - **Learn by doing (D-031):** FF2-style. Things that happen in a fight have a
   *chance* to give XP to a related combat-only skill. Example: taking fire damage
   may count toward Fire Resistance.
@@ -122,12 +127,12 @@ telegraphed, and the player reacts. Full design: [combat-rework.md](combat-rewor
   attack's `windup` (default 1.0 s, real time at any battle speed). The hit lands when it
   closes. Late presses count up to the window's width after the impact.
 - **Dodge** (Space, 1 **Stamina**): pressed within `dodge_window` of the impact (0.188 s base,
-  +0.000044 s per **Evasion** level, cap 0.27 s; D-098, D-101: only the combat skill Evasion
-  widens it, and barely, so dodging stays a skill check), the attack misses. Outside it the dodge fails ("Mistimed!") and the hit lands in full; there's no second
+  +0.000044 s per **Footwork** level (Evasion's until D-185), cap 0.27 s; D-098, D-101: it widens
+  only barely, so dodging stays a skill check), the attack misses. Outside it the dodge fails ("Mistimed!") and the hit lands in full; there's no second
   try. Magic can't be dodged (no Stamina spent).
 - **Block** (hold Shift, 1 **Guard**): held at the impact, damage × (1 − `block_reduction`).
-  Started within `perfect_block_window` (0.078 s base, +0.000021 s per **Bulwark**
-  level, cap 0.11 s; D-099, D-101: only the combat skill Bulwark widens it, and barely) of the impact (just before or after): a **perfect
+  Started within `perfect_block_window` (0.078 s base, +0.000021 s per **Shieldwork**
+  level (Bulwark's until D-185), cap 0.11 s; D-099, D-101: it widens only barely) of the impact (just before or after): a **perfect
   block** parries any physical attack: it blocks more, not all (D-139): damage ×
   (1 − `block_reduction` × (1 + `perfect_block_bonus`)), the reduction capped at 90%
   (bonus 0.5, both TODO(tuning); 50% block → 75%). It still gives Steady Guard Focus and lets
@@ -180,11 +185,9 @@ clamp;
 on the map nothing is recorded, the enemy stays, the hero keeps HP and position, and
 random encounters get their grace steps again. **Guardian fights can't be fled** (D-063). Numbers TODO(tuning).
 
-### Battle Experience (grinding, was the hero level, D-117)
-Enemies give combat XP. Since D-117 it trains the **Battle Experience** skill (visible from
-the start): +2 ATK, +1 DEF, +10 HP per level, uncapped, ranks apply. Curve 50 × L^1.5 (the old
-hero curve). Level-ups also raise current HP by the max HP gained. It's the open-ended grinding
-path: any won fight trains it.
+### Battle Experience (removed, D-185)
+It was the grinding path (combat XP from enemies, +2 ATK, +1 DEF, +10 HP per level, D-117). The
+skills learned by doing are the grinding now. `EnemyDef.xp` is unused since.
 
 ### Combat-only skills and learning by doing (D-030, D-031)
 Same skill system (uncapped levels, effects, D-047), but XP comes from **combat events**.
@@ -198,9 +201,10 @@ trigger = <event> [filter] → chance, xp
 | Skill | Trigger (placeholder numbers) | Grants |
 |---|---|---|
 | **Precision** | `struck_great` → 100%, 3 XP; `struck_perfect` → 100%, 9 XP (D-100); `struck_missed` (a mistimed press) → 100%, 1 XP (D-101) | +`great_strike_bonus` 0.00048 and +`perfect_strike_bonus` 0.0012 per level (Perfect ×1.9 at 250, ×3.4 at 1000); strike windows +0.00001 / +0.000005 s per level (D-101) |
-| **Evasion** (D-101) | `dodged` → 100%, 6 XP; `dodge_failed` → 100%, 2 XP | +`dodge_window` 0.000044 s/level |
-| **Bulwark** (D-101) | `parried` (perfect block) → 100%, 6 XP; `blocked` → 100%, 2 XP | +`perfect_block_window` 0.000021 s/level |
-| **Endurance** | `took_damage` → 30%, XP scales with damage as % of max HP | +HP, later damage reduction |
+| **Swordplay** (D-185) | `dealt_damage` → 30%, 25 XP × the hit's size | +ATK 0.075/level; Power Strike, Cleave (usable once Focus opens) |
+| **Footwork** (D-185, absorbs Evasion) | `dodged` → 100%, 6 XP; `dodge_failed` → 100%, 2 XP; `kept_up` (a hit landed on a faster enemy) → 30%, 10 XP | +SPD, Stamina milestones, +`dodge_window` 0.000044 s/level |
+| **Shieldwork** (D-185, absorbs Bulwark) | `parried` (perfect block) → 100%, 6 XP; `blocked` → 100%, 2 XP | Guard, block reduction, +`perfect_block_window` 0.000021 s/level |
+| **Endurance** | `took_damage` → 30%, XP scales with damage as % of max HP | +HP; +0.05 DEF/level (D-185, TODO(tuning)) |
 | **Beast / Plant / Ooze / Construct Slayer** (D-103) | `defeated` an enemy of that family → 100%, 5 XP × its size (max HP vs the hero's, 0.5–5) | +`<family>_slayer`: +0.2% damage to that family per level, linear, uncapped |
 | **Field Medicine** (D-103) | `healed` with an item in a fight → 100%, 6 XP × the heal's size | +`item_heal_bonus` 0.2% per level; applies in and out of fights |
 | **Escape Artist** (D-103) | `fled` → 100%, 6 XP; `flee_failed` → 100%, 2 XP | +`flee_bonus` 0.2% per level, multiplies the flee chance before the clamp |

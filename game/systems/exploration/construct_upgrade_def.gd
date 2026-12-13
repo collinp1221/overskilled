@@ -21,6 +21,16 @@ const DIR := "res://data/upgrades"
 @export var former_ids: Array[StringName] = []
 
 
+## Every construct's minigame id (the file names).
+static func all_ids() -> Array[StringName]:
+	var out: Array[StringName] = []
+	for f: String in DirAccess.get_files_at(DIR):
+		var file := f.trim_suffix(".remap")  # exported builds list "x.tres.remap"
+		if file.ends_with(".tres"):
+			out.append(StringName(file.get_basename()))
+	return out
+
+
 static func load_by_id(p_id: StringName) -> ConstructUpgradeDef:
 	var path := DIR.path_join(String(p_id) + ".tres")
 	return load(path) as ConstructUpgradeDef if ResourceLoader.exists(path) else null

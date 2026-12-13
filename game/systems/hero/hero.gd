@@ -15,6 +15,13 @@ var stats := StatBlock.new()
 var traits := GrantedSet.new()
 ## Active combat abilities, e.g. &"cleave".
 var abilities := GrantedSet.new()
+## Combat mechanics open one by one (D-182, D-183): Dodge with the Swinging Sandbags construct,
+## Block with Brace Drill, Focus in arc 2 (D-178). Until Focus opens, skills still grant Focus
+## abilities, but fights don't offer them. Saved.
+const DODGE := &"dodge"
+const BLOCK := &"block"
+const FOCUS := &"focus"
+var _mechanics: Dictionary[StringName, bool] = {}
 ## Consumables (D-118: gear was removed).
 var inventory := Inventory.new()
 ## The fixed sword's damage type (D-118), from HeroDef.
@@ -22,9 +29,7 @@ var attack_damage_type: StringName = &"slash"
 
 ## Current HP. Carries over between fights; inns restore it.
 var hp: float = 0.0
-## The grinding path (D-030) is a skill since D-117: every won fight's XP trains it.
-const BATTLE_EXPERIENCE := &"battle_experience"
-## Multiplies XP for every TRAINING skill. Guardians raise it (D-047).
+## Multiplies XP for every skill. Guardians raise it (D-047; every skill since D-185).
 const TRAINING_XP := &"training_xp"
 
 var _skills: Dictionary[StringName, Skill] = {}
@@ -69,11 +74,25 @@ func has_skill(id: StringName) -> bool:
 ## Focus means something once an ability costs it (D-150): until then fights and the status
 ## screen hide it.
 func uses_focus() -> bool:
+	if not has_mechanic(FOCUS):
+		return false
 	for id: StringName in abilities.ids():
 		var a := AbilityDef.load_by_id(id)
 		if a and a.focus_cost > 0:
 			return true
 	return false
+
+
+func has_mechanic(id: StringName) -> bool:
+	return _mechanics.has(id)
+
+
+## Opens a combat mechanic. False if it was already open.
+func open_mechanic(id: StringName) -> bool:
+	if _mechanics.has(id):
+		return false
+	_mechanics[id] = true
+	return true
 
 
 ## Returns null if the hero doesn't have the skill.
@@ -126,15 +145,13 @@ func train(skill_id: StringName, xp: float) -> int:
 
 
 ## What XP for this skill is multiplied by: its def's own rate, its shrine bonuses, and
-## (training skills only) the global training multiplier from guardians.
+## the global multiplier from guardians (every skill since D-185).
 func xp_multiplier(skill_id: StringName) -> float:
 	var skill := get_skill(skill_id)
 	if skill == null:
 		return 1.0
 	var m := skill.def.xp_multiplier * stats.get_value(skill_xp_stat(skill_id))
-	if skill.def.source == SkillDef.Source.TRAINING:
-		m *= stats.get_value(TRAINING_XP)
-	return m
+	return m * stats.get_value(TRAINING_XP)
 
 
 ## Grants a permanent XP bonus once per source (e.g. &"guardian:overworld:5,3"): the stat
@@ -197,17 +214,6 @@ static func clean_name(raw: String) -> String:
 	return n if not n.is_empty() else DEFAULT_NAME
 
 
-## A won fight's XP trains Battle Experience (D-117). Returns levels gained. Max HP gains
-## also heal by the same amount.
-func add_combat_xp(amount: float) -> int:
-	if amount <= 0.0 or not has_skill(BATTLE_EXPERIENCE):
-		return 0
-	var old_max := max_hp()
-	var gained := train(BATTLE_EXPERIENCE, amount)
-	hp += maxf(max_hp() - old_max, 0.0)
-	return gained
-
-
 ## The overall level (D-117): every discovered skill's level, summed. A readout of all your
 ## growth; it grants nothing itself.
 func total_level() -> int:
@@ -231,7 +237,7 @@ func to_save() -> Dictionary:
 	var progress := {}
 	for id: StringName in _discovery_progress:
 		progress[String(id)] = _discovery_progress[id]
-	return {"name": display_name, "hp": hp, "skills": skills,
+	return {"name": display_name, "hp": hp, "skills": skills, "mechanics": _mechanics.keys().map(func(m: StringName) -> String: return String(m)),
 		"xp_bonuses": bonuses, "discovery": progress, "inventory": inventory.to_save()}
 
 
@@ -239,6 +245,12 @@ func to_save() -> Dictionary:
 ## save that no longer exist are skipped. Skills added since keep their defaults.
 func load_save(data: Dictionary) -> void:
 	display_name = clean_name(String(data.get("name", DEFAULT_NAME)))
+	if data.has("mechanics"):
+		for m: String in data["mechanics"]:
+			open_mechanic(StringName(m))
+	else:  # a save from before D-183 already dodged and blocked
+		open_mechanic(DODGE)
+		open_mechanic(BLOCK)
 	var skills: Dictionary = data.get("skills", {})
 	for key: String in skills:
 		var skill := get_skill(StringName(key))

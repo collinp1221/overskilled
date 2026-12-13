@@ -1606,3 +1606,26 @@ the Trail, Brace Drill on clearing stage 2, the new arc 1 minigame on clearing s
 Rootwarden must then be beatable with Strike Calls alone (together with the no-Cleave retune,
 D-178). Not built yet.
 The user kept the drafted order (2026-12-13).
+
+### D-183: Dodge and Block open during arc 1, one per stage (2026-12-13)
+The user's idea: the hero starts with Attack only. Dodge opens on clearing the Trail and Block
+on clearing arc 1's second stage, each with the skill that grows from using it (D-185). Stage 1
+has fewer new mechanics, and later stages each have something to teach. Stamina, Guard and their
+key prompts stay hidden until then; saves from before keep both.
+
+### D-184: Arc 1's system is learning by doing; the training minigames are arc 2's (2026-12-13)
+The user's idea, following "one new system per arc": in arc 1 the hero grows only by fighting
+(grinding), with skills learned by doing (D-115). The training constructs stay dark through
+arc 1, a visible promise; the minigames arrive in arc 2 as a multiplier on fight-learned growth.
+How they multiply (direct XP, a rate multiplier on fight XP, or both) is open for arc 2.
+Supersedes D-182 (constructs opening one at a time in arc 1) and the first fall opening training
+(D-143). The first fall is no longer a story beat (the user): no System Prompts, and the
+Rootwarden is an ordinary guardian the hero grinds up to, not a loss by design. A silent flag
+still lets Maren say "You again?". Arc 1's own new minigame (an open choice) is dropped.
+
+### D-185: The skill list reworked for growing by grinding (2026-12-13)
+- Swordplay, Footwork and Shieldwork now grow in fights: Swordplay from dealing damage,
+  Footwork from dodging and from fighting faster enemies ("keeping up"), Shieldwork from blocking.
+- Evasion folds into Footwork (dodge window) and Bulwark into Shieldwork (perfect-block window).
+- Battle Experience is removed (supersedes D-117's grinding path): the skills are the grinding.
+  Its DEF moves to Endurance (Claude's placeholder, TODO(tuning)).

@@ -37,7 +37,7 @@ func test_xp_bonuses_compound() -> void:
 	assert_almost_eq(hero.xp_multiplier(&"swordplay"), 6.0)
 
 
-func test_training_multiplier_skips_combat_skills() -> void:
+func test_guardian_multiplier_applies_to_every_skill() -> void:
 	var hero := _hero()
 	var d := SkillDef.new()
 	d.id = &"endurance"
@@ -46,9 +46,9 @@ func test_training_multiplier_skips_combat_skills() -> void:
 	d.effects = [StatGrant.make(&"atk", 1.0)] as Array[SkillEffect]
 	hero.add_skill(d)
 	hero.grant_xp_bonus(&"guardian:a", Hero.TRAINING_XP, 2.0)
-	assert_almost_eq(hero.xp_multiplier(&"endurance"), 3.0, 0.0001, "own rate yes, guardians no")
+	assert_almost_eq(hero.xp_multiplier(&"endurance"), 6.0, 0.0001, "own rate and guardians (every skill since D-185)")
 	hero.grant_xp_bonus(&"shrine:e", Hero.skill_xp_stat(&"endurance"), 2.0)
-	assert_almost_eq(hero.xp_multiplier(&"endurance"), 6.0, 0.0001, "shrines apply to any skill")
+	assert_almost_eq(hero.xp_multiplier(&"endurance"), 12.0, 0.0001, "shrines apply to any skill")
 
 
 func test_xp_bonuses_survive_save_and_load() -> void:
@@ -105,8 +105,28 @@ func test_names_are_cleaned() -> void:
 
 func test_focus_is_used_once_an_ability_costs_it() -> void:
 	var hero := (load("res://data/hero/starting_hero.tres") as HeroDef).create_hero()
+	hero.open_mechanic(Hero.FOCUS)
 	assert_false(hero.uses_focus(), "a new hero has no Focus abilities (D-150)")
 	var sw := hero.get_skill(&"swordplay")
 	sw.restore(1, 0.0, true)
 	sw.apply_to(hero)
 	assert_true(hero.uses_focus(), "Power Strike at Swordplay 1")
+	var closed := (load("res://data/hero/starting_hero.tres") as HeroDef).create_hero()
+	closed.get_skill(&"swordplay").restore(1, 0.0, true)
+	closed.get_skill(&"swordplay").apply_to(closed)
+	assert_false(closed.uses_focus(), "hidden until Focus opens in arc 2 (D-178)")
+
+
+func test_mechanics_are_saved() -> void:
+	var hero := (load("res://data/hero/starting_hero.tres") as HeroDef).create_hero()
+	hero.open_mechanic(Hero.DODGE)
+	var copy := (load("res://data/hero/starting_hero.tres") as HeroDef).create_hero()
+	copy.load_save(hero.to_save())
+	assert_true(copy.has_mechanic(Hero.DODGE))
+	assert_false(copy.has_mechanic(Hero.BLOCK))
+	var data := hero.to_save()
+	data.erase("mechanics")
+	var old := (load("res://data/hero/starting_hero.tres") as HeroDef).create_hero()
+	old.load_save(data)
+	assert_true(old.has_mechanic(Hero.DODGE) and old.has_mechanic(Hero.BLOCK), "older saves keep both (D-183)")
+	assert_false(old.has_mechanic(Hero.FOCUS))

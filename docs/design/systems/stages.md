@@ -46,12 +46,16 @@ hand-made, some generated and meant to be repeated (not built yet).
   (`Explorer.ARRIVAL_PROMPTS`).
 - **Training starts locked:** the training constructs are dark and their equipment is a faint
   ghost; using a construct only logs "The construct is dark. It doesn't answer you yet."
-- **The first fall opens it:** falling in a stage for the first time plays
-  `Explorer.TRAINING_PROMPTS` ("Defeat recorded." / "Growth insufficient. Training constructs
-  unlocked." / "Train, <name>. Grow stronger.") and lights the constructs. Clearing a stage
-  without ever falling opens it too, so it can't stay locked (confirmed, D-144).
-- Flags in the world state (saved): `story:arrived`, `story:training_open`. A save from before
-  the opening (any skill level or stage time) gets both silently.
+- **Training waits for arc 2 (D-184, supersedes D-143's first-fall unlock and D-182):** arc 1's
+  system is learning by doing, so the constructs stay dark through arc 1, a visible promise.
+  The first fall is no longer a story beat: it only sets the silent flag `story:first_fall`
+  (Maren's "You again?"). Each construct opens on its own world flag `construct_open:<id>`
+  (`Explorer.open_construct`, for arc 2); the constructs and their equipment light up one by one.
+- Flags in the world state (saved): `story:arrived`, `story:first_fall`, `story:training_open`.
+  A save from before the opening (any skill level or stage time) gets `arrived` and
+  `training_open` silently; a save with `training_open` keeps every construct open.
+- **Clears open combat mechanics (D-183):** `StageDef.clear_mechanics` ("dodge", "block") opens
+  them on clearing, with a System Prompt ("Combat technique unlocked: Dodge.").
 - All wording is placeholder for the user to rewrite.
 - **Calibrating the constructs (D-156):** once training is open, using a construct opens its
   menu: Train, or Calibrate for gold. Each calibration multiplies that construct's skill XP by
@@ -65,16 +69,21 @@ Stage 1 eases the player in and starts the story. A tutorial comes later.
 - **The trail** runs north from the spawn, with no random encounters. Its lessons are fixed
   `enemy` fights in narrows that can't be walked around, so they come in order:
   1. **Meadow** (attacking, strike timing): slime, bat, slime + bat. Skills meet the player here
-     (Endurance, then Evasion and Bulwark at the first dodge and block).
-  2. **Wood edge** (dodging): wolf, wolf, wolf + bat. The fast bites run Stamina down.
-  3. **The bridge** (blocking): two Bristlebacks, slow and heavy, back to back.
+     (Swordplay, Endurance, Precision).
+  2. **Wood edge** (faster foes): wolf, wolf, wolf + bat. Hitting the faster wolves trains
+     Footwork ("keeping up", D-185).
+  3. **The bridge** (a heavy hitter): one Bristleback (two until D-183: without Block they killed
+     every fresh hero).
   4. **Maren's camp**, then **the Rootwarden's clearing**.
+  Arc 1's hero has **Attack only** here (D-183): dodging and blocking are taught by stages 2 and 3.
 - **Springs** (`spring` marker) on the trail after each lesson heal fully when walked over; the
   last is Maren's campfire, so the hero meets the Rootwarden at full HP.
-- **The first fall by design:** a fresh hero can't win against the Rootwarden, so the first
-  fall (and with it the training unlock, D-143) lands there for nearly everyone. After about
-  Lv 3 / Swordplay 100 / Footwork 60 / Shieldwork 40 it becomes winnable (measured in
-  [../balance.md](../balance.md)).
+- **Grinding up to the Rootwarden (D-184):** a fresh hero can't win against it; replaying the
+  trail's fights grows them until they can. The Rootwarden was retuned for Attack only and no
+  Cleave (D-183, D-178): HP 380, ATK 13, DEF 15, no sapling summons (was 560/24/20 with summons),
+  TODO(tuning). Measured: simulated fresh heroes clear the Trail in 2–4 runs (most falls at the
+  Rootwarden, some at the wood edge's wolf + bat), at about Swordplay 155, Endurance 45,
+  Footwork 20 ([../balance.md](../balance.md)).
 - **Off the trail, for after training:** the deep wood (west, entered between the wolf fights)
   and the hills (east, from the river spring). Random encounters, the Alpha pack and the
   Shellback + Bristleback elite guarding treasure, and the secrets.

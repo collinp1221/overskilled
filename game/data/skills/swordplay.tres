@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://systems/skills/stat_grant.gd" id="2_5n73w"]
 [ext_resource type="Script" path="res://systems/skills/ability_unlock.gd" id="3_s64ky"]
 [ext_resource type="Script" path="res://systems/skills/skill_def.gd" id="4_n1ivc"]
+[ext_resource type="Script" path="res://systems/skills/xp_trigger.gd" id="5_xptr"]
 
 [sub_resource type="Resource" id="Resource_jefyd"]
 script = ExtResource("2_5n73w")
@@ -20,9 +21,19 @@ script = ExtResource("3_s64ky")
 ability_id = &"power_strike"
 min_level = 1
 
+[sub_resource type="Resource" id="Resource_xpdealt"]
+script = ExtResource("5_xptr")
+event = "dealt_damage"
+chance = 0.3
+xp = 25.0
+
+
 [resource]
 script = ExtResource("4_n1ivc")
 id = &"swordplay"
 display_name = "Swordplay"
+source = 1
 starts_hidden = true
 effects = Array[ExtResource("1_05dtj")]([SubResource("Resource_jefyd"), SubResource("Resource_pwrst"), SubResource("Resource_y7ljg")])
+xp_triggers = Array[ExtResource("5_xptr")]([SubResource("Resource_xpdealt")])
+discovery_text = "Every blow you land teaches your arm a little more..."

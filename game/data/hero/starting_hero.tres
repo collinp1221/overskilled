@@ -10,8 +10,6 @@
 [ext_resource type="Resource" path="res://data/skills/composure.tres" id="11_cmpsr"]
 [ext_resource type="Resource" path="res://data/skills/perception.tres" id="12_prcpt"]
 [ext_resource type="Resource" path="res://data/skills/precision.tres" id="13_prcsn"]
-[ext_resource type="Resource" path="res://data/skills/evasion.tres" id="14_evasn"]
-[ext_resource type="Resource" path="res://data/skills/bulwark.tres" id="15_bulwk"]
 [ext_resource type="Resource" path="res://data/skills/slash_resistance.tres" id="16_slashr"]
 [ext_resource type="Resource" path="res://data/skills/pierce_resistance.tres" id="17_piercer"]
 [ext_resource type="Resource" path="res://data/skills/blunt_resistance.tres" id="18_bluntr"]
@@ -23,7 +21,6 @@
 [ext_resource type="Resource" path="res://data/skills/field_medicine.tres" id="24_field_"]
 [ext_resource type="Resource" path="res://data/skills/escape_artist.tres" id="25_escape"]
 [ext_resource type="Resource" path="res://data/skills/stealth.tres" id="26_stlth"]
-[ext_resource type="Resource" path="res://data/skills/battle_experience.tres" id="28_btlxp"]
 
 [resource]
 script = ExtResource("1_cwhsw")
@@ -79,4 +76,4 @@ base_stats = Dictionary[StringName, float]({
 &"strike_window": 0.048,
 &"victory_heal": 0.0
 })
-skills = Array[ExtResource("2_w3q10")]([ExtResource("28_btlxp"), ExtResource("3_dnwqs"), ExtResource("4_ekhyq"), ExtResource("5_2v1mn"), ExtResource("6_dnwqs"), ExtResource("7_ekhyq"), ExtResource("11_cmpsr"), ExtResource("12_prcpt"), ExtResource("13_prcsn"), ExtResource("14_evasn"), ExtResource("15_bulwk"), ExtResource("16_slashr"), ExtResource("17_piercer"), ExtResource("18_bluntr"), ExtResource("19_poisonr"), ExtResource("20_beast_"), ExtResource("21_plant_"), ExtResource("22_ooze_s"), ExtResource("23_constr"), ExtResource("24_field_"), ExtResource("25_escape"), ExtResource("26_stlth")])
+skills = Array[ExtResource("2_w3q10")]([ExtResource("3_dnwqs"), ExtResource("4_ekhyq"), ExtResource("5_2v1mn"), ExtResource("6_dnwqs"), ExtResource("7_ekhyq"), ExtResource("11_cmpsr"), ExtResource("12_prcpt"), ExtResource("13_prcsn"), ExtResource("16_slashr"), ExtResource("17_piercer"), ExtResource("18_bluntr"), ExtResource("19_poisonr"), ExtResource("20_beast_"), ExtResource("21_plant_"), ExtResource("22_ooze_s"), ExtResource("23_constr"), ExtResource("24_field_"), ExtResource("25_escape"), ExtResource("26_stlth")])

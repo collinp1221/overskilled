@@ -29,6 +29,9 @@ const TERRAIN_COLORS := TerrainPalette.COLORS
 const CONSTRUCT_COLOR := Color(0.45, 0.85, 1.0)
 ## Props that are training equipment (D-133): ghosts while training is locked (D-143).
 const EQUIPMENT: Array[String] = ["dummy", "bag_frame", "shield_rack"]
+## Which construct each piece of equipment belongs to: it lights up with it (D-182).
+const EQUIPMENT_CONSTRUCT := {"dummy": "strike_calls", "bag_frame": "swinging_sandbags",
+	"shield_rack": "brace_drill"}
 ## The hub drawn as a place, not a grid (D-132).
 const HUB_GLIDE := 14.0  # how fast the camera catches up with the hero  # TODO(tuning)
 ## The top readout: stats on one line, keys on the next.
@@ -124,9 +127,13 @@ func _ready() -> void:
 				_explorer.sneaking = true
 			elif arg.begins_with("--stage="):
 				debug_stage = arg.trim_prefix("--stage=")
-			elif arg.begins_with("--gold="):  # debug: gold, and training open (D-156)
+			elif arg.begins_with("--gold="):  # debug: gold, and every construct open (D-156)
 				Game.world.gold = int(arg.trim_prefix("--gold="))
 				Game.world.set_flag(Explorer.FLAG_TRAINING_OPEN)
+				for id: StringName in ConstructUpgradeDef.all_ids():
+					Game.world.set_flag(Explorer.CONSTRUCT_FLAG + String(id))
+				Game.hero.open_mechanic(Hero.DODGE)
+				Game.hero.open_mechanic(Hero.BLOCK)
 	_explorer.start()
 	if not Game.fight_result.is_empty() and not Game.pending_fight.is_empty():
 		_explorer.resume_fight(Game.pending_fight)
@@ -776,8 +783,8 @@ func _draw_prop(type: String, c: Vector2) -> void:
 	draw_circle(Vector2.ZERO, TILE * 0.45, Color(0, 0, 0, 0.35))  # shadow
 	draw_set_transform(Vector2.ZERO)
 	var glow := 0.3 + 0.2 * sin(_clock * 2.0 + c.x * 0.05)
-	# Training equipment is a faint ghost until the System opens training (D-143).
-	var a := 1.0 if type not in EQUIPMENT or _explorer.is_training_open() else 0.22
+	# Training equipment is a faint ghost until its construct opens (D-143, D-182).
+	var a := 1.0 if type not in EQUIPMENT or _explorer.is_construct_open(EQUIPMENT_CONSTRUCT[type]) else 0.22
 	match type:
 		"dummy":
 			SystemStyle.draw_construct_rect(self, Rect2(base + Vector2(-3, -34), Vector2(6, 34)), glow, a)
@@ -926,7 +933,7 @@ func _draw_marker(m: MapMarker, rect: Rect2, font: Font) -> void:
 		"trainer":
 			# A training construct (D-121): a glowing obelisk. Dark until training opens (D-143).
 			var glow := 0.5 + 0.3 * sin(_clock * 2.0 + c.x * 0.1)
-			var lit := _explorer.is_training_open()
+			var lit := _explorer.is_construct_open(m.arg(0))
 			if not lit:
 				glow = 0.0
 			draw_circle(c, TILE * 0.48, Color(CONSTRUCT_COLOR, 0.12 * glow))

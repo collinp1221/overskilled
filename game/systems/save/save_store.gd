@@ -6,7 +6,7 @@ extends RefCounted
 
 const SLOT_COUNT := 3
 ## 1: hero + world. 2: hero.inventory (items, D-034).
-const VERSION := 8
+const VERSION := 9
 const DEFAULT_DIR := "user://saves"
 
 var dir: String
@@ -184,4 +184,13 @@ func _migrate(data: Dictionary) -> Dictionary:
 		explored.erase("ashford")
 		data["world"] = world
 		data["version"] = 8
+	if int(data.get("version", 0)) == 8:
+		# v8 → v9 (D-185): Battle Experience was removed; Evasion folded into Footwork and
+		# Bulwark into Shieldwork (their levels are dropped, not merged).
+		var hero: Dictionary = data.get("hero", {})
+		var skills: Dictionary = hero.get("skills", {})
+		for id: String in ["battle_experience", "evasion", "bulwark"]:
+			skills.erase(id)
+		data["hero"] = hero
+		data["version"] = 9
 	return data

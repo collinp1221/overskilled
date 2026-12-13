@@ -134,6 +134,9 @@ func _ready() -> void:
 			defs.append(def)
 		else:
 			push_error("Unknown enemy: %s" % id)
+	if Game.pending_fight.is_empty():  # run directly (debug): Dodge and Block open (D-183)
+		Game.hero.open_mechanic(Hero.DODGE)
+		Game.hero.open_mechanic(Hero.BLOCK)
 	_before = XpGain.snapshot(Game.hero)
 	_battle = Battle.new(Game.hero, defs)
 	_battle.allow_flee = Game.pending_fight.get("kind", "") != "guardian"
@@ -700,9 +703,11 @@ func _draw_key_prompts(font: Font) -> void:
 	if _auto_react or Game.auto_battle:
 		return
 	var at := _unit_pos(Battle.HERO) + Vector2(-300, -26)
-	if _battle.has_incoming():
-		_draw_key(font, at, "Space", "Dodge", _battle.can_dodge())
-		_draw_key(font, at + Vector2(0, 36), "Shift", "Hold to Block", _battle.can_block(), _battle.is_blocking())
+	if _battle.has_incoming():  # only the reactions the hero has (D-183)
+		if _battle.dodge_open():
+			_draw_key(font, at, "Space", "Dodge", _battle.can_dodge())
+		if _battle.block_open():
+			_draw_key(font, at + Vector2(0, 36), "Shift", "Hold to Block", _battle.can_block(), _battle.is_blocking())
 	elif _battle.has_outgoing():
 		_draw_key(font, at + Vector2(0, 18), "Space", "Strike", true)
 
@@ -814,9 +819,14 @@ func _draw_hud(font: Font) -> void:
 	var pip_y := hero_pos.y + 118
 	# Focus stays hidden until an ability costs it (D-150).
 	var focus_shown := Game.hero.uses_focus()
-	var rows := 3 if focus_shown else 2
-	SystemStyle.draw_frame(self, Rect2(hero_pos.x - 104, pip_y - 20, 90 + maxi(_battle.max_focus() if focus_shown else 0,
-		maxi(_battle.max_stamina(), _battle.max_guard())) * 24.0 + 40.0, 24.0 * rows + 16.0))
+	# Stamina and Guard only once Dodge and Block are open (D-183).
+	var dodge := _battle.dodge_open()
+	var block := _battle.block_open()
+	var rows := int(focus_shown) + int(dodge) + int(block)
+	var widest := maxi(_battle.max_focus() if focus_shown else 0,
+		maxi(_battle.max_stamina() if dodge else 0, _battle.max_guard() if block else 0))
+	if rows > 0:
+		SystemStyle.draw_frame(self, Rect2(hero_pos.x - 104, pip_y - 20, 90 + widest * 24.0 + 40.0, 24.0 * rows + 16.0))
 	if not focus_shown:
 		pip_y -= 24.0
 	else:
@@ -834,10 +844,14 @@ func _draw_hud(font: Font) -> void:
 				var ang := -PI / 2.0 + TAU * fill * k / 24.0
 				pts.append(c + Vector2(cos(ang), sin(ang)) * 8.0)
 			draw_colored_polygon(pts, Color(0.4, 0.8, 1.0, 0.75))
-	_draw_pips(font, Vector2(hero_pos.x - 90, pip_y + 24), "Stamina", _battle.stamina, _battle.max_stamina(),
-		Color(0.55, 0.95, 0.55))
-	_draw_pips(font, Vector2(hero_pos.x - 90, pip_y + 48), "Guard", _battle.guard, _battle.max_guard(),
-		Color(0.95, 0.8, 0.45))
+	if dodge:
+		_draw_pips(font, Vector2(hero_pos.x - 90, pip_y + 24), "Stamina", _battle.stamina, _battle.max_stamina(),
+			Color(0.55, 0.95, 0.55))
+	else:
+		pip_y -= 24.0
+	if block:
+		_draw_pips(font, Vector2(hero_pos.x - 90, pip_y + 48), "Guard", _battle.guard, _battle.max_guard(),
+			Color(0.95, 0.8, 0.45))
 	# Log.
 	var log_top := size.y - 24 * MAX_LOG - 20
 	SystemStyle.draw_window(self, font, Rect2(8, log_top - 18, size.x - 16, size.y - log_top + 10), "Combat Log")
@@ -846,8 +860,12 @@ func _draw_hud(font: Font) -> void:
 			size.x - 32, 17, _log[i]["color"])
 	_draw_command_menu(font, Vector2(hero_pos.x + 110, hero_pos.y + 58), log_top - 18)
 	# Controls / result.
+	# Only the reactions the hero has (D-183).
+	var keys := "Space: Strike / Dodge" if _battle.dodge_open() else "Space: Strike"
+	if _battle.block_open():
+		keys += "    Hold Shift: Block"
 	var react := "Auto-Battle (Q: Off)" if Game.auto_battle \
-		else "W/S: Choose    Space / Enter: Confirm    Esc: Back    Space: Strike / Dodge    Hold Shift: Block    Q: Auto"
+		else "W/S: Choose    Space / Enter: Confirm    Esc: Back    %s    Q: Auto" % keys
 	var hint := "%s    E: Speed x%d    Tab: Skip to End" % [react, int(SPEEDS[_speed_index])]
 	if _battle.is_over():
 		_draw_result(font)
@@ -937,7 +955,7 @@ func _draw_result(font: Font) -> void:
 	if _battle.fled():
 		line = "You got away. No rewards, and nothing learned."
 	if won:
-		line = "+%d XP    +%d gold" % [int(_battle.rewards.get("xp", 0.0)), int(_battle.rewards.get("gold", 0))]
+		line = "+%d gold" % int(_battle.rewards.get("gold", 0))
 		var items: Dictionary = _battle.rewards.get("items", {})
 		if not items.is_empty():
 			var parts: PackedStringArray = []

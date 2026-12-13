@@ -9,7 +9,24 @@ The sample overworld, town and cave are placeholders that will be replaced (user
 per training run, skill levels per XP, and fight win rates for hero builds against
 enemy groups (`--builds=`, `--groups=`, `--seeds=`).
 
-## Stage 1, the first trial (2026-12-13, D-145)
+## Stage 1 with Attack only, grinding (2026-12-13, D-183 to D-185)
+
+The hero has Attack only on the Trail (no Dodge, Block or Focus), grows only from won fights,
+and replays the trail's fixed fights (healing at the springs) until the Rootwarden falls.
+40 simulated fresh heroes on auto-battle (no timed strikes, so Precision stays 0):
+
+- **Runs to clear:** 2 (10 heroes), 3 (19), 4 (11).
+- **Falls:** 66 at the Rootwarden, 15 at the wood edge's wolf + bat (the third fight in a row).
+- **Levels at the clear (mean):** Swordplay 155, Endurance 45, Footwork 20 (keeping up).
+- **Rootwarden (HP 380, ATK 13, DEF 15, no summons), single fight, no skills but Swordplay:**
+  0% at Swordplay 0 and 60, 70% at 100, 100% at 150.
+- **The bridge:** two Bristlebacks back to back were 0% for a fresh hero without Block; one is
+  54% at Swordplay 0, 100% from Swordplay 30.
+
+Balance script: `--mechanics=none` runs fights with Attack only; builds are now
+Swordplay / Footwork / Shieldwork / Endurance.
+
+## Stage 1, the first trial (2026-12-13, D-145; before D-183, with Dodge and Block)
 
 Fresh hero, the trail's lesson fights in order with HP carried (no Focus or potions), 200 seeds:
 

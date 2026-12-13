@@ -34,9 +34,9 @@ family = &"plant"
 stats = Dictionary[StringName, float]({
 &"blunt_resist": 0.5,
 &"fire_resist": -0.5,
-&"atk": 24,
-&"def": 20,
-&"hp": 560,
+&"atk": 13,
+&"def": 15,
+&"hp": 380,
 &"spd": 6.0
 })
 attacks = Array[ExtResource("1_l4c2e")]([SubResource("Resource_a6qv0"), SubResource("Resource_j621f")])
@@ -44,5 +44,3 @@ xp = 300.0
 gold_min = 100
 gold_max = 150
 drops = Array[ExtResource("2_18gtp")]([SubResource("Resource_3jn01")])
-summon_id = &"sporeling"
-summon_at = Array[float]([0.6, 0.3])

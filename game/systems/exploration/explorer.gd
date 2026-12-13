@@ -45,19 +45,21 @@ const DEFEAT_GOLD_LOSS := 0.1  # TODO(tuning)
 const HUB_MAP := WorldState.START_MAP
 ## The opening (D-143): flags in the world state, so they save with it.
 const FLAG_ARRIVED := "story:arrived"
+## Training opens in arc 2 (D-184). Saves from before have it open, with every construct.
 const FLAG_TRAINING_OPEN := "story:training_open"
+## Set on the hero's first fall in a stage. No longer a story beat (D-184); Maren notices it.
+const FLAG_FIRST_FALL := "story:first_fall"
 ## The System greets a new arrival at the Threshold. Placeholder wording (D-143); "%s" = the name.
 const ARRIVAL_PROMPTS: Array[String] = [
 	"Welcome to the Threshold, %s.",
 	"From here, the System opens the way to other worlds.",
 	"Approach the console. Begin.",
 ]
-## The first fall in a stage opens the training constructs.
-const TRAINING_PROMPTS: Array[String] = [
-	"Defeat recorded.",
-	"Growth insufficient. Training constructs unlocked.",
-	"Train, %s. Grow stronger.",
-]
+## Each open training construct is a world flag (opened in arc 2, D-184).
+const CONSTRUCT_FLAG := "construct_open:"
+const CONSTRUCT_PROMPT := "Construct unlocked: %s."
+## A combat mechanic opening on a stage clear (D-183). "%s" = Dodge or Block.
+const MECHANIC_PROMPT := "Combat technique unlocked: %s."
 const TRAINER_LOCKED := "The construct is dark. It doesn't answer you yet."
 ## An explicit page break in NPC and sign text (D-146). The scene also pages long text itself.
 const PAGE_BREAK := " // "
@@ -118,18 +120,46 @@ func start() -> void:
 			world.set_flag(FLAG_TRAINING_OPEN)  # a save from before the opening existed
 		else:
 			_prompts(ARRIVAL_PROMPTS)
+	_keep_old_constructs()
 
 
-## Training constructs answer only after the first fall (D-143).
+## Training opens in arc 2 (D-184); saves from before D-184 have it open.
 func is_training_open() -> bool:
 	return world.has_flag(FLAG_TRAINING_OPEN)
 
 
-func _open_training(lines: Array[String]) -> void:
-	if is_training_open():
+func is_construct_open(minigame_id: String) -> bool:
+	return world.has_flag(CONSTRUCT_FLAG + minigame_id)
+
+
+## Opens a construct, with a System Prompt naming it. False if it was already open.
+func open_construct(minigame_id: String) -> bool:
+	if is_construct_open(minigame_id):
+		return false
+	world.set_flag(CONSTRUCT_FLAG + minigame_id)
+	var up := ConstructUpgradeDef.load_by_id(StringName(minigame_id))
+	system_prompt.emit(CONSTRUCT_PROMPT % (up.display_name if up else minigame_id.capitalize()))
+	return true
+
+
+## Opens a combat mechanic (Hero.DODGE, Hero.BLOCK) with a System Prompt naming it (D-183).
+func open_mechanic(id: StringName) -> bool:
+	if not hero.open_mechanic(id):
+		return false
+	system_prompt.emit(MECHANIC_PROMPT % String(id).capitalize())
+	return true
+
+
+## A save from before D-184 had training open as a whole: it keeps every construct.
+func _keep_old_constructs() -> void:
+	if not is_training_open():
 		return
-	world.set_flag(FLAG_TRAINING_OPEN)
-	_prompts(lines)
+	world.set_flag(FLAG_FIRST_FALL)  # training used to open on the first fall
+	for flag: String in world.flags.keys():
+		if flag.begins_with(CONSTRUCT_FLAG):
+			return
+	for id: StringName in ConstructUpgradeDef.all_ids():
+		world.set_flag(CONSTRUCT_FLAG + String(id))
 
 
 static func _lines(packed: PackedStringArray) -> Array[String]:
@@ -304,7 +334,7 @@ func resolve_fight(won: bool, gold: int = 0, enemy_hp_left: float = 0.0, fled: b
 		_end_run()
 		message.emit("Beaten by the %s, you wake up back in %s. (Lost the run's %d gold.)" % [
 			enemy_name, map.display_name, run_gold])
-		_open_training(TRAINING_PROMPTS)
+		world.set_flag(FLAG_FIRST_FALL)
 		return
 	if not won:
 		var lost := int(world.gold * DEFEAT_GOLD_LOSS)
@@ -325,7 +355,7 @@ func resolve_fight(won: bool, gold: int = 0, enemy_hp_left: float = 0.0, fled: b
 		var factor := float(fight.get("xp_bonus", 1.0))
 		if factor > 1.0 and hero.grant_xp_bonus(StringName("guardian:" + key), Hero.TRAINING_XP, factor):
 			message.emit("The %s falls! The way is open." % enemy_name)
-			system_prompt.emit("Training XP x%s (now x%s)." % [_fmt(factor), _fmt(hero.stats.get_value(Hero.TRAINING_XP))])
+			system_prompt.emit("XP x%s (now x%s)." % [_fmt(factor), _fmt(hero.stats.get_value(Hero.TRAINING_XP))])
 		else:
 			message.emit("The %s falls! The way is open." % enemy_name)
 		if in_stage():
@@ -381,7 +411,7 @@ func _interact(m: MapMarker) -> void:
 		"sign":
 			dialog.emit("", m.text())
 		"trainer":
-			if is_training_open():
+			if is_construct_open(m.arg(0)):
 				construct_opened.emit(m.arg(0))
 			else:
 				message.emit(TRAINER_LOCKED)
@@ -511,7 +541,7 @@ func _auto_resolve() -> void:
 		resolve_fight(false, 0, b.enemy_hp_left())
 		return
 	var gold := int(b.rewards.get("gold", 0))
-	message.emit("Threat negligible: dealt with in passing (+%d XP, +%d gold)." % [int(b.rewards.get("xp", 0.0)), gold])
+	message.emit("Threat negligible: dealt with in passing (+%d gold)." % gold)
 	for e: Dictionary in events:
 		if e["type"] in ["learn", "level_up"]:
 			system_prompt.emit(String(e["text"]))
@@ -710,8 +740,9 @@ func _clear_stage() -> void:
 	stage_cleared.emit(result)
 	if first and stage:
 		_prompts(_lines(stage.clear_prompts))
-	# Cleared without ever falling: open training anyway, so it can't stay locked (D-143).
-	_open_training(["Stage complete. Training constructs unlocked."] as Array[String])
+	if stage:  # every clear checks, so a mechanic added to a cleared stage still opens
+		for m: String in stage.clear_mechanics:
+			open_mechanic(StringName(m))
 
 
 ## Back to the hub with full HP; the run is over.

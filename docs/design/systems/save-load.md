@@ -49,6 +49,9 @@ One JSON file per slot: `user://saves/slot_<n>.json` (on Windows:
   7 = gear, materials and Bartering removed (D-118); potions kept.
   8 = the hub Ashford became the Threshold (D-121): heroes there move to its spawn, Ashford's
   flags and fog are dropped.
+  9 = Battle Experience removed, Evasion and Bulwark folded into Footwork and Shieldwork (D-185):
+  their levels are dropped. The hero also saves its open combat mechanics (`mechanics`, D-183);
+  a save without them keeps Dodge and Block.
 
 ## Interactions
 

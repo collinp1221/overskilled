@@ -728,6 +728,7 @@ func test_training_is_dark_until_opened() -> void:
 	assert_eq(_minigames.size(), 0)
 	assert_eq(_messages[-1], Explorer.TRAINER_LOCKED)
 	ex.world.set_flag(Explorer.FLAG_TRAINING_OPEN)
+	ex.open_construct("strike_calls")
 	ex.construct_opened.connect(_on_construct_opened)
 	_use(ex, Vector2i.DOWN)
 	assert_eq(_minigames, ["menu:strike_calls"] as Array[String], "the construct's menu (D-156)")
@@ -739,36 +740,55 @@ func _on_construct_opened(id: String) -> void:
 	_minigames.append("menu:" + id)
 
 
-func test_the_first_fall_opens_training() -> void:
+func test_the_first_fall_is_quiet_and_opens_nothing() -> void:
+	# D-184: training waits for arc 2; the first fall is no longer a story beat.
 	var ex := _arrive()
 	_prompts.clear()
 	assert_true(ex.enter_stage(_stage()))
+	_prompts.clear()
 	ex.world.pos = Vector2i(0, 0)
 	_use(ex, Vector2i.DOWN)  # the slimes
 	ex.resolve_fight(false, 0, 0.5)
-	assert_true(ex.is_training_open())
-	assert_eq(_opening_prompts(Explorer.TRAINING_PROMPTS), Explorer.TRAINING_PROMPTS.size())
-	_prompts.clear()
-	assert_true(ex.enter_stage(_stage()))
-	ex.world.pos = Vector2i(0, 0)
-	_use(ex, Vector2i.DOWN)
-	ex.resolve_fight(false, 0, 0.5)
-	assert_eq(_opening_prompts(Explorer.TRAINING_PROMPTS), 0, "only the first fall")
+	assert_eq(_prompts.size(), 0, "no System Prompts")
+	assert_true(ex.world.has_flag(Explorer.FLAG_FIRST_FALL), "Maren notices")
+	assert_false(ex.is_training_open())
+	for id: StringName in ConstructUpgradeDef.all_ids():
+		assert_false(ex.is_construct_open(String(id)), "%s stays dark" % id)
 
 
-func test_clearing_without_falling_opens_training_too() -> void:
+func test_a_clear_opens_the_stage_s_mechanic() -> void:
+	# D-183: Dodge opens on clearing the Trail, Block on arc 1's second stage.
 	var ex := _arrive()
-	assert_true(ex.enter_stage(_stage()))
+	var st := _stage()
+	st.clear_mechanics = PackedStringArray(["dodge"])
+	assert_false(ex.hero.has_mechanic(Hero.DODGE), "a new hero only attacks")
+	_prompts.clear()
+	assert_true(ex.enter_stage(st))
 	ex.world.pos = Vector2i(1, 2)
 	_use(ex, Vector2i.DOWN)  # the guardian
 	ex.resolve_fight(true, 5)
-	assert_true(ex.is_training_open())
+	assert_true(ex.hero.has_mechanic(Hero.DODGE))
+	assert_true(_prompts.has(Explorer.MECHANIC_PROMPT % "Dodge"))
+	assert_false(ex.hero.has_mechanic(Hero.BLOCK))
+	assert_false(ex.is_training_open(), "still no training (D-184)")
 
 
 func test_an_old_save_skips_the_opening() -> void:
 	var ex := _arrive(10)
 	assert_eq(_prompts.size(), 0)
 	assert_true(ex.is_training_open())
+	for id: StringName in ConstructUpgradeDef.all_ids():
+		assert_true(ex.is_construct_open(String(id)), "%s kept" % id)
+
+
+func test_a_save_with_training_open_keeps_every_construct() -> void:
+	# Before D-182 training opened as a whole: such a save keeps all its constructs.
+	var w := WorldState.new()
+	w.set_flag(Explorer.FLAG_ARRIVED)
+	w.set_flag(Explorer.FLAG_TRAINING_OPEN)
+	var ex := _arrive(0, w)
+	for id: StringName in ConstructUpgradeDef.all_ids():
+		assert_true(ex.is_construct_open(String(id)), "%s kept" % id)
 
 
 # --- the first trial (D-145) ----------------------------------------------------------
@@ -826,8 +846,8 @@ func _maren_says(flags: Array[String]) -> String:
 
 func test_maren_changes_with_the_story() -> void:
 	assert_true(_maren_says([]).begins_with("\"Thirty winters"))
-	assert_true(_maren_says(["story:training_open"]).begins_with("\"You again?"))
-	var cleared: Array[String] = ["story:training_open", "stage_cleared:greenhollow_trail"]
+	assert_true(_maren_says([Explorer.FLAG_FIRST_FALL]).begins_with("\"You again?"))
+	var cleared: Array[String] = [Explorer.FLAG_FIRST_FALL, "stage_cleared:greenhollow_trail"]
 	assert_true(_maren_says(cleared).begins_with("\"The Rootwarden, felled."))
 
 
@@ -835,6 +855,8 @@ func test_maren_changes_with_the_story() -> void:
 
 func test_a_negligible_fight_with_known_foes_resolves_in_passing() -> void:
 	var ex := _explorer()
+	ex.hero.open_mechanic(Hero.DODGE)  # without reactions slime + bat aren't Negligible (D-183)
+	ex.hero.open_mechanic(Hero.BLOCK)
 	_use(ex, Vector2i.DOWN)  # slime + bat: Negligible for a new hero, but never beaten
 	assert_eq(_fights.size(), 1, "a first meeting is always fought")
 	ex.resolve_fight(true, 3)
@@ -843,14 +865,11 @@ func test_a_negligible_fight_with_known_foes_resolves_in_passing() -> void:
 	ex._change_map("a", WorldState.NO_POS, "@")  # the slime and bat are back
 	ex.world.pos = Vector2i(0, 0)
 	var gold := ex.world.gold
-	var xp := ex.hero.get_skill(Hero.BATTLE_EXPERIENCE).xp
 	_use(ex, Vector2i.DOWN)
 	assert_eq(_fights.size(), 1, "no battle screen this time")
 	assert_false(ex.is_fighting())
 	assert_true(ex.visible_marker_at(Vector2i(0, 1)) == null, "beaten")
 	assert_true(ex.world.gold > gold, "gold earned")
-	assert_true(ex.hero.get_skill(Hero.BATTLE_EXPERIENCE).xp > xp or ex.hero.get_skill_level(Hero.BATTLE_EXPERIENCE) > 0,
-		"XP earned")
 
 
 func test_elites_and_hurt_heroes_still_fight() -> void:

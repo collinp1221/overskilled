@@ -16,10 +16,16 @@ cap**: rising XP costs make a soft cap, and progress gives XP multipliers that l
 give stat bonuses, while others give behaviors, such as a counterattack after a perfect
 block. Each skill should feel distinct.
 
-**Training vs combat skills (D-101, a guideline, not a strict rule).** Skills trained by
-minigames give **raw power**: stats, resources (Stamina, Guard), abilities. Skills learned in
-fights give the subtler **meta** side of combat: the timing windows (Evasion, Bulwark,
-Precision), resistances to damage types, and so on. Exceptions are allowed: Composure gives
+**Growing by grinding (D-184, D-185).** Arc 1's system is learning by doing: every combat
+skill grows in fights. Swordplay from dealing damage (ATK), Endurance from taking it (HP, DEF),
+Footwork from dodging and from hitting faster enemies ("keeping up": SPD, Stamina, the dodge
+window; Evasion folded in), Shieldwork from blocking (Guard, block reduction, the perfect-block
+window; Bulwark folded in), Precision from timed strikes. Battle Experience was removed. The
+training minigames return in arc 2 as a multiplier on this growth (how: open).
+
+**Training vs combat skills (D-101, superseded in part by D-185).** Minigame skills gave **raw
+power**: stats, resources (Stamina, Guard), abilities; fights gave the subtler **meta** side:
+the timing windows (Precision), resistances to damage types, and so on. Exceptions are allowed: Composure gives
 Focus regen; Endurance's +HP is still open. Field skills: to be worked out later. Every skill
 needs **noticeable milestones**, since a tiny per-level window change can't be felt on its own.
 
@@ -83,8 +89,8 @@ Every skill starts hidden and appears on the status screen once discovered:
 - **Training skills:** when you first enter their minigame (or use one of their shrines).
   Shieldwork trains in Brace Drill (D-167; before it Bolt Deflection, D-158, which replaced the
   +10-levels placeholder button of D-108).
-- **First-XP skills** (no condition): with their first XP. Evasion, Bulwark, Composure,
-  Endurance; the field skills Perception (in practice at once), Stealth. (Bartering was removed, D-118.)
+- **First-XP skills** (no condition): with their first XP. Swordplay, Footwork, Shieldwork
+  (since D-185, from fights), Composure, Endurance; the field skills Perception (in practice at once), Stealth. (Bartering was removed, D-118.)
 - **Condition-gated skills:** after a counted number of events (`SkillDef.discovery`, a list of
   event + filter triggers, and `discovery_count`). Until then they gain **no XP**, and the
   player sees no progress. Placeholder counts:
@@ -138,9 +144,8 @@ Base values are in `game/data/hero/starting_hero.tres` (HeroDef).
 250, 500, 1,000, …, D-080), and each rank multiplies its per-level effects by 1.1, compounding. See
 `significant-levels.md`. The per-level numbers here are before that bonus.
 
-**Battle Experience (D-117):** combat-only but visible from the start; every won fight's XP
-trains it (no triggers). +2 ATK, +1 DEF, +10 HP per level, power curve 50 × (L+1)^1.5
-(`xp_power`), the old hero level's numbers.
+**Battle Experience (D-117): removed (D-185).** It was the grinding path (+2 ATK, +1 DEF,
++10 HP per level from every won fight's XP); the skills are the grinding now.
 
 **Overall level (D-117):** `Hero.total_level()`, the sum of every discovered skill's level.
 A readout of all growth that grants nothing itself; shown as "Total Lv" in the exploration

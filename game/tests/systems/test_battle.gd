@@ -1,8 +1,12 @@
 extends TestCase
 
 
+## Dodge and Block open, as from arc 1's second stage on (D-183); Focus closed.
 func _hero() -> Hero:
-	return (load("res://data/hero/starting_hero.tres") as HeroDef).create_hero()
+	var hero := (load("res://data/hero/starting_hero.tres") as HeroDef).create_hero()
+	hero.open_mechanic(Hero.DODGE)
+	hero.open_mechanic(Hero.BLOCK)
+	return hero
 
 
 ## A hero who has discovered every skill, so learning tests skip discovery conditions (D-107).
@@ -122,7 +126,7 @@ func test_hero_wins_and_gets_rewards() -> void:
 	assert_true(b.is_over())
 	assert_true(b.won())
 	assert_eq(b.rewards["gold"], 5)
-	assert_almost_eq(hero.get_skill(Hero.BATTLE_EXPERIENCE).xp, 10.0)
+	assert_false(b.rewards.has("xp"), "no Battle Experience (D-185): the skills are the grinding")
 	assert_true(hero.hp < hero.max_hp(), "HP carries the damage taken")
 	assert_true(events.any(func(e: Dictionary) -> bool: return e["type"] == "victory"))
 
@@ -139,6 +143,7 @@ func test_hero_can_lose() -> void:
 
 func test_cleave_used_against_groups() -> void:
 	var hero := _hero()
+	hero.open_mechanic(Hero.FOCUS)
 	hero.train(&"swordplay", 1_000_000)  # level 10 → Cleave
 	assert_true(hero.abilities.has(&"cleave"))
 	var b := Battle.new(hero, [_dummy(), _dummy()] as Array[EnemyDef], 1)
@@ -350,9 +355,8 @@ func test_skipping_lands_the_waiting_attack() -> void:
 	assert_false(b.manual_reactions)
 
 
-func test_training_adds_power_but_not_windows() -> void:
-	# D-101: training skills give raw power (charges, block reduction); timing windows come
-	# only from the combat skills.
+func test_footwork_and_shieldwork_bring_charges_and_windows() -> void:
+	# D-185: Evasion folded into Footwork and Bulwark into Shieldwork; Swordplay adds no windows.
 	var hero := _hero()
 	var base := Battle.new(hero, [_dummy()] as Array[EnemyDef], 1)
 	var before := [base.dodge_window(), base.perfect_block_window(), base.block_reduction(),
@@ -361,8 +365,8 @@ func test_training_adds_power_but_not_windows() -> void:
 		hero.get_skill(id).restore(1000, 0.0, true)
 		hero.get_skill(id).apply_to(hero)
 	var b := Battle.new(hero, [_dummy()] as Array[EnemyDef], 1)
-	assert_almost_eq(b.dodge_window(), float(before[0]))
-	assert_almost_eq(b.perfect_block_window(), float(before[1]))
+	assert_true(b.dodge_window() > float(before[0]))
+	assert_true(b.perfect_block_window() > float(before[1]))
 	assert_almost_eq(b.strike_window(), float(before[5]))
 	assert_almost_eq(b.perfect_strike_window(), float(before[6]))
 	assert_true(b.block_reduction() > float(before[2]))
@@ -378,7 +382,7 @@ func test_combat_skills_widen_the_windows() -> void:
 	assert_almost_eq(float(before[1]), 0.078)
 	assert_almost_eq(float(before[2]), 0.048)
 	assert_almost_eq(float(before[3]), 0.022)
-	for id: StringName in [&"evasion", &"bulwark", &"precision"]:
+	for id: StringName in [&"footwork", &"shieldwork", &"precision"]:
 		assert_true(hero.get_skill(id).def.starts_hidden, "%s is found by doing" % id)
 		hero.get_skill(id).restore(250, 0.0, true)
 		hero.get_skill(id).apply_to(hero)
@@ -388,13 +392,13 @@ func test_combat_skills_widen_the_windows() -> void:
 	assert_true(b.perfect_strike_window() > float(before[3]))
 
 
-func test_reactions_teach_evasion_and_bulwark() -> void:
+func test_reactions_teach_footwork_and_shieldwork() -> void:
 	# D-101: every attempt teaches a little, a success teaches more.
 	var xp := {}
 	for r: Battle.Reaction in [Battle.Reaction.DODGE, Battle.Reaction.DODGE_FAILED, Battle.Reaction.BLOCK, Battle.Reaction.PERFECT_BLOCK]:
 		var b := Battle.new(_hero(), [_dummy({&"hp": 1000})] as Array[EnemyDef], 2)
 		b._resolve_attack(b.enemies[0], b.enemies[0].enemy_def.attacks[0], r)
-		xp[r] = [float(b._pending_xp.get(&"evasion", 0.0)), float(b._pending_xp.get(&"bulwark", 0.0))]
+		xp[r] = [float(b._pending_xp.get(&"footwork", 0.0)), float(b._pending_xp.get(&"shieldwork", 0.0))]
 	assert_true(xp[Battle.Reaction.DODGE][0] > xp[Battle.Reaction.DODGE_FAILED][0])
 	assert_true(xp[Battle.Reaction.DODGE_FAILED][0] > 0.0)
 	assert_true(xp[Battle.Reaction.PERFECT_BLOCK][1] > xp[Battle.Reaction.BLOCK][1])
@@ -517,6 +521,7 @@ func test_enemies_enrage_below_their_hp_share() -> void:
 
 func test_power_strike_staggers() -> void:
 	var hero := _hero()
+	hero.open_mechanic(Hero.FOCUS)
 	hero.train(&"swordplay", hero.get_skill(&"swordplay").def.xp_to_next(0))
 	assert_true(hero.abilities.has(&"power_strike"), "Power Strike at Swordplay 1")
 	var b := Battle.new(hero, [_dummy({&"hp": 1000})] as Array[EnemyDef], 1)
@@ -565,6 +570,7 @@ func test_hero_picks_the_target() -> void:
 
 func test_abilities_cost_focus_on_the_hero_turn() -> void:
 	var hero := _hero()
+	hero.open_mechanic(Hero.FOCUS)
 	hero.train(&"swordplay", 1_000_000)
 	var b := Battle.new(hero, [_dummy({&"hp": 1000, &"spd": 1})] as Array[EnemyDef], 1)
 	_to_hero_turn(b)
@@ -625,6 +631,7 @@ func test_focus_stats_raise_start_cap_and_regen() -> void:
 
 func test_spending_focus_trains_composure() -> void:
 	var hero := _hero()
+	hero.open_mechanic(Hero.FOCUS)
 	var b := Battle.new(hero, [_dummy({&"hp": 100000})] as Array[EnemyDef], 1)
 	hero.train(&"swordplay", hero.get_skill(&"swordplay").def.xp_to_next(0))
 	_to_hero_turn(b)
@@ -708,36 +715,9 @@ func test_plain_damage_never_teaches_fire_resistance() -> void:
 	assert_true(hero.get_skill(&"endurance").discovered, "but Endurance learns from any hit")
 
 
-func test_training_skills_get_no_combat_xp() -> void:
-	var hero := _hero()
-	var rng := RandomNumberGenerator.new()
-	for event: String in XpTrigger.EVENTS:
-		CombatLearning.on_event(hero, event, &"fire", 5.0, rng)
-	for id: StringName in [&"swordplay", &"shieldwork", &"footwork"]:
-		assert_almost_eq(hero.get_skill(id).xp, 0.0, 0.0001, String(id))
-
-
 func test_bigger_hits_teach_more() -> void:
 	var b := Battle.new(_hero(), [_dummy()] as Array[EnemyDef], 1)
 	assert_true(b._significance(40.0, b.hero_unit) > b._significance(5.0, b.hero_unit))
-
-
-# --- Battle Experience (the old hero level, D-117) -----------------------------------
-
-func test_combat_xp_trains_battle_experience() -> void:
-	var hero := _hero()
-	var atk := hero.stats.get_value(&"atk")
-	var max_hp := hero.max_hp()
-	hero.hp = 50.0
-	var bx := hero.get_skill(Hero.BATTLE_EXPERIENCE)
-	assert_true(bx.discovered, "visible from the start")
-	assert_almost_eq(bx.def.xp_to_next(0), 50.0, 0.0001, "the old hero curve: 50 x L^1.5")
-	assert_almost_eq(bx.def.xp_to_next(1), 50.0 * pow(2.0, 1.5), 0.0001)
-	assert_eq(hero.add_combat_xp(50.0), 1)
-	assert_eq(bx.level, 1)
-	assert_almost_eq(hero.stats.get_value(&"atk"), atk + 2.0)
-	assert_almost_eq(hero.max_hp(), max_hp + 10.0)
-	assert_almost_eq(hero.hp, 60.0, 0.0001, "level-up HP is added to current HP")
 
 
 # --- summons (D-058) ------------------------------------------------------------
@@ -1114,9 +1094,9 @@ func test_first_xp_skills_appear_with_their_first_xp() -> void:
 	var hero := _hero()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 2
-	assert_false(hero.get_skill(&"evasion").is_locked(), "no condition")
+	assert_false(hero.get_skill(&"footwork").is_locked(), "no condition")
 	var r := CombatLearning.on_event(hero, "dodged", &"", 1.0, rng)
-	assert_true(hero.get_skill(&"evasion").discovered)
+	assert_true(hero.get_skill(&"footwork").discovered)
 	assert_true(r.any(func(e: Dictionary) -> bool: return e["discovered"]))
 
 
@@ -1193,4 +1173,44 @@ func test_first_hit_reveals_and_is_saved() -> void:
 	assert_eq(EnemyKnowledge.tag_text(loaded, slime), "Weak: Fire   Resists: Blunt")
 
 
+func test_focus_abilities_wait_for_arc_2() -> void:
+	# D-178: skills still grant them, but fights don't offer them until Focus is open.
+	var hero := _hero()
+	hero.train(&"swordplay", 1_000_000)
+	assert_true(hero.abilities.has(&"cleave"))
+	var b := Battle.new(hero, [_dummy(), _dummy()] as Array[EnemyDef], 1)
+	b.focus = 5.0
+	assert_false(b.can_use(&"cleave"))
+	assert_false(b.can_use(&"power_strike"))
+	var ids: Array[StringName] = []
+	for a: AbilityDef in b.hero_abilities():
+		ids.append(a.id)
+	assert_eq(ids, [&"attack"] as Array[StringName], "only Attack")
+	assert_eq(b._choose_hero_ability().id, &"attack", "auto-battle doesn't Cleave")
 
+
+func test_dodge_and_block_wait_for_their_constructs() -> void:
+	# D-183: a new hero only attacks; enemy hits land unanswered.
+	var hero := (load("res://data/hero/starting_hero.tres") as HeroDef).create_hero()
+	var b := Battle.new(hero, [_dummy({&"hp": 1000})] as Array[EnemyDef], 1)
+	assert_false(b.can_dodge())
+	assert_false(b.can_block())
+	b.bot_reaction = 1.0
+	assert_eq(b._bot_reaction(AttackDef.new()), Battle.Reaction.NONE, "the bot can't either")
+	hero.open_mechanic(Hero.DODGE)
+	assert_true(b.can_dodge())
+	assert_false(b.can_block())
+
+
+func test_fights_train_swordplay_and_keeping_up_trains_footwork() -> void:
+	# D-185: growing by grinding. Hitting trains Swordplay; hitting a faster foe, Footwork.
+	var hero := _hero()
+	var b := Battle.new(hero, [_dummy({&"hp": 100000, &"spd": 50})] as Array[EnemyDef], 3)
+	for i in 40:
+		b._hit(b.hero_unit, b.enemies[0], 10.0, AttackDef.Type.WEAPON, &"slash", "Attack")
+	assert_true(float(b._pending_xp.get(&"swordplay", 0.0)) > 0.0, "Swordplay from dealing damage")
+	assert_true(float(b._pending_xp.get(&"footwork", 0.0)) > 0.0, "Footwork from keeping up")
+	var slow := Battle.new(_hero(), [_dummy({&"hp": 100000, &"spd": 1})] as Array[EnemyDef], 3)
+	for i in 40:
+		slow._hit(slow.hero_unit, slow.enemies[0], 10.0, AttackDef.Type.WEAPON, &"slash", "Attack")
+	assert_eq(float(slow._pending_xp.get(&"footwork", 0.0)), 0.0, "a slower foe teaches no speed")

@@ -45,8 +45,8 @@ opens a **new progression layer** that lifts the curve onto the next scale.
 
 | Arc | Headline numbers | New layer (examples, not decided) |
 |---|---|---|
-| 1 | tens–hundreds | training multipliers (calibration, guardians) |
-| 2 | thousands | ranks / skill evolutions |
+| 1 | tens–hundreds | learning by doing: grinding, guardian XP multipliers, ranks (D-184) |
+| 2 | thousands | the training minigames, a multiplier on fight-learned growth (D-184) |
 | 3 | 10⁴ | … |
 | 4–8 | 10⁵–10⁸ | the System's own layers, toward the absurd |
 
@@ -89,8 +89,8 @@ the layers' order included.
 
 | Arc | Where | Story beat | Enemies | Scale | New layer (example) | The System's voice (D-126) |
 |---|---|---|---|---|---|---|
-| 1 | World 1, its edge | Arrival, the wish answered, first trials. Maren. | slimes, wolves | 10–10² | XP multipliers and ranks (built) | neutral facts |
-| 2 | World 2, its edge | More is everywhere. New people. | beasts, bandits | 10³ | **Learning** | "Excellent growth." |
+| 1 | World 1, its edge | Arrival, the wish answered, first trials. Maren. | slimes, wolves | 10–10² | **Learning by doing** (D-184): skills grow by grinding; ranks, guardian XP multipliers | neutral facts |
+| 2 | World 2, its edge | More is everywhere. New people. | beasts, bandits | 10³ | **Training** (D-184): the minigames multiply fight-learned growth; how is open. Learning (below) may join it or move later | "Excellent growth." |
 | 3 | World 1, deeper | The first return: time has moved on, Maren is older. Protecting begins (D-172). | dragons' outriders | 10⁴ | open (Bonds, if revisited) | "More." |
 | 4 | World 2, deeper | The other System user appears, further along. | dragons | 10⁵ | **Fusions** | "Exceeding projections." |
 | 5 | World 3 | The worlds start breaking. | demons, angels | 10⁶ | **Gear that grows** | hungry |
@@ -101,8 +101,10 @@ the layers' order included.
 
 Each multiplies the layers below it, and is a skill where it can be.
 
-- **Built (arc 1):** skills with a soft cap (D-047), XP multipliers (guardians, shrines,
-  calibration), ranks (D-078).
+- **Built (arc 1):** skills learned by doing (D-185: every combat skill grows in fights), with a
+  soft cap (D-047), XP multipliers (guardians, shrines), ranks (D-078).
+- **Training (arc 2, D-184):** the training minigames and calibration, a multiplier on top of
+  fight-learned growth. Direct XP, a rate multiplier on fight XP, or both: open.
 - **Learning:** a meta-skill that levels from gaining levels in other skills, and multiplies
   all XP. The System noticing how fast the hero grows.
 - **Bonds** (a maybe, to revisit, D-176): the people the hero protects grow too, and their growth
@@ -128,8 +130,8 @@ mechanic comes from that arc's progression layer.
 
 | Arc | New in combat | Tied to |
 |---|---|---|
-| 1 | timed attacks, dodge (Stamina), block (Guard), weaknesses (built) | the basics |
-| 2 | **Focus abilities** (D-178; built, but unlocked in arc 1 today) | |
+| 1 | timed attacks; Dodge (Stamina) from the Trail clear, Block (Guard) from stage 2's (D-183); weaknesses | the basics, one button per stage |
+| 2 | **Focus abilities** (D-178; built, gated until arc 2) | |
 | 3 | **magic**: its own skills, MATK/MDEF and elements (D-052, D-053; can't be dodged, only blocked) | the first return to World 1 |
 | 4 | **fused techniques**: fused skills bring abilities that combine both | Fusions |
 | 5 | **gear actives**: equipment with its own moves | Gear that grows |

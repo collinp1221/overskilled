@@ -20,6 +20,8 @@ const DIR := "res://data/stages"
 @export var intro_prompts: PackedStringArray = []
 ## System Prompts on the first clear (D-145).
 @export var clear_prompts: PackedStringArray = []
+## Combat mechanics its clear opens (D-183): "dodge", "block".
+@export var clear_mechanics: PackedStringArray = []
 
 
 static func load_by_id(p_id: StringName) -> StageDef:

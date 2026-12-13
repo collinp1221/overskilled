@@ -177,8 +177,7 @@ func test_abilities_exist_for_every_unlock() -> void:
 
 func test_combat_skills_have_valid_triggers() -> void:
 	for def: SkillDef in _all_skill_defs():
-		# Battle Experience learns from every won fight's XP directly, not from triggers (D-117).
-		if def.source != SkillDef.Source.TRAINING and def.id != Hero.BATTLE_EXPERIENCE:
+		if def.source != SkillDef.Source.TRAINING:
 			assert_true(def.xp_triggers.size() > 0, "%s: learn-by-doing skill with no XP triggers" % def.id)
 		else:
 			assert_eq(def.xp_triggers.size(), 0, "%s: training skills get no combat XP (D-030)" % def.id)
@@ -353,3 +352,5 @@ func test_stages_reference_real_maps() -> void:
 	for st: StageDef in stages:
 		for req: StringName in st.requires:
 			assert_true(ids.has(req), "%s requires unknown stage %s" % [st.id, req])
+		for m: String in st.clear_mechanics:
+			assert_true(m in [String(Hero.DODGE), String(Hero.BLOCK), String(Hero.FOCUS)], "%s opens unknown mechanic %s" % [st.id, m])

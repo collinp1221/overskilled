@@ -4,16 +4,18 @@ extends SceneTree
 ## designing an area: pick the builds a player should have there and check the fights.
 ##
 ## Args (all optional):
-##   --builds=1/0/0/0,3/120/60/0     old hero level (Battle Experience + 1) / Swordplay / Footwork / Shieldwork, comma-separated
+##   --builds=0/0/0/0,100/60/0/20    Swordplay / Footwork / Shieldwork / Endurance levels, comma-separated
 ##   --groups=wolf+wolf,stone_warden enemy ids joined by +, comma-separated
 ##   --seeds=200                     fights per build and group (seeded, so repeatable)
 ##   --react=0,0.6,0.9               reaction models: the chance each dodge/block is well timed
 ##                                   (0 = auto-battle, takes every hit). One column each.
+##   --mechanics=dodge+block          the combat mechanics the hero has (D-183); "none" = Attack only
 ##   --no-training                   skip the training part
 
 const HERO := "res://data/hero/starting_hero.tres"
-const DEFAULT_BUILDS := "1/0/0/0,2/60/40/0,3/120/60/0,4/200/100/0,5/300/200/0"
+const DEFAULT_BUILDS := "0/0/0/0,60/40/0/10,120/60/0/20,200/100/40/30,300/200/100/50"  # TODO(tuning)
 const DEFAULT_GROUPS := "slime,wolf,wolf+wolf,bat+slime,ember_bat+bat,stone_warden"
+var _mechanics: PackedStringArray = ["dodge", "block"]
 
 
 func _init() -> void:
@@ -23,6 +25,8 @@ func _init() -> void:
 			args[a.get_slice("=", 0).trim_prefix("--")] = a.get_slice("=", 1)
 		elif a.begins_with("--"):
 			args[a.trim_prefix("--")] = ""
+	if args.has("mechanics"):
+		_mechanics = String(args["mechanics"]).split("+", false)
 	if not args.has("no-training"):
 		_training()
 	var reacts: Array[float] = []
@@ -75,7 +79,8 @@ func _training() -> void:
 # --- fights ---------------------------------------------------------------------
 
 func _fights(builds: String, groups: String, seeds: int, reacts: Array[float]) -> void:
-	print("== Fights (no Focus, no items), %d seeds. Per reaction model: win%% (hero HP left when won)" % seeds)
+	print("== Fights (no Focus, no items, mechanics: %s), %d seeds. Per reaction model: win%% (hero HP left when won)" % [
+		"+".join(_mechanics) if not _mechanics.is_empty() else "Attack only", seeds])
 	print("   Reaction model = chance each dodge/block is well timed (D-083); 0 = auto-battle.")
 	for build: String in builds.split(",", false):
 		var b := build.split("/")
@@ -83,7 +88,7 @@ func _fights(builds: String, groups: String, seeds: int, reacts: Array[float]) -
 		for i in 4:
 			cfg.append(int(b[i]) if i < b.size() else 0)
 		var h := _hero(cfg)
-		print("Hero Lv %d, Swordplay %d, Footwork %d, Parry %d:  ATK %s  DEF %s  SPD %s  HP %d  Stamina %d  Guard %d  Block %s" % [
+		print("Swordplay %d, Footwork %d, Shieldwork %d, Endurance %d:  ATK %s  DEF %s  SPD %s  HP %d  Stamina %d  Guard %d  Block %s" % [
 			cfg[0], cfg[1], cfg[2], cfg[3], StatFormat.num(h.stats.get_value(&"atk")),
 			StatFormat.num(h.stats.get_value(&"def")), StatFormat.num(h.stats.get_value(&"spd")),
 			int(h.max_hp()), int(h.stats.get_value(&"stamina_max")), int(h.stats.get_value(&"guard_max")),
@@ -115,15 +120,14 @@ func _fights(builds: String, groups: String, seeds: int, reacts: Array[float]) -
 
 func _hero(cfg: Array[int]) -> Hero:
 	var h: Hero = (load(HERO) as HeroDef).create_hero()
-	var skills: Array[StringName] = [&"swordplay", &"footwork", &"shieldwork"]
+	var skills: Array[StringName] = [&"swordplay", &"footwork", &"shieldwork", &"endurance"]
 	for i in skills.size():
 		var s := h.get_skill(skills[i])
 		if s:
-			s.restore(cfg[i + 1], 0.0, true)
+			s.restore(cfg[i], 0.0, true)
 			s.apply_to(h)
-	# The first build number is the old hero level: Battle Experience level + 1 (D-117).
-	var bx := h.get_skill(Hero.BATTLE_EXPERIENCE)
-	bx.restore(maxi(cfg[0] - 1, 0), 0.0, true)
-	bx.apply_to(h)
+	for m: String in _mechanics:
+		if m != "none":
+			h.open_mechanic(StringName(m))
 	h.heal_full()
 	return h

@@ -80,9 +80,32 @@ flat = 0.05
 min_level = 1000
 milestone_text = "+0.05 Guard per Turn"
 
+[sub_resource type="Resource" id="Resource_pbwin"]
+script = ExtResource("2_0mqut")
+stat = &"perfect_block_window"
+per_level = 2.1e-05
+
+[sub_resource type="Resource" id="Resource_xpblock"]
+script = ExtResource("5_0mqut")
+event = "blocked"
+chance = 1.0
+xp = 2.0
+scale_with_significance = false
+
+[sub_resource type="Resource" id="Resource_xpparry"]
+script = ExtResource("5_0mqut")
+event = "parried"
+chance = 1.0
+xp = 6.0
+scale_with_significance = false
+
+
 [resource]
 script = ExtResource("4_6a1ic")
 id = &"shieldwork"
 display_name = "Shieldwork"
+source = 1
 starts_hidden = true
-effects = Array[ExtResource("1_ml1n2")]([SubResource("Resource_roi5u"), SubResource("Resource_uha00"), SubResource("Resource_6pb5w"), SubResource("Resource_gd100"), SubResource("Resource_gd500"), SubResource("Resource_gr50"), SubResource("Resource_gr100"), SubResource("Resource_gr250"), SubResource("Resource_gr500"), SubResource("Resource_gr1000")])
+effects = Array[ExtResource("1_ml1n2")]([SubResource("Resource_pbwin"), SubResource("Resource_roi5u"), SubResource("Resource_uha00"), SubResource("Resource_6pb5w"), SubResource("Resource_gd100"), SubResource("Resource_gd500"), SubResource("Resource_gr50"), SubResource("Resource_gr100"), SubResource("Resource_gr250"), SubResource("Resource_gr500"), SubResource("Resource_gr1000")])
+xp_triggers = Array[ExtResource("5_0mqut")]([SubResource("Resource_xpblock"), SubResource("Resource_xpparry")])
+discovery_text = "Your guard rises to meet the blow as if it knew where it would land..."

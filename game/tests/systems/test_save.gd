@@ -21,7 +21,6 @@ func _played_hero() -> Hero:
 	hero.train(&"footwork", 7.0)  # level 1 + 2 XP (5 per level at first)
 	hero.grant_xp_bonus(&"guardian:overworld:5,3", Hero.TRAINING_XP, 2.0)
 	hero.get_skill(&"fire_resistance").discovered = true
-	hero.add_combat_xp(50.0)  # Battle Experience 1
 	hero.hp = 42.0
 	return hero
 
@@ -49,7 +48,6 @@ func test_round_trip() -> void:
 	assert_false(loaded.is_empty())
 	var h: Hero = loaded["hero"]
 	var w: WorldState = loaded["world"]
-	assert_eq(h.get_skill(Hero.BATTLE_EXPERIENCE).level, 1)
 	assert_almost_eq(h.hp, 42.0)
 	assert_eq(h.get_skill(&"swordplay").level, 250)
 	assert_eq(h.get_skill(&"footwork").level, 1)
@@ -196,25 +194,22 @@ func test_version_1_saves_still_load() -> void:
 	var loaded := store.load_slot(1, _def())
 	assert_false(loaded.is_empty())
 	var h: Hero = loaded["hero"]
-	assert_eq(h.get_skill(Hero.BATTLE_EXPERIENCE).level, 1, "hero Lv 2, migrated all the way")
-	assert_almost_eq(h.stats.get_value(&"atk"), 14.0, 0.0001, "12 base (with the fixed sword, D-118) + 2 from Battle Experience 1")
+	assert_false(h.has_skill(&"battle_experience"), "migrated all the way: Battle Experience is gone (D-185)")
+	assert_almost_eq(h.stats.get_value(&"atk"), 12.0, 0.0001, "12 base (with the fixed sword, D-118)")
 	store.delete(1)
 
 
-func test_v5_saves_turn_the_hero_level_into_battle_experience() -> void:
-	var data := {"version": 5, "hero": {"level": 8, "combat_xp": 120.0, "skills": {"swordplay": {"level": 90}}},
-		"world": {}}
+func test_v8_saves_drop_the_removed_skills() -> void:
+	# D-185: Battle Experience is gone; Evasion and Bulwark folded into Footwork and Shieldwork.
+	var data := {"version": 5, "hero": {"level": 8, "combat_xp": 120.0, "skills": {"swordplay": {"level": 90},
+		"evasion": {"level": 30}, "bulwark": {"level": 20}}}, "world": {}}
 	var migrated := _store()._migrate(data)
 	assert_eq(int(migrated["version"]), SaveStore.VERSION)
 	var hero: Dictionary = migrated["hero"]
 	assert_false(hero.has("level"))
-	var bx: Dictionary = hero["skills"]["battle_experience"]
-	assert_eq(int(bx["level"]), 7, "hero Lv 8 = Battle Experience 7")
-	assert_almost_eq(float(bx["xp"]), 120.0)
-	var h := _def().create_hero()
-	h.load_save(hero)
-	assert_eq(h.get_skill(Hero.BATTLE_EXPERIENCE).level, 7)
-	assert_almost_eq(h.stats.get_value(&"def"), _def().create_hero().stats.get_value(&"def") + 7.0, 0.0001)
+	for id: String in ["battle_experience", "evasion", "bulwark"]:
+		assert_false((hero["skills"] as Dictionary).has(id), id)
+	assert_eq(int(hero["skills"]["swordplay"]["level"]), 90)
 
 
 func test_v6_saves_drop_gear_materials_and_bartering() -> void:
