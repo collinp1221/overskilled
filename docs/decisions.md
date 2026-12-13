@@ -1120,3 +1120,18 @@ Built D-127's opening (`scenes/intro/`), played once after New Game's name entry
 - Earth fades into the void, and the hero is on the Threshold.
 Space / Enter advances a beat, Esc skips. Loading a save doesn't play it. The narration is
 Claude's first draft (`TODO(story)` in `intro.gd`): the user owns the final text.
+
+### D-129: The System's look: windows and construct spaces (2026-12-12)
+The user asked for a visual pass now that the story is set, short of real art: training should
+look run by the System, and skill gains should be framed as System windows. One shared style,
+`scenes/common/system_style.gd` (SystemStyle):
+- **System windows:** near-black blue, a faint cyan edge, bright corner brackets and a spaced
+  "S Y S T E M · <header>" line. Used by System Prompts, the training result ("Training
+  Complete"), the battle result ("Combat Report"), the status screen ("Status") and the
+  rank-up banner. XP bars get a System track and tick marks.
+- **Construct spaces:** minigames happen in the void over a glowing perspective grid. The
+  Strike Calls dummy, the Sandbags beam and bags, and the Shieldwork placeholder are dark
+  constructs edged in light; ropes are beams of light. The coach's lines show in a small
+  "Construct" readout window. The hero keeps warm colours, the only real thing in the space.
+Also fixed: the status screen's list now scrolls (it ran behind the buttons).
+Still unstyled: battle itself, exploration's world maps, the title screen.

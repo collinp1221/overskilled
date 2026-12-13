@@ -794,12 +794,11 @@ func _draw_result(font: Font) -> void:
 		return
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0, 0, 0.45))
 	var r := _result_rect
-	draw_rect(r, Color(0.05, 0.05, 0.07, 0.92))
-	draw_rect(r, Color(1, 1, 1, 0.15), false, 2.0)
 	var won := _battle.won()
+	SystemStyle.draw_window(self, font, r, "Combat Report")
 	var title := "VICTORY" if won else ("ESCAPED" if _battle.fled() else "DEFEAT")
 	var title_color := Color(0.5, 1, 0.5) if won else (Color(0.7, 0.9, 1.0) if _battle.fled() else Color(1, 0.4, 0.4))
-	draw_string(font, r.position + Vector2(0, 62), title, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 48, title_color)
+	draw_string(font, r.position + Vector2(0, 74), title, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 44, title_color)
 	var line := "%s falls. Nothing is learned from a lost fight." % Game.hero.display_name
 	if _battle.fled():
 		line = "You got away. No rewards, and nothing learned."
@@ -811,7 +810,7 @@ func _draw_result(font: Font) -> void:
 			for item_name: String in items:
 				parts.append("%s ×%d" % [item_name, items[item_name]] if int(items[item_name]) > 1 else item_name)
 			line += "    Found: %s" % ", ".join(parts)
-	draw_string(font, r.position + Vector2(20, 104), line, HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 40, 20,
+	draw_string(font, r.position + Vector2(20, 110), line, HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 40, 20,
 		Color(1, 1, 1, 0.85))
 	if not won and not _battle.fled():
 		_draw_progress(font, r.position + Vector2(50, 140))

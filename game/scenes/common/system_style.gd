@@ -1,0 +1,84 @@
+class_name SystemStyle
+extends RefCounted
+## The System's look (D-122, D-129): what the System shows the hero is drawn as framed System
+## windows, and what it runs (training) happens in a construct space in the void. Static drawing
+## helpers for any CanvasItem, so every screen shares one palette and frame. Placeholder art (D-021).
+
+## The window: near-black blue, a faint cyan edge, bright corner brackets.
+const BG := Color(0.03, 0.045, 0.08, 0.93)
+const EDGE := Color(0.55, 0.85, 1.0)
+const TEXT := Color(0.9, 0.96, 1.0)
+const DIM_TEXT := Color(0.75, 0.85, 0.95, 0.7)
+## The void, and the grid the System lays over it for its constructs.
+const VOID := Color(0.015, 0.012, 0.035)
+const GRID := Color(0.45, 0.75, 1.0)
+const CONSTRUCT_FILL := Color(0.07, 0.11, 0.17)
+const HEADER_SIZE := 11
+const CORNER := 10.0
+
+
+## A framed System window. `header` follows "SYSTEM" in the header line ("" for none).
+## Returns the y where content can start (below the header).
+static func draw_window(ci: CanvasItem, font: Font, r: Rect2, header: String = "", alpha: float = 1.0) -> float:
+	ci.draw_rect(r, Color(BG, BG.a * alpha))
+	ci.draw_rect(r, Color(EDGE, 0.35 * alpha), false, 1.0)
+	draw_corners(ci, r, Color(EDGE, 0.95 * alpha))
+	var hp := r.position + Vector2(18, 18)
+	ci.draw_colored_polygon(PackedVector2Array([hp + Vector2(0, -4), hp + Vector2(4, 0), hp + Vector2(0, 4),
+		hp + Vector2(-4, 0)]), Color(EDGE, alpha))
+	var text := spaced("System") + ("   ·   " + spaced(header) if not header.is_empty() else "")
+	ci.draw_string(font, hp + Vector2(10, 4), text, HORIZONTAL_ALIGNMENT_LEFT, -1, HEADER_SIZE, Color(EDGE, 0.8 * alpha))
+	return r.position.y + 34.0
+
+
+## Short bright brackets on each corner.
+static func draw_corners(ci: CanvasItem, r: Rect2, c: Color, length: float = CORNER, width: float = 2.0) -> void:
+	for corner: Vector2 in [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]:
+		var sx := 1.0 if corner.x == r.position.x else -1.0
+		var sy := 1.0 if corner.y == r.position.y else -1.0
+		ci.draw_line(corner, corner + Vector2(length * sx, 0), c, width)
+		ci.draw_line(corner, corner + Vector2(0, length * sy), c, width)
+
+
+## "Training" → "T R A I N I N G": the System's header lettering.
+static func spaced(text: String) -> String:
+	return " ".join(text.to_upper().split(""))
+
+
+## A construct space: the void, faint specks, and a glowing grid floor in perspective from
+## `horizon` down, with a few slow scan lines. `clock` animates it.
+static func draw_construct_space(ci: CanvasItem, r: Rect2, horizon: float, clock: float) -> void:
+	ci.draw_rect(r, VOID)
+	for i in 90:
+		var h := hash(i * 104729)
+		var p := r.position + Vector2(float(h % 1000) / 1000.0 * r.size.x, float((h / 1000) % 1000) / 1000.0
+			* (horizon - r.position.y))
+		var tw := 0.2 + 0.15 * sin(clock * 0.8 + float(h % 100))
+		ci.draw_circle(p, 1.2 if h % 3 else 1.7, Color(0.7, 0.65, 1.0, tw))
+	# Floor: a soft band at the horizon, then converging lines and receding rows.
+	var floor := Rect2(r.position.x, horizon, r.size.x, r.end.y - horizon)
+	ci.draw_rect(floor, Color(0.03, 0.05, 0.09))
+	var vanish := Vector2(r.get_center().x, horizon - 260.0)
+	for k in range(-12, 13):
+		var bottom := Vector2(r.get_center().x + k * 120.0, r.end.y)
+		var top := vanish.lerp(bottom, 260.0 / (r.end.y - vanish.y))
+		ci.draw_line(top, bottom, Color(GRID, 0.16), 1.0)
+	for j in 9:
+		var f := pow(float(j) / 8.0, 1.8)
+		var y := lerpf(horizon, r.end.y, f)
+		ci.draw_line(Vector2(r.position.x, y), Vector2(r.end.x, y), Color(GRID, 0.08 + 0.14 * f), 1.0)
+	ci.draw_line(Vector2(r.position.x, horizon), Vector2(r.end.x, horizon), Color(GRID, 0.45), 1.5)
+	# A scan line sweeping down the floor.
+	var scan := horizon + fposmod(clock * 60.0, r.end.y - horizon)
+	ci.draw_line(Vector2(r.position.x, scan), Vector2(r.end.x, scan), Color(GRID, 0.12), 2.0)
+
+
+## A construct shape: dark fill, glowing outline. `glow` 0..1 brightens it.
+static func draw_construct_rect(ci: CanvasItem, r: Rect2, glow: float = 0.0) -> void:
+	ci.draw_rect(r, CONSTRUCT_FILL)
+	ci.draw_rect(r, Color(EDGE, 0.55 + 0.45 * glow), false, 1.5)
+
+
+static func draw_construct_circle(ci: CanvasItem, c: Vector2, radius: float, glow: float = 0.0) -> void:
+	ci.draw_circle(c, radius, CONSTRUCT_FILL)
+	ci.draw_arc(c, radius, 0, TAU, 48, Color(EDGE, 0.55 + 0.45 * glow), 1.5)

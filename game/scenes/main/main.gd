@@ -6,6 +6,7 @@ extends Control
 const STRIKE_CALLS := "res://scenes/minigames/strike_calls/strike_calls.tscn"
 const LIST_POS := Vector2(48, 112)
 const ROW_SIZE := Vector2(370, 30)
+const LIST_HEIGHT := 480.0
 const PANEL := Rect2(450, 112, 782, 430)
 const PAD := 24.0
 const LINE := 26.0
@@ -27,7 +28,7 @@ var _first_row: Button
 
 func _ready() -> void:
 	_label.add_theme_font_size_override("font_size", 18)
-	_label.position = Vector2(48, 24)
+	_label.position = Vector2(48, 44)
 	_label.size = Vector2(1180, 70)
 	_label.text = _header()
 	_build_rows()
@@ -92,10 +93,16 @@ func _header() -> String:
 
 func _build_rows() -> void:
 	var hero: Hero = Game.hero
+	# More rows than fit: a scroll area that follows the selected row, above the buttons.
+	var scroll := ScrollContainer.new()
+	scroll.position = LIST_POS
+	scroll.size = Vector2(ROW_SIZE.x + 14, LIST_HEIGHT)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
+	add_child(scroll)
 	var list := VBoxContainer.new()
-	list.position = LIST_POS
 	list.add_theme_constant_override("separation", 1)
-	add_child(list)
+	scroll.add_child(list)
 	for id: StringName in _stat_ids():
 		var stat := hero.stats.get_stat(id)
 		var shown := StatFormat.value(id, stat.get_value()) + ("  (max)" if stat.get_uncapped_value() > stat.ceiling else "")
@@ -165,11 +172,15 @@ func _select(selection: Dictionary) -> void:
 # --- the breakdown panel ------------------------------------------------------
 
 func _draw() -> void:
-	draw_rect(PANEL, Color(0, 0, 0, 0.35))
-	draw_rect(PANEL, Color(1, 1, 1, 0.12), false, 1.0)
+	var font := get_theme_default_font()
+	# The status screen is the System's own window (D-129).
+	draw_rect(Rect2(Vector2.ZERO, size), SystemStyle.VOID)
+	SystemStyle.draw_window(self, font, Rect2(20, 14, size.x - 40, size.y - 28), "Status")
+	draw_rect(PANEL, Color(0.06, 0.09, 0.14, 0.8))
+	draw_rect(PANEL, Color(SystemStyle.EDGE, 0.25), false, 1.0)
+	SystemStyle.draw_corners(self, PANEL, Color(SystemStyle.EDGE, 0.7), 8.0, 1.5)
 	if _selected.is_empty():
 		return
-	var font := get_theme_default_font()
 	if _selected["kind"] == "stat":
 		_draw_stat(font, _selected["id"])
 	else:
@@ -223,8 +234,9 @@ func _draw_skill(font: Font, id: StringName) -> void:
 	# Progress to the next level.
 	var need := s.def.xp_to_next(s.level)
 	var bar := Rect2(PANEL.position.x + PAD, y - 6, PANEL.size.x - PAD * 2, 14)
-	draw_rect(bar, Color(0.08, 0.08, 0.1))
+	draw_rect(bar, Color(0.06, 0.09, 0.14))
 	draw_rect(Rect2(bar.position, Vector2(bar.size.x * clampf(s.xp / need, 0.0, 1.0), bar.size.y)), COLOR_SKILL)
+	draw_rect(bar, Color(SystemStyle.EDGE, 0.35), false, 1.0)
 	draw_string(font, Vector2(bar.position.x, y + 26), "%s / %s XP to Lv %d" % [StatFormat.num(s.xp),
 		StatFormat.num(need), s.level + 1], HORIZONTAL_ALIGNMENT_LEFT, -1, 15, DIM)
 	y += 64

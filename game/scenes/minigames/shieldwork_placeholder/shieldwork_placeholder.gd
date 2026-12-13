@@ -12,7 +12,7 @@ func _ready() -> void:
 	if Game.hero.discover(SKILL):  # entering a minigame reveals its skill (D-107)
 		Game.system_prompt(Game.hero.get_skill(SKILL).discovery_line())
 	var box := VBoxContainer.new()
-	box.position = Vector2(80, 80)
+	box.position = Vector2(110, 190)
 	box.add_theme_constant_override("separation", 18)
 	add_child(box)
 	var title := Label.new()
@@ -39,6 +39,16 @@ func _ready() -> void:
 	box.add_child(hint)
 	button.grab_focus()
 	_refresh()
+
+
+func _process(_delta: float) -> void:
+	queue_redraw()
+
+
+func _draw() -> void:
+	var font := get_theme_default_font()
+	SystemStyle.draw_construct_space(self, Rect2(Vector2.ZERO, size), 560.0, Time.get_ticks_msec() / 1000.0)
+	SystemStyle.draw_window(self, font, Rect2(70, 140, 760, 400), "Training Construct")
 
 
 func _unhandled_input(event: InputEvent) -> void:

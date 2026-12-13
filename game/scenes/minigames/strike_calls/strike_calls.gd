@@ -242,8 +242,7 @@ func _zone_pos(zone: StrikeCall.Zone) -> Vector2:
 
 func _draw() -> void:
 	var font := get_theme_default_font()
-	draw_rect(Rect2(Vector2.ZERO, size), Color(0.16, 0.2, 0.16))
-	draw_rect(Rect2(0, 560, size.x, size.y - 560), Color(0.35, 0.28, 0.18))
+	SystemStyle.draw_construct_space(self, Rect2(Vector2.ZERO, size), 560.0, _elapsed)
 	_draw_dummy()
 	match _state:
 		State.READY:
@@ -257,19 +256,21 @@ func _draw() -> void:
 
 
 func _draw_dummy() -> void:
-	var wood := Color(0.55, 0.38, 0.2)
-	draw_rect(Rect2(DUMMY_CENTER + Vector2(-22, -150), Vector2(44, 340)), wood)
-	draw_circle(DUMMY_CENTER + Vector2(0, -170), 48, wood)
-	draw_rect(Rect2(DUMMY_CENTER + Vector2(-150, -24), Vector2(300, 28)), wood)
+	# A training construct (D-129): dark shapes edged in the System's light, pulsing gently.
+	var glow := 0.3 + 0.2 * sin(_elapsed * 2.0)
+	SystemStyle.draw_construct_rect(self, Rect2(DUMMY_CENTER + Vector2(-22, -150), Vector2(44, 340)), glow)
+	SystemStyle.draw_construct_rect(self, Rect2(DUMMY_CENTER + Vector2(-150, -24), Vector2(300, 28)), glow)
+	SystemStyle.draw_construct_circle(self, DUMMY_CENTER + Vector2(0, -170), 48, glow)
+	draw_circle(DUMMY_CENTER + Vector2(0, -170), 6, Color(SystemStyle.EDGE, 0.5 + glow))
 	for zone: StrikeCall.Zone in ZONE_OFFSETS:
 		var pos := _zone_pos(zone)
 		var flash_age: float = _now() - float(_flashes.get(zone, -10.0)) if _state == State.PLAYING else 10.0
 		var fill := Color(1, 1, 1, clampf(0.6 - flash_age * 2.0, 0.0, 0.6))
-		draw_circle(pos, ZONE_RADIUS, Color(0, 0, 0, 0.25))
+		draw_circle(pos, ZONE_RADIUS, SystemStyle.CONSTRUCT_FILL)
 		draw_circle(pos, ZONE_RADIUS, fill)
-		draw_arc(pos, ZONE_RADIUS, 0, TAU, 48, Color(1, 1, 1, 0.5), 2.0)
+		draw_arc(pos, ZONE_RADIUS, 0, TAU, 48, Color(SystemStyle.EDGE, 0.6), 2.0)
 		draw_string(get_theme_default_font(), pos + Vector2(-40, ZONE_RADIUS + 22), ZONE_KEYS[zone],
-			HORIZONTAL_ALIGNMENT_CENTER, 80, 16, Color(1, 1, 1, 0.6))
+			HORIZONTAL_ALIGNMENT_CENTER, 80, 16, SystemStyle.DIM_TEXT)
 
 
 func _draw_calls() -> void:
@@ -288,11 +289,11 @@ func _draw_hud(font: Font) -> void:
 	var run := _game.run
 	draw_string(font, Vector2(30, 50), "Score %d" % int(run.score), HORIZONTAL_ALIGNMENT_LEFT, -1, 30)
 	draw_string(font, Vector2(30, 90), "x%d   Streak %d" % [run.get_multiplier(), run.streak], HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color.GOLD)
-	draw_string(font, Vector2(30, 125), "Tier %d   %d BPM" % [run.tier, int(_game.get_bpm())], HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color.SKY_BLUE)
+	draw_string(font, Vector2(30, 125), "Tier %d   %d BPM" % [run.tier, int(_game.get_bpm())], HORIZONTAL_ALIGNMENT_LEFT, -1, 20, SystemStyle.EDGE)
 	for i in (run.rules.max_lives if run.rules.max_lives > 1 else 0):  # one life: no display (D-073)
 		var c := Color.TOMATO if i < run.lives else Color(0.3, 0.3, 0.3)
 		draw_circle(Vector2(1220 - i * 40, 45), 14, c)
-	draw_string(font, Vector2(900, 130), "Coach: %s" % _coach_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color.WHEAT)
+	_draw_readout(font)
 	_draw_session_line(font)
 	if _autoplay:
 		draw_string(font, Vector2(30, 700), "AUTOPLAY", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color.ORANGE)
@@ -313,8 +314,9 @@ func _draw_popups(font: Font) -> void:
 
 
 func _draw_center_text(font: Font, text: String, font_size: int) -> void:
-	draw_rect(Rect2(240, 170, 800, 380), Color(0, 0, 0, 0.75))
-	draw_multiline_string(font, Vector2(260, 230), text, HORIZONTAL_ALIGNMENT_CENTER, 760, font_size)
+	SystemStyle.draw_window(self, font, Rect2(240, 160, 800, 400), "Training Construct")
+	draw_multiline_string(font, Vector2(260, 230), text, HORIZONTAL_ALIGNMENT_CENTER, 760, font_size, -1,
+		SystemStyle.TEXT)
 
 
 ## Session progress under the run HUD: which run this is and the XP banked so far (D-072).
@@ -325,3 +327,10 @@ func _draw_session_line(font: Font) -> void:
 	draw_string(font, Vector2(30, 158), "Run %d   Training XP +%d   Esc: Finish" % [_session.runs + (0 if _game.run.is_over else 1), int(xp)],
 		HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color(1, 1, 1, 0.75))
 
+
+## The construct running the training speaks through a small System readout (D-129).
+func _draw_readout(font: Font) -> void:
+	var r := Rect2(940, 30, 310, 84)  # clear of System Prompts (top centre)
+	var y := SystemStyle.draw_window(self, font, r, "Construct")
+	draw_string(font, Vector2(r.position.x + 18, y + 26), _coach_text, HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 36, 22,
+		SystemStyle.TEXT)

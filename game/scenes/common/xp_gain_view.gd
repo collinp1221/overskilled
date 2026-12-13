@@ -296,7 +296,7 @@ func _draw_row(font: Font, i: int) -> void:
 		_draw_scaled(font, up_text, Vector2(x + width - w, text_y), up_size, 1.0 + 0.35 * pop, GOLD, w)
 	# The bar.
 	var bar := _bar_rect(i)
-	draw_rect(bar, Color(0.08, 0.08, 0.1, 0.9 * alpha))
+	draw_rect(bar, Color(0.06, 0.09, 0.14, 0.95 * alpha))
 	var p: float = row["progress"]
 	var fill := p - floorf(p)
 	var fill_color := base.lerp(Color.WHITE, clampf(flash * 1.2, 0.0, 1.0))
@@ -311,7 +311,11 @@ func _draw_row(font: Font, i: int) -> void:
 		draw_rect(bar, Color(1, 1, 1, 0.35 * flash))
 	if pop > 0.02:
 		draw_rect(bar.grow(3.0 + 6.0 * pop), Color(base.r, base.g, base.b, 0.7 * pop), false, 2.0)
-	draw_rect(bar, Color(1, 1, 1, 0.25 * alpha), false, 1.0)
+	draw_rect(bar, Color(SystemStyle.EDGE, 0.35 * alpha), false, 1.0)
+	# Tick marks every tenth of the bar: the System measuring.
+	for k in range(1, 10):
+		var tx := bar.position.x + bar.size.x * k / 10.0
+		draw_line(Vector2(tx, bar.end.y - 4), Vector2(tx, bar.end.y), Color(SystemStyle.EDGE, 0.3 * alpha), 1.0)
 	# What the levels so far grant, and milestones crossed.
 	var parts: PackedStringArray = []
 	for s: Dictionary in g.stat_gains(level):
@@ -363,8 +367,10 @@ func _draw_banner(font: Font) -> void:
 	var h := maxf(_layout()["row_h"], ROW_HEIGHT)
 	y = minf(y, size.y - h + 8.0)
 	var grow := 1.0 + 0.25 * exp(-age * 7.0)
-	draw_rect(Rect2(-12, y, size.x + 24, h - 8), Color(0.04, 0.04, 0.06, 0.88 * fade))
-	draw_rect(Rect2(-12, y, size.x + 24, h - 8), Color(color, fade), false, 3.0)
+	var band := Rect2(-12, y, size.x + 24, h - 8)
+	draw_rect(band, Color(SystemStyle.BG, 0.95 * fade))
+	draw_rect(band, Color(color, 0.5 * fade), false, 1.5)
+	SystemStyle.draw_corners(self, band, Color(color, fade), 16.0, 3.0)
 	var title: String = _banner["text"]
 	var tw := font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 34).x
 	_draw_scaled(font, title, Vector2((size.x - tw) / 2.0, y + 42), 34, grow, Color(color, fade))

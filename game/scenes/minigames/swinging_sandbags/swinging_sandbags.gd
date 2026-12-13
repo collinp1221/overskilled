@@ -212,12 +212,11 @@ func _bag_x(bag: Sandbag) -> float:
 
 func _draw() -> void:
 	var font := get_theme_default_font()
-	draw_rect(Rect2(Vector2.ZERO, size), Color(0.16, 0.2, 0.16))
-	draw_rect(Rect2(0, 470, size.x, size.y - 470), Color(0.35, 0.28, 0.18))
+	SystemStyle.draw_construct_space(self, Rect2(Vector2.ZERO, size), 470.0, _elapsed)
 	_draw_yard()
 	match _state:
 		State.READY:
-			_draw_center_text(font, "Swinging Sandbags  -  Footwork Training\n\nThe coach swings bags at you on the beat. Step out of the way.\nWhen the ring closes, the bag hits.\nLeave at the last moment for a close call.\nOne hit and you start over at tier 1. Train as long as you like.\n\nA / D or Left / Right\n\nSpace: Start    Esc: Back (Esc while training: Finish)", 22)
+			_draw_center_text(font, "Swinging Sandbags  -  Footwork Training\n\nThe construct swings bags at you on the beat. Step out of the way.\nWhen the ring closes, the bag hits.\nLeave at the last moment for a close call.\nOne hit and you start over at tier 1. Train as long as you like.\n\nA / D or Left / Right\n\nSpace: Start    Esc: Back (Esc while training: Finish)", 22)
 		State.PLAYING:
 			_draw_hud(font)
 		State.OVER:
@@ -232,12 +231,12 @@ func _draw_yard() -> void:
 	# Lane marks on the floor
 	for i in lanes + 1:
 		var x := _lane_x(i - 0.5)
-		draw_line(Vector2(x, 480), Vector2(x, size.y), Color(0, 0, 0, 0.25), 2.0)
-	# Beam and posts
-	var wood := Color(0.5, 0.34, 0.18)
-	draw_rect(Rect2(left - 30, BEAM_Y - 18, right - left + 60, 22), wood)
-	draw_rect(Rect2(left - 30, BEAM_Y, 18, 340), wood.darkened(0.2))
-	draw_rect(Rect2(right + 12, BEAM_Y, 18, 340), wood.darkened(0.2))
+		draw_line(Vector2(x, 480), Vector2(x, size.y), Color(SystemStyle.GRID, 0.3), 2.0)
+	# Beam and posts: a construct frame (D-129).
+	var glow := 0.3 + 0.2 * sin(_elapsed * 2.0)
+	SystemStyle.draw_construct_rect(self, Rect2(left - 30, BEAM_Y, 18, 340), glow)
+	SystemStyle.draw_construct_rect(self, Rect2(right + 12, BEAM_Y, 18, 340), glow)
+	SystemStyle.draw_construct_rect(self, Rect2(left - 30, BEAM_Y - 18, right - left + 60, 22), glow)
 	if _game == null:
 		_draw_hero(_lane_x(1), false)
 		return
@@ -284,13 +283,12 @@ func _draw_bag(bag: Sandbag, now: float) -> void:
 	var x := _bag_x(bag)
 	var pos := Vector2(x, lerpf(300.0, 520.0, r))
 	var scale := lerpf(0.55, 1.4, r)
-	var rope := Color(0.85, 0.8, 0.65)
-	draw_line(Vector2(x, BEAM_Y), pos, rope, 2.0 + scale)
+	# A beam of light instead of a rope, and a construct block that brightens as it nears.
+	draw_line(Vector2(x, BEAM_Y), pos, Color(SystemStyle.EDGE, 0.35), 1.0 + scale)
 	var body := Rect2(pos - Vector2(32, 10) * scale, Vector2(64, 90) * scale)
-	var fill := Color(0.72, 0.6, 0.4)
-	draw_rect(body, fill)
-	draw_rect(body, fill.darkened(0.4), false, 2.0)
-	draw_line(body.position + Vector2(0, body.size.y * 0.3), body.position + Vector2(body.size.x, body.size.y * 0.3), fill.darkened(0.3), 2.0)
+	SystemStyle.draw_construct_rect(self, body, r)
+	draw_line(body.position + Vector2(0, body.size.y * 0.3), body.position + Vector2(body.size.x, body.size.y * 0.3),
+		Color(SystemStyle.EDGE, 0.3 + 0.4 * r), 1.5)
 
 
 func _draw_hero(x: float, blink: bool) -> void:
@@ -307,11 +305,11 @@ func _draw_hud(font: Font) -> void:
 	var run := _game.run
 	draw_string(font, Vector2(30, 50), "Score %d" % int(run.score), HORIZONTAL_ALIGNMENT_LEFT, -1, 30)
 	draw_string(font, Vector2(30, 90), "x%d   Streak %d" % [run.get_multiplier(), run.streak], HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color.GOLD)
-	draw_string(font, Vector2(30, 125), "Tier %d   %d Lanes" % [run.tier, _game.lane_count()], HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color.SKY_BLUE)
+	draw_string(font, Vector2(30, 125), "Tier %d   %d Lanes" % [run.tier, _game.lane_count()], HORIZONTAL_ALIGNMENT_LEFT, -1, 20, SystemStyle.EDGE)
 	for i in (run.rules.max_lives if run.rules.max_lives > 1 else 0):  # one life: no display (D-073)
 		var c := Color.TOMATO if i < run.lives else Color(0.3, 0.3, 0.3)
 		draw_circle(Vector2(1220 - i * 40, 45), 14, c)
-	draw_string(font, Vector2(900, 100), "Coach: %s" % _coach_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color.WHEAT)
+	_draw_readout(font)
 	_draw_session_line(font)
 	if _autoplay:
 		draw_string(font, Vector2(30, 700), "AUTOPLAY", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color.ORANGE)
@@ -332,8 +330,9 @@ func _draw_popups(font: Font) -> void:
 
 
 func _draw_center_text(font: Font, text: String, font_size: int) -> void:
-	draw_rect(Rect2(240, 170, 800, 380), Color(0, 0, 0, 0.75))
-	draw_multiline_string(font, Vector2(260, 230), text, HORIZONTAL_ALIGNMENT_CENTER, 760, font_size)
+	SystemStyle.draw_window(self, font, Rect2(240, 160, 800, 400), "Training Construct")
+	draw_multiline_string(font, Vector2(260, 230), text, HORIZONTAL_ALIGNMENT_CENTER, 760, font_size, -1,
+		SystemStyle.TEXT)
 
 
 ## Session progress under the run HUD: which run this is and the XP banked so far (D-072).
@@ -344,3 +343,10 @@ func _draw_session_line(font: Font) -> void:
 	draw_string(font, Vector2(30, 158), "Run %d   Training XP +%d   Esc: Finish" % [_session.runs + (0 if _game.run.is_over else 1), int(xp)],
 		HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color(1, 1, 1, 0.75))
 
+
+## The construct running the training speaks through a small System readout (D-129).
+func _draw_readout(font: Font) -> void:
+	var r := Rect2(940, 30, 310, 84)  # clear of System Prompts (top centre)
+	var y := SystemStyle.draw_window(self, font, r, "Construct")
+	draw_string(font, Vector2(r.position.x + 18, y + 26), _coach_text, HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 36, 22,
+		SystemStyle.TEXT)

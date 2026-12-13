@@ -27,6 +27,9 @@ These apply to every training minigame unless its doc says otherwise:
   (a multiplier or rising point values), so long runs are worth much more than short ones.
 - **Final score → XP** for the skill being trained.
 - **Should *feel* like training:** a dojo or training yard, with a coach, dummies, targets.
+  Since D-129 the System runs it: a construct space in the void (a glowing grid floor), the
+  dummy, beam and bags are dark constructs edged in light, and the coach is the construct's
+  readout window. The hero is the only warm-coloured thing in it.
 - **Input is chosen per minigame:** mouse, keyboard, or both.
 
 ### Shared structure (built, numbers provisional per D-020)

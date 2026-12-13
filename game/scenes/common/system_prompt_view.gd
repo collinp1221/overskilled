@@ -14,9 +14,9 @@ const PAD := Vector2(18, 12)
 const MAX_SHOWN := 3
 const FADE_IN := 0.25
 const FADE_OUT := 0.45
-const BG := Color(0.03, 0.045, 0.08, 0.93)
-const EDGE := Color(0.55, 0.85, 1.0)
-const TEXT := Color(0.9, 0.96, 1.0)
+const BG := SystemStyle.BG
+const EDGE := SystemStyle.EDGE
+const TEXT := SystemStyle.TEXT
 
 ## Prompts on screen: {text, age, life}.
 var _shown: Array[Dictionary] = []
@@ -70,7 +70,7 @@ static func draw_prompt(ci: CanvasItem, font: Font, text: String, at: Vector2, w
 	var box := Rect2(at, Vector2(width, h))
 	ci.draw_rect(box, Color(BG, BG.a * alpha))
 	ci.draw_rect(box, Color(EDGE, 0.35 * alpha), false, 1.0)
-	_draw_corners(ci, box, Color(EDGE, 0.95 * alpha))
+	SystemStyle.draw_corners(ci, box, Color(EDGE, 0.95 * alpha))
 	# Header: a small diamond and "SYSTEM".
 	var hp := box.position + Vector2(PAD.x, PAD.y + 6.0)
 	ci.draw_colored_polygon(PackedVector2Array([hp + Vector2(0, -4), hp + Vector2(4, 0), hp + Vector2(0, 4),
@@ -81,16 +81,6 @@ static func draw_prompt(ci: CanvasItem, font: Font, text: String, at: Vector2, w
 		ci.draw_string(font, box.position + Vector2(PAD.x, PAD.y + 16.0 + font_size + i * line_h), lines[i],
 			HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(TEXT, alpha))
 	return h
-
-
-## Short bright brackets on each corner.
-static func _draw_corners(ci: CanvasItem, r: Rect2, c: Color) -> void:
-	var l := 10.0
-	for corner: Vector2 in [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]:
-		var sx := 1.0 if corner.x == r.position.x else -1.0
-		var sy := 1.0 if corner.y == r.position.y else -1.0
-		ci.draw_line(corner, corner + Vector2(l * sx, 0), c, 2.0)
-		ci.draw_line(corner, corner + Vector2(0, l * sy), c, 2.0)
 
 
 static func _wrap(font: Font, text: String, width: float, font_size: int = FONT_SIZE) -> PackedStringArray:

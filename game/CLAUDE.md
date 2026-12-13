@@ -8,7 +8,8 @@ Godot 4, GDScript. `res://` = this `game/` folder.
 project.godot
 autoload/        global singletons (add only when really needed, and register them in project.godot)
                  game.gd = "Game": session state, holds the Hero. No save yet
-scenes/common/   shared presentation helpers (e.g. SfxSynth placeholder sounds)
+scenes/common/   shared presentation helpers (e.g. SfxSynth placeholder sounds; SystemStyle, the
+                 System's windows and construct spaces: use it for anything the System shows)
 systems/<name>/  pure game logic: RefCounted classes, no Nodes, no scene access
 scenes/<name>/   scenes + their scripts (presentation and input only)
 data/            content as .tres Resources (items, enemies, tuning)

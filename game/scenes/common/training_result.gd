@@ -46,10 +46,9 @@ func _process(_delta: float) -> void:
 
 func _draw() -> void:
 	var font := get_theme_default_font()
-	draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0, 0, 0.8))
-	draw_rect(Rect2(Vector2.ZERO, size), Color(1, 1, 1, 0.15), false, 2.0)
-	draw_string(font, Vector2(0, 60), _title, HORIZONTAL_ALIGNMENT_CENTER, size.x, 34, Color.WHITE)
-	draw_multiline_string(font, Vector2(20, 110), _lines, HORIZONTAL_ALIGNMENT_CENTER, size.x - 40, 22,
-		-1, Color(1, 1, 1, 0.85))
+	SystemStyle.draw_window(self, font, Rect2(Vector2.ZERO, size), "Training Complete")
+	draw_string(font, Vector2(0, 68), _title, HORIZONTAL_ALIGNMENT_CENTER, size.x, 34, SystemStyle.TEXT)
+	draw_multiline_string(font, Vector2(20, 112), _lines, HORIZONTAL_ALIGNMENT_CENTER, size.x - 40, 22,
+		-1, Color(SystemStyle.TEXT, 0.85))
 	var hint := "Space: Skip" if not _view.is_done() else "Space: Train Again    Esc: Back"
-	draw_string(font, Vector2(0, size.y - 28), hint, HORIZONTAL_ALIGNMENT_CENTER, size.x, 20, Color(1, 1, 1, 0.7))
+	draw_string(font, Vector2(0, size.y - 28), hint, HORIZONTAL_ALIGNMENT_CENTER, size.x, 20, SystemStyle.DIM_TEXT)
