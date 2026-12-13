@@ -1442,3 +1442,11 @@ Deflection, not on the Threshold: a sparring construct's blows land at points on
 with approach rings; the mouse moves the shield, the button braces. Taps are graded Perfect or
 Good; heavy blows need the brace held; sweeps (osu's sliders) need the shield to follow them.
 One failure ends the run. Which minigame Shieldwork keeps is the user's call after playing both.
+
+### D-162: Brace Drill on a beat (2026-12-13)
+The user's idea: give the attacks an osu-style rhythm. The sparring construct stomps a beat (a
+count-in, then every beat), and blows come in authored phrases (one character per half-beat:
+taps, heavy blows and sweeps with hold lengths, rests) that form shapes on screen (line, jump,
+triangle, stack). Tiers raise the tempo and bring eighth notes, heavy blows, sweeps and
+off-beats. Claude flagged the overlap with Strike Calls (also on a drum beat); Brace Drill stays
+apart through aiming, holds and sweeps. Still an experiment (D-161).

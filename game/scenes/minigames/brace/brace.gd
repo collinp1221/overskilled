@@ -35,11 +35,16 @@ var _coach_text := ""
 var _shield_pos := Vector2(640, 420)
 ## When the last strike landed on the shield (a flash and a jolt).
 var _jolt_at := -10.0
+## When the construct last stomped (D-162), and whether it was the bar's first beat.
+var _stomp_at := -10.0
+var _stomp_accent := false
 
 @onready var _brace_sfx := _make_player(SfxSynth.thwack())
 @onready var _perfect_sfx := _make_player(SfxSynth.ding())
 @onready var _hit_sfx := _make_player(SfxSynth.buzz())
 @onready var _whiff_sfx := _make_player(SfxSynth.tick())
+@onready var _stomp_sfx := _make_player(SfxSynth.drum(false))
+@onready var _stomp_accent_sfx := _make_player(SfxSynth.drum(true))
 
 
 func _ready() -> void:
@@ -85,6 +90,7 @@ func _new_run(restart: bool = false) -> void:
 	_result.hide()
 	_game = BraceGame.new(load(TUNING) as BraceTuning, 0, RESTART_LEAD_IN if restart else -1.0)
 	_game.strike_judged.connect(_on_strike_judged)
+	_game.beat.connect(_on_beat)
 	_game.whiffed.connect(_on_whiffed)
 	_game.mistimed.connect(_on_mistimed)
 	_game.run.ended.connect(_on_run_ended)
@@ -170,6 +176,13 @@ func _on_strike_judged(s: BraceStrike) -> void:
 			_hit_sfx.play()
 
 
+## The construct stomps the beat (D-162): a drum, accented on each bar's first beat.
+func _on_beat(index: int) -> void:
+	_stomp_at = _elapsed
+	_stomp_accent = index % 4 == 0
+	(_stomp_accent_sfx if _stomp_accent else _stomp_sfx).play()
+
+
 func _on_whiffed(_now: float) -> void:
 	_whiff_sfx.play()
 
@@ -182,14 +195,18 @@ func _on_tier_changed(tier: int) -> void:
 	_popup("TIER %d" % tier, Vector2(size.x / 2.0, 80), Color.SKY_BLUE)
 	var t := _game.tuning.tier_params(tier)
 	var prev := _game.tuning.tier_params(tier - 1)
-	if t.sweep_chance > prev.sweep_chance:
+	var now_p := "".join(t.phrases)
+	var prev_p := "".join(prev.phrases)
+	if "s" in now_p and not "s" in prev_p:
 		_coach_text = "Sweeps: follow them!"
-	elif t.hold_chance > prev.hold_chance:
+	elif "h" in now_p and not "h" in prev_p:
 		_coach_text = "Heavy blows: hold it!"
-	elif t.max_combo > prev.max_combo:
+	elif now_p.count("x") > prev_p.count("x") and t.bpm == prev.bpm:
 		_coach_text = "Combinations!"
-	elif t.warning < prev.warning:
+	elif t.bpm > prev.bpm:
 		_coach_text = "Faster!"
+	else:
+		_coach_text = "New rhythms!"
 
 
 func _on_run_ended(_final_score: float) -> void:
@@ -229,7 +246,7 @@ func _draw() -> void:
 	_draw_fx()
 	match _state:
 		State.READY:
-			_draw_center_text(font, "Brace Drill  -  Shieldwork Training (experiment)\n\nThe sparring construct strikes at you. Each blow shows where it lands.\nMove your shield there and brace (click) as the ring closes.\nHeavy blows: hold the brace until they're spent.\nSweeps: hold, and follow them with the shield.\nOne blow through and you start over at tier 1.\n\nMouse: move the shield    Click / hold: brace\n\nSpace: Start    Esc: Back (Esc while training: Finish)", 21)
+			_draw_center_text(font, "Brace Drill  -  Shieldwork Training (experiment)\n\nThe sparring construct stomps a beat and strikes on it. Each blow shows where it lands.\nMove your shield there and brace (click) as the ring closes.\nHeavy blows: hold the brace until they're spent.\nSweeps: hold, and follow them with the shield.\nOne blow through and you start over at tier 1.\n\nMouse: move the shield    Click / hold: brace\n\nSpace: Start    Esc: Back (Esc while training: Finish)", 21)
 		State.PLAYING, State.OVER:
 			_draw_hud(font)
 	_draw_popups(font)
@@ -238,11 +255,17 @@ func _draw() -> void:
 ## The sparring construct, ahead: a tall figure of light, swaying, its arms raised.
 func _draw_foe() -> void:
 	const A := 0.5  # dimmed, further back: the strikes in front must read first
+	# The stomp (D-162): it dips and flares on each beat, and a ring runs out across the floor.
+	var stomp := clampf(1.0 - (_elapsed - _stomp_at) / 0.2, 0.0, 1.0)
 	var sway := 6.0 * sin(_elapsed * 1.7)
-	var c := FOE_CENTER + Vector2(sway, 0)
-	var glow := 0.4 + 0.2 * sin(_elapsed * 3.0)
+	var c := FOE_CENTER + Vector2(sway, 10.0 * stomp * stomp)
+	var glow := 0.4 + 0.2 * sin(_elapsed * 3.0) + 0.5 * stomp
 	draw_set_transform(Vector2(640, size.y * 0.6 + 6), 0.0, Vector2(1.0, 0.25))
 	draw_circle(Vector2.ZERO, 90.0, Color(0, 0, 0, 0.4))
+	var ring := 1.0 - stomp
+	if _stomp_at > 0.0 and ring < 1.0:
+		draw_arc(Vector2.ZERO, 90.0 + 260.0 * ring, 0, TAU, 64,
+			Color(SystemStyle.GRID, (0.55 if _stomp_accent else 0.3) * (1.0 - ring)), 3.0)
 	draw_set_transform(Vector2.ZERO)
 	SystemStyle.draw_construct_rect(self, Rect2(c + Vector2(-38, -60), Vector2(76, 120)), glow, A)
 	SystemStyle.draw_construct_circle(self, c + Vector2(0, -92), 26.0, glow, A)

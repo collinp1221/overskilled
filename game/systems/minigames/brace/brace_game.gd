@@ -4,10 +4,14 @@ extends RefCounted
 ## construct's strikes land at points on the screen; each shows an approach ring. Put the
 ## shield there (aim) and brace (press) as the ring closes. Heavy strikes need the brace held
 ## to their end; sweeps also need the shield to follow them. One failure ends the run.
+## On a beat (D-162): the construct stomps every beat, and strikes come in phrases (rhythms
+## from the tier's data, one character per half-beat) that form shapes on screen.
 ## Node-free and time-driven: the scene calls aim(pos), press(now), release(now), update(now).
 ## See docs/design/minigames/brace-drill.md.
 
 signal strike_judged(strike: BraceStrike)
+## A stomp: one per beat, the count-in included.
+signal beat(index: int)
 ## A brace with no strike near: bracing is locked for a moment.
 signal whiffed(now: float)
 ## A brace near a strike but off time (`early`: before it): it will get through.
@@ -23,7 +27,11 @@ var bracing: bool = false
 
 var _rng := RandomNumberGenerator.new()
 var _tier: BraceTier
-var _next: float
+## The beat grid, built as phrases are planned: beats still to sound, and where the next
+## phrase starts (always on a beat).
+var _beat_times: PackedFloat64Array = []
+var _beats_sounded: int = 0
+var _grid_end: float
 var _last_pos: Vector2
 var _locked_until: float = -1.0
 ## The bot's planned brace offset per strike.
@@ -41,7 +49,10 @@ func _init(p_tuning: BraceTuning, p_seed: int = 0, lead_in: float = -1.0) -> voi
 	run.tier_changed.connect(_on_tier_changed)
 	shield_pos = tuning.area.get_center()
 	_last_pos = shield_pos
-	_next = (lead_in if lead_in >= 0.0 else tuning.start_delay) + _tier.warning
+	_grid_end = lead_in if lead_in >= 0.0 else tuning.start_delay
+	for i in tuning.count_in_beats:
+		_beat_times.append(_grid_end)
+		_grid_end += _tier.beat_length()
 
 
 func aim(pos: Vector2) -> void:
@@ -59,8 +70,12 @@ func is_locked(now: float) -> bool:
 func update(now: float) -> void:
 	if run.is_over:
 		return
-	while now >= _next - _tier.warning:
-		_plan_combo()
+	while now >= _grid_end - _tier.warning - _tier.beat_length():
+		_plan_phrase()
+	while not _beat_times.is_empty() and now >= _beat_times[0]:
+		_beat_times.remove_at(0)
+		beat.emit(_beats_sounded)
+		_beats_sounded += 1
 	for s: BraceStrike in strikes.duplicate():
 		if run.is_over:
 			return
@@ -171,33 +186,78 @@ func autoplay_step(now: float, skill: float = 0.8) -> void:
 		release(now)
 
 
-func _plan_combo() -> void:
-	var count := _rng.randi_range(_tier.min_combo, maxi(_tier.min_combo, _tier.max_combo))
-	var t := _next
-	for i in count:
+func beat_length() -> float:
+	return _tier.beat_length()
+
+
+## Plans the next phrase (D-162): its rhythm from the tier's phrases, its blows placed in a
+## shape, and the beats it spans (plus the rest after it) added to the grid.
+func _plan_phrase() -> void:
+	var phrase: String = _tier.phrases[_rng.randi_range(0, _tier.phrases.size() - 1)]
+	var half := _tier.beat_length() / 2.0
+	var start := _grid_end
+	# The rhythm: each blow's step and how many half-beats it's held.
+	var steps: Array[int] = []
+	var holds: Array[int] = []
+	var kinds: Array[String] = []
+	for k in phrase.length():
+		var c := phrase[k]
+		if c in ["x", "h", "s"]:
+			steps.append(k)
+			kinds.append(c)
+			holds.append(0)
+		elif c == "-" and not holds.is_empty():
+			holds[-1] += 1
+	var points := _shape(steps.size())
+	var dir := Vector2.from_angle(_rng.randf_range(0.0, TAU))
+	for i in steps.size():
 		var s := BraceStrike.new()
-		s.start = _pick_point(_last_pos)
+		s.impact_time = start + steps[i] * half
+		s.show_time = s.impact_time - _tier.warning
+		s.start = points[i]
 		s.end = s.start
-		s.impact_time = t
-		s.show_time = t - _tier.warning
-		if _rng.randf() < _tier.hold_chance:
-			s.duration = _tier.hold_time
-			if _rng.randf() < _tier.sweep_chance:
-				var dir := Vector2.from_angle(_rng.randf_range(0.0, TAU))
-				s.end = _clamp(s.start + dir * _rng.randf_range(140.0, 240.0))
+		if kinds[i] != "x":
+			s.duration = maxi(holds[i], 1) * half
+			if kinds[i] == "s":
+				var side := dir.orthogonal() * (1.0 if _rng.randf() < 0.5 else -1.0)
+				s.end = _clamp(s.start + side * _tier.spacing * 1.2)
 		strikes.append(s)
 		_last_pos = s.end
-		t += s.duration + _tier.combo_gap
-	_next = t - _tier.combo_gap + _tier.interval
+	var beats := ceili(phrase.length() / 2.0) + _tier.rest_beats
+	for b in beats:
+		_beat_times.append(start + b * _tier.beat_length())
+	_grid_end = start + beats * _tier.beat_length()
 
 
-func _pick_point(from: Vector2) -> Vector2:
-	for attempt in 12:
-		var p := from + Vector2.from_angle(_rng.randf_range(0.0, TAU)) * _rng.randf_range(_tier.min_jump, _tier.max_jump)
-		if tuning.area.has_point(p):
-			return p
-	return _clamp(tuning.area.get_center() + Vector2(_rng.randf_range(-1.0, 1.0), _rng.randf_range(-1.0, 1.0))
-		* tuning.area.size * 0.4)
+## Where a phrase's `n` blows land: one of the tier's shapes, near the last blow, inside the area.
+func _shape(n: int) -> Array[Vector2]:
+	var shape: String = _tier.shapes[_rng.randi_range(0, _tier.shapes.size() - 1)]
+	var d := Vector2.from_angle(_rng.randf_range(0.0, TAU))
+	var p0 := _last_pos + Vector2.from_angle(_rng.randf_range(0.0, TAU)) * _rng.randf_range(
+		_tier.spacing, maxf(_tier.phrase_jump, _tier.spacing))
+	var out: Array[Vector2] = []
+	var angle0 := _rng.randf_range(0.0, TAU)
+	for i in n:
+		match shape:
+			"line":
+				out.append(p0 + d * _tier.spacing * i)
+			"jump":
+				out.append(p0 + (d * _tier.spacing * 1.4 if i % 2 == 1 else Vector2.ZERO))
+			"triangle":
+				out.append(p0 + Vector2.from_angle(angle0 + TAU * i / 3.0) * _tier.spacing * 0.8)
+			_:  # "stack": one spot, nudged so each ring shows
+				out.append(p0 + Vector2(8, -8) * i)
+	# Move the whole shape inside the area (squeezing it only if it can't fit).
+	var box := Rect2(out[0], Vector2.ZERO)
+	for p: Vector2 in out:
+		box = box.expand(p)
+	var shift := Vector2.ZERO
+	var area := tuning.area
+	shift.x = maxf(area.position.x - box.position.x, 0.0) + minf(area.end.x - box.end.x, 0.0)
+	shift.y = maxf(area.position.y - box.position.y, 0.0) + minf(area.end.y - box.end.y, 0.0)
+	for i in out.size():
+		out[i] = _clamp(out[i] + shift)
+	return out
 
 
 func _clamp(p: Vector2) -> Vector2:

@@ -6,9 +6,14 @@ extends Resource
 
 @export var rules: MinigameRules
 @export var tiers: Array[BraceTier] = []
-@export var scale_after_last: float = 0.95
-@export var min_interval: float = 0.5
+## Beyond the last tier: this many BPM faster per tier, up to max_bpm; the warning shrinks by
+## warning_scale per tier, down to min_warning.
+@export var bpm_step_after_last: float = 6.0
+@export var max_bpm: float = 170.0
+@export var warning_scale: float = 0.95
 @export var min_warning: float = 0.55
+## Stomps before the first phrase (the count-in).
+@export var count_in_beats: int = 4
 ## Strikes land inside this screen area.
 @export var area: Rect2 = Rect2(300, 190, 680, 380)
 ## The shield's radius: a strike landing within it is braced against. Following a sweep allows
@@ -36,16 +41,15 @@ func tier_params(tier: int) -> BraceTier:
 	if tier <= tiers.size():
 		return tiers[tier - 1]
 	var last := tiers[-1]
-	var f := pow(scale_after_last, tier - tiers.size())
-	var t := BraceTier.make(maxf(last.interval * f, min_interval), maxf(last.warning * f, min_warning),
-		last.min_combo, last.max_combo, last.hold_chance, last.sweep_chance, last.combo_gap)
-	t.min_jump = last.min_jump
-	t.max_jump = last.max_jump
-	t.hold_time = last.hold_time
+	var extra := tier - tiers.size()
+	var t := BraceTier.make(minf(last.bpm + bpm_step_after_last * extra, max_bpm),
+		maxf(last.warning * pow(warning_scale, extra), min_warning), Array(last.phrases), Array(last.shapes),
+		last.rest_beats, last.spacing)
+	t.phrase_jump = last.phrase_jump
 	return t
 
 
-# TODO(tuning): every value here is a placeholder.
+# TODO(tuning): every value here is a placeholder (D-162).
 static func make_default() -> BraceTuning:
 	var t := BraceTuning.new()
 	t.rules = MinigameRules.new()
@@ -54,13 +58,15 @@ static func make_default() -> BraceTuning:
 	t.rules.tiers_per_life = 0
 	t.rules.hits_per_tier = PackedInt32Array([8, 10, 12, 12, 14, 16])
 	t.rules.xp_rate = 0.1
+	# One character per half-beat. Quarter notes first, then eighths, heavy blows, sweeps,
+	# longer runs and off-beats.
 	t.tiers = [
-		BraceTier.make(1.4, 1.1),
-		BraceTier.make(1.2, 1.0),
-		BraceTier.make(1.3, 1.0, 1, 2),             # combos
-		BraceTier.make(1.3, 1.0, 1, 2, 0.3),        # heavy strikes: hold
-		BraceTier.make(1.3, 0.95, 1, 2, 0.35, 0.6), # sweeps: follow them
-		BraceTier.make(1.2, 0.9, 2, 3, 0.35, 0.6, 0.35),
-		BraceTier.make(1.0, 0.8, 2, 3, 0.4, 0.6, 0.32),
+		BraceTier.make(90.0, 1.2, ["x...", "x.x."], ["jump"]),
+		BraceTier.make(90.0, 1.1, ["x.x.x...", "x.x.x.x."], ["line", "jump"]),
+		BraceTier.make(100.0, 1.05, ["x.xx", "xx.x..", "x.x.xx.."], ["line", "jump", "triangle", "stack"]),
+		BraceTier.make(100.0, 1.0, ["x.xx", "h---..", "x.h---", "xx.x.."], ["line", "jump", "triangle", "stack"]),
+		BraceTier.make(110.0, 1.0, ["s---..", "x.s---", "xx.x..", "h---x."], ["line", "jump", "triangle", "stack"]),
+		BraceTier.make(110.0, 0.95, ["x.xxx.x.", "xxx.", "s---x.x.", "x.h---"], ["line", "jump", "triangle", "stack"], 1, 140.0),
+		BraceTier.make(120.0, 0.9, [".x.xx.x.", "xx.xx.", "h-x.s---", "xxx.s---"], ["line", "jump", "triangle", "stack"], 1, 140.0),
 	] as Array[BraceTier]
 	return t

@@ -1,6 +1,6 @@
 # Brace Drill (Shieldwork, experiment)
 
-**Status:** Experiment (D-161), built to compare with Bolt Deflection. Not on the Threshold: run
+**Status:** Experiment (D-161; on a beat since D-162), built to compare with Bolt Deflection. Not on the Threshold: run
 the scene directly. Numbers and the name are placeholders.
 **Trains:** Shieldwork (training it gives real Shieldwork XP)
 **Code:** `game/systems/minigames/brace/` (logic), `game/scenes/minigames/brace/` (scene)
@@ -33,20 +33,36 @@ closing on the target circle where it will land. The shield follows the mouse; t
 - **Too Early / Too Late:** a brace within `click_reach` (0.35 s) of a blow but off time fumbles
   it. A brace with no blow near locks bracing for `whiff_lockout` (0.3 s), so mashing fails.
 
+## Rhythm (D-162)
+
+The sparring construct **stomps a beat** (a drum, accented on each bar's first beat; it dips and
+a ring runs across the floor), with a 4-beat count-in (`count_in_beats`). Blows come in
+**phrases** from the tier's data, one character per half-beat:
+
+- `x` a tap, `h` a heavy blow, `s` a sweep; each `-` after `h` or `s` holds it one half-beat more.
+- `.` a rest. A phrase starts on a beat; `rest_beats` (1) of quiet follow it.
+- Example: `x.h---` = a tap on the beat, then a heavy blow on the next beat held for 1.5 beats.
+
+A phrase's blows form a **shape**, osu-style, `spacing` (150 px) apart: `line` (stepping
+across), `jump` (back and forth), `triangle`, `stack` (one spot). The next phrase starts within
+`phrase_jump` (260 px) of the last blow. The beat grid is built as phrases are planned, so
+stomps and blows stay in step when a tier changes the tempo.
+
 ## Difficulty (placeholder numbers, TODO(tuning))
 
-| Tier | Interval | Warning | Combo | Heavy | Sweep (of heavy) | New element |
-|---|---|---|---|---|---|---|
-| 1 | 1.4 s | 1.1 s | 1 | | | single blows |
-| 2 | 1.2 s | 1.0 s | 1 | | | faster |
-| 3 | 1.3 s | 1.0 s | 1–2 | | | **combinations** 0.4 s apart |
-| 4 | 1.3 s | 1.0 s | 1–2 | 30% | | **heavy blows** |
-| 5 | 1.3 s | 0.95 s | 1–2 | 35% | 60% | **sweeps** |
-| 6 | 1.2 s | 0.9 s | 2–3 | 35% | 60% | longer combinations |
-| 7 | 1.0 s | 0.8 s | 2–3 | 40% | 60% | faster |
-| 8+ | ×0.95 per tier | ×0.95 per tier | | | | floors 0.5 s / 0.55 s |
+| Tier | BPM | Warning | Phrases | New element |
+|---|---|---|---|---|
+| 1 | 90 | 1.2 s | `x...` `x.x.` | quarter notes, jumps only |
+| 2 | 90 | 1.1 s | `x.x.x...` `x.x.x.x.` | runs, lines |
+| 3 | 100 | 1.05 s | `x.xx` `xx.x..` `x.x.xx..` | **eighth notes**, triangles and stacks |
+| 4 | 100 | 1.0 s | adds `h---..` `x.h---` | **heavy blows** |
+| 5 | 110 | 1.0 s | `s---..` `x.s---` `h---x.` … | **sweeps** |
+| 6 | 110 | 0.95 s | `x.xxx.x.` `xxx.` `s---x.x.` … | longer runs, tighter shapes |
+| 7 | 120 | 0.9 s | `.x.xx.x.` `xx.xx.` `h-x.s---` … | **off-beats** |
+| 8+ | +6 per tier (max 170) | ×0.95 per tier (min 0.55 s) | | |
 
-Consecutive blows land 160–320 px apart inside the area `(300, 190)–(980, 570)`.
+**Measured (bot, 64 s):** tier 11 and ~1,076 Shieldwork XP, several times Bolt Deflection's rate
+(dense phrases mean many more blows per minute). XP per blow needs tuning if this one stays.
 
 ## Open
 

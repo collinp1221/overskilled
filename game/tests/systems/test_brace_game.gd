@@ -9,7 +9,7 @@ func _game(seed: int = 7) -> BraceGame:
 func _with_strike(duration: float = 0.0, sweep: Vector2 = Vector2.ZERO) -> Array:
 	var g := _game()
 	g.strikes.clear()
-	g._next = 1000.0  # no planned strikes
+	g._grid_end = 1000.0  # no planned strikes
 	var s := BraceStrike.new()
 	s.start = Vector2(640, 380)
 	s.end = s.start + sweep
@@ -123,15 +123,61 @@ func test_a_sweep_must_be_followed() -> void:
 	assert_eq(s.result, BraceStrike.Result.PERFECT, "followed to the end")
 
 
-func test_strikes_land_inside_the_area_and_tiers_add_holds() -> void:
+func test_strikes_land_inside_the_area() -> void:
 	var g := _game(3)
-	g.update(40.0)
+	for tier in [1, 3, 5, 7]:
+		g._on_tier_changed(tier)
+		g.update(tier * 20.0)
 	for s: BraceStrike in g.strikes:
 		assert_true(g.tuning.area.grow(1.0).has_point(s.start) and g.tuning.area.grow(1.0).has_point(s.end))
+
+
+func test_blows_land_on_the_beat_grid() -> void:
+	var g := _game(5)
+	g._on_tier_changed(3)
+	g.update(30.0)
+	var half := g.beat_length() / 2.0
+	var first := g.strikes[0].impact_time
+	for s: BraceStrike in g.strikes:
+		var steps := (s.impact_time - first) / half
+		assert_almost_eq(steps, roundf(steps), 0.001, "on a half-beat")
+
+
+func test_a_phrase_sets_the_rhythm_and_the_hold_lengths() -> void:
+	var g := _game()
+	var t := BraceTier.make(120.0, 1.0, ["x.h---s-"], ["line"])
+	g._tier = t
+	g.strikes.clear()
+	var start := g._grid_end
+	g._plan_phrase()
+	assert_eq(g.strikes.size(), 3)
+	assert_almost_eq(g.strikes[0].impact_time, start)
+	assert_almost_eq(g.strikes[1].impact_time, start + 0.5, 0.0001, "two half-beats on (120 BPM)")
+	assert_almost_eq(g.strikes[1].duration, 0.75, 0.0001, "h--- holds three half-beats")
+	assert_false(g.strikes[1].is_sweep())
+	assert_true(g.strikes[2].is_sweep())
+	assert_almost_eq(g.strikes[2].duration, 0.25, 0.0001)
+	assert_almost_eq(g._grid_end, start + (4 + t.rest_beats) * 0.5, 0.0001, "4 beats, then the rest")
+
+
+func test_the_construct_stomps_every_beat_from_the_count_in() -> void:
+	var g := _game()
+	var stomps: Array[int] = []
+	g.beat.connect(func(i: int) -> void: stomps.append(i))
+	g.update(g.tuning.count_in_beats * g.beat_length() - 0.01)
+	assert_eq(stomps.size(), g.tuning.count_in_beats, "the count-in")
+	assert_true(g.strikes[0].impact_time >= g.tuning.count_in_beats * g.beat_length() - 0.001,
+		"the first blow comes after it")
+
+
+func test_tiers_speed_up_and_add_holds_and_sweeps() -> void:
 	var t := BraceTuning.make_default()
-	assert_eq(t.tier_params(1).hold_chance, 0.0)
-	assert_true(t.tier_params(4).hold_chance > 0.0)
-	assert_true(t.tier_params(5).sweep_chance > 0.0)
+	assert_false("h" in "".join(t.tier_params(1).phrases))
+	assert_true("h" in "".join(t.tier_params(4).phrases))
+	assert_true("s" in "".join(t.tier_params(5).phrases))
+	assert_true(t.tier_params(7).bpm > t.tier_params(1).bpm)
+	var far := t.tier_params(40)
+	assert_true(far.bpm <= t.max_bpm and far.warning >= t.min_warning, "caps hold")
 
 
 func test_a_bot_survives_and_climbs_into_holds() -> void:
