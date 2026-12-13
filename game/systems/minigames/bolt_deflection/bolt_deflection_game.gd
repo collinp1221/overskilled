@@ -1,21 +1,21 @@
 class_name BoltDeflectionGame
 extends RefCounted
-## Bolt Deflection logic (Shieldwork minigame, D-158, D-159). Node-free and time-driven: the
+## Bolt Deflection logic (Shieldwork minigame, D-158 to D-160). Node-free and time-driven: the
 ## scene calls move_shield(pos) as the mouse moves, update(now) every frame and click(now) on a
 ## click. Times are seconds since start; positions are arena units (the 1280 × 720 screen).
 ## Emitters around the edge fire bolts at three wards in the middle. Each bolt has an
-## intercept point just in front of its ward: the shield there at impact blocks it, and with a
-## click just in time deflects it back at its emitter. Deflects crack emitters; a cracked one
-## mends a broken ward. A bolt that gets through breaks its ward; with every ward broken the
-## run ends. See docs/design/minigames/bolt-deflection.md.
+## intercept point just in front of its ward: the shield there and a click as it arrives
+## deflect it back at its emitter (a perfect if the click is close, D-160). Deflects crack
+## emitters, which go dark for a while. A bolt that gets through (shield elsewhere, no click, or
+## a mistimed click) breaks its ward and ends the run. See docs/design/minigames/bolt-deflection.md.
 
 signal bolt_judged(bolt: Bolt)
-## A deflected bolt reached its emitter (cracked: it broke and a ward may be mended).
+## A deflected bolt reached its emitter (cracked: it went dark).
 signal emitter_struck(emitter: int, cracked: bool)
 signal ward_changed(ward: int, intact: bool)
 ## A click with no bolt near: clicks are locked for a moment.
 signal whiffed(now: float)
-## A click near a bolt but outside its deflect window (`early` true: before it).
+## A click near a bolt but outside its window (`early` true: before it): it will get through.
 signal mistimed(bolt: Bolt, early: bool)
 
 const ARENA_CENTER := Vector2(640, 400)
@@ -34,8 +34,6 @@ var shield_pos: Vector2 = ARENA_CENTER
 var bolts: Array[Bolt] = []
 var ward_positions: Array[Vector2] = []
 var ward_intact: Array[bool] = []
-## Order in which wards broke (the last one is mended first).
-var _broken: Array[int] = []
 var emitter_positions: Array[Vector2] = []
 ## Per emitter slot: hits left before it cracks, and when a cracked one rekindles.
 var emitter_hp: Array[int] = []
@@ -47,6 +45,8 @@ var _rng := RandomNumberGenerator.new()
 var _tier: BoltDeflectionTier
 var _next_volley: float
 var _locked_until: float = -1.0
+## The bot's planned click offset per bolt (autoplay_step).
+var _bot_offsets: Dictionary[Bolt, float] = {}
 
 
 ## seed 0 = random. `lead_in` >= 0 overrides the time before the first bolt (D-074).
@@ -112,54 +112,60 @@ func update(now: float) -> void:
 		if bolt.is_judged():
 			continue
 		if not bolt.covered and now >= bolt.impact_time:
-			if not covers(bolt.intercept):
+			if bolt.fumbled or not covers(bolt.intercept):
 				_judge(bolt, Bolt.Result.HIT, now)
 				continue
 			bolt.covered = true
 			if bolt.click_time >= 0.0:
-				_judge(bolt, Bolt.Result.DEFLECTED, now)
+				_judge(bolt, _grade(bolt.click_time - bolt.impact_time), now)
 				continue
-		if bolt.covered and now > bolt.impact_time + tuning.deflect_late:
-			_judge(bolt, Bolt.Result.BLOCKED, now)
+		if bolt.covered and now > bolt.impact_time + tuning.good_window:
+			_judge(bolt, Bolt.Result.HIT, now)  # never clicked
 
 
-## A click: deflects the bolt in its window (just before impact, or just after a block). Near
-## a bolt but outside its window, it's early or late: that bolt can only be blocked. Nowhere
-## near a bolt, it's a whiff and clicks lock for a moment.
+## A click goes to the nearest bolt within click_reach of its impact (D-160). In its good
+## window it deflects it (before impact: once the shield is checked at impact; after: at once).
+## Outside it, the bolt is fumbled and gets through. No bolt near: a whiff, clicks lock briefly.
 func click(now: float) -> void:
 	if run.is_over or is_locked(now):
 		return
 	update(now)  # impacts due by now resolve first, so a late click is judged at its own time
 	var nearest: Bolt = null
 	for bolt: Bolt in bolts:
-		if bolt.is_judged() or bolt.click_time >= 0.0 or bolt.missed_click:
+		if bolt.is_judged() or bolt.click_time >= 0.0 or bolt.fumbled:
 			continue
-		var dt := now - bolt.impact_time
-		if dt >= -tuning.deflect_early and dt <= tuning.deflect_late:
-			if bolt.covered:
-				_judge(bolt, Bolt.Result.DEFLECTED, now)
-			else:
-				bolt.click_time = now
-			return
-		if absf(dt) <= tuning.click_reach and (nearest == null or absf(dt) < absf(now - nearest.impact_time)):
+		var dt := absf(now - bolt.impact_time)
+		if dt <= tuning.click_reach and (nearest == null or dt < absf(now - nearest.impact_time)):
 			nearest = bolt
-	if nearest:
-		nearest.missed_click = true
-		mistimed.emit(nearest, now < nearest.impact_time)
+	if nearest == null:
+		_locked_until = now + tuning.whiff_lockout
+		whiffed.emit(now)
 		return
-	_locked_until = now + tuning.whiff_lockout
-	whiffed.emit(now)
+	var offset := now - nearest.impact_time
+	if absf(offset) > tuning.good_window:
+		nearest.fumbled = true
+		mistimed.emit(nearest, offset < 0.0)
+	elif nearest.covered:
+		_judge(nearest, _grade(offset), now)
+	else:
+		nearest.click_time = now
 
 
-## Bot for recordings and tests: glides the shield to the next bolt's intercept, and clicks on
-## time `skill` of the time.
+## Deflect grade by how far the click was from the impact.
+func _grade(offset: float) -> Bolt.Result:
+	return Bolt.Result.PERFECT if absf(offset) <= tuning.perfect_window else Bolt.Result.DEFLECTED
+
+
+## Bot for recordings and tests: glides the shield to the next bolt's intercept and clicks
+## every bolt, a perfect `skill` of the time and a plain deflect otherwise.
 func autoplay_step(now: float, skill: float = 0.8) -> void:
 	for bolt: Bolt in bolts:
 		if bolt.is_judged() or now < bolt.spawn_time:
 			continue
 		move_shield(shield_pos.move_toward(bolt.intercept, 60.0))
-		if not bolt.covered and bolt.click_time < 0.0 and now >= bolt.impact_time - 0.03 \
-				and covers(bolt.intercept) and _rng.randf() < skill:
+		if not _bot_offsets.has(bolt):
+			_bot_offsets[bolt] = 0.02 if _rng.randf() < skill else 0.09
+		if bolt.click_time < 0.0 and now >= bolt.impact_time - _bot_offsets[bolt] and covers(bolt.intercept):
 			click(now)
 		return
 
@@ -174,15 +180,11 @@ func _plan_volley(now: float) -> void:
 		for e: int in active_emitters():
 			if not is_dark(e, now):
 				lit.append(e)
-		var wards: Array[int] = []
-		for w in WARD_COUNT:
-			if ward_intact[w]:
-				wards.append(w)
-		if lit.is_empty() or wards.is_empty():
+		if lit.is_empty():
 			break
 		var bolt := Bolt.new()
 		bolt.emitter = lit[_rng.randi_range(0, lit.size() - 1)]
-		bolt.ward = wards[_rng.randi_range(0, wards.size() - 1)]
+		bolt.ward = _rng.randi_range(0, WARD_COUNT - 1)
 		bolt.origin = emitter_positions[bolt.emitter]
 		var to_ward := ward_positions[bolt.ward] - bolt.origin
 		bolt.intercept = ward_positions[bolt.ward] - to_ward.normalized() * tuning.guard_distance
@@ -195,23 +197,17 @@ func _plan_volley(now: float) -> void:
 func _judge(bolt: Bolt, result: Bolt.Result, now: float) -> void:
 	bolt.result = result
 	bolts.erase(bolt)
+	_bot_offsets.erase(bolt)
 	bolt_judged.emit(bolt)
 	match result:
-		Bolt.Result.DEFLECTED:
+		Bolt.Result.DEFLECTED, Bolt.Result.PERFECT:
 			returns.append({"emitter": bolt.emitter, "from": bolt.intercept, "left": now, "arrive": now + tuning.return_time})
-			run.record_hit(tuning.points_deflect, true)
-		Bolt.Result.BLOCKED:
-			run.record_hit(tuning.points_block)
+			var perfect := result == Bolt.Result.PERFECT
+			run.record_hit(tuning.points_perfect if perfect else tuning.points_good, perfect)
 		Bolt.Result.HIT:
-			if ward_intact[bolt.ward]:
-				ward_intact[bolt.ward] = false
-				_broken.append(bolt.ward)
-				ward_changed.emit(bolt.ward, false)
-				# Bolts already on their way to the broken ward fly on through: no judgment.
-				for other: Bolt in bolts.duplicate():
-					if other.ward == bolt.ward:
-						bolts.erase(other)
-				run.record_miss()
+			ward_intact[bolt.ward] = false
+			ward_changed.emit(bolt.ward, false)
+			run.record_miss()  # one life: the run ends (D-160)
 
 
 func _strike_emitter(emitter: int, now: float) -> void:
@@ -222,10 +218,6 @@ func _strike_emitter(emitter: int, now: float) -> void:
 	if cracked:
 		emitter_dark_until[emitter] = now + tuning.rekindle_time
 		run.add_bonus(tuning.points_crack)
-		if not _broken.is_empty() and run.regain_life():
-			var ward: int = _broken.pop_back()
-			ward_intact[ward] = true
-			ward_changed.emit(ward, true)
 	emitter_struck.emit(emitter, cracked)
 
 

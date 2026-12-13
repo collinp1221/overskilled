@@ -1,5 +1,5 @@
 extends Control
-## Bolt Deflection scene (Shieldwork training, D-158, D-159): rough placeholder presentation.
+## Bolt Deflection scene (Shieldwork training, D-158 to D-160): rough placeholder presentation.
 ## All rules live in BoltDeflectionGame. This draws the arena, plays sounds and forwards the
 ## mouse: the shield follows it anywhere, a click deflects.
 ## Debug args: --autofinish=<seconds>, --autostart (skip the title), --autoplay (guarding bot).
@@ -154,11 +154,11 @@ func _unhandled_input(event: InputEvent) -> void:
 func _on_bolt_judged(bolt: Bolt) -> void:
 	var pos := bolt.intercept
 	match bolt.result:
-		Bolt.Result.DEFLECTED:
-			_popup("DEFLECT!", pos + Vector2(0, -40), DEFLECT_COLOR)
+		Bolt.Result.PERFECT:
+			_popup("PERFECT!", pos + Vector2(0, -40), DEFLECT_COLOR)
 			_deflect_sfx.play()
-		Bolt.Result.BLOCKED:
-			_popup("block", pos + Vector2(0, -40), Color.LIGHT_GREEN)
+		Bolt.Result.DEFLECTED:
+			_popup("deflect", pos + Vector2(0, -40), Color.LIGHT_GREEN)
 			_fx.append({"kind": "spark", "pos": pos, "dir": (bolt.intercept - bolt.origin).normalized(), "at": _elapsed})
 			_block_sfx.play()
 		Bolt.Result.HIT:
@@ -177,8 +177,10 @@ func _on_emitter_struck(emitter: int, cracked: bool) -> void:
 
 func _on_ward_changed(ward: int, intact: bool) -> void:
 	var pos := _game.ward_positions[ward]
-	_fx.append({"kind": "mend" if intact else "break", "pos": pos, "dir": Vector2.ZERO, "at": _elapsed})
-	_popup("WARD MENDED" if intact else "WARD BROKEN", pos + Vector2(0, -60), WARD_COLOR if intact else BROKEN_COLOR)
+	if intact:
+		return
+	_fx.append({"kind": "break", "pos": pos, "dir": Vector2.ZERO, "at": _elapsed})
+	_popup("WARD BROKEN", pos + Vector2(0, -60), BROKEN_COLOR)
 
 
 func _on_whiffed(_now: float) -> void:
@@ -187,7 +189,7 @@ func _on_whiffed(_now: float) -> void:
 
 
 func _on_mistimed(bolt: Bolt, early: bool) -> void:
-	_popup("Early" if early else "Late", bolt.intercept + Vector2(0, 44), Color(1, 1, 1, 0.75))
+	_popup("Too Early" if early else "Too Late", bolt.intercept + Vector2(0, 44), Color(1.0, 0.6, 0.5))
 
 
 func _on_tier_changed(tier: int) -> void:
@@ -244,7 +246,7 @@ func _draw() -> void:
 	_draw_fx()
 	match _state:
 		State.READY:
-			_draw_center_text(font, "Bolt Deflection  -  Shieldwork Training\n\nEmitters fire bolts of light at the three wards.\nThe shield follows your mouse: put it where the ring closes.\nClick as the bolt strikes to deflect it back at its emitter.\nThree deflects crack an emitter, and mend a broken ward.\nLose all three wards and you start over at tier 1.\n\nMouse: move the shield    Click: deflect\n\nSpace: Start    Esc: Back (Esc while training: Finish)", 21)
+			_draw_center_text(font, "Bolt Deflection  -  Shieldwork Training\n\nEmitters fire bolts of light at the three wards.\nThe shield follows your mouse: put it where the ring closes,\nand click as the ring meets the circle to deflect the bolt.\nEvery bolt needs a click. Deflects crack the emitters.\nOne broken ward and you start over at tier 1.\n\nMouse: move the shield    Click: deflect\n\nSpace: Start    Esc: Back (Esc while training: Finish)", 21)
 		State.PLAYING, State.OVER:
 			_draw_hud(font)
 	_draw_popups(font)
@@ -334,10 +336,10 @@ func _draw_bolts(now: float) -> void:
 		# Its path, faint, and the approach ring closing on the intercept point (osu-style).
 		draw_line(bolt.origin, bolt.intercept, Color(BOLT_COLOR, 0.06 + 0.06 * p), 2.0)
 		# Target circle and approach ring (osu-style): click when the ring meets the circle.
-		var target := Color(BOLT_COLOR, 0.25) if bolt.missed_click else Color(BOLT_COLOR, 0.45 + 0.45 * p)
+		var target := Color(BROKEN_COLOR, 0.5) if bolt.fumbled else Color(BOLT_COLOR, 0.45 + 0.45 * p)
 		draw_circle(bolt.intercept, TARGET_RADIUS, Color(BOLT_COLOR, 0.08 + 0.1 * p))
 		draw_arc(bolt.intercept, TARGET_RADIUS, 0, TAU, 40, target, 2.5)
-		if not bolt.missed_click:
+		if not bolt.fumbled:
 			draw_arc(bolt.intercept, lerpf(TARGET_RADIUS * 3.5, TARGET_RADIUS, p), 0, TAU, 48,
 				Color(DEFLECT_COLOR, 0.3 + 0.7 * p), 3.0)
 		var head := bolt.position(now)
@@ -365,7 +367,7 @@ func _draw_fx() -> void:
 	var alive: Array[Dictionary] = []
 	for f: Dictionary in _fx:
 		var age: float = _elapsed - float(f["at"])
-		var life := FX_TIME * (2.0 if f["kind"] in ["crack", "break", "mend"] else 1.0)
+		var life := FX_TIME * (2.0 if f["kind"] in ["crack", "break"] else 1.0)
 		if age > life:
 			continue
 		alive.append(f)
@@ -381,8 +383,6 @@ func _draw_fx() -> void:
 				draw_arc(at, 20.0 + 70.0 * k, 0, TAU, 40, Color(DEFLECT_COLOR, 1.0 - k), 4.0)
 			"break":
 				draw_arc(at, 20.0 + 60.0 * k, 0, TAU, 40, Color(BROKEN_COLOR, 1.0 - k), 4.0)
-			"mend":
-				draw_arc(at, 80.0 - 60.0 * k, 0, TAU, 40, Color(WARD_COLOR, 1.0 - k), 4.0)
 	_fx = alive
 
 
@@ -400,8 +400,7 @@ func _draw_hud(font: Font) -> void:
 	var run := _game.run
 	draw_string(font, Vector2(30, 50), "Score %d" % int(run.score), HORIZONTAL_ALIGNMENT_LEFT, -1, 30)
 	draw_string(font, Vector2(30, 90), "x%d   Streak %d" % [run.get_multiplier(), run.streak], HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color.GOLD)
-	draw_string(font, Vector2(30, 125), "Tier %d   Wards %d / %d" % [run.tier, run.lives, run.rules.max_lives],
-		HORIZONTAL_ALIGNMENT_LEFT, -1, 20, SystemStyle.EDGE)
+	draw_string(font, Vector2(30, 125), "Tier %d" % run.tier, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, SystemStyle.EDGE)
 	_draw_readout(font)
 	_draw_session_line(font)
 	if _autoplay:

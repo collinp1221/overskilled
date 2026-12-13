@@ -6,6 +6,8 @@
 
 [sub_resource type="Resource" id="Resource_pe27v"]
 script = ExtResource("1_e57mp")
+starting_lives = 1
+max_lives = 1
 tiers_per_life = 0
 hits_per_tier = PackedInt32Array(8, 10, 12, 12, 14, 16)
 multiplier_thresholds = PackedInt32Array(10, 25, 50, 100)

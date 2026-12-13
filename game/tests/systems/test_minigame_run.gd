@@ -120,13 +120,3 @@ func test_a_bonus_scores_without_touching_the_streak() -> void:
 	assert_eq(run.streak, streak)
 	assert_eq(run.tier_hits, tier_hits)
 
-
-func test_a_life_can_be_regained_up_to_the_max() -> void:
-	var rules := MinigameRules.new()
-	rules.starting_lives = 3
-	rules.max_lives = 3
-	var run := MinigameRun.new(rules)
-	assert_false(run.regain_life(), "already full")
-	run.record_miss()
-	assert_true(run.regain_life())
-	assert_eq(run.lives, 3)

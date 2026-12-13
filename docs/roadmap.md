@@ -117,7 +117,7 @@ The real first region, designed and tuned, replacing the sample maps. Plan: `des
 
 ## Done log
 
-- 2026-12-13: Bolt Deflection, the Shieldwork minigame (D-158), reworked so the free shield guards wards and deflects crack emitters (D-159).
+- 2026-12-13: Bolt Deflection, the Shieldwork minigame (D-158), reworked so the free shield guards wards and deflects crack emitters (D-159); one broken ward ends the run and every bolt needs a click (D-160).
 
 - 2026-12-13: First-stage follow-ups: seasons and Maren's changing lines (D-152), the System's threat assessment (D-153), outclassed fights resolved in passing (D-154), gold calibrates the training constructs (D-156).
 

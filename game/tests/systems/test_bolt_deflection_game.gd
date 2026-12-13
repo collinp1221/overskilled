@@ -11,12 +11,14 @@ func _first(g: BoltDeflectionGame) -> Bolt:
 	return g.bolts[0]
 
 
-## Deflects `b` cleanly and lets it fly home.
-func _deflect(g: BoltDeflectionGame, b: Bolt) -> void:
+## Deflects `b` with a click `offset` from its impact, and lets it fly home.
+func _deflect(g: BoltDeflectionGame, b: Bolt, offset: float = -0.02) -> void:
 	g.move_shield(b.intercept)
-	g.click(b.impact_time - 0.03)
-	g.update(b.impact_time)
-	g.update(b.impact_time + g.tuning.return_time + 0.01)
+	if offset > 0.0:
+		g.update(b.impact_time)
+	g.click(b.impact_time + offset)
+	g.update(b.impact_time + maxf(offset, 0.0))
+	g.update(b.impact_time + g.tuning.return_time + 0.15)
 
 
 func test_bolts_fly_from_a_lit_emitter_at_a_ward() -> void:
@@ -27,66 +29,66 @@ func test_bolts_fly_from_a_lit_emitter_at_a_ward() -> void:
 		"met just in front of its ward")
 
 
-func test_the_shield_over_the_intercept_blocks() -> void:
+func test_a_click_close_to_impact_is_a_perfect_deflect() -> void:
 	var g := _game()
 	var b := _first(g)
-	g.move_shield(b.intercept + Vector2(30, 0))
+	g.move_shield(b.intercept + Vector2(30, 0))  # anywhere over the intercept
+	g.click(b.impact_time - 0.03)
 	g.update(b.impact_time)
-	assert_eq(b.result, Bolt.Result.PENDING, "waits out the late click window")
-	g.update(b.impact_time + 0.1)
-	assert_eq(b.result, Bolt.Result.BLOCKED)
-	assert_eq(g.run.hits, 1)
+	assert_eq(b.result, Bolt.Result.PERFECT)
+	assert_eq(g.run.streak, g.tuning.rules.perfect_weight, "a perfect counts double")
 
 
-func test_a_bolt_that_gets_through_breaks_its_ward() -> void:
-	var g := _game()
-	var b := _first(g)
-	g.move_shield(b.intercept + Vector2(300, 0))
-	g.update(b.impact_time)
-	assert_eq(b.result, Bolt.Result.HIT)
-	assert_false(g.ward_intact[b.ward])
-	assert_eq(g.run.lives, BoltDeflectionGame.WARD_COUNT - 1)
-	assert_false(g.run.is_over, "the other wards still stand")
+func test_a_click_in_the_wider_window_is_a_plain_deflect() -> void:
+	for offset: float in [-0.1, 0.1]:
+		var g := _game()
+		var b := _first(g)
+		_deflect(g, b, offset)
+		assert_eq(b.result, Bolt.Result.DEFLECTED, "click at %+.2f s" % offset)
+		assert_eq(g.run.streak, 1)
 
 
-func test_losing_every_ward_ends_the_run() -> void:
-	var g := _game()
-	g.move_shield(Vector2(-1000, -1000))
-	var now := 0.0
-	while not g.run.is_over and now < 60.0:
-		g.update(now)
-		now += 0.05
-	assert_true(g.run.is_over)
-	assert_eq(g.ward_intact.count(true), 0)
-
-
-func test_a_click_just_in_time_deflects_back_at_the_emitter() -> void:
+func test_a_deflect_strikes_its_emitter() -> void:
 	var g := _game()
 	var b := _first(g)
 	g.move_shield(b.intercept)
-	g.click(b.impact_time - 0.05)
+	g.click(b.impact_time - 0.02)
 	g.update(b.impact_time)
-	assert_eq(b.result, Bolt.Result.DEFLECTED)
-	assert_eq(g.run.streak, g.tuning.rules.perfect_weight, "a perfect counts double")
 	assert_eq(g.emitter_hp[b.emitter], g.tuning.emitter_hp, "still in flight")
 	g.update(b.impact_time + g.tuning.return_time + 0.01)
-	assert_eq(g.emitter_hp[b.emitter], g.tuning.emitter_hp - 1, "struck its emitter")
+	assert_eq(g.emitter_hp[b.emitter], g.tuning.emitter_hp - 1)
 
 
-func test_a_click_just_after_a_block_deflects_too() -> void:
+func test_every_bolt_needs_a_click() -> void:
 	var g := _game()
 	var b := _first(g)
 	g.move_shield(b.intercept)
-	g.update(b.impact_time + 0.01)
-	g.click(b.impact_time + 0.03)
-	assert_eq(b.result, Bolt.Result.DEFLECTED)
+	g.update(b.impact_time)
+	assert_eq(b.result, Bolt.Result.PENDING, "a late click can still save it")
+	g.update(b.impact_time + g.tuning.good_window + 0.01)
+	assert_eq(b.result, Bolt.Result.HIT, "the shield alone doesn't stop it")
+	assert_false(g.ward_intact[b.ward])
+	assert_true(g.run.is_over, "one broken ward ends the run (D-160)")
 
 
-func test_a_click_with_the_shield_elsewhere_doesnt_save_the_ward() -> void:
+func test_the_shield_elsewhere_lets_it_through() -> void:
 	var g := _game()
 	var b := _first(g)
 	g.move_shield(b.intercept + Vector2(300, 0))
-	g.click(b.impact_time - 0.05)
+	g.click(b.impact_time - 0.02)
+	g.update(b.impact_time)
+	assert_eq(b.result, Bolt.Result.HIT)
+	assert_true(g.run.is_over)
+
+
+func test_a_mistimed_click_fumbles_the_bolt() -> void:
+	var g := _game()
+	var b := _first(g)
+	g.move_shield(b.intercept)
+	g.click(b.impact_time - 0.25)  # near, but too early
+	assert_true(b.fumbled)
+	assert_false(g.is_locked(b.impact_time - 0.2), "not a whiff")
+	g.click(b.impact_time - 0.02)  # a second try at the same bolt doesn't count
 	g.update(b.impact_time)
 	assert_eq(b.result, Bolt.Result.HIT)
 
@@ -95,62 +97,25 @@ func test_clicking_with_no_bolt_near_locks_clicks() -> void:
 	var g := _game()
 	var b := _first(g)
 	g.move_shield(b.intercept)
-	g.click(b.impact_time - 0.8)  # nowhere near: a whiff
-	assert_true(g.is_locked(b.impact_time - 0.5))
+	g.click(b.impact_time - 0.8)
+	assert_true(g.is_locked(b.impact_time - 0.6))
 	assert_false(g.is_locked(b.impact_time - 0.3), "only briefly")
+	g.click(b.impact_time - 0.02)
+	g.update(b.impact_time)
+	assert_eq(b.result, Bolt.Result.PERFECT)
 
 
-func test_a_slightly_early_click_costs_only_that_deflect() -> void:
-	var g := _game()
-	var b := _first(g)
-	g.move_shield(b.intercept)
-	g.click(b.impact_time - 0.25)  # early, but near the bolt
-	assert_true(b.missed_click)
-	assert_false(g.is_locked(b.impact_time - 0.2), "no lockout")
-	g.click(b.impact_time - 0.05)  # a second try at the same bolt doesn't count
-	g.update(b.impact_time + 0.2)
-	assert_eq(b.result, Bolt.Result.BLOCKED, "blocked, not deflected")
-	assert_false(g.run.is_over)
-
-
-func test_the_deflect_window_spans_impact() -> void:
-	for offset: float in [-0.12, 0.0, 0.07]:
-		var g := _game()
-		var b := _first(g)
-		g.move_shield(b.intercept)
-		if offset > 0.0:
-			g.update(b.impact_time)
-		g.click(b.impact_time + offset)
-		g.update(b.impact_time + 0.2)
-		assert_eq(b.result, Bolt.Result.DEFLECTED, "click at %+.2f s" % offset)
-
-
-func test_cracking_an_emitter_mends_a_ward_and_darkens_it() -> void:
+func test_cracking_an_emitter_darkens_it_and_scores() -> void:
 	var g := _game(5)
 	var b := _first(g)
-	g.move_shield(b.intercept + Vector2(300, 0))
-	g.update(b.impact_time)  # breaks b's ward
-	var broken := b.ward
-	assert_false(g.ward_intact[broken])
-	var e := b.emitter
-	g.emitter_hp[e] = 1
-	# One more bolt from the same emitter, at a ward still standing.
-	var next := Bolt.new()
-	next.emitter = e
-	next.ward = g.ward_intact.find(true)
-	next.origin = g.emitter_positions[e]
-	next.intercept = g.ward_positions[next.ward]
-	next.spawn_time = b.impact_time
-	next.impact_time = b.impact_time + 0.5
-	g.bolts.push_front(next)
+	g.emitter_hp[b.emitter] = 1
 	var score := g.run.score
-	_deflect(g, next)
-	assert_true(g.ward_intact[broken], "a cracked emitter mends the last broken ward")
-	assert_eq(g.run.lives, BoltDeflectionGame.WARD_COUNT)
-	assert_true(g.is_dark(e, next.impact_time + 1.0), "goes dark")
-	assert_true(g.run.score > score + g.tuning.points_deflect, "crack bonus")
-	g.update(next.impact_time + g.tuning.rekindle_time + 1.0)
-	assert_eq(g.emitter_hp[e], g.tuning.emitter_hp, "rekindles at full strength")
+	_deflect(g, b)
+	assert_true(g.is_dark(b.emitter, b.impact_time + 1.0), "goes dark")
+	assert_true(g.run.score > score + g.tuning.points_perfect, "crack bonus")
+	assert_eq(g.ward_intact.count(true), BoltDeflectionGame.WARD_COUNT)
+	g.update(b.impact_time + g.tuning.rekindle_time + 1.0)
+	assert_eq(g.emitter_hp[b.emitter], g.tuning.emitter_hp, "rekindles at full strength")
 
 
 func test_dark_emitters_dont_fire() -> void:
@@ -166,6 +131,7 @@ func test_dark_emitters_dont_fire() -> void:
 
 func test_tiers_light_more_emitters_then_volleys() -> void:
 	var t := BoltDeflectionTuning.make_default()
+	assert_eq(t.rules.starting_lives, 1, "one life")
 	assert_eq(t.tier_params(1).emitters, 2)
 	assert_true(t.tier_params(3).emitters > t.tier_params(1).emitters)
 	assert_true(t.tier_params(4).max_volley >= 2)
@@ -180,5 +146,5 @@ func test_a_bot_that_guards_survives_and_climbs() -> void:
 		g.autoplay_step(now)
 		g.update(now)
 		now += 1.0 / 60.0
-	assert_false(g.run.is_over, "the bot keeps the wards standing")
+	assert_false(g.run.is_over, "the bot deflects everything")
 	assert_true(g.run.tier >= 3, "and climbs tiers (got %d)" % g.run.tier)

@@ -1,13 +1,13 @@
 # Bolt Deflection (Shieldwork)
 
-**Status:** Rough prototype, playable (D-158, reworked in D-159). Numbers and the name are placeholders.
+**Status:** Rough prototype, playable (D-158, reworked in D-159 and D-160). Numbers and the name are placeholders.
 **Trains:** Shieldwork (block reduction, Max Guard, Riposte)
 **Code:** `game/systems/minigames/bolt_deflection/` (logic), `game/scenes/minigames/bolt_deflection/` (scene)
 **Data:** `game/data/minigames/bolt_deflection.tres`
 **Tests:** `game/tests/systems/test_bolt_deflection_game.gd`
 **Play:** the shield rack construct on the Threshold (`W`), or run the scene directly (`--autostart`, `--autoplay`, `--autofinish=<s>`).
 
-Shared rules (endless, ramp, multiplier, score → XP) are in
+Shared rules (endless, one life, ramp, multiplier, score → XP) are in
 [../systems/training-minigames.md](../systems/training-minigames.md). This doc covers only what's specific.
 
 ## Concept (the user's idea, D-158; direction C, D-159)
@@ -16,32 +16,36 @@ osu!-style, played with the mouse, and deliberately not Swords & Souls' shield t
 shield circling the hero, which the first version copied). Emitters around the edge of a
 construct arena fire bolts of light at three **wards** in the middle. The **shield is a free
 cursor**: wherever the mouse is. Each bolt shows an **approach ring** at its intercept point,
-just in front of its ward, closing as the bolt arrives. Blocking keeps the wards standing;
-deflecting is how you score and recover. Deflects fly back and **crack the emitters**, a preview
+just in front of its ward, closing as the bolt arrives. Every bolt must be deflected with a
+click, and deflects fly back and **crack the emitters**, a preview
 of Riposte (Shieldwork 250, a counter after a perfect block).
 
-## Rules
+## Rules (D-160)
 
-- **Block:** the shield (radius `shield_radius`, 46) is over a bolt's intercept point when it
-  arrives. The intercept is `guard_distance` (64) in front of its ward, along the bolt's path.
-  Points 5.
-- **Deflect (perfect):** a block with a click from `deflect_early` (0.13 s) before the impact to
-  `deflect_late` (0.08 s) after it. The approach ring closes onto a fixed target circle at the
-  intercept: click when they meet. The shield is drawn under the rings so they stay visible. Points 10, counts double (D-046). The bolt flies back to its
-  emitter (`return_time`, 0.35 s) and takes one of its `emitter_hp` (3) pips.
-- **Cracking an emitter:** its last pip gone, it scores `points_crack` (30, a bonus outside the
-  streak: `MinigameRun.add_bonus`), **mends the last broken ward**, and goes dark for
-  `rekindle_time` (5 s), then comes back at full strength.
-- **Early / Late:** a click within `click_reach` (0.35 s) of a bolt's impact but outside its
-  deflect window only costs that bolt's deflect (it can still be blocked; its ring disappears).
-- **Whiff:** a click with no bolt within `click_reach` locks clicks for `whiff_lockout` (0.35 s),
-  so spamming loses deflects. The shield dims while locked. (First playtest: a slightly early
-  click used to lock out the right one, so deflects seemed not to work.)
-- **Ward broken:** a bolt reaches its intercept with the shield elsewhere. The ward breaks, and
-  bolts already flying at it pass harmlessly. **Losing all three ends the run** and training
-  starts over at tier 1. The wards are the run's lives: an exception to one life (D-073, D-159).
-- Bolts come in **volleys**, `volley_gap` apart; each picks a lit emitter and a standing ward
-  at random.
+- **Every bolt needs a click.** The shield (radius `shield_radius`, 46) must be over a bolt's
+  intercept point when it arrives (`guard_distance`, 64, in front of its ward), and you click as
+  its approach ring meets the target circle:
+  - **Perfect deflect:** a click within `perfect_window` (0.05 s) of the impact. Points 10,
+    counts double (D-046).
+  - **Deflect:** a click within `good_window` (0.12 s). Points 5.
+  - A click before the impact is judged when the bolt arrives (the shield is checked then); a
+    click after it, at once.
+- **Ward broken, run over:** a bolt gets through if the shield is elsewhere at impact, nobody
+  clicks within `good_window`, or the click was mistimed. Its ward breaks and training starts
+  over at tier 1. One failure, like the other trainers (D-073).
+- **Too Early / Too Late:** a click within `click_reach` (0.35 s) of a bolt's impact but outside
+  `good_window` fumbles that bolt (its ring turns red): it will get through.
+- **Whiff:** a click with no bolt within `click_reach` locks clicks for `whiff_lockout` (0.3 s),
+  so mashing doesn't pay. The shield dims while locked.
+- **Emitters:** every deflect flies back (`return_time`, 0.35 s) and takes one of its emitter's
+  `emitter_hp` (5) pips. The last one cracks it: `points_crack` (30, a bonus outside the streak,
+  `MinigameRun.add_bonus`), and it goes dark for `rekindle_time` (5 s), one direction fewer to
+  cover, then comes back at full strength.
+- Bolts come in **volleys**, `volley_gap` apart; each picks a lit emitter and a ward at random.
+
+**History:** the first playtest (D-159's rules) had blocks without a click and three wards as
+lives that cracked emitters mended: too hard to lose, out of line with the other trainers, and
+clicking felt optional. A slightly early click also used to lock out the right one.
 
 ## Arena
 

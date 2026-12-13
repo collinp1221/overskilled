@@ -88,15 +88,6 @@ func add_bonus(base_points: float) -> float:
 	return points
 
 
-## Gives a lost life back, up to max_lives (e.g. a mended ward). Returns whether it did.
-func regain_life() -> bool:
-	if is_over or lives >= rules.max_lives:
-		return false
-	lives += 1
-	life_gained.emit(lives)
-	return true
-
-
 ## Ends the run (out of lives, or the player quit).
 func end() -> void:
 	if is_over:

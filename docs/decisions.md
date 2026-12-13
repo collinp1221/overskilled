@@ -1424,3 +1424,13 @@ the shield to parts of the screen"), protecting three wards from emitters around
 deflected bolts fly back and crack the emitters, and a cracked emitter mends a broken ward. The
 wards are the run's lives, an exception to one life (D-073). Supersedes D-158's layout; its
 osu approach rings, click-to-deflect window and whiff lockout stay.
+
+### D-160: Bolt Deflection: one broken ward ends the run, every bolt needs a click (2026-12-13)
+The user's playtest of D-159: three wards that cracked emitters mended made it very hard to
+lose, out of line with the other trainers' one failure (D-073), and a click that was only
+sometimes needed felt wrong ("click every time, or never"). Claude advised against a single
+central ward (it brings back the circle-around-a-target layout of D-158). Agreed: three wards
+stay, any broken ward ends the run; every bolt needs the shield there and a click, graded like
+Strike Calls (perfect within 0.05 s, deflect within 0.12 s); a mistimed click near a bolt
+fumbles it. Emitters take 5 deflects, and cracking one gives a bonus and a quieter moment but no
+longer mends wards. Supersedes D-159's lives and blocks.

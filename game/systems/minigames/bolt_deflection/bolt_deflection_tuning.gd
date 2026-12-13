@@ -15,21 +15,21 @@ extends Resource
 @export var shield_radius: float = 46.0
 ## How far in front of its ward a bolt meets the shield.
 @export var guard_distance: float = 64.0
-## A click this long before impact, or this long after, deflects a blocked bolt (perfect).
-@export var deflect_early: float = 0.13
-@export var deflect_late: float = 0.08
-## A click within this of a bolt's impact but outside the deflect window is early or late: that
-## bolt can only be blocked now. Nothing else happens.
+## Every bolt needs a click (D-160): within this of its impact (before or after) it's deflected;
+## within perfect_window, a perfect deflect.
+@export var good_window: float = 0.12
+@export var perfect_window: float = 0.05
+## A click within this of a bolt's impact but outside good_window fumbles it: it gets through.
 @export var click_reach: float = 0.35
-## A click with no bolt within click_reach is a whiff: clicks don't count for this long (no spamming).
-@export var whiff_lockout: float = 0.35
+## A click with no bolt within click_reach is a whiff: clicks don't count for this long (no mashing).
+@export var whiff_lockout: float = 0.3
 ## Seconds a deflected bolt takes to fly back to its emitter.
 @export var return_time: float = 0.35
-## Deflects that crack an emitter. A cracked one mends a broken ward and goes dark this long.
-@export var emitter_hp: int = 3
+## Deflects that crack an emitter. A cracked one goes dark this long (a quieter moment).
+@export var emitter_hp: int = 5
 @export var rekindle_time: float = 5.0
-@export var points_block: float = 5.0
-@export var points_deflect: float = 10.0
+@export var points_good: float = 5.0
+@export var points_perfect: float = 10.0
 @export var points_crack: float = 30.0
 ## Seconds before the first bolt appears.
 @export var start_delay: float = 1.5
@@ -50,9 +50,9 @@ func tier_params(tier: int) -> BoltDeflectionTier:
 static func make_default() -> BoltDeflectionTuning:
 	var t := BoltDeflectionTuning.new()
 	t.rules = MinigameRules.new()
-	# The three wards are the lives (D-159); only a cracked emitter mends one.
-	t.rules.starting_lives = BoltDeflectionGame.WARD_COUNT
-	t.rules.max_lives = BoltDeflectionGame.WARD_COUNT
+	# One life (D-073, D-160): any broken ward ends the run.
+	t.rules.starting_lives = 1
+	t.rules.max_lives = 1
 	t.rules.tiers_per_life = 0
 	t.rules.hits_per_tier = PackedInt32Array([8, 10, 12, 12, 14, 16])
 	t.rules.xp_rate = 0.1
