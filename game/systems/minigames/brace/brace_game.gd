@@ -27,6 +27,10 @@ var strikes: Array[BraceStrike] = []
 ## The brace button is down.
 var bracing: bool = false
 
+const BAR_BEATS := 4
+## Placements tried before accepting one that crowds the screen.
+const PLACE_TRIES := 30
+
 var _rng := RandomNumberGenerator.new()
 var _tier: BraceTier
 ## The beat grid, built as phrases are planned: beats still to sound, and where the next
@@ -224,7 +228,7 @@ func _plan_phrase() -> void:
 			holds.append(0)
 		elif c == "-" and not holds.is_empty():
 			holds[-1] += 1
-	var points := _shape(steps.size())
+	var points := _place(steps.size(), start + steps[0] * half if not steps.is_empty() else start)
 	var dir := Vector2.from_angle(_rng.randf_range(0.0, TAU))
 	for i in steps.size():
 		var s := BraceStrike.new()
@@ -239,30 +243,68 @@ func _plan_phrase() -> void:
 				s.end = _clamp(s.start + side * _tier.spacing * 1.2)
 		strikes.append(s)
 		_last_pos = s.end
+	# Whole bars (D-164): the next phrase starts on a bar's first beat, the accented stomp.
 	var beats := ceili(phrase.length() / 2.0) + _tier.rest_beats
+	beats = ceili(beats / float(BAR_BEATS)) * BAR_BEATS
 	for b in beats:
 		_beat_times.append(start + b * _tier.beat_length())
 	_grid_end = start + beats * _tier.beat_length()
 
 
-## Where a phrase's `n` blows land: one of the tier's shapes, near the last blow, inside the area.
-func _shape(n: int) -> Array[Vector2]:
+## Where a phrase's `n` blows land (D-164): a shape kept clear of blows still on screen when its
+## first blow appears (`from` is when it lands). Tries start near the last blow, later ones
+## anywhere in the area; if none fits, the least crowded try is used.
+func _place(n: int, from: float) -> Array[Vector2]:
+	var live: Array[Vector2] = []
+	for s: BraceStrike in strikes:
+		if s.result == BraceStrike.Result.PENDING and s.impact_time + s.duration >= from - warning():
+			live.append(s.start)
+			live.append(s.end)
+	var best: Array[Vector2] = []
+	var best_gap := -1.0
+	for attempt in PLACE_TRIES:
+		var out := _shape(n, attempt >= PLACE_TRIES / 2)
+		var gap := _gap(out, live)
+		if gap > best_gap:
+			best = out
+			best_gap = gap
+		if gap >= tuning.min_separation:
+			break
+	return best
+
+
+## The smallest distance between the points, and from them to `live`.
+func _gap(points: Array[Vector2], live: Array[Vector2]) -> float:
+	var gap := INF
+	var seen := live.duplicate()
+	for p: Vector2 in points:
+		for q: Vector2 in seen:
+			gap = minf(gap, p.distance_to(q))
+		seen.append(p)
+	return gap
+
+
+## One of the tier's shapes, near the last blow (or anywhere, if `anywhere`), inside the area.
+func _shape(n: int, anywhere: bool = false) -> Array[Vector2]:
 	var shape: String = _tier.shapes[_rng.randi_range(0, _tier.shapes.size() - 1)]
 	var d := Vector2.from_angle(_rng.randf_range(0.0, TAU))
 	var p0 := _last_pos + Vector2.from_angle(_rng.randf_range(0.0, TAU)) * _rng.randf_range(
 		_tier.spacing, maxf(_tier.phrase_jump, _tier.spacing))
+	if anywhere:
+		var area := tuning.area
+		p0 = Vector2(_rng.randf_range(area.position.x, area.end.x), _rng.randf_range(area.position.y, area.end.y))
 	var out: Array[Vector2] = []
 	var angle0 := _rng.randf_range(0.0, TAU)
 	for i in n:
 		match shape:
 			"line":
 				out.append(p0 + d * _tier.spacing * i)
-			"jump":
-				out.append(p0 + (d * _tier.spacing * 1.4 if i % 2 == 1 else Vector2.ZERO))
-			"triangle":
-				out.append(p0 + Vector2.from_angle(angle0 + TAU * i / 3.0) * _tier.spacing * 0.8)
-			_:  # "stack": one spot, nudged so each ring shows
-				out.append(p0 + Vector2(8, -8) * i)
+			"jump":  # a zigzag that moves on, never back to the same spot
+				out.append(p0 + d * _tier.spacing * 0.6 * i
+					+ d.orthogonal() * _tier.spacing * (0.6 if i % 2 == 1 else -0.6))
+			_:  # "triangle": round its corners, a step out each lap so they don't overlap
+				out.append(p0 + Vector2.from_angle(angle0 + TAU * i / 3.0)
+					* _tier.spacing * (0.8 + 0.7 * floorf(i / 3.0)))
 	# Move the whole shape inside the area (squeezing it only if it can't fit).
 	var box := Rect2(out[0], Vector2.ZERO)
 	for p: Vector2 in out:

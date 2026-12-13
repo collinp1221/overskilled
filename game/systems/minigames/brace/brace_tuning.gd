@@ -11,6 +11,8 @@ extends Resource
 @export var max_bpm: float = 170.0
 ## The approach ring never takes less than this (seconds), however fast the tempo.
 @export var min_warning: float = 0.55
+## Blows still on screen are never closer than this (pixels, D-164), so rings stay readable.
+@export var min_separation: float = 100.0
 ## Stomps before the first phrase (the count-in), and again whenever the tempo changes (D-163),
 ## so the new beat is heard before it's played.
 @export var count_in_beats: int = 4
@@ -58,15 +60,16 @@ static func make_default() -> BraceTuning:
 	t.rules.tiers_per_life = 0
 	t.rules.hits_per_tier = PackedInt32Array([8, 10, 12, 12, 14, 16])
 	t.rules.xp_rate = 0.1
-	# One character per half-beat. Quarter notes first, then eighths, heavy blows, sweeps,
-	# longer runs and off-beats.
+	# One character per half-beat, one bar (4 beats) per phrase (D-164). Quarter notes first,
+	# then eighth-note pairs on the beat, heavy blows, sweeps, longer runs, then off-beats.
+	var shapes: Array[String] = ["line", "jump", "triangle"]
 	t.tiers = [
-		BraceTier.make(90.0, ["x...", "x.x."], ["jump"]),
-		BraceTier.make(90.0, ["x.x.x...", "x.x.x.x."], ["line", "jump"]),
-		BraceTier.make(100.0, ["x.xx", "xx.x..", "x.x.xx.."], ["line", "jump", "triangle", "stack"]),
-		BraceTier.make(100.0, ["x.xx", "h---..", "x.h---", "xx.x.."], ["line", "jump", "triangle", "stack"]),
-		BraceTier.make(110.0, ["s---..", "x.s---", "xx.x..", "h---x."], ["line", "jump", "triangle", "stack"]),
-		BraceTier.make(110.0, ["x.xxx.x.", "xxx.", "s---x.x.", "x.h---"], ["line", "jump", "triangle", "stack"], 1, 140.0),
-		BraceTier.make(120.0, [".x.xx.x.", "xx.xx.", "h-x.s---", "xxx.s---"], ["line", "jump", "triangle", "stack"], 1, 140.0),
+		BraceTier.make(90.0, ["x...x...", "x.x.x..."], ["jump"]),
+		BraceTier.make(90.0, ["x.x.x.x.", "x.x.x...", "x...x.x."], ["line", "jump"]),
+		BraceTier.make(100.0, ["x.x.xx..", "xx..x...", "x.xxx..."], shapes),
+		BraceTier.make(100.0, ["x.x.xx..", "h---x...", "x.h---..", "xx..x..."], shapes),
+		BraceTier.make(110.0, ["s---x...", "x.s---..", "h---x.x.", "x.xxx..."], shapes),
+		BraceTier.make(110.0, ["x.xxx.x.", "xxx.x...", "s---x.x.", "x.h---x."], shapes, 0, 140.0),
+		BraceTier.make(120.0, [".x.xx.x.", "xx.xx...", "h-x.s---", "xxx.s---"], shapes, 0, 140.0),
 	] as Array[BraceTier]
 	return t

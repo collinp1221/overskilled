@@ -9,12 +9,12 @@ extends Resource
 @export var warning_beats: float = 2.0
 ## Phrases the construct picks from, one character per half-beat (D-162):
 ## "x" a tap, "h" a heavy blow and "s" a sweep, each held one half-beat more per "-" after it,
-## "." a rest. A phrase starts on a beat.
-@export var phrases: PackedStringArray = PackedStringArray(["x..."])
-## Whole beats of rest between phrases.
-@export var rest_beats: int = 1
-## The shapes a phrase's blows form on screen: "line", "jump" (back and forth), "triangle",
-## "stack" (all on one spot).
+## "." a rest. A phrase starts on a bar's first beat and fills whole bars (D-164): write them 8
+## characters (one 4-beat bar) long, rests included.
+@export var phrases: PackedStringArray = PackedStringArray(["x...x..."])
+## Extra whole beats of rest after a phrase (then padded to the bar's end).
+@export var rest_beats: int = 0
+## The shapes a phrase's blows form on screen: "line", "jump" (a zigzag), "triangle".
 @export var shapes: PackedStringArray = PackedStringArray(["jump"])
 ## Pixels between consecutive blows in a shape, and how far the next phrase may move.
 @export var spacing: float = 150.0
@@ -22,7 +22,7 @@ extends Resource
 
 
 static func make(p_bpm: float, p_phrases: Array, p_shapes: Array,
-		p_rest: int = 1, p_spacing: float = 150.0) -> BraceTier:
+		p_rest: int = 0, p_spacing: float = 150.0) -> BraceTier:
 	var t := BraceTier.new()
 	t.bpm = p_bpm
 	t.phrases = PackedStringArray(p_phrases)

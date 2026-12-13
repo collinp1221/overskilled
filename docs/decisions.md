@@ -1456,3 +1456,12 @@ The user's playtest: when the tempo rose, it was hard to adjust quickly enough. 
 new tempo gets its own 4-stomp count-in with no blows, so it's heard before it's played; and
 approach rings take 2 beats instead of a separate time per tier, so they pulse with the beat and
 shorten with it (floor 0.55 s).
+
+### D-164: Brace Drill: phrases fill whole bars, blows on screen together keep apart (2026-12-13)
+The user's playtest: the timing felt odd at tier 3, and some blows came so close together that
+their rings were hard to read. Causes: phrases of 2–3 beats plus a rest started on a different
+beat of the bar each time (and one ended on an off-beat), and the "stack" and back-and-forth
+"jump" shapes put blows on the same spot. Now phrases are written a bar long and always start on
+the bar's accented first beat; tier 3's eighth notes start on the beat (off-beats stay at tier
+7); "stack" is gone and "jump" is a zigzag that moves on; and no two blows on screen together
+land within 100 px (`min_separation`).

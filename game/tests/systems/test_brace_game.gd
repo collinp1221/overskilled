@@ -183,7 +183,7 @@ func test_tiers_speed_up_and_add_holds_and_sweeps() -> void:
 func test_rings_take_beats_and_never_less_than_the_floor() -> void:
 	var g := _game()
 	assert_almost_eq(g.warning(), g._tier.warning_beats * g.beat_length(), 0.0001)
-	g._tier = BraceTier.make(400.0, ["x"], ["stack"])
+	g._tier = BraceTier.make(400.0, ["x"], ["line"])
 	assert_almost_eq(g.warning(), g.tuning.min_warning, 0.0001)
 
 
@@ -192,7 +192,7 @@ func test_a_new_tempo_gets_its_own_count_in() -> void:
 	g._plan_phrase()  # a phrase at tier 1's tempo
 	var changes: Array[float] = []
 	g.tempo_changed.connect(func(bpm: float) -> void: changes.append(bpm))
-	var faster := BraceTier.make(g._tier.bpm + 30.0, ["x..."], ["stack"])
+	var faster := BraceTier.make(g._tier.bpm + 30.0, ["x..."], ["line"])
 	g._tier = faster
 	g.strikes.clear()
 	var from := g._grid_end
@@ -215,3 +215,27 @@ func test_a_bot_survives_and_climbs_into_holds() -> void:
 		now += 1.0 / 60.0
 	assert_false(g.run.is_over, "the bot braces everything")
 	assert_true(g.run.tier >= 4, "and reaches the heavy strikes (got %d)" % g.run.tier)
+
+
+func test_phrases_start_on_a_bar() -> void:
+	var g := _game(9)
+	var bar := g.beat_length() * BraceGame.BAR_BEATS
+	for k in 12:
+		var from := g._grid_end
+		g._plan_phrase()
+		var bars := (g._grid_end - from) / bar
+		assert_almost_eq(bars, roundf(bars), 0.0001, "whole bars")
+
+
+func test_blows_on_screen_together_keep_apart() -> void:
+	var t := BraceTuning.make_default()
+	for tier in [1, 3, 5, 7]:
+		var g := _game(tier * 7)
+		g._on_tier_changed(tier)
+		g.update(60.0)
+		for a: BraceStrike in g.strikes:
+			for b: BraceStrike in g.strikes:
+				if a == b or b.show_time > a.impact_time or a.show_time > b.impact_time:
+					continue  # never on screen together
+				assert_true(a.start.distance_to(b.start) >= t.min_separation * 0.99,
+					"tier %d: %s and %s overlap" % [tier, a.start, b.start])
