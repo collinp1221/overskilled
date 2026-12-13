@@ -106,9 +106,6 @@ Remove an entry when it's settled, and log the answer in `decisions.md`.
 - **Gold beyond calibration (D-156):** construct calibration costs (60 / 180 / 450, x1.25 each)
   are placeholders. Next candidates: harder construct tiers and new training equipment bought
   on the Threshold. How much gold should a stage run give against these costs?
-- **Seasons (D-152, D-155, D-157):** each visit moves a world on 1 to 4 seasons. Should a
-  retry right after a fall cost time too? Should the world itself change
-  with the seasons (not just NPC lines)?
 - **Threat thresholds (D-153, D-154):** is 50% reactions the right "typical player" for the
   rating, and does Negligible (all won, 85%+ HP) skip the right fights?
 - **"Path home: 1 / ?" (D-145):** should the way home be a visible counter at all, and what

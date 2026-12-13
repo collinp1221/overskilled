@@ -68,7 +68,8 @@ _(Add more as they come up.)_
   System Prompts in the fiction (and should look like it).
 - **Time runs differently in the worlds (D-155):** time passes at another rate on the Threshold
   than in the worlds the hero visits, and the difference is neither consistent nor
-  predictable. A world may have moved on a little or a lot between visits.
+  predictable. A world may have moved on a little or a lot between visits. In play, the skips
+  are authored story beats told through dialogue, not a clock (D-181).
 - **The System is using the hero (D-122).** It's why defeat sends them back to the Threshold
   instead of killing them. The hero doesn't learn this until later in the story.
 

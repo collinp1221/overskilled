@@ -30,9 +30,6 @@ var stage_gold_start: int = 0
 var stage_time: float = 0.0
 ## Stage id → fastest clear in seconds.
 var stage_best_times: Dictionary[String, float] = {}
-## Stage id → the stage's season (D-152). Time passes in a stage's world while the hero is
-## away: 1 to 4 seasons a visit (D-155).
-var stage_visits: Dictionary[String, int] = {}
 
 
 func to_save() -> Dictionary:
@@ -44,7 +41,7 @@ func to_save() -> Dictionary:
 		"inn_map_id": inn_map_id, "inn_pos": [inn_pos.x, inn_pos.y], "explored": explored_b64,
 		"best_tries": best_tries.duplicate(),
 		"stage_id": stage_id, "stage_gold_start": stage_gold_start, "stage_time": stage_time,
-		"stage_best_times": stage_best_times.duplicate(), "stage_visits": stage_visits.duplicate(),
+		"stage_best_times": stage_best_times.duplicate(),
 	}
 
 
@@ -66,9 +63,7 @@ static func from_save(data: Dictionary) -> WorldState:
 	var bests: Dictionary = data.get("stage_best_times", {})
 	for key: String in bests:
 		w.stage_best_times[key] = float(bests[key])
-	var visits: Dictionary = data.get("stage_visits", {})
-	for key: String in visits:
-		w.stage_visits[key] = int(visits[key])
+	# Saves before D-181 also hold "stage_visits" (the old season clock): ignored.
 	var explored_b64: Dictionary = data.get("explored", {})
 	for id: String in explored_b64:
 		w.explored[id] = Marshalls.base64_to_raw(String(explored_b64[id]))

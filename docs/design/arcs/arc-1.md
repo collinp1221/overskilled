@@ -82,7 +82,7 @@ Candidates:
    opening World 2? (Drafted: the pillar, then the console.)
 2. ~~**The settlement:**~~ Maren's people (D-180).
 3. **The new skill or minigame** for arc 1.
-4. **Seasons now that stages share a world (D-170):** seasons are counted per stage today
-   (`stage_visits`); with four stages in World 1, they should probably be counted per world.
+4. ~~**Seasons:**~~ removed (D-181): time skips are authored story beats, told through
+   dialogue. Within arc 1, World 1 holds still; Maren's aging waits for arc 3's return.
 5. **The Rootwarden without Cleave** (D-178).
 6. **Order of stages 2 and 3:** wild then people (drafted), or the other way round?

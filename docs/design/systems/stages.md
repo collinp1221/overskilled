@@ -31,11 +31,13 @@ hand-made, some generated and meant to be repeated (not built yet).
 - **In stages:** a faster walk (step delay 0.09 s vs 0.13 s in the hub), a run timer in the HUD,
   and an **auto-map** of explored tiles top right (M toggles it; unopened chests yellow, a seen
   guardian red). Sneaking (C) still works, tentatively (the user may remove it).
-- **Seasons (D-152, D-155):** time passes in a stage's world while the hero is away. The first
-  run there is season 1; every later run moves it on a random 1 to 4 seasons
-  (`Explorer.SEASONS_MIN/MAX`, `TODO(tuning)`) (`WorldState.stage_visits`, saved; `Explorer.season()`). Re-entering
-  shows "World: <name>. Season <n>." NPC lines can depend on the season.
-- **Saved run state:** `WorldState.stage_id`, `stage_gold_start`, `stage_time`, `stage_best_times`, `stage_visits`.
+- **Time in the worlds (D-155, D-181):** time passes there at another, unpredictable rate, but
+  it isn't simulated. **Time skips are authored story beats** (mostly a return to a world in a
+  later arc), told through dialogue and changed places; an NPC line or place can depend on the
+  story flag a skip sets. Re-entering a stage shows "World: <name>. Time elapsed: unknown."
+  (`Explorer.RETURN_PROMPT`). (The random 1–4 seasons per run of D-152/D-157 were removed: replays
+  drove the clock and multiplied the writing.)
+- **Saved run state:** `WorldState.stage_id`, `stage_gold_start`, `stage_time`, `stage_best_times`.
   Saving isn't allowed in stages, so a loaded game is always in the hub.
 
 ### The opening (D-143)
@@ -80,9 +82,9 @@ Stage 1 eases the player in and starts the story. A tutorial comes later.
   the first clear it counts toward the way home (`clear_prompts`, "Path home: 1 / ?", D-124).
   **Maren**, a native hunter, camps by the trail: talking to Maren shows the System's scan
   (Swordplay 14 after thirty winters; the hero passes that within a few training runs, D-120).
-  Maren's lines change (D-152, `data/dialogue/maren.tres`): the first meeting; a later season
-  after the hero's first fall ("You again?"); after the clear (awe: "What are you?"); and from season
-  12, visibly older, with Footwork slipping from 11 to 10 while the hero only grows.
+  Maren's lines change with the story (D-152, D-181, `data/dialogue/maren.tres`): the first
+  meeting; after the hero's first fall ("You again?"); after the clear (awe: "What are you?").
+  Her aging moves to arc 3's return to World 1 (an authored time skip).
   A **pale pillar** like the Threshold's old ones stands in the clearing, grown through with
   roots: a hint that the System placed the Rootwarden (D-125).
 

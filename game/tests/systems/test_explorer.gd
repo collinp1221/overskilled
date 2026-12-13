@@ -804,40 +804,31 @@ func test_clear_prompts_play_on_the_first_clear_only() -> void:
 		assert_eq(_prompts.count("Trial complete."), 1 if run == 0 else 0)
 
 
-# --- seasons and changing NPCs (D-152) ------------------------------------------------
+# --- time and changing NPCs (D-152, D-181) -------------------------------------------
 
-func test_each_run_is_a_new_season() -> void:
+func test_returning_to_a_stage_notes_time_passed() -> void:
 	var ex := _arrive()
 	ex.world.set_flag(Explorer.FLAG_TRAINING_OPEN)
-	assert_eq(ex.season(), 0, "none in the hub")
 	assert_true(ex.enter_stage(_trial()))
-	assert_eq(ex.season(), 1)
+	assert_false(_prompts.has(Explorer.RETURN_PROMPT % "Test Stage"), "not on the first visit")
 	assert_true(ex.retreat())
 	_prompts.clear()
 	assert_true(ex.enter_stage(_trial()))
-	var now := ex.season()
-	assert_true(now >= 1 + Explorer.SEASONS_MIN and now <= 1 + Explorer.SEASONS_MAX, "1 to 4 seasons pass (D-155)")
-	assert_true(_prompts.has(Explorer.RETURN_PROMPT % ["Test Stage", now]), "the System notes the time passed")
-	var back := WorldState.from_save(ex.world.to_save())
-	assert_eq(back.stage_visits["test_stage"], now, "saved")
+	assert_true(_prompts.has(Explorer.RETURN_PROMPT % "Test Stage"), "the System can't say how long")
 
 
-func _maren_says(season: int, flags: Array[String]) -> String:
+func _maren_says(flags: Array[String]) -> String:
 	var world := WorldState.new()
 	for f: String in flags:
 		world.set_flag(f)
-	return DialogueDef.load_by_id(&"maren").pick(world, season, 0).text
+	return DialogueDef.load_by_id(&"maren").pick(world, 0).text
 
 
-func test_maren_changes_with_time_and_deeds() -> void:
-	var first := _maren_says(1, [])
-	assert_true(first.begins_with("\"Thirty winters"))
-	assert_eq(_maren_says(2, []), first, "no fall yet: nothing new to say")
-	assert_true(_maren_says(2, ["story:training_open"]).begins_with("\"You again?"))
+func test_maren_changes_with_the_story() -> void:
+	assert_true(_maren_says([]).begins_with("\"Thirty winters"))
+	assert_true(_maren_says(["story:training_open"]).begins_with("\"You again?"))
 	var cleared: Array[String] = ["story:training_open", "stage_cleared:greenhollow_trail"]
-	assert_true(_maren_says(3, cleared).begins_with("\"The Rootwarden, felled."))
-	assert_eq(_maren_says(11, cleared), _maren_says(3, cleared))
-	assert_true(_maren_says(12, cleared).begins_with("\"My knees"), "seasons later, Maren has aged")
+	assert_true(_maren_says(cleared).begins_with("\"The Rootwarden, felled."))
 
 
 # --- outclassed fights (D-154) --------------------------------------------------------

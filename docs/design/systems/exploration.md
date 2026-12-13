@@ -150,8 +150,8 @@ S = shrine swordplay 5 hidden
   always fought. Measured: at Lv 3 / 100 / 60 / 40, the meadow lessons and lone wolves resolve in
   passing; wolf + bat and Bristlebacks are still Low.
 - **NPCs who change (D-152):** a `DialogueDef` (`data/dialogue/*.tres`) has a speaker and an
-  ordered list of `DialogueLine`s, each with text, scans and conditions: `min_season`, a world
-  `flag`, `min_total_level`. The NPC says the last line whose conditions hold.
+  ordered list of `DialogueLine`s, each with text, scans and conditions: a world
+  `flag` (story progress, and authored time skips, D-181), `min_total_level`. The NPC says the last line whose conditions hold.
 - **Marker kinds:**
 
 | Kind | Args | Behavior |

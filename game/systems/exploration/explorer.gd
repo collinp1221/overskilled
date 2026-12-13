@@ -64,11 +64,9 @@ const PAGE_BREAK := " // "
 ## A Negligible fight resolves without the battle screen (D-154) only when the hero has at
 ## least this share of HP, and has beaten every enemy in it before.
 const AUTO_RESOLVE_HP := 0.5  # TODO(tuning)
-## Seasons that pass in a stage's world between visits (D-155: irregular, unpredictable).
-const SEASONS_MIN := 1  # TODO(tuning)
-const SEASONS_MAX := 4  # TODO(tuning)
-## Re-entering a stage (D-152): time has passed there. Placeholder wording; world name, season.
-const RETURN_PROMPT := "World: %s. Season %d."
+## Re-entering a stage: time has passed there, but how much the System can't say (D-155).
+## Time skips themselves are authored story beats, not a clock (D-181). Placeholder wording.
+const RETURN_PROMPT := "World: %s. Time elapsed: unknown."
 ## Markers the interact key works on (D-146), fights included (D-148).
 const INTERACTABLE: PackedStringArray = ["npc", "sign", "chest", "shrine", "trainer", "inn", "stages",
 	"enemy", "elite", "guardian"]
@@ -650,28 +648,19 @@ func enter_stage(stage: StageDef) -> bool:
 	world.stage_gold_start = world.gold
 	world.stage_time = 0.0
 	hero.heal_full()
-	# The first visit is season 1; after that the world moves on 1 to 4 seasons (D-155).
-	var passed := 1 if season() == 0 else _rng.randi_range(SEASONS_MIN, SEASONS_MAX)
-	world.stage_visits[world.stage_id] = season() + passed
 	_change_map(stage.maps[0], WorldState.NO_POS, "@")
 	if not world.has_flag("stage_entered:" + world.stage_id):
 		world.set_flag("stage_entered:" + world.stage_id)
 		_prompts(_lines(stage.intro_prompts))
 	else:
-		system_prompt.emit(RETURN_PROMPT % [stage.display_name, season()])
+		system_prompt.emit(RETURN_PROMPT % stage.display_name)
 	return true
 
 
-## The current stage's season (D-152, D-155): 1 on the first visit, then 1 to 4 more each
-## visit. 0 outside stages.
-func season() -> int:
-	return world.stage_visits.get(world.stage_id, 0) if in_stage() else 0
-
-
-## An NPC with lines that change over time (D-152): `npc @<dialogue id>`.
+## An NPC with lines that change with the story (D-152, D-181): `npc @<dialogue id>`.
 func _talk(dialogue_id: String) -> void:
 	var def := DialogueDef.load_by_id(StringName(dialogue_id))
-	var line := def.pick(world, season(), hero.total_level()) if def else null
+	var line := def.pick(world, hero.total_level()) if def else null
 	if line == null:
 		return
 	_pending_scans.assign(line.scans)

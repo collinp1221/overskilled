@@ -1586,3 +1586,14 @@ choices for the user. A draft for review.
 ### D-180: Arc 1's settlement is Maren's people (2026-12-13)
 The user chose Maren's people for arc 1's third stage (the first people beat: a village under
 threat), so the arc's characters grow from the one already met.
+
+### D-181: Time skips are authored, not simulated (2026-12-13)
+Supersedes D-157 and the season part of D-152. The user felt the aging mechanic added too much.
+Claude's reasons to agree: seasons ticked per stage run, so replays and grinding drove the clock
+(Maren could age long before the story's return to World 1), and every season range multiplied
+the writing. Now time skips are **authored story beats** (mostly returns to a world in a later
+arc), told through dialogue and changed places, keyed to story flags. The unpredictability stays
+in the fiction (D-155). Removed: the random 1–4 seasons per run, `Explorer.season()`,
+`WorldState.stage_visits` (old saves' values are ignored), `DialogueLine.min_season`, and Maren's
+aged line (it returns with arc 3). Re-entering a stage now says "World: <name>. Time elapsed:
+unknown." (placeholder wording).

@@ -12,7 +12,6 @@ scans = PackedStringArray("Scan: Maren, native hunter.", "Swordplay 14, Footwork
 script = ExtResource("1_ohtvh")
 text = "\"You again? The last one who walked into that clearing was carried out, and you walked back in on your own feet.\" // \"How many seasons has it been? You stand straighter than you did. Strange.\""
 scans = PackedStringArray("Scan: Maren, native hunter.", "Swordplay 14, Footwork 11, Shieldwork 9")
-min_season = 2
 flag = "story:training_open"
 
 [sub_resource type="Resource" id="Resource_q24us"]
@@ -21,15 +20,8 @@ text = "\"The Rootwarden, felled. Thirty winters I hunted in its shadow, and you
 scans = PackedStringArray("Scan: Maren, native hunter.", "Swordplay 15, Footwork 11, Shieldwork 9")
 flag = "stage_cleared:greenhollow_trail"
 
-[sub_resource type="Resource" id="Resource_dq0cw"]
-script = ExtResource("1_ohtvh")
-text = "\"My knees feel every one of these winters now. You haven't aged a day, have you? You only get stronger.\" // \"Whatever is pushing you onward, mind it doesn't push you off a cliff.\""
-scans = PackedStringArray("Scan: Maren, native hunter.", "Swordplay 15, Footwork 10, Shieldwork 9")
-min_season = 12
-flag = "stage_cleared:greenhollow_trail"
-
 [resource]
 script = ExtResource("2_xk8yl")
 id = &"maren"
 speaker = "Hunter Maren"
-lines = Array[ExtResource("1_ohtvh")]([SubResource("Resource_hg43t"), SubResource("Resource_cyjlv"), SubResource("Resource_q24us"), SubResource("Resource_dq0cw")])
+lines = Array[ExtResource("1_ohtvh")]([SubResource("Resource_hg43t"), SubResource("Resource_cyjlv"), SubResource("Resource_q24us")])

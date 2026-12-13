@@ -17,10 +17,10 @@ static func load_by_id(p_id: StringName) -> DialogueDef:
 
 
 ## The line to say now, or null if none fits.
-func pick(world: WorldState, season: int, total_level: int) -> DialogueLine:
+func pick(world: WorldState, total_level: int) -> DialogueLine:
 	var chosen: DialogueLine = null
 	for line: DialogueLine in lines:
-		if season < line.min_season or total_level < line.min_total_level:
+		if total_level < line.min_total_level:
 			continue
 		if not line.flag.is_empty() and not world.has_flag(line.flag):
 			continue
