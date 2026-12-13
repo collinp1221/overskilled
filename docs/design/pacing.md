@@ -88,7 +88,7 @@ the layers' order included.
 |---|---|---|---|---|---|---|
 | 1 | World 1, its edge | Arrival, the wish answered, first trials. Maren. | slimes, wolves | 10–10² | XP multipliers and ranks (built) | neutral facts |
 | 2 | World 2, its edge | More is everywhere. New people. | beasts, bandits | 10³ | **Learning** | "Excellent growth." |
-| 3 | World 1, deeper | The first return: time has moved on, Maren is older. Protecting begins (D-172). | dragons' outriders | 10⁴ | **Bonds** (if defined) | "More." |
+| 3 | World 1, deeper | The first return: time has moved on, Maren is older. Protecting begins (D-172). | dragons' outriders | 10⁴ | open (Bonds, if revisited) | "More." |
 | 4 | World 2, deeper | The other System user appears, further along. | dragons | 10⁵ | **Fusions** | "Exceeding projections." |
 | 5 | World 3 | The worlds start breaking. | demons, angels | 10⁶ | **Gear that grows** | hungry |
 | 6 | All three, their hearts | Saving people they know. The reveal: their clears help break the worlds. | angels and demons at full strength | 10⁷ | **Limiters** | the mask slips |
@@ -102,8 +102,12 @@ Each multiplies the layers below it, and is a skill where it can be.
   calibration), ranks (D-078).
 - **Learning:** a meta-skill that levels from gaining levels in other skills, and multiplies
   all XP. The System noticing how fast the hero grows.
-- **Bonds** (tentative, needs defining): the people the hero protects grow too, and their growth
-  feeds the hero's.
+- **Bonds** (a maybe, to revisit, D-176): the people the hero protects grow too, and their growth
+  feeds the hero's. Options on record: (A) a Bond skill per person, learned by doing things with
+  and for them, ranks unlocking what they teach, time drift letting them grow and age between
+  visits; (B) bonds with places that grow between visits; (C) people first, with their places
+  growing around them. Open: can a bonded person die; how many (3–6); and a story hook, that bond
+  growth is the one kind the System can't harvest.
 - **Fusions:** two skills at high rank combine into a new skill (Swordplay + Footwork → a
   blade-dance skill).
 - **Gear that grows:** equipment returns (removed in D-118); an item levels as it's used. Must
@@ -129,7 +133,8 @@ regions each** for 15–20 hours. How many stages are generated rather than hand
 
 ## Not yet covered
 
-- Defining Bonds; the layers' order; how each one works and multiplies. This absorbs the
+- Bonds (a maybe, D-176), and what fills arc 3's layer slot without it; the layers' order; how
+  each one works and multiplies. This absorbs the
   training-progression roadmap item (XP multipliers, calibration, shrines).
 - Generated stages: the bulk of the 25–30, with hand-made stages for story beats, or extras for
   replay?

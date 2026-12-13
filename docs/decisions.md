@@ -1554,3 +1554,9 @@ trains to break the caps, ending in the overflow climax). **Bonds** (the people 
 protects grow, and feed the hero's growth) is interesting but needs defining. Not picked:
 titles, mentors as a layer, rebirth. The draft order in `design/pacing.md`: Learning, Bonds,
 Fusions, Gear, Limiters, the last limit.
+
+### D-176: Bonds is a maybe, to revisit (2026-12-13)
+Claude proposed definitions for Bonds (a Bond skill per person, bonds with places, or people with
+their places growing around them) and questions (can a bonded person die, how many, whether bond
+growth escapes the System's harvest). The user chose to leave Bonds as a possible progression
+system to revisit later. The options are kept in `design/pacing.md`; arc 3's layer slot is open.

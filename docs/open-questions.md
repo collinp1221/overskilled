@@ -134,6 +134,6 @@ The user wants to play first, then decide these (D-020):
 - **The arc map (D-174):** refine the draft in [design/pacing.md](design/pacing.md): which beat
   lands in which arc, and the regions of each of the 3 worlds.
 - **Progression layers (D-175):** the set is Learning, Fusions, Gear that grows, Limiters, and
-  Bonds if it can be defined. Open: what Bonds is, the order, how each works. Absorbs the
+  maybe Bonds (deferred, D-176). Open: arc 3's slot without Bonds, the order, how each works. Absorbs the
   training-progression item (XP multipliers, calibration, shrines).
 - **Generated stages (D-114, D-174):** the bulk of the ~25–30 stages, or extras for replay? See [design/pacing.md](design/pacing.md).
