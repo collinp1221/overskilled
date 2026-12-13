@@ -16,6 +16,7 @@ const NAMES := {
 	&"victory_heal": "Heal after Victory",
 	&"stamina_max": "Max Stamina", &"guard_max": "Max Guard",
 	&"stamina_regen": "Stamina per Turn", &"guard_regen": "Guard per Turn",
+	&"stamina_start": "Starting Stamina", &"guard_start": "Starting Guard",
 	&"dodge_window": "Dodge Window", &"perfect_block_window": "Perfect Block Window",
 	&"block_reduction": "Block Reduction",
 	&"strike_window": "Strike Window", &"perfect_strike_window": "Perfect Strike Window",

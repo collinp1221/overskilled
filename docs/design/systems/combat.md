@@ -128,7 +128,8 @@ telegraphed, and the player reacts. Full design: [combat-rework.md](combat-rewor
 - Dodge is judged before Block. Stamina and Guard come back slowly (D-136): each hero turn
   adds `stamina_regen` (0.34, about 1 per 3 turns) and `guard_regen` (0.5, 1 per 2 turns),
   both TODO(tuning). They're fractional and their pips fill like Focus's; a press needs a
-  whole point. Both start full each fight. Footwork and Shieldwork ranks add +0.05 each (D-137).
+  whole point. Footwork and Shieldwork ranks add +0.05 each (D-137). Fights start partly
+  filled: `stamina_start` and `guard_start`, 1 each (D-138, TODO(tuning)), up to the max (2).
 - **Auto-battle** (Q, kept for the session): attacks land at once with no reaction. Skipping
   to the end (Tab) does the same for the rest of the fight.
 - Logic: `Battle.manual_reactions`. `step()` stops at an `incoming` event; the scene calls

@@ -110,8 +110,9 @@ func _init(p_hero: Hero, enemy_defs: Array[EnemyDef], p_seed: int = 0) -> void:
 	for u: Combatant in _units():
 		u.next_time = _turn_delay(u, 100.0)
 	focus = minf(hero_unit.stat(&"focus_start"), max_focus())
-	stamina = float(max_stamina())
-	guard = float(max_guard())
+	# Fights start partly filled (D-138): stamina_start / guard_start, up to the max.
+	stamina = minf(hero_unit.stat(&"stamina_start"), max_stamina())
+	guard = minf(hero_unit.stat(&"guard_start"), max_guard())
 
 
 ## Fractional points add up in steps like 1/3, so "a whole point" allows for rounding.

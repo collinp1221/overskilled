@@ -99,9 +99,9 @@ Remove an entry when it's settled, and log the answer in `decisions.md`.
 
 - **Ranks (D-078 to D-080):** does +10% per rank feel noticeable, and is the 50/100/250 spacing right? The Rootwarden is a little easier at the target build (63% vs 54%), the Alpha pack a little harder (40% vs 55%). Are the banner and hold times right?
 
-- **Stamina and Guard regen (D-136):** do 0.34 and 0.5 per turn make reactions feel scarce
-  without feeling stingy? If more is needed: perfect reactions refunding their point, or
-  Stamina and Guard carrying over between fights in a stage.
+- **Stamina and Guard (D-136 to D-138):** do a start of 1 + 1 and regen of 0.34 / 0.5 per turn
+  make reactions feel scarce without feeling stingy? Next levers if needed: a lower max, or
+  weaker reactions (less block reduction). Carrying them between fights is out (stalling).
 
 - **Perception (D-077):** is the **?** mark for secrets you can't make out yet too much of a hint? Is a Composure ×2 shrine the right reward for the hills Perception spot?
 

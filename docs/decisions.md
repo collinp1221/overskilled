@@ -1223,3 +1223,17 @@ steps, and ranks are where the game says "noticeably better". Max Stamina/Guard 
 many in a row), regen is sustain (how long). The first region's target build (Footwork 150,
 Shieldwork 125) reaches 0.44 Stamina and 0.6 Guard per turn: still well under one a turn.
 Ranks past 1000 aren't given steps yet.
+
+### D-138: Fights start with 1 Stamina and 1 Guard (2026-12-12)
+Even with slow regen (D-136), reactions felt unlimited: ordinary fights have 1–6 enemy attacks,
+and a full start (2 + 2) covered nearly all of them. Measured with a bot that times every
+reaction well, at an early build: starting at 1 + 1 leaves about one attack unanswered in
+group fights (bat+bat 1.3, wolf+bat 1.4) while single weak enemies stay clean. New stats
+`stamina_start` and `guard_start` (1 each, TODO(tuning)), like `focus_start`, so skills can
+raise them later. Set aside (user): carrying Stamina and Guard between fights, since it would
+reward stalling at the end of a fight to regenerate. Harsher starts (0 Stamina, or both empty)
+make even a single wolf land hits before any reaction is possible.
+
+Balance (150 seeds): guardian fights are long enough that the start barely matters (Rootwarden
+unchanged). Cinderhide at Lv 4 with half the reactions timed well: 39% won before D-136, 24%
+after it, 32% now (the seeded fights shift); the Alpha pack at Lv 4 ends with less HP (40% left).
