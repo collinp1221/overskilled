@@ -1434,3 +1434,11 @@ stay, any broken ward ends the run; every bolt needs the shield there and a clic
 Strike Calls (perfect within 0.05 s, deflect within 0.12 s); a mistimed click near a bolt
 fumbles it. Emitters take 5 deflects, and cracking one gives a bonus and a quieter moment but no
 longer mends wards. Supersedes D-159's lives and blocks.
+
+### D-161: Brace Drill, an experiment with the user's first-person idea (2026-12-13)
+The user asked to try their original osu idea for comparison: first person, blows coming at
+you, brace (raise the shield) at the right moment. Built as a separate experiment beside Bolt
+Deflection, not on the Threshold: a sparring construct's blows land at points on the screen
+with approach rings; the mouse moves the shield, the button braces. Taps are graded Perfect or
+Good; heavy blows need the brace held; sweeps (osu's sliders) need the shield to follow them.
+One failure ends the run. Which minigame Shieldwork keeps is the user's call after playing both.

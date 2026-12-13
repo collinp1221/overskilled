@@ -56,7 +56,8 @@ So every minigame plays and pays out consistently, and new ones are cheap to add
 |---|---|---|---|
 | Strike Calls | Swordplay | Rough prototype (D-021) | [../minigames/strike-calls.md](../minigames/strike-calls.md) |
 | Swinging Sandbags | Footwork | Rough prototype (D-042, D-043): dodging waves | [../minigames/swinging-sandbags.md](../minigames/swinging-sandbags.md) |
-| Bolt Deflection | Shieldwork | Rough prototype (D-158 to D-160): free shield guards three wards, click every bolt to deflect it | [../minigames/bolt-deflection.md](../minigames/bolt-deflection.md) |
+| Bolt Deflection | Shieldwork | Rough prototype (D-158 to D-160): free shield guards three wards, click every bolt to deflect it |
+| Brace Drill | Shieldwork | Experiment (D-161), not on the Threshold: first person, brace blows osu-style, hold heavy ones, follow sweeps | [../minigames/bolt-deflection.md](../minigames/bolt-deflection.md) |
 
 ## Original Swordplay ideas (2026-12-09)
 
