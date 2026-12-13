@@ -1537,3 +1537,10 @@ barely bites; that pays off at the reveal, which recasts the wish itself as how 
 found them. The arc runs from "my life isn't enough" through people worth protecting (D-172) to
 learning what the wanting was used for; home returns as the epilogue's question (Earth, or the
 worlds and their people).
+
+### D-174: Three worlds; a draft arc map (2026-12-13)
+The user chose three worlds (D-170 left it at two or three). Claude's draft arc map (7 arcs
+across the 3 worlds, each with a story beat, enemy tier, scale, new layer and the System's voice)
+is in `design/pacing.md`, with what each arc holds and the content budget it implies (~25–30
+stages, 7 layers, 7–14 new skills or minigames). Only the three worlds are agreed; the map is a
+draft. Next: the progression layers, then generated stages.

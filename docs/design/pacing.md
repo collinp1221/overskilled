@@ -69,7 +69,7 @@ figments of the System).
 
 **A few worlds, revisited, with the System as the thread** (options C and D of the draft):
 
-- **Two or three worlds**, each returned to across arcs. Time drifts unpredictably between
+- **Three worlds** (D-174), each returned to across arcs. Time drifts unpredictably between
   visits (D-155), so each return finds the world changed: people older, places grown or ruined,
   new threats. The worlds carry the **characters** (Maren is the first).
 - **Difficulty takes you to new parts of a world.** A return visit goes further in: deeper,
@@ -78,10 +78,42 @@ figments of the System).
 - **The System is the thread.** Its trials and prompts tie the worlds together, and the story
   keeps a focus on it (the hero doesn't know yet that it's using them, D-122).
 
-Not decided yet: how many worlds, how arcs map onto worlds and visits, and the System's part in
-each arc. That's the story discussion.
+## Arc map (draft, D-174)
+
+A first map of the story (vision: D-124, D-125, D-126, D-171 to D-173) onto 7 arcs and 3 worlds.
+**Only the 3 worlds are agreed**; the rest is a draft to refine. The layers are examples until
+the progression-layers discussion settles them.
+
+| Arc | Where | Story beat | Enemies | Scale | New layer (example) | The System's voice (D-126) |
+|---|---|---|---|---|---|---|
+| 1 | World 1, its edge | Arrival, the wish answered, first trials. Maren. | slimes, wolves | 10–10² | training multipliers (calibration, guardians) | neutral facts |
+| 2 | World 2, its edge | More is everywhere. New people. | beasts, bandits | 10³ | ranks / skill evolutions | "Excellent growth." |
+| 3 | World 1, deeper | The first return: time has moved on, Maren is older. Protecting begins (D-172). | dragons' outriders | 10⁴ | TBD | "More." |
+| 4 | World 2, deeper | The other System user appears, further along. | dragons | 10⁵ | a meta layer (the hub grows?) | "Exceeding projections." |
+| 5 | World 3 | The worlds start breaking. | demons, angels | 10⁶ | TBD | hungry |
+| 6 | All three, their hearts | Saving people they know. The reveal: their clears help break the worlds. | angels and demons at full strength | 10⁷ | TBD | the mask slips |
+| 7 | The System | The overflow climax; the figments. Home, the question (epilogue). | figments of the System | 10⁸ → breaks | the numbers break | glitching |
+
+### What each arc holds
+
+- **3–5 stages.** The first an "edge" or "return" stage, the last ending in a guardian.
+- **One new progression layer.**
+- **1–2 new skills or minigames.**
+- **One people beat:** someone met, or met again and changed by time.
+- **One System beat:** its prompts escalate a step.
+- **One hub change:** the Threshold grows (D-121, constructs → people).
+
+### The content budget this implies
+
+Roughly **25–30 stages, 7 progression layers, 7–14 new skills or minigames, 3 worlds with 2–3
+regions each** for 15–20 hours. How many stages are generated rather than hand-made is open.
 
 ## Not yet covered
+
+- The progression layers, one per arc (next discussion; it absorbs the training-progression
+  roadmap item: XP multipliers, calibration, shrines).
+- Generated stages: the bulk of the 25–30, with hand-made stages for story beats, or extras for
+  replay?
 
 - The post-game (later, D-169).
 - How long a trip's training takes at each arc (to set N above).
