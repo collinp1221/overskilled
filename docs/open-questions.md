@@ -74,6 +74,8 @@ Remove an entry when it's settled, and log the answer in `decisions.md`.
 - **System Prompts (D-123):** a first window is built. Open: whether the System ever says more
   than facts (a voice, hints, things that grow stranger as the story goes), and whether
   important prompts (a rank, a new skill) should pause the game until dismissed.
+- **Story questions are pinned (D-127):** the entries below are parked until the work needs
+  them. Raise each one when it becomes relevant, not before.
 - **The villain (D-125: the System, a harvester of growth):** were there architects, and are
   they gone? Do natives know they're being harvested? What's the other System user's part
   (another harvest, a willing servant, a survivor)? How the final fight works when the System
@@ -81,7 +83,7 @@ Remove an entry when it's settled, and log the answer in `decisions.md`.
   getting hungrier (story beats, total level, both), and how far the overflow climax breaks
   the UI.
 - **Story and setting details (D-120: System Fantasy, sincere tone, plot later):** the hub is the
-  Threshold (D-121), but how it grows through the story is open; how the hero arrived and how crossing works; who else can see skills ("mostly" unique); the worlds and which stages share one; how
+  Threshold (D-121), but how it grows through the story is open; how crossing works (arrival: D-127); who else can see skills ("mostly" unique); the worlds and which stages share one; how
   the current Ashford trainers fit (people from a world? the System?); the plot, characters and
   ending (later, once more is built).
 - **Items are placeholders (D-057):** today's items get reworked later.

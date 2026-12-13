@@ -82,6 +82,7 @@ The real first region, designed and tuned, replacing the sample maps. Plan: `des
 - [ ] Hub growth through the story (D-121): how and when it changes
 - [x] Name entry on a new save (D-122, D-123): 2026-12-12
 - [x] Messages styled as System Prompts (D-122, D-123): 2026-12-12
+- [ ] Opening scene on Earth: the wish and the first System Prompt (D-127)
 - [ ] Later (user, 2026-12-12): theming and story, including the hub redesign and why there are stages
 - [ ] Playtest and tuning
 

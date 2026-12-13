@@ -79,6 +79,16 @@ the scale the hero reaches, played straight.
 A real plot, with characters and an ending. It gets written later, once more of the game is
 built. Open points are in [../open-questions.md](../open-questions.md).
 
+### How the hero arrived (D-127)
+
+The game opens on Earth for a few seconds: something mundane, the hero wishing for *more*. A
+System Prompt answers ("Desire for growth detected. Candidate accepted."), and the hero wakes on
+the Threshold. What the wish was about is never said, so the hero stays a blank slate.
+- **At first** it reads as the System granting a wish.
+- **After the reveal** it's how the harvester finds its prey: people who want to grow, grow the
+  most. The hero's own wanting made them a target.
+- "Home" stays ambiguous, not gone.
+
 ### Why the hero crosses into the worlds (D-124)
 
 The motive is layered, and each layer is turned over by the reveal that the System is using the

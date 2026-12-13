@@ -1102,3 +1102,11 @@ The user chose two of Claude's ideas for D-125's harvester System:
 - **Overflow climax:** at the end, as the hero outgrows the System, the UI breaks: numbers spill
   out of their boxes, prompts glitch, bars can't hold their values.
 Not built. When and how the prompts change (story beats, total level, both) is open.
+
+### D-127: How the hero arrived (2026-12-12)
+The user chose Claude's option 2 presented like option 1: a short opening on Earth where the
+hero wishes for more, a System Prompt answers ("Desire for growth detected. Candidate
+accepted."), and they wake on the Threshold. The System, a harvester of growth (D-125), finds
+people who want to grow. Details in `design/vision.md`. Not built.
+The rest of the story questions are pinned: the user will come back to each when it becomes
+relevant to the work.
