@@ -33,6 +33,11 @@ const BANNER_TIME := 1.6  # TODO(tuning)
 ## A newly discovered skill's row (D-140): scanned in by the System, then marked "NEW SKILL".
 const REVEAL_TIME := 0.6  # TODO(tuning)
 
+## Lines a full row may use for its unlocks (milestones). They wrap; when they don't fit, the
+## latest are kept and the rest counted ("+2 more"). Rows stack, so only a lone row (the
+## training result) has room for more than one.
+var milestone_lines: int = 1
+
 var _gains: Array[XpGain] = []
 var _timelines: Array[XpBarTimeline] = []
 var _starts: Array[float] = []
@@ -338,10 +343,12 @@ func _draw_row(font: Font, i: int) -> void:
 			if int(g.milestones[k].get("rank", 0)) == 0 or k == last_rank:
 				stones.append(g.milestones[k]["text"])
 		if compact:
-			line = "   ".join(stones)  # one line: milestones win over stat gains
+			line = "   ".join(_fit_lines(font, stones, width, 14, 1)[0])  # milestones win over stat gains
 		else:
-			draw_string(font, Vector2(x, bar.end.y + 44), "   ".join(stones), HORIZONTAL_ALIGNMENT_LEFT,
-				width, 18, GOLD)
+			var lines := _fit_lines(font, stones, width, 18, milestone_lines)
+			for k in lines.size():
+				draw_string(font, Vector2(x, bar.end.y + 44 + 22 * k), "   ".join(lines[k]),
+					HORIZONTAL_ALIGNMENT_LEFT, width, 18, GOLD)
 	if not line.is_empty():
 		var gold_line := compact and shown > 0
 		draw_string(font, Vector2(x, bar.end.y + (17.0 if compact else 22.0)), line, HORIZONTAL_ALIGNMENT_LEFT, width,
@@ -354,6 +361,35 @@ func _draw_row(font: Font, i: int) -> void:
 			Color(SystemStyle.EDGE, 0.85 * a * alpha))
 	if g.discovered:
 		_draw_reveal(rect)
+
+
+## Wraps `items` (joined by spaces) into at most `max_lines` lines of `width`. When they don't
+## all fit, the latest are kept and the first line starts with how many were left out.
+static func _fit_lines(font: Font, items: PackedStringArray, width: float, font_size: int,
+		max_lines: int) -> Array[PackedStringArray]:
+	for skip in items.size():
+		var kept := items.slice(skip)
+		if skip > 0:
+			kept.insert(0, "+%d more" % skip)
+		var lines := _wrap(font, kept, width, font_size)
+		if lines.size() <= max_lines:
+			return lines
+	# Even the latest alone doesn't fit: show it, clipped.
+	var last: Array[PackedStringArray] = [PackedStringArray([items[-1]])]
+	return last
+
+
+static func _wrap(font: Font, items: PackedStringArray, width: float, font_size: int) -> Array[PackedStringArray]:
+	var lines: Array[PackedStringArray] = [PackedStringArray()]
+	for item in items:
+		var candidate := lines[-1].duplicate()
+		candidate.append(item)
+		if lines[-1].is_empty() or font.get_string_size("   ".join(candidate), HORIZONTAL_ALIGNMENT_LEFT, -1,
+				font_size).x <= width:
+			lines[-1] = candidate
+		else:
+			lines.append(PackedStringArray([item]))
+	return lines
 
 
 ## "NEW SKILL", in a small gold frame after the level, pulsing gently.

@@ -18,6 +18,7 @@ func _ready() -> void:
 	_view = XpGainView.new()
 	_view.position = Vector2(60, 190)
 	_view.size = Vector2(PANEL.size.x - 120, XpGainView.ROW_HEIGHT)
+	_view.milestone_lines = 2  # a lone bar, with room below it
 	add_child(_view)
 	hide()
 
