@@ -48,18 +48,24 @@ across), `jump` (back and forth), `triangle`, `stack` (one spot). The next phras
 `phrase_jump` (260 px) of the last blow. The beat grid is built as phrases are planned, so
 stomps and blows stay in step when a tier changes the tempo.
 
+**Tempo changes (D-163):** the first playtest found a sudden tempo change hard to adjust to. Now
+a new tempo gets its own **count-in**: 4 stomps at it with no blows before the next phrase (the
+construct says "New tempo: 110. Listen..."). And approach rings take **2 beats**
+(`warning_beats`), not a fixed time, so they pulse with the stomps and shorten as the tempo
+rises (1.33 s at 90 BPM, 1.0 s at 120), never under `min_warning` (0.55 s).
+
 ## Difficulty (placeholder numbers, TODO(tuning))
 
-| Tier | BPM | Warning | Phrases | New element |
-|---|---|---|---|---|
-| 1 | 90 | 1.2 s | `x...` `x.x.` | quarter notes, jumps only |
-| 2 | 90 | 1.1 s | `x.x.x...` `x.x.x.x.` | runs, lines |
-| 3 | 100 | 1.05 s | `x.xx` `xx.x..` `x.x.xx..` | **eighth notes**, triangles and stacks |
-| 4 | 100 | 1.0 s | adds `h---..` `x.h---` | **heavy blows** |
-| 5 | 110 | 1.0 s | `s---..` `x.s---` `h---x.` … | **sweeps** |
-| 6 | 110 | 0.95 s | `x.xxx.x.` `xxx.` `s---x.x.` … | longer runs, tighter shapes |
-| 7 | 120 | 0.9 s | `.x.xx.x.` `xx.xx.` `h-x.s---` … | **off-beats** |
-| 8+ | +6 per tier (max 170) | ×0.95 per tier (min 0.55 s) | | |
+| Tier | BPM | Phrases | New element |
+|---|---|---|---|
+| 1 | 90 | `x...` `x.x.` | quarter notes, jumps only |
+| 2 | 90 | `x.x.x...` `x.x.x.x.` | runs, lines |
+| 3 | 100 | `x.xx` `xx.x..` `x.x.xx..` | **eighth notes**, triangles and stacks |
+| 4 | 100 | adds `h---..` `x.h---` | **heavy blows** |
+| 5 | 110 | `s---..` `x.s---` `h---x.` … | **sweeps** |
+| 6 | 110 | `x.xxx.x.` `xxx.` `s---x.x.` … | longer runs, tighter shapes |
+| 7 | 120 | `.x.xx.x.` `xx.xx.` `h-x.s---` … | **off-beats** |
+| 8+ | +6 per tier (max 170) | | |
 
 **Measured (bot, 64 s):** tier 11 and ~1,076 Shieldwork XP, several times Bolt Deflection's rate
 (dense phrases mean many more blows per minute). XP per blow needs tuning if this one stays.

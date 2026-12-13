@@ -1450,3 +1450,9 @@ taps, heavy blows and sweeps with hold lengths, rests) that form shapes on scree
 triangle, stack). Tiers raise the tempo and bring eighth notes, heavy blows, sweeps and
 off-beats. Claude flagged the overlap with Strike Calls (also on a drum beat); Brace Drill stays
 apart through aiming, holds and sweeps. Still an experiment (D-161).
+
+### D-163: Brace Drill: a count-in at each new tempo, rings measured in beats (2026-12-13)
+The user's playtest: when the tempo rose, it was hard to adjust quickly enough. Claude's fix: a
+new tempo gets its own 4-stomp count-in with no blows, so it's heard before it's played; and
+approach rings take 2 beats instead of a separate time per tier, so they pulse with the beat and
+shorten with it (floor 0.55 s).

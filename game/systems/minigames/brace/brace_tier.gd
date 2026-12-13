@@ -4,8 +4,9 @@ extends Resource
 
 ## Tempo of the sparring construct's stomps.
 @export var bpm: float = 90.0
-## Seconds a blow is shown before it lands (its approach ring).
-@export var warning: float = 1.2
+## Beats a blow is shown before it lands (its approach ring, D-163): in beats, so the rings
+## pulse with the stomps and shorten as the tempo rises.
+@export var warning_beats: float = 2.0
 ## Phrases the construct picks from, one character per half-beat (D-162):
 ## "x" a tap, "h" a heavy blow and "s" a sweep, each held one half-beat more per "-" after it,
 ## "." a rest. A phrase starts on a beat.
@@ -20,11 +21,10 @@ extends Resource
 @export var phrase_jump: float = 260.0
 
 
-static func make(p_bpm: float, p_warning: float, p_phrases: Array, p_shapes: Array,
+static func make(p_bpm: float, p_phrases: Array, p_shapes: Array,
 		p_rest: int = 1, p_spacing: float = 150.0) -> BraceTier:
 	var t := BraceTier.new()
 	t.bpm = p_bpm
-	t.warning = p_warning
 	t.phrases = PackedStringArray(p_phrases)
 	t.shapes = PackedStringArray(p_shapes)
 	t.rest_beats = p_rest

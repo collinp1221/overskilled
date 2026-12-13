@@ -91,6 +91,7 @@ func _new_run(restart: bool = false) -> void:
 	_game = BraceGame.new(load(TUNING) as BraceTuning, 0, RESTART_LEAD_IN if restart else -1.0)
 	_game.strike_judged.connect(_on_strike_judged)
 	_game.beat.connect(_on_beat)
+	_game.tempo_changed.connect(_on_tempo_changed)
 	_game.whiffed.connect(_on_whiffed)
 	_game.mistimed.connect(_on_mistimed)
 	_game.run.ended.connect(_on_run_ended)
@@ -183,6 +184,11 @@ func _on_beat(index: int) -> void:
 	(_stomp_accent_sfx if _stomp_accent else _stomp_sfx).play()
 
 
+## A new tempo is coming, after a count-in at it (D-163).
+func _on_tempo_changed(bpm: float) -> void:
+	_coach_text = "New tempo: %d. Listen..." % int(bpm)
+
+
 func _on_whiffed(_now: float) -> void:
 	_whiff_sfx.play()
 
@@ -203,9 +209,7 @@ func _on_tier_changed(tier: int) -> void:
 		_coach_text = "Heavy blows: hold it!"
 	elif now_p.count("x") > prev_p.count("x") and t.bpm == prev.bpm:
 		_coach_text = "Combinations!"
-	elif t.bpm > prev.bpm:
-		_coach_text = "Faster!"
-	else:
+	elif t.bpm <= prev.bpm:
 		_coach_text = "New rhythms!"
 
 

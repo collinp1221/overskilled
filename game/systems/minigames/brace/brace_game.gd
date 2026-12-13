@@ -10,8 +10,10 @@ extends RefCounted
 ## See docs/design/minigames/brace-drill.md.
 
 signal strike_judged(strike: BraceStrike)
-## A stomp: one per beat, the count-in included.
+## A stomp: one per beat, the count-ins included.
 signal beat(index: int)
+## The next phrases come at a new tempo, after a count-in at it (D-163). Emitted when planned.
+signal tempo_changed(bpm: float)
 ## A brace with no strike near: bracing is locked for a moment.
 signal whiffed(now: float)
 ## A brace near a strike but off time (`early`: before it): it will get through.
@@ -32,6 +34,8 @@ var _tier: BraceTier
 var _beat_times: PackedFloat64Array = []
 var _beats_sounded: int = 0
 var _grid_end: float
+## The tempo phrases were last planned at: a change brings a re-count-in (D-163).
+var _planned_bpm: float = 0.0
 var _last_pos: Vector2
 var _locked_until: float = -1.0
 ## The bot's planned brace offset per strike.
@@ -70,7 +74,7 @@ func is_locked(now: float) -> bool:
 func update(now: float) -> void:
 	if run.is_over:
 		return
-	while now >= _grid_end - _tier.warning - _tier.beat_length():
+	while now >= _grid_end - warning() - _tier.beat_length():
 		_plan_phrase()
 	while not _beat_times.is_empty() and now >= _beat_times[0]:
 		_beat_times.remove_at(0)
@@ -190,9 +194,21 @@ func beat_length() -> float:
 	return _tier.beat_length()
 
 
+## Seconds an approach ring takes now (D-163): the tier's beats, never under min_warning.
+func warning() -> float:
+	return maxf(_tier.warning_beats * _tier.beat_length(), tuning.min_warning)
+
+
 ## Plans the next phrase (D-162): its rhythm from the tier's phrases, its blows placed in a
 ## shape, and the beats it spans (plus the rest after it) added to the grid.
 func _plan_phrase() -> void:
+	# A new tempo (D-163): stomps it for a count-in before any blow comes on it.
+	if _planned_bpm > 0.0 and not is_equal_approx(_tier.bpm, _planned_bpm):
+		for i in tuning.count_in_beats:
+			_beat_times.append(_grid_end)
+			_grid_end += _tier.beat_length()
+		tempo_changed.emit(_tier.bpm)
+	_planned_bpm = _tier.bpm
 	var phrase: String = _tier.phrases[_rng.randi_range(0, _tier.phrases.size() - 1)]
 	var half := _tier.beat_length() / 2.0
 	var start := _grid_end
@@ -213,7 +229,7 @@ func _plan_phrase() -> void:
 	for i in steps.size():
 		var s := BraceStrike.new()
 		s.impact_time = start + steps[i] * half
-		s.show_time = s.impact_time - _tier.warning
+		s.show_time = s.impact_time - warning()
 		s.start = points[i]
 		s.end = s.start
 		if kinds[i] != "x":

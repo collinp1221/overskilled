@@ -6,13 +6,13 @@ extends Resource
 
 @export var rules: MinigameRules
 @export var tiers: Array[BraceTier] = []
-## Beyond the last tier: this many BPM faster per tier, up to max_bpm; the warning shrinks by
-## warning_scale per tier, down to min_warning.
+## Beyond the last tier: this many BPM faster per tier, up to max_bpm.
 @export var bpm_step_after_last: float = 6.0
 @export var max_bpm: float = 170.0
-@export var warning_scale: float = 0.95
+## The approach ring never takes less than this (seconds), however fast the tempo.
 @export var min_warning: float = 0.55
-## Stomps before the first phrase (the count-in).
+## Stomps before the first phrase (the count-in), and again whenever the tempo changes (D-163),
+## so the new beat is heard before it's played.
 @export var count_in_beats: int = 4
 ## Strikes land inside this screen area.
 @export var area: Rect2 = Rect2(300, 190, 680, 380)
@@ -42,10 +42,10 @@ func tier_params(tier: int) -> BraceTier:
 		return tiers[tier - 1]
 	var last := tiers[-1]
 	var extra := tier - tiers.size()
-	var t := BraceTier.make(minf(last.bpm + bpm_step_after_last * extra, max_bpm),
-		maxf(last.warning * pow(warning_scale, extra), min_warning), Array(last.phrases), Array(last.shapes),
-		last.rest_beats, last.spacing)
+	var t := BraceTier.make(minf(last.bpm + bpm_step_after_last * extra, max_bpm), Array(last.phrases),
+		Array(last.shapes), last.rest_beats, last.spacing)
 	t.phrase_jump = last.phrase_jump
+	t.warning_beats = last.warning_beats
 	return t
 
 
@@ -61,12 +61,12 @@ static func make_default() -> BraceTuning:
 	# One character per half-beat. Quarter notes first, then eighths, heavy blows, sweeps,
 	# longer runs and off-beats.
 	t.tiers = [
-		BraceTier.make(90.0, 1.2, ["x...", "x.x."], ["jump"]),
-		BraceTier.make(90.0, 1.1, ["x.x.x...", "x.x.x.x."], ["line", "jump"]),
-		BraceTier.make(100.0, 1.05, ["x.xx", "xx.x..", "x.x.xx.."], ["line", "jump", "triangle", "stack"]),
-		BraceTier.make(100.0, 1.0, ["x.xx", "h---..", "x.h---", "xx.x.."], ["line", "jump", "triangle", "stack"]),
-		BraceTier.make(110.0, 1.0, ["s---..", "x.s---", "xx.x..", "h---x."], ["line", "jump", "triangle", "stack"]),
-		BraceTier.make(110.0, 0.95, ["x.xxx.x.", "xxx.", "s---x.x.", "x.h---"], ["line", "jump", "triangle", "stack"], 1, 140.0),
-		BraceTier.make(120.0, 0.9, [".x.xx.x.", "xx.xx.", "h-x.s---", "xxx.s---"], ["line", "jump", "triangle", "stack"], 1, 140.0),
+		BraceTier.make(90.0, ["x...", "x.x."], ["jump"]),
+		BraceTier.make(90.0, ["x.x.x...", "x.x.x.x."], ["line", "jump"]),
+		BraceTier.make(100.0, ["x.xx", "xx.x..", "x.x.xx.."], ["line", "jump", "triangle", "stack"]),
+		BraceTier.make(100.0, ["x.xx", "h---..", "x.h---", "xx.x.."], ["line", "jump", "triangle", "stack"]),
+		BraceTier.make(110.0, ["s---..", "x.s---", "xx.x..", "h---x."], ["line", "jump", "triangle", "stack"]),
+		BraceTier.make(110.0, ["x.xxx.x.", "xxx.", "s---x.x.", "x.h---"], ["line", "jump", "triangle", "stack"], 1, 140.0),
+		BraceTier.make(120.0, [".x.xx.x.", "xx.xx.", "h-x.s---", "xxx.s---"], ["line", "jump", "triangle", "stack"], 1, 140.0),
 	] as Array[BraceTier]
 	return t

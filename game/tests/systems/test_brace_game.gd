@@ -145,7 +145,7 @@ func test_blows_land_on_the_beat_grid() -> void:
 
 func test_a_phrase_sets_the_rhythm_and_the_hold_lengths() -> void:
 	var g := _game()
-	var t := BraceTier.make(120.0, 1.0, ["x.h---s-"], ["line"])
+	var t := BraceTier.make(120.0, ["x.h---s-"], ["line"])
 	g._tier = t
 	g.strikes.clear()
 	var start := g._grid_end
@@ -177,7 +177,33 @@ func test_tiers_speed_up_and_add_holds_and_sweeps() -> void:
 	assert_true("s" in "".join(t.tier_params(5).phrases))
 	assert_true(t.tier_params(7).bpm > t.tier_params(1).bpm)
 	var far := t.tier_params(40)
-	assert_true(far.bpm <= t.max_bpm and far.warning >= t.min_warning, "caps hold")
+	assert_true(far.bpm <= t.max_bpm, "the tempo caps")
+
+
+func test_rings_take_beats_and_never_less_than_the_floor() -> void:
+	var g := _game()
+	assert_almost_eq(g.warning(), g._tier.warning_beats * g.beat_length(), 0.0001)
+	g._tier = BraceTier.make(400.0, ["x"], ["stack"])
+	assert_almost_eq(g.warning(), g.tuning.min_warning, 0.0001)
+
+
+func test_a_new_tempo_gets_its_own_count_in() -> void:
+	var g := _game()
+	g._plan_phrase()  # a phrase at tier 1's tempo
+	var changes: Array[float] = []
+	g.tempo_changed.connect(func(bpm: float) -> void: changes.append(bpm))
+	var faster := BraceTier.make(g._tier.bpm + 30.0, ["x..."], ["stack"])
+	g._tier = faster
+	g.strikes.clear()
+	var from := g._grid_end
+	g._plan_phrase()
+	assert_eq(changes, [faster.bpm] as Array[float])
+	assert_almost_eq(g.strikes[0].impact_time, from + g.tuning.count_in_beats * faster.beat_length(), 0.0001,
+		"the first blow waits out the count-in at the new tempo")
+	g.strikes.clear()
+	from = g._grid_end
+	g._plan_phrase()
+	assert_almost_eq(g.strikes[0].impact_time, from, 0.0001, "the same tempo: no count-in")
 
 
 func test_a_bot_survives_and_climbs_into_holds() -> void:
