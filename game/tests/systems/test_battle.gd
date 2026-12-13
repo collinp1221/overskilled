@@ -655,7 +655,8 @@ func test_lost_fights_teach_nothing() -> void:
 	assert_eq(hero.get_skill(&"endurance").level, 0)
 
 
-func test_fleeing_teaches_nothing() -> void:
+func test_fleeing_keeps_what_the_fight_taught() -> void:
+	# D-103 (changing D-065): an escape keeps the skill XP the fight taught; only losses don't.
 	var hero := _hero()
 	var b := Battle.new(hero, [_dummy({&"hp": 100000, &"spd": 1})] as Array[EnemyDef], 3)
 	b.hero_unit.hp = 50.0
@@ -666,7 +667,7 @@ func test_fleeing_teaches_nothing() -> void:
 		if not b.flee_pending and not b.is_over():
 			b.request_flee()
 	assert_true(b.fled())
-	assert_false(hero.get_skill(&"endurance").discovered)
+	assert_true(hero.get_skill(&"endurance").discovered)
 
 
 func test_composure_milestones() -> void:
