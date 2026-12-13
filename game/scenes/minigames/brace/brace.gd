@@ -45,6 +45,7 @@ var _stomp_accent := false
 @onready var _whiff_sfx := _make_player(SfxSynth.tick())
 @onready var _stomp_sfx := _make_player(SfxSynth.drum(false))
 @onready var _stomp_accent_sfx := _make_player(SfxSynth.drum(true))
+@onready var _offbeat_sfx := _make_offbeat_player()
 
 
 func _ready() -> void:
@@ -74,6 +75,14 @@ func _make_player(stream: AudioStream) -> AudioStreamPlayer:
 	return p
 
 
+## The half-beat tick (D-165): the stomp's drum, higher and softer.
+func _make_offbeat_player() -> AudioStreamPlayer:
+	var p := _make_player(SfxSynth.drum(false))
+	p.pitch_scale = 1.9
+	p.volume_db = -7.0
+	return p
+
+
 func _now() -> float:
 	if _frame_clock:
 		return _elapsed - _run_started
@@ -91,6 +100,7 @@ func _new_run(restart: bool = false) -> void:
 	_game = BraceGame.new(load(TUNING) as BraceTuning, 0, RESTART_LEAD_IN if restart else -1.0)
 	_game.strike_judged.connect(_on_strike_judged)
 	_game.beat.connect(_on_beat)
+	_game.offbeat.connect(_offbeat_sfx.play.bind(0.0))
 	_game.tempo_changed.connect(_on_tempo_changed)
 	_game.whiffed.connect(_on_whiffed)
 	_game.mistimed.connect(_on_mistimed)
@@ -296,6 +306,13 @@ func _draw_strikes(now: float) -> void:
 	for s: BraceStrike in shown:
 		if not s.holding:
 			_draw_projectile(s, s.approach(now))
+	# Pairs, half a beat apart (D-165): a line links them, under the targets.
+	for s: BraceStrike in shown:
+		var f := s.follows
+		if f != null and f in _game.strikes:
+			var k := 0.35 + 0.45 * f.approach(now)
+			draw_line(f.start, s.start, Color(_strike_color(s), 0.18 * k), TARGET_RADIUS * 0.9)
+			draw_line(f.start, s.start, Color(_strike_color(s), 0.7 * k), 3.0)
 	for s: BraceStrike in shown:
 		_draw_target(s, now)
 

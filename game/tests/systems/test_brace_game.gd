@@ -239,3 +239,22 @@ func test_blows_on_screen_together_keep_apart() -> void:
 					continue  # never on screen together
 				assert_true(a.start.distance_to(b.start) >= t.min_separation * 0.99,
 					"tier %d: %s and %s overlap" % [tier, a.start, b.start])
+
+
+func test_blows_half_a_beat_apart_are_paired_and_off_beats_tick() -> void:
+	var g := _game()
+	g._tier = BraceTier.make(120.0, ["x.x.xx.."], ["line"])
+	g.strikes.clear()
+	var ticks: Array[int] = []
+	g.offbeat.connect(func() -> void: ticks.append(1))
+	g._plan_phrase()
+	assert_eq(g.strikes.size(), 4)
+	assert_true(g.strikes[0].follows == null and g.strikes[1].follows == null and g.strikes[2].follows == null)
+	assert_true(g.strikes[3].follows == g.strikes[2], "the 4th follows the 3rd half a beat on")
+	var off := g.strikes[3].impact_time
+	g.strikes.clear()  # only the ticks matter here, not judging the blows
+	g._grid_end = 1000.0  # plan nothing more
+	g.update(off - 0.01)
+	assert_eq(ticks.size(), 0, "no tick before the off-beat")
+	g.update(off)
+	assert_eq(ticks.size(), 1, "one tick, on the off-beat blow")

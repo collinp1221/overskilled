@@ -12,6 +12,8 @@ extends RefCounted
 signal strike_judged(strike: BraceStrike)
 ## A stomp: one per beat, the count-ins included.
 signal beat(index: int)
+## A blow lands between two stomps, on the half-beat (D-165): the construct ticks it.
+signal offbeat
 ## The next phrases come at a new tempo, after a count-in at it (D-163). Emitted when planned.
 signal tempo_changed(bpm: float)
 ## A brace with no strike near: bracing is locked for a moment.
@@ -37,6 +39,8 @@ var _tier: BraceTier
 ## phrase starts (always on a beat).
 var _beat_times: PackedFloat64Array = []
 var _beats_sounded: int = 0
+## Half-beat times still to tick (blows landing between stomps, D-165).
+var _tick_times: PackedFloat64Array = []
 var _grid_end: float
 ## The tempo phrases were last planned at: a change brings a re-count-in (D-163).
 var _planned_bpm: float = 0.0
@@ -84,6 +88,9 @@ func update(now: float) -> void:
 		_beat_times.remove_at(0)
 		beat.emit(_beats_sounded)
 		_beats_sounded += 1
+	while not _tick_times.is_empty() and now >= _tick_times[0]:
+		_tick_times.remove_at(0)
+		offbeat.emit()
 	for s: BraceStrike in strikes.duplicate():
 		if run.is_over:
 			return
@@ -230,6 +237,7 @@ func _plan_phrase() -> void:
 			holds[-1] += 1
 	var points := _place(steps.size(), start + steps[0] * half if not steps.is_empty() else start)
 	var dir := Vector2.from_angle(_rng.randf_range(0.0, TAU))
+	var prev: BraceStrike = null
 	for i in steps.size():
 		var s := BraceStrike.new()
 		s.impact_time = start + steps[i] * half
@@ -241,7 +249,13 @@ func _plan_phrase() -> void:
 			if kinds[i] == "s":
 				var side := dir.orthogonal() * (1.0 if _rng.randf() < 0.5 else -1.0)
 				s.end = _clamp(s.start + side * _tier.spacing * 1.2)
+		# Half a beat after the blow before it: a pair (D-165). Off the beat: the construct ticks it.
+		if prev != null and steps[i] - steps[i - 1] == 1:
+			s.follows = prev
+		if steps[i] % 2 == 1:
+			_tick_times.append(s.impact_time)
 		strikes.append(s)
+		prev = s
 		_last_pos = s.end
 	# Whole bars (D-164): the next phrase starts on a bar's first beat, the accented stomp.
 	var beats := ceili(phrase.length() / 2.0) + _tier.rest_beats

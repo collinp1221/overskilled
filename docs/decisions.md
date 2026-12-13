@@ -1465,3 +1465,9 @@ beat of the bar each time (and one ended on an off-beat), and the "stack" and ba
 the bar's accented first beat; tier 3's eighth notes start on the beat (off-beats stay at tier
 7); "stack" is gone and "jump" is a zigzag that moves on; and no two blows on screen together
 land within 100 px (`min_separation`).
+
+### D-165: Brace Drill: off-beat blows tick, pairs are linked (2026-12-13)
+The user's playtest: tier 3's 4th blow felt out of sync. It's on the "and" of beat 3 (tier 3
+brings eighth notes), but only beats were audible and nothing marked it. The user chose two of
+Claude's options: a softer, higher tick sounds when a blow lands between stomps, and blows half a
+beat apart are drawn linked by a line. (Moving eighth notes to a later tier was not chosen.)

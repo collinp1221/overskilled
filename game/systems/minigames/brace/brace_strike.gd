@@ -20,6 +20,9 @@ var press_time: float = -1.0
 var fumbled: bool = false
 ## A hold in progress (braced at impact, button still down).
 var holding: bool = false
+## The blow just before it in its phrase, when this one lands half a beat after it: a pair,
+## drawn linked (D-165). Null otherwise.
+var follows: BraceStrike = null
 
 
 func is_hold() -> bool:

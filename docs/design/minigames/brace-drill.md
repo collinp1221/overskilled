@@ -58,6 +58,12 @@ retried (later tries anywhere in the area), and if none fits the least crowded i
 `phrase_jump` (260 px) of the last blow. The beat grid is built as phrases are planned, so
 stomps and blows stay in step when a tier changes the tempo.
 
+**Half-beats (D-165):** a blow landing between two stomps gets a **tick** as it lands (the
+stomp's drum, higher and softer), so the half-beat is heard; and a blow landing half a beat
+after the one before it is **linked to it by a line** under the targets (osu's streams), so a
+pair reads as one quick double before it lands. (Playtest: tier 3's 4th blow, on the "and" of
+beat 3, felt out of sync.)
+
 **Tempo changes (D-163):** the first playtest found a sudden tempo change hard to adjust to. Now
 a new tempo gets its own **count-in**: 4 stomps at it with no blows before the next phrase (the
 construct says "New tempo: 110. Listen..."). And approach rings take **2 beats**
