@@ -7,7 +7,7 @@ still holds: every pillar exists in rough form, with placeholder tuning.
 
 Where things stand (2026-12-12):
 - **Structure:** the Threshold hub (D-121, D-132, D-133) with a stage board; one stage,
-  Greenhollow Trail. The old open-world maps (overworld, Dripstone Hollow, Greyfang Caverns)
+  Greenhollow Trail, rebuilt as the first trial: a lesson trail to a first fall by design (D-145). The old open-world maps (overworld, Dripstone Hollow, Greyfang Caverns)
   are unreachable and await a decision: turn them into stages or delete them.
 - **Story and look:** System Fantasy (D-120 to D-127), the opening on Earth, name entry,
   System Prompts, and a visual pass that puts every screen in the System's look (D-128 to D-135).
@@ -97,6 +97,7 @@ The real first region, designed and tuned, replacing the sample maps. Plan: `des
 - [x] No prompts over the combat result; new skills marked on their bars, with their flavour line (D-140, D-141): 2026-12-12
 - [x] Shellback tough but fair: no slash resist, DEF 12, Perfect strikes crack shells (D-142): 2026-12-12
 - [x] The opening at the Threshold: greeting, training locked until the first fall (D-143): 2026-12-12
+- [x] Greenhollow Trail as the first trial: lesson fights, springs, Rootwarden retune, Maren (D-145): 2026-12-13
 - [x] Theming and story: setting, the System as villain, the arrival, the hub redesign (D-120 to D-135): 2026-12-12
 - [ ] Full playtest of everything since the hub + stages change (structure, combat step 2, story, new look)
 - [ ] Tuning pass after the playtest (incl. the Rootwarden on auto-battle, ~10% win rate)
@@ -112,6 +113,7 @@ The real first region, designed and tuned, replacing the sample maps. Plan: `des
 
 ## Done log
 
+- 2026-12-13: Greenhollow Trail rebuilt as the first trial, teaching attack, dodge and block on the way to a designed first fall (D-145).
 - 2026-12-12: Visual pass: every screen in the System's look; hub and stages drawn without squares (D-129 to D-135).
 - 2026-12-12: Story foundation: System Fantasy, the System as villain, the opening on Earth, name entry, System Prompts (D-120 to D-128).
 - 2026-12-12: Hub + stages replace the open world (D-114); skills-only progression (D-117); gear removed for now (D-118).

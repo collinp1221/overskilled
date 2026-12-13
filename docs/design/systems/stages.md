@@ -48,12 +48,39 @@ hand-made, some generated and meant to be repeated (not built yet).
   the opening (any skill level or stage time) gets both silently.
 - All wording is placeholder for the user to rewrite.
 
+### The first trial: Greenhollow Trail (D-145)
+Stage 1 eases the player in and starts the story. A tutorial comes later.
+- **The trail** runs north from the spawn, with no random encounters. Its lessons are fixed
+  `enemy` fights in narrows that can't be walked around, so they come in order:
+  1. **Meadow** (attacking, strike timing): slime, bat, slime + bat. Skills meet the player here
+     (Endurance, then Evasion and Bulwark at the first dodge and block).
+  2. **Wood edge** (dodging): wolf, wolf, wolf + bat. The fast bites run Stamina down.
+  3. **The bridge** (blocking): two Bristlebacks, slow and heavy, back to back.
+  4. **Maren's camp**, then **the Rootwarden's clearing**.
+- **Springs** (`spring` marker) on the trail after each lesson heal fully when walked over; the
+  last is Maren's campfire, so the hero meets the Rootwarden at full HP.
+- **The first fall by design:** a fresh hero can't win against the Rootwarden, so the first
+  fall (and with it the training unlock, D-143) lands there for nearly everyone. After about
+  Lv 3 / Swordplay 100 / Footwork 60 / Shieldwork 40 it becomes winnable (measured in
+  [../balance.md](../balance.md)).
+- **Off the trail, for after training:** the deep wood (west, entered between the wolf fights)
+  and the hills (east, from the river spring). Random encounters, the Alpha pack and the
+  Shellback + Bristleback elite guarding treasure, and the secrets.
+- **Story:** on the first entry the System frames the stage as a trial (`intro_prompts`); on
+  the first clear it counts toward the way home (`clear_prompts`, "Path home: 1 / ?", D-124).
+  **Maren**, a native hunter, camps by the trail: talking to Maren shows the System's scan
+  (Swordplay 14 after thirty winters; the hero passes that within a few training runs, D-120).
+  A **pale pillar** like the Threshold's old ones stands in the clearing, grown through with
+  roots: a hint that the System placed the Rootwarden (D-125).
+
 ## Data
-`StageDef`: `id`, `display_name`, `description`, `maps` (first = start), `requires`, `order` (board order).
+`StageDef`: `id`, `display_name`, `description`, `maps` (first = start), `requires`, `order` (board order),
+`intro_prompts` (System Prompts on the first entry, `%s` = the hero's name; flag `stage_entered:<id>`),
+`clear_prompts` (on the first clear).
 
 | Stage | Maps | Boss | Notes |
 |---|---|---|---|
-| Greenhollow Trail | `greenhollow_trail` (50×30) | Rootwarden | Meadow (start) → plains / west wood / east hills → north clearing. 4 secrets: a Swordplay ×2 shrine in a wood nook, three hidden chests (one needs Perception 10). Alpha Wolf pack guards potions; a Shellback pair guards a 150-gold ledge (the Iron Sword until D-118). |
+| Greenhollow Trail | `greenhollow_trail` (40×41) | Rootwarden | The first trial (D-145): a lesson trail (meadow → wood edge → bridge → camp → clearing) with the deep wood west and the hills east. 4 secrets: a Swordplay ×2 shrine in the deep wood, three hidden chests (one needs Perception 10). The Alpha Wolf pack guards potions in its den; a Shellback + Bristleback elite guards a 150-gold ledge. |
 
 The old maps (`overworld`, `dripstone_hollow`, `greyfang_caverns`) stay in the repo but are
 unreachable for now; their content may become stages.

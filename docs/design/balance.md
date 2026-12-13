@@ -9,6 +9,28 @@ The sample overworld, town and cave are placeholders that will be replaced (user
 per training run, skill levels per XP, and fight win rates for hero builds against
 enemy groups (`--builds=`, `--groups=`, `--seeds=`).
 
+## Stage 1, the first trial (2026-12-13, D-145)
+
+Fresh hero, the trail's lesson fights in order with HP carried (no Focus or potions), 200 seeds:
+
+| Reactions | Without springs | With springs (as built) |
+|---|---|---|
+| Auto (none) | 0% reach the Rootwarden (wolves) | 0% (wolves: never dodging means an early fall) |
+| 50% | 1% (Bristlebacks) | 97%, arriving at 34% HP before Maren's campfire |
+| 80% | 71% | 100% |
+
+The Rootwarden (HP 560, ATK 24, DEF 20), win % at 0 / 50 / 80 / 95% reactions, 100 seeds:
+
+| Build (Lv / Swordplay / Footwork / Shieldwork) | 0 | 50% | 80% | 95% |
+|---|---|---|---|---|
+| Fresh | 0 | 0 | 0 | 49 |
+| 2 / 60 / 40 / 20 | 0 | 2 | 51 | 100 |
+| 3 / 100 / 60 / 40 (target) | 0 | 48 | 95 | 100 |
+| 4 / 140 / 80 / 60 | 0 | 92 | 100 | 100 |
+
+Lesson fights for a fresh hero (single fights at full HP): meadow and wood groups 100% even on
+auto; a lone Bristleback 54% on auto, 100% with 50% reactions (it teaches blocking).
+
 ## Measured 2026-12-10 (after D-047)
 
 ### Training XP per run

@@ -709,6 +709,13 @@ func _draw_marker(m: MapMarker, rect: Rect2, font: Font) -> void:
 			draw_rect(Rect2(c + Vector2(-9, 8), Vector2(18, 5)), Color(0.45, 0.43, 0.48))  # plinth
 			draw_colored_polygon(PackedVector2Array([c + Vector2(0, -13), c + Vector2(12, 0), c + Vector2(0, 13), c + Vector2(-12, 0)]), color)
 			label = ""
+		"spring":
+			# A place to recover (D-145): a clear pool ringed by stones.
+			draw_circle(c, TILE * 0.44, Color(0.42, 0.4, 0.38))
+			draw_circle(c, TILE * 0.36, Color(0.25, 0.55, 0.85))
+			var shine := 0.35 + 0.2 * sin(_clock * 2.0 + c.y * 0.05)
+			draw_arc(c + Vector2(-2, -1), TILE * 0.18, PI * 1.1, PI * 1.7, 8, Color(1, 1, 1, shine), 2.0)
+			label = ""
 		"sign":
 			draw_rect(Rect2(c - Vector2(10, 9), Vector2(20, 12)), Color(0.75, 0.6, 0.4))
 			draw_line(c + Vector2(0, 3), c + Vector2(0, 13), Color(0.5, 0.38, 0.25), 3)

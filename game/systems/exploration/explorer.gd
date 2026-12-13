@@ -108,6 +108,12 @@ func _open_training(lines: Array[String]) -> void:
 	_prompts(lines)
 
 
+static func _lines(packed: PackedStringArray) -> Array[String]:
+	var out: Array[String] = []
+	out.assign(packed)
+	return out
+
+
 func _prompts(lines: Array[String]) -> void:
 	for line: String in lines:
 		system_prompt.emit(line % hero.display_name if line.contains("%s") else line)
@@ -136,7 +142,18 @@ func try_move(dir: Vector2i) -> void:
 	if marker and marker.kind == "door":
 		_use_door(marker)
 		return
+	if marker and marker.kind == "spring":
+		_use_spring(marker)
+		return  # a safe spot: no encounter here
 	_roll_encounter()
+
+
+## A place to recover mid-stage (D-145): walking over it restores HP, every time.
+func _use_spring(m: MapMarker) -> void:
+	if hero.hp >= hero.max_hp():
+		return
+	hero.heal_full()
+	message.emit(m.text() if not m.args.is_empty() else "You rest a moment. HP fully restored.")
 
 
 ## A hidden marker the hero sensed but couldn't make out yet (Perception too low, D-077).
@@ -242,7 +259,11 @@ func _interact(m: MapMarker) -> void:
 			_start_fight(group, m.kind, _key(m))
 		"guardian":
 			_start_fight([m.arg(0, "guardian")] as Array[String], "guardian", _key(m), m.arg(1, "1").to_float())
-		"npc", "sign":
+		"npc":
+			message.emit(m.spoken())
+			for line: String in m.scans():
+				system_prompt.emit(line)
+		"sign":
 			message.emit(m.text())
 		"trainer":
 			if is_training_open():
@@ -479,6 +500,9 @@ func enter_stage(stage: StageDef) -> bool:
 	world.stage_time = 0.0
 	hero.heal_full()
 	_change_map(stage.maps[0], WorldState.NO_POS, "@")
+	if not world.has_flag("stage_entered:" + world.stage_id):
+		world.set_flag("stage_entered:" + world.stage_id)
+		_prompts(_lines(stage.intro_prompts))
 	return true
 
 
@@ -523,6 +547,8 @@ func _clear_stage() -> void:
 		"secrets_found": secrets["found"], "secrets_total": secrets["total"]}
 	_end_run()
 	stage_cleared.emit(result)
+	if first and stage:
+		_prompts(_lines(stage.clear_prompts))
 	# Cleared without ever falling: open training anyway, so it can't stay locked (D-143).
 	_open_training(["Stage complete. Training constructs unlocked."] as Array[String])
 

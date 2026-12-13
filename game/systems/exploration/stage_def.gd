@@ -16,6 +16,10 @@ const DIR := "res://data/stages"
 @export var requires: Array[StringName] = []
 ## Order on the stage board.
 @export var order: int = 0
+## System Prompts the first time the stage is entered (its trial framing, D-145). `%s` = the hero's name.
+@export var intro_prompts: PackedStringArray = []
+## System Prompts on the first clear (D-145).
+@export var clear_prompts: PackedStringArray = []
 
 
 static func load_by_id(p_id: StringName) -> StageDef:

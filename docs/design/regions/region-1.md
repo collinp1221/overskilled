@@ -4,6 +4,9 @@
 `game/data/maps/overworld.map` (Greenhollow), `ashford.map`, `dripstone_hollow.map`,
 `greyfang_caverns.map`.
 
+> **Stage 1 is now the first trial (D-145):** see [../systems/stages.md](../systems/stages.md).
+> Its layout, pacing targets and the Rootwarden's numbers below are historical.
+>
 > **Superseded in part:** since D-114 the open world is a hub plus stages, and since D-118
 > there's no gear, shop or smith (the hero always hits slash). Gear and shop content below is
 > historical.

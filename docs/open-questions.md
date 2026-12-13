@@ -97,9 +97,12 @@ Remove an entry when it's settled, and log the answer in `decisions.md`.
 
 ## Revisit after playtesting
 
-- **The opening (D-143):** the System's wording at arrival and at the first fall is
-  placeholder. Should the first fall
-  happen by design (e.g. a fight the fresh hero can't win), rather than by chance?
+- **The opening (D-143, D-145):** the System's wording at arrival, at the first fall and in
+  the first trial's prompts is placeholder, as are Maren's lines. Does the trail teach dodging
+  and blocking clearly enough without a tutorial? Is the Rootwarden's return build
+  (Lv 3 / 100 / 60 / 40) the right amount of training before the first clear?
+- **"Path home: 1 / ?" (D-145):** should the way home be a visible counter at all, and what
+  fills it (stage clears, guardians, worlds)?
 
 - **Ranks (D-078 to D-080):** does +10% per rank feel noticeable, and is the 50/100/250 spacing right? The Rootwarden is a little easier at the target build (63% vs 54%), the Alpha pack a little harder (40% vs 55%). Are the banner and hold times right?
 

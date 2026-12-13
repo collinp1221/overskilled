@@ -138,7 +138,8 @@ S = shrine swordplay 5 hidden
 | `stages` | none | The hub's stage board: bump to pick a stage (D-114, [stages.md](stages.md)) |
 | `prop` | `<type>` | Scenery (D-133): blocks the way, nothing happens on a bump. Types: `dummy`, `bag_frame`, `shield_rack`, `pillar`, `broken_pillar`, `pylon` (`MapMarker.PROP_TYPES`, drawn by the scene) |
 | `inn` | none | Rest: full HP, and the hero wakes here after a defeat |
-| `npc` / `sign` | free text | Bump to read |
+| `spring` | free text (optional) | Walk over it to restore full HP, every time; no encounter roll on it (D-145) |
+| `npc` / `sign` | free text | Bump to read. An NPC's text can add System Prompts after ` \| ` (D-145): `npc Maren: "Hi." \| Scan: Maren. \| Swordplay 14` |
 
 - **Random encounters (D-054):** a tile's zone (from `[zones]`, `-` if none or no section)
   and terrain pick the most specific `[encounters]` line: zone+terrain, then zone+`*`,

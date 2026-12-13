@@ -13,7 +13,7 @@ G = guardian boss 2
 $ = chest gold 10
 h = chest gold 99 hidden
 S = shrine swordplay 2 hidden
-N = npc hello there
+N = npc hello there | Scan: Someone. | Swordplay 3
 L = elite wolf
 
 [grid]
@@ -36,10 +36,11 @@ ground = .
 X = door a D
 I = inn
 P = prop pillar
+W = spring
 
 [grid]
 @X..I
-....P
+W...P
 """
 
 var _messages: PackedStringArray = []
@@ -313,9 +314,24 @@ func test_perception_milestones_widen_notice_range() -> void:
 
 func test_npc_talks() -> void:
 	var ex := _explorer()
+	ex.system_prompt.connect(func(t: String) -> void: _prompts.append(t))
 	ex.world.pos = Vector2i(5, 4)
 	ex.try_move(Vector2i.RIGHT)
 	assert_eq(_messages[-1], "hello there")
+	assert_eq(_prompts, ["Scan: Someone.", "Swordplay 3"] as Array[String], "the System's scan (D-145)")
+
+
+func test_a_spring_heals_every_time_you_walk_over_it() -> void:
+	var ex := _explorer()
+	ex._enter_map("b", Vector2i(0, 0), "@")
+	for i in 2:
+		ex.hero.hp = 1.0
+		ex.try_move(Vector2i.DOWN)  # onto the spring
+		assert_eq(ex.world.pos, Vector2i(0, 1))
+		assert_almost_eq(ex.hero.hp, ex.hero.max_hp())
+		ex.resolve_fight(true)  # in case the step off rolled a fight
+		ex.try_move(Vector2i.UP)
+		ex.resolve_fight(true)
 
 
 func test_fog_reveals_around_hero() -> void:
@@ -701,3 +717,36 @@ func test_an_old_save_skips_the_opening() -> void:
 	var ex := _arrive(10)
 	assert_eq(_prompts.size(), 0)
 	assert_true(ex.is_training_open())
+
+
+# --- the first trial (D-145) ----------------------------------------------------------
+
+func _trial() -> StageDef:
+	var st := _stage()
+	st.intro_prompts = PackedStringArray(["Trial 1.", "Go, %s."])
+	st.clear_prompts = PackedStringArray(["Trial complete."])
+	return st
+
+
+func test_a_stage_frames_itself_on_the_first_entry_only() -> void:
+	var ex := _arrive()
+	_prompts.clear()
+	assert_true(ex.enter_stage(_trial()))
+	assert_eq(_prompts.count("Trial 1."), 1)
+	assert_eq(_prompts.count("Go, %s." % ex.hero.display_name), 1, "by name")
+	assert_true(ex.retreat())
+	_prompts.clear()
+	assert_true(ex.enter_stage(_trial()))
+	assert_eq(_prompts.count("Trial 1."), 0, "only the first time")
+
+
+func test_clear_prompts_play_on_the_first_clear_only() -> void:
+	var ex := _arrive()
+	ex.world.set_flag(Explorer.FLAG_TRAINING_OPEN)
+	for run in 2:
+		assert_true(ex.enter_stage(_trial()))
+		_prompts.clear()
+		ex.world.pos = Vector2i(1, 2)
+		ex.try_move(Vector2i.DOWN)  # the guardian
+		ex.resolve_fight(true, 5)
+		assert_eq(_prompts.count("Trial complete."), 1 if run == 0 else 0)

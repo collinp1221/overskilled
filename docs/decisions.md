@@ -1294,3 +1294,29 @@ Wording is placeholder.
 ### D-144: The stage-clear fallback for opening training stays (2026-12-12)
 Confirmed by the user: clearing a stage without ever falling also opens training (D-143), so a
 skilled player is never locked out of it.
+
+### D-145: Greenhollow Trail rebuilt as the first trial (2026-12-13)
+The user wants the first stage to ease the player in (attack, dodge, block, the skill system)
+and to serve the story; the old valley did neither (a safe road ran straight to the boss, and
+the fights were random). The user chose Claude's proposal:
+- **A linear trail with one lesson per step**, as fixed fights in narrows the player must pass:
+  slime, bat, slime + bat (attacking, strike timing) → wolf, wolf, wolf + bat (dodging) →
+  Bristleback ×2 on the bridge (blocking) → the Rootwarden. The trail has no random encounters.
+- **Springs:** new marker `spring [text]`, walked over (not bumped) to restore HP, every time.
+  One after each lesson; the last is the hunter's campfire. Measured with HP carried between
+  fights: 0% reach the Rootwarden without them on 50% reactions, 97% with them.
+- **The first fall by design:** a fresh hero can't beat the Rootwarden (0% at 80% reactions;
+  near-perfect reactions win now and then, which D-144 already covers). It's retuned to be the
+  return test after training, aimed at about Lv 3 / Swordplay 100 / Footwork 60 / Shieldwork 40
+  (48% at 50% reactions, 95% at 80%), not the old open world's Lv 8 / 250 / 150 / 125:
+  HP 1050 → 560, ATK 36 → 24, DEF 22 → 20.
+- **Off the trail, for after training:** the deep wood (west: wolves, sporelings, the Alpha
+  pack's den, the Swordplay shrine) and the hills (east: Shellbacks, Bristleback pairs, the
+  150-gold ledge, a Perception 10 chest). Random encounters only there.
+- **Story:** the stage frames itself as the System's first trial (`StageDef.intro_prompts` on the
+  first entry, `clear_prompts` on the first clear, including "Path home: 1 / ?", the way-home
+  promise of D-124). Hunter Maren, a native, camps by the trail; bumping an NPC can now add System
+  Prompts (text after ` | `), so the hero sees Maren's skills (Swordplay 14 after thirty winters)
+  and soon passes them. A pale pillar like the Threshold's is grown into the Rootwarden's
+  clearing: the System put it there (D-125, unsaid).
+All wording is placeholder. A tutorial comes later, once a few stages exist.

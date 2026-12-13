@@ -6,6 +6,8 @@
 script = ExtResource("1_stage")
 id = &"greenhollow_trail"
 display_name = "Greenhollow Trail"
-description = "Meadows, a dark wood and rocky hills, with the Rootwarden waiting in the clearing at the end."
+description = "The first trial: a trail through meadow and wood to the Rootwarden's clearing. The deep wood and the hills wait off the trail."
 maps = PackedStringArray("greenhollow_trail")
 order = 1
+intro_prompts = PackedStringArray("World: Greenhollow.", "Trial 1. Objective: defeat the Rootwarden.", "Begin, %s.")
+clear_prompts = PackedStringArray("Trial 1 complete.", "Path home: 1 / ?")

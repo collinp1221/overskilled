@@ -50,5 +50,16 @@ func text() -> String:
 	return " ".join(args)
 
 
+## An NPC's line splits on " | " (D-145): the first part is what they say, the rest are System
+## Prompts (the System's scan of them, which only the hero sees).
+func spoken() -> String:
+	return text().get_slice(" | ", 0)
+
+
+func scans() -> PackedStringArray:
+	var parts := text().split(" | ")
+	return parts.slice(1)
+
+
 func arg(i: int, default: String = "") -> String:
 	return args[i] if i < args.size() else default

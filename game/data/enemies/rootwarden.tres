@@ -34,9 +34,9 @@ family = &"plant"
 stats = Dictionary[StringName, float]({
 &"blunt_resist": 0.5,
 &"fire_resist": -0.5,
-&"atk": 36,
-&"def": 22,
-&"hp": 1050,
+&"atk": 24,
+&"def": 20,
+&"hp": 560,
 &"spd": 6.0
 })
 attacks = Array[ExtResource("1_l4c2e")]([SubResource("Resource_a6qv0"), SubResource("Resource_j621f")])
