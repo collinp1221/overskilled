@@ -37,7 +37,7 @@ These apply to every training minigame unless its doc says otherwise:
 So every minigame plays and pays out consistently, and new ones are cheap to add:
 - A common logic core: lives, score, multiplier, difficulty level, and an `ended(score)` signal.
 - **Lives:** `MinigameRules` still supports several lives and regaining them
-  (`starting_lives`, `max_lives`, `tiers_per_life`), but both minigames use 1 life and no
+  (`starting_lives`, `max_lives`, `tiers_per_life`), but every minigame uses 1 life and no
   regains (D-073). The HUD hides lives when there's only one.
   Each minigame supplies only its own gameplay and difficulty curve.
 - **Multiplier** grows with a streak of clean hits, and a miss resets it
@@ -56,6 +56,7 @@ So every minigame plays and pays out consistently, and new ones are cheap to add
 |---|---|---|---|
 | Strike Calls | Swordplay | Rough prototype (D-021) | [../minigames/strike-calls.md](../minigames/strike-calls.md) |
 | Swinging Sandbags | Footwork | Rough prototype (D-042, D-043): dodging waves | [../minigames/swinging-sandbags.md](../minigames/swinging-sandbags.md) |
+| Bolt Deflection | Shieldwork | Rough prototype (D-158): mouse-aimed shield, click to deflect | [../minigames/bolt-deflection.md](../minigames/bolt-deflection.md) |
 
 ## Original Swordplay ideas (2026-12-09)
 

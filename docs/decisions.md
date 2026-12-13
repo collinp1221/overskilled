@@ -1406,3 +1406,12 @@ equipment are the next candidates for gold.
 The user's choice, to match D-155: the first visit to a stage is season 1, and every later
 visit moves its world on a random 1 to 4 seasons (placeholder range). Maren's aged line moves
 from season 6 to season 12 to keep a similar number of visits.
+
+### D-158: Bolt Deflection, the Shieldwork minigame (2026-12-13)
+The user's idea: osu!-style, with the mouse. The shield circles the hero (the user's choice
+over a shield anywhere on screen) and points where the mouse is. Bolts of light fly in with
+approach rings at their impact points. The shield there in time = a block; plus a click in a
+short window around the impact (the user's choice) = a deflect, the perfect. Whiffed clicks
+lock clicks briefly, so spamming doesn't pay. One life as usual (D-073). Tiers widen turns,
+then add volleys, then speed. It replaces the placeholder button (D-108); the construct's id is
+`bolt_deflection`. Name and numbers are placeholders; iterate from playtesting.

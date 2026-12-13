@@ -50,13 +50,3 @@ func test_finish_trains_the_skill_once() -> void:
 
 
 # --- placeholder minigame (D-108) ------------------------------------------------------
-
-func test_placeholder_training_grants_exact_levels() -> void:
-	var hero := (load("res://data/hero/starting_hero.tres") as HeroDef).create_hero()
-	var skill := hero.get_skill(&"shieldwork")
-	var before := skill.level
-	var block_before := hero.stats.get_value(&"block_reduction")
-	assert_eq(PlaceholderTraining.grant_levels(hero, &"shieldwork"), PlaceholderTraining.LEVELS_PER_PRESS)
-	assert_eq(skill.level, before + PlaceholderTraining.LEVELS_PER_PRESS)
-	assert_true(skill.discovered)
-	assert_true(hero.stats.get_value(&"block_reduction") > block_before, "its effects apply")

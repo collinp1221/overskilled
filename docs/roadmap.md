@@ -14,10 +14,10 @@ Where things stand (2026-12-12):
 - **Combat:** turn-based with timed strikes, manual Dodge/Block, Focus abilities, weaknesses
   (D-081 to D-112). Progression is skills only; overall level = sum of skills (D-117).
   Potions are the only items (D-118).
-- **Training:** Strike Calls and Swinging Sandbags; Shieldwork is a placeholder button.
+- **Training:** Strike Calls, Swinging Sandbags and Bolt Deflection (Shieldwork, D-158).
 
 **Next, in order (2026-12-13, after the first-stage playtest):** (1) ~~first-stage follow-ups~~
-(done: D-152 to D-156); (2) the Shieldwork minigame (D-151);
+(done: D-152 to D-156); (2) ~~the Shieldwork minigame~~ (done: Bolt Deflection, D-158);
 (3) stage 2, deciding the old maps' fate and which world each stage belongs to; (4) hub growth;
 (5) training progression, a discussion first (the user, 2026-12-13): how training XP multipliers
 grow, construct calibration (D-156, a first pass), and whether shrines stay.
@@ -62,7 +62,7 @@ The real first region, designed and tuned, replacing the sample maps. Plan: `des
   - [x] Playtest timed strikes (Attack keeps timing; Perfect tightened, D-090): 2026-12-12
 - [x] Rework the in-combat action menu: FF-style commands Attack / Abilities / Magic / Items / Wait / Flee (D-109): 2026-12-12
 - [x] Enemy weaknesses: named tiers, region 1 table, revealed on first hit, mid-fight weapon swap (D-112): 2026-12-12
-- [ ] Shieldwork minigame (was Parry; back in M2, D-081)
+- [x] Shieldwork minigame (was Parry; back in M2, D-081): Bolt Deflection (D-158): 2026-12-13
   - [x] Placeholder: a button gives +10 Shieldwork levels (D-108), now at the Threshold's shield rack (D-133): 2026-12-12
 - [ ] More skills from combat and exploration (added 2026-12-10, discussion first)
   - [x] Precision, learned by timed strikes; crits removed (D-100): 2026-12-12
@@ -116,6 +116,8 @@ The real first region, designed and tuned, replacing the sample maps. Plan: `des
 - More minigames, more progression layers.
 
 ## Done log
+
+- 2026-12-13: Bolt Deflection, the Shieldwork minigame: a mouse-aimed shield circling the hero, click to deflect (D-158).
 
 - 2026-12-13: First-stage follow-ups: seasons and Maren's changing lines (D-152), the System's threat assessment (D-153), outclassed fights resolved in passing (D-154), gold calibrates the training constructs (D-156).
 

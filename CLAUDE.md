@@ -40,7 +40,7 @@ window briefly. The user's keystrokes can reach it, so mention it before recordi
 ```powershell
 ./tools/godot.ps1 --path game <scene.tscn> --write-movie <dir>/f.png --fixed-fps 10 --quit-after 100 --autostart --autoplay
 ```
-Scenes that support it take debug flags: both minigames (Strike Calls, Swinging Sandbags) have `--autostart`/`--autoplay`
+Scenes that support it take debug flags: the minigames (Strike Calls, Swinging Sandbags, Bolt Deflection) have `--autostart`/`--autoplay`
  and `--autofinish=<seconds>` (ends the session, showing the result screen).
 Exploration has `--autowalk=<U/D/L/R letters>`, a scripted walk (`I` presses interact, which starts fights and pages dialogs, `.` waits a frame), `--sneak` (start in sneak mode), `--stage=<id>` (start a stage run) and `--gold=<n>` (that much gold, training open)
 (it also skips the title with a new game; `--newgame` does that alone, `--name=<name>` names that hero, `--intro` plays the opening first,

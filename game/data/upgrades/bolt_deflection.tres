@@ -4,8 +4,8 @@
 
 [resource]
 script = ExtResource("1_upg")
-minigame_id = &"shieldwork_placeholder"
-display_name = "Shieldwork"
+minigame_id = &"bolt_deflection"
+display_name = "Bolt Deflection"
 skill_id = &"shieldwork"
 costs = Array[int]([60, 180, 450])
 factor = 1.25

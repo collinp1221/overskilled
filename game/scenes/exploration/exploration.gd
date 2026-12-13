@@ -22,7 +22,7 @@ const BATTLE_SCENE := "res://scenes/battle/battle.tscn"
 const MINIGAME_SCENES := {
 	"strike_calls": "res://scenes/minigames/strike_calls/strike_calls.tscn",
 	"swinging_sandbags": "res://scenes/minigames/swinging_sandbags/swinging_sandbags.tscn",
-	"shieldwork_placeholder": "res://scenes/minigames/shieldwork_placeholder/shieldwork_placeholder.tscn",
+	"bolt_deflection": "res://scenes/minigames/bolt_deflection/bolt_deflection.tscn",
 }
 const TERRAIN_COLORS := TerrainPalette.COLORS
 ## The hub's constructs and console (D-121).

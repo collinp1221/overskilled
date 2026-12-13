@@ -81,8 +81,8 @@ grants it, so a trait from both a skill and an item survives losing one of them.
 
 Every skill starts hidden and appears on the status screen once discovered:
 - **Training skills:** when you first enter their minigame (or use one of their shrines).
-  Shieldwork's minigame is a placeholder for now (D-108): a trainer in Ashford (`W`) where a
-  button gives +10 levels (`PlaceholderTraining`).
+  Shieldwork trains in Bolt Deflection (D-158; it replaced the +10-levels placeholder button of
+  D-108).
 - **First-XP skills** (no condition): with their first XP. Evasion, Bulwark, Composure,
   Endurance; the field skills Perception (in practice at once), Stealth. (Bartering was removed, D-118.)
 - **Condition-gated skills:** after a counted number of events (`SkillDef.discovery`, a list of
@@ -131,7 +131,7 @@ Base values are in `game/data/hero/starting_hero.tres` (HeroDef).
 | Skill | File | Effects (placeholder numbers) | Training minigame idea |
 |---|---|---|---|
 | Swordplay | `data/skills/swordplay.tres` | +0.075 ATK per level. Power Strike at 1, Cleave at 100 (D-083). No timing windows (D-101) | Strike Calls |
-| Shieldwork (was Parry, D-101) | `data/skills/shieldwork.tres` | +0.06% block reduction per level. Steady Guard at 50, +1 Max Guard at 100 and 500, Riposte at 250, +0.05 Guard per Turn at each rank (D-137). No timing windows (D-101) | Parry minigame (D-081, not built) |
+| Shieldwork (was Parry, D-101) | `data/skills/shieldwork.tres` | +0.06% block reduction per level. Steady Guard at 50, +1 Max Guard at 100 and 500, Riposte at 250, +0.05 Guard per Turn at each rank (D-137). No timing windows (D-101) | Bolt Deflection (D-158) |
 | Footwork | `data/skills/footwork.tres` | +0.045 SPD per level. Light Step at 50, +1 Max Stamina at 100 and 500, +0.05 Stamina per Turn at each rank (D-137). No timing windows (D-101) | Swinging Sandbags |
 
 **Ranks (D-078, D-079):** every skill climbs one shared ladder of named ranks (50, 100,
