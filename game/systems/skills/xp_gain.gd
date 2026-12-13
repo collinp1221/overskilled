@@ -88,7 +88,7 @@ static func since(hero: Hero, snap: Dictionary) -> Array[XpGain]:
 		var xp: float = before["xp"]
 		if s.level == lvl and is_equal_approx(s.xp, xp):
 			continue
-		var g := for_skill(s, lvl, xp)
+		var g := for_skill(s, lvl, xp, hero)
 		g.discovered = not bool(before.get("discovered", false))
 		if g.discovered:
 			g.discovery_text = s.def.discovery_text
@@ -97,7 +97,8 @@ static func since(hero: Hero, snap: Dictionary) -> Array[XpGain]:
 
 
 ## The gain of `skill` from (level, xp) to where it is now.
-static func for_skill(skill: Skill, level: int, xp: float) -> XpGain:
+## `hero` (optional) hides unlocks the hero can't use yet: Focus abilities before Focus opens.
+static func for_skill(skill: Skill, level: int, xp: float, hero: Hero = null) -> XpGain:
 	var g := XpGain.new()
 	g.label = skill.def.display_name
 	g.from_level = level
@@ -110,7 +111,8 @@ static func for_skill(skill: Skill, level: int, xp: float) -> XpGain:
 		if grant:
 			g.grants.append({"stat": grant.stat, "per_level": grant.per_level, "flat": grant.flat,
 				"min_level": grant.min_level, "percent": grant.type != StatModifier.Type.FLAT})
-		var crossed := effect.min_level > level and effect.min_level <= skill.level
+		var crossed := effect.min_level > level and effect.min_level <= skill.level \
+			and not (hero and is_locked_ability(effect, hero))
 		# Every unlock and named milestone shows, stat milestones included (D-078).
 		if crossed and (grant == null or not effect.milestone_text.is_empty()):
 			g.milestones.append({"level": effect.min_level, "text": _unlock_text(effect), "rank": 0})
@@ -120,6 +122,16 @@ static func for_skill(skill: Skill, level: int, xp: float) -> XpGain:
 			"text": "%s Rank! Effects x%s" % [ranks.rank_name(r), String.num(ranks.power(r), 2)]})
 	g.milestones.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["level"]) < int(b["level"]))
 	return g
+
+
+## A Focus ability while the hero's Focus is closed (D-178): it's granted but not usable, so
+## the result screen and status screen don't announce it.
+static func is_locked_ability(effect: SkillEffect, hero: Hero) -> bool:
+	var ability := effect as AbilityUnlock
+	if ability == null or hero.has_mechanic(Hero.FOCUS):
+		return false
+	var def := AbilityDef.load_by_id(ability.ability_id)
+	return def != null and def.focus_cost > 0
 
 
 static func _unlock_text(effect: SkillEffect) -> String:

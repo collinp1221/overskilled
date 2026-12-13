@@ -40,7 +40,7 @@ enemies do** (attack patterns, groups, statuses).
 - **Teaches:** attacking and strike timing, with Attack only (D-183); that falling and fighting
   again makes you stronger (D-184). **Clearing it opens Dodge.**
 - **Guardian:** the Rootwarden, retuned for Attack only (HP 380, ATK 13, DEF 15, no saplings;
-  TODO(tuning)). Simulated fresh heroes clear in 2–4 runs.
+  TODO(tuning)). Simulated fresh heroes clear in 3–4 runs.
 - **People / System:** Maren; the first trial; "Path home: 1 / ?"; a pale pillar in the clearing.
 - **Secrets:** a Swordplay shrine, hidden chests (one needs Perception 10); elites off the trail.
 

@@ -24,8 +24,8 @@ min_level = 1
 [sub_resource type="Resource" id="Resource_xpdealt"]
 script = ExtResource("5_xptr")
 event = "dealt_damage"
-chance = 0.3
-xp = 15.0
+chance = 1.0
+xp = 8.0
 
 
 [resource]

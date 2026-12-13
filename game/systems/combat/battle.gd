@@ -899,7 +899,9 @@ func _hit(attacker: Combatant, target: Combatant, power: float, type: AttackDef.
 	if target.is_hero:
 		events.append_array(_learn("took_damage", damage_type, _significance(damage, target)))
 	elif attacker.is_hero:
-		events.append_array(_learn("dealt_damage", damage_type, _significance(damage, target)))
+		# Measured against the hero's own max HP, like a hit taken (D-185): a share of a small
+		# enemy's HP would make every early hit look huge.
+		events.append_array(_learn("dealt_damage", damage_type, _significance(damage, attacker)))
 		# Keeping up (D-185): landing a hit on a faster enemy trains speed (Footwork).
 		if target.stat(&"spd") > attacker.stat(&"spd"):
 			events.append_array(_learn("kept_up", &"", 1.0))

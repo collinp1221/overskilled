@@ -138,6 +138,6 @@ The user wants to play first, then decide these (D-020):
 - **How the training minigames multiply (arc 2, D-184):** direct XP to their skill, a rate
   multiplier on the skill's fight XP (for a while or permanently; calibration raising it), or
   both? And does the Learning meta-skill join arc 2's training layer or move later?
-- **Arc 1 grinding pace (D-184, D-185):** fight XP rates (Swordplay 30% × 15 XP per hit,
-  Endurance 100% × 25 per hit taken, keeping up 30% × 10, Endurance's new DEF 0.05/level) and the Rootwarden (380/13/15) are
+- **Arc 1 grinding pace (D-184, D-185):** fight XP rates (Swordplay 8 XP per hit dealt,
+  Endurance 25 per hit taken, both × the hit's size against the hero's max HP; keeping up 30% × 10, Endurance's new DEF 0.05/level) and the Rootwarden (380/13/15) are
   first guesses; simulated fresh heroes clear the Trail in 2–4 runs. Tune with playtesting.

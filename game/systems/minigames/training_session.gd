@@ -33,4 +33,4 @@ func finish(hero: Hero, skill_id: StringName) -> XpGain:
 	var level_before := skill.level
 	var xp_before := skill.xp
 	hero.train(skill_id, total_xp)
-	return XpGain.for_skill(skill, level_before, xp_before)
+	return XpGain.for_skill(skill, level_before, xp_before, hero)

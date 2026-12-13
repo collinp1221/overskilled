@@ -260,6 +260,8 @@ func _draw_skill(font: Font, id: StringName) -> void:
 			value = (StatFormat.delta(grant.stat, grant.get_value(s.level)) if active else "From Lv %d" % effect.min_level) + per
 			if grant.type != StatModifier.Type.FLAT:
 				value = "%s%%" % _signed(grant.get_value(s.level) * 100.0)
+		elif XpGain.is_locked_ability(effect, hero):
+			continue  # a Focus ability stays out of sight until Focus opens (D-178)
 		else:
 			text = _unlock_name(effect)
 			value = "Unlocked" if active else "At Lv %d" % effect.min_level
@@ -273,12 +275,10 @@ func _draw_skill(font: Font, id: StringName) -> void:
 		_row(font, y, "   This Skill's Own Rate", StatFormat.factor(s.def.xp_multiplier), COLOR_OTHER)
 		y += LINE
 		any = true
-	var stats: Array[StringName] = [Hero.skill_xp_stat(id)]
-	if s.def.source == SkillDef.Source.TRAINING:
-		stats.append(Hero.TRAINING_XP)
+	var stats: Array[StringName] = [Hero.skill_xp_stat(id), Hero.TRAINING_XP]  # guardians: every skill (D-185)
 	for stat_id: StringName in stats:
 		for e: Dictionary in StatBreakdown.of(hero.stats.get_stat(stat_id)).percent_mult:
-			var scope := "All Training" if stat_id == Hero.TRAINING_XP else "This Skill"
+			var scope := "All Skills" if stat_id == Hero.TRAINING_XP else "This Skill"
 			_row(font, y, "   %s  ·  %s" % [hero.describe_source(e["source"]), scope],
 				StatFormat.factor(1.0 + float(e["value"])), _source_color(e["source"]))
 			y += LINE
@@ -286,8 +286,6 @@ func _draw_skill(font: Font, id: StringName) -> void:
 	if not any:
 		_row(font, y, "   No bonuses yet: guardians and shrines raise it.", "", DIM)
 		y += LINE
-	if s.def.source == SkillDef.Source.COMBAT:
-		_row(font, y, "   Learned in combat: guardian bonuses don't apply.", "", DIM)
 
 
 static func _unlock_name(effect: SkillEffect) -> String:
