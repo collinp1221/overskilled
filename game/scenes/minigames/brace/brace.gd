@@ -287,34 +287,61 @@ func _draw_strikes(now: float) -> void:
 	# Latest first, so the next strike to land is drawn on top.
 	var list := _game.strikes.duplicate()
 	list.reverse()
+	var shown: Array[BraceStrike] = []
 	for s: BraceStrike in list:
-		if now < s.show_time:
-			continue
-		var a := s.approach(now)
-		var color := HEAVY_COLOR if s.is_hold() else STRIKE_COLOR
-		if s.fumbled:
-			color = Color.TOMATO
-		# A sweep's path, and its end.
-		if s.is_sweep():
-			draw_line(s.start, s.end, Color(color, 0.25), TARGET_RADIUS * 1.6)
-			draw_arc(s.end, TARGET_RADIUS * 0.8, 0, TAU, 32, Color(color, 0.5), 2.0)
-		var at := s.point(now)
-		# The target, and the approach ring closing on it (osu-style).
-		draw_circle(at, TARGET_RADIUS, Color(color, 0.12 + 0.18 * a))
-		draw_arc(at, TARGET_RADIUS, 0, TAU, 40, Color(color, 0.5 + 0.5 * a), 3.0)
-		if s.is_hold():
-			var held := clampf((now - s.impact_time) / s.duration, 0.0, 1.0) if s.holding else 0.0
-			draw_arc(at, TARGET_RADIUS - 8.0, -PI / 2.0, -PI / 2.0 + TAU * (1.0 - held), 40, Color(color, 0.9), 6.0)
-		if not s.holding and not s.fumbled:
-			draw_arc(at, lerpf(TARGET_RADIUS * 3.2, TARGET_RADIUS, a), 0, TAU, 48, Color(GOLD, 0.3 + 0.7 * a), 3.0)
-		# The blow itself: flying from the construct's hand, growing as it nears.
+		if now >= s.show_time:
+			shown.append(s)
+	# Two layers: the projectiles in flight underneath, every target and ring above them, so a
+	# blow never hides a target.
+	for s: BraceStrike in shown:
 		if not s.holding:
-			var hand := FOE_CENTER + Vector2(-92.0 if s.start.x < 640.0 else 92.0, -110)
-			var blow := hand.lerp(s.start, a * a)
-			var r := lerpf(8.0, TARGET_RADIUS * 0.8, a * a)
-			draw_circle(blow, r * 1.6, Color(color, 0.15))
-			draw_circle(blow, r, Color(color, 0.8))
-			draw_circle(blow, r * 0.5, Color.WHITE)
+			_draw_projectile(s, s.approach(now))
+	for s: BraceStrike in shown:
+		_draw_target(s, now)
+
+
+func _strike_color(s: BraceStrike) -> Color:
+	if s.fumbled:
+		return Color.TOMATO
+	return HEAVY_COLOR if s.is_hold() else STRIKE_COLOR
+
+
+## A strike's target circle where it lands, and the approach ring closing on it (osu-style).
+func _draw_target(s: BraceStrike, now: float) -> void:
+	var a := s.approach(now)
+	var color := _strike_color(s)
+	# A sweep's path, and its end.
+	if s.is_sweep():
+		draw_line(s.start, s.end, Color(color, 0.25), TARGET_RADIUS * 1.6)
+		draw_arc(s.end, TARGET_RADIUS * 0.8, 0, TAU, 32, Color(color, 0.5), 2.0)
+	var at := s.point(now)
+	draw_circle(at, TARGET_RADIUS, Color(color, 0.12 + 0.18 * a))
+	draw_arc(at, TARGET_RADIUS, 0, TAU, 40, Color(color, 0.5 + 0.5 * a), 3.0)
+	if s.is_hold():
+		var held := clampf((now - s.impact_time) / s.duration, 0.0, 1.0) if s.holding else 0.0
+		draw_arc(at, TARGET_RADIUS - 8.0, -PI / 2.0, -PI / 2.0 + TAU * (1.0 - held), 40, Color(color, 0.9), 6.0)
+	if not s.holding and not s.fumbled:
+		draw_arc(at, lerpf(TARGET_RADIUS * 3.2, TARGET_RADIUS, a), 0, TAU, 48, Color(GOLD, 0.3 + 0.7 * a), 3.0)
+
+
+## The blow itself, flying from the construct's hand and growing as it nears: a spinning
+## diamond of light with a trail, not a circle, so only targets are round. It fades over the
+## last of its flight, so it never sits on its target as the ring closes.
+func _draw_projectile(s: BraceStrike, a: float) -> void:
+	var fade := clampf((1.0 - a) / 0.25, 0.0, 1.0)
+	if fade <= 0.0:
+		return
+	var hand := FOE_CENTER + Vector2(-92.0 if s.start.x < 640.0 else 92.0, -110)
+	var pos := hand.lerp(s.start, a * a)
+	var tail := hand.lerp(s.start, maxf(a - 0.12, 0.0) ** 2)
+	var r := lerpf(5.0, 16.0, a * a)
+	var tint := Color.WHITE.lerp(_strike_color(s), 0.25)
+	draw_line(tail, pos, Color(tint, 0.35 * fade), r * 0.8)
+	var spin := _elapsed * 8.0
+	var points := PackedVector2Array()
+	for k in 4:
+		points.append(pos + Vector2.from_angle(spin + k * PI / 2.0) * r * (1.0 if k % 2 == 0 else 0.6))
+	draw_colored_polygon(points, Color(tint, 0.85 * fade))
 
 
 func _draw_fx() -> void:

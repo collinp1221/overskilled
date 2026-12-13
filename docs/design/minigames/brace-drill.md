@@ -18,6 +18,11 @@ flies from its hand toward a point on the screen, growing as it comes, with an a
 closing on the target circle where it will land. The shield follows the mouse; the button
 **braces** (raises it). Brace as the ring closes, with the shield over the target.
 
+**Look:** only targets are circles. The blow in flight is a small spinning white diamond with
+a trail, drawn under every target and ring, fading over the last quarter of its flight so it
+never sits on its target as the ring closes (playtest: blue blows looked like targets and hid
+them).
+
 ## Rules
 
 - **Tap blows:** brace within `good_window` (0.12 s) of landing, shield within `shield_radius`
