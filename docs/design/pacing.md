@@ -81,18 +81,37 @@ figments of the System).
 ## Arc map (draft, D-174)
 
 A first map of the story (vision: D-124, D-125, D-126, D-171 to D-173) onto 7 arcs and 3 worlds.
-**Only the 3 worlds are agreed**; the rest is a draft to refine. The layers are examples until
-the progression-layers discussion settles them.
+**The 3 worlds and the set of layers are agreed** (D-174, D-175); the rest is a draft to refine,
+the layers' order included.
 
 | Arc | Where | Story beat | Enemies | Scale | New layer (example) | The System's voice (D-126) |
 |---|---|---|---|---|---|---|
-| 1 | World 1, its edge | Arrival, the wish answered, first trials. Maren. | slimes, wolves | 10–10² | training multipliers (calibration, guardians) | neutral facts |
-| 2 | World 2, its edge | More is everywhere. New people. | beasts, bandits | 10³ | ranks / skill evolutions | "Excellent growth." |
-| 3 | World 1, deeper | The first return: time has moved on, Maren is older. Protecting begins (D-172). | dragons' outriders | 10⁴ | TBD | "More." |
-| 4 | World 2, deeper | The other System user appears, further along. | dragons | 10⁵ | a meta layer (the hub grows?) | "Exceeding projections." |
-| 5 | World 3 | The worlds start breaking. | demons, angels | 10⁶ | TBD | hungry |
-| 6 | All three, their hearts | Saving people they know. The reveal: their clears help break the worlds. | angels and demons at full strength | 10⁷ | TBD | the mask slips |
-| 7 | The System | The overflow climax; the figments. Home, the question (epilogue). | figments of the System | 10⁸ → breaks | the numbers break | glitching |
+| 1 | World 1, its edge | Arrival, the wish answered, first trials. Maren. | slimes, wolves | 10–10² | XP multipliers and ranks (built) | neutral facts |
+| 2 | World 2, its edge | More is everywhere. New people. | beasts, bandits | 10³ | **Learning** | "Excellent growth." |
+| 3 | World 1, deeper | The first return: time has moved on, Maren is older. Protecting begins (D-172). | dragons' outriders | 10⁴ | **Bonds** (if defined) | "More." |
+| 4 | World 2, deeper | The other System user appears, further along. | dragons | 10⁵ | **Fusions** | "Exceeding projections." |
+| 5 | World 3 | The worlds start breaking. | demons, angels | 10⁶ | **Gear that grows** | hungry |
+| 6 | All three, their hearts | Saving people they know. The reveal: their clears help break the worlds. | angels and demons at full strength | 10⁷ | **Limiters** | the mask slips |
+| 7 | The System | The overflow climax; the figments. Home, the question (epilogue). | figments of the System | 10⁸ → breaks | breaking the last limit | glitching |
+
+### The progression layers (D-175)
+
+Each multiplies the layers below it, and is a skill where it can be.
+
+- **Built (arc 1):** skills with a soft cap (D-047), XP multipliers (guardians, shrines,
+  calibration), ranks (D-078).
+- **Learning:** a meta-skill that levels from gaining levels in other skills, and multiplies
+  all XP. The System noticing how fast the hero grows.
+- **Bonds** (tentative, needs defining): the people the hero protects grow too, and their growth
+  feeds the hero's.
+- **Fusions:** two skills at high rank combine into a new skill (Swordplay + Footwork → a
+  blade-dance skill).
+- **Gear that grows:** equipment returns (removed in D-118); an item levels as it's used. Must
+  not become a copy of Disgaea's Item World.
+- **Limiters:** the System caps the hero, and they train to break the caps; the last break is the
+  overflow climax (D-126).
+- **Not picked:** titles, mentors as a layer (the hub's people may still come as hub growth),
+  rebirth.
 
 ### What each arc holds
 
@@ -110,8 +129,8 @@ regions each** for 15–20 hours. How many stages are generated rather than hand
 
 ## Not yet covered
 
-- The progression layers, one per arc (next discussion; it absorbs the training-progression
-  roadmap item: XP multipliers, calibration, shrines).
+- Defining Bonds; the layers' order; how each one works and multiplies. This absorbs the
+  training-progression roadmap item (XP multipliers, calibration, shrines).
 - Generated stages: the bulk of the 25–30, with hand-made stages for story beats, or extras for
   replay?
 

@@ -1544,3 +1544,13 @@ across the 3 worlds, each with a story beat, enemy tier, scale, new layer and th
 is in `design/pacing.md`, with what each arc holds and the content budget it implies (~25–30
 stages, 7 layers, 7–14 new skills or minigames). Only the three worlds are agreed; the map is a
 draft. Next: the progression layers, then generated stages.
+
+### D-175: The progression layers: Learning, Fusions, Gear that grows, Limiters, maybe Bonds (2026-12-13)
+From Claude's candidates for one new layer per arc (arcs 2–7; arc 1 already has XP multipliers
+and ranks), the user picked **Learning** (a meta-skill that grows from leveling other skills and
+multiplies all XP), **Fusions** (two high-rank skills combine into a new one), **Gear that
+grows** (equipment returns and levels with use) and **Limiters** (the System caps the hero, who
+trains to break the caps, ending in the overflow climax). **Bonds** (the people the hero
+protects grow, and feed the hero's growth) is interesting but needs defining. Not picked:
+titles, mentors as a layer, rebirth. The draft order in `design/pacing.md`: Learning, Bonds,
+Fusions, Gear, Limiters, the last limit.
