@@ -18,7 +18,9 @@ Where things stand (2026-12-12):
 
 **Next, in order (2026-12-13, after the first-stage playtest):** (1) ~~first-stage follow-ups~~
 (done: D-152 to D-156); (2) the Shieldwork minigame (D-151);
-(3) stage 2, deciding the old maps' fate and which world each stage belongs to; (4) hub growth.
+(3) stage 2, deciding the old maps' fate and which world each stage belongs to; (4) hub growth;
+(5) training progression, a discussion first (the user, 2026-12-13): how training XP multipliers
+grow, construct calibration (D-156, a first pass), and whether shrines stay.
 
 ## Milestones
 

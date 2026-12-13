@@ -102,6 +102,8 @@ Remove an entry when it's settled, and log the answer in `decisions.md`.
   the first trial's prompts is placeholder, as are Maren's lines. Does the trail teach dodging
   and blocking clearly enough without a tutorial? Is the Rootwarden's return build
   (Lv 3 / 100 / 60 / 40) the right amount of training before the first clear?
+- **Training progression (roadmap item 5, to discuss):** how training XP multipliers should
+  grow, whether construct calibration (D-156) stays as built, and whether shrines stay.
 - **Gold beyond calibration (D-156):** construct calibration costs (60 / 180 / 450, x1.25 each)
   are placeholders. Next candidates: harder construct tiers and new training equipment bought
   on the Threshold. How much gold should a stage run give against these costs?
