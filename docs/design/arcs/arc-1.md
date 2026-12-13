@@ -68,6 +68,23 @@ grows through **what enemies do** (attack patterns, groups, statuses), not new b
 - **Arc end:** "Path home: 4 / ?"; the Threshold's console shows **another world**, and the hub
   changes for the first time.
 
+## Training unlocks one construct at a time (D-182)
+
+In arc 1, the constructs open one by one: the first fall opens one, and each stage clear opens
+another, trickle-feeding the training. (Arc 1 only; later arcs are their own design.)
+
+| Moment | Unlocks (draft order) | Why |
+|---|---|---|
+| First fall (the Rootwarden) | Strike Calls (Swordplay) | the loss was hitting too weakly |
+| Clearing the Trail | Swinging Sandbags (Footwork) | stage 2's combos and heavy attacks reward evasion |
+| Clearing stage 2 | Brace Drill (Shieldwork) | blocking matters most against stage 3's groups |
+| Clearing stage 3 | the new arc 1 minigame | |
+| Clearing stage 4 | (arc end: the console shows another world) | |
+
+**Consequences:** the Rootwarden must be beatable with Strike Calls alone plus what fights teach
+(and without Cleave, D-178): one tuning pass. The opening prompts name a single construct.
+Today all three open at the first fall (D-143); not built yet.
+
 ## One new skill or minigame (open)
 
 Candidates:
@@ -81,7 +98,8 @@ Candidates:
 1. **What ends arc 1:** a big guardian at the pillar, an event at the village, or the System
    opening World 2? (Drafted: the pillar, then the console.)
 2. ~~**The settlement:**~~ Maren's people (D-180).
-3. **The new skill or minigame** for arc 1.
+3. **The new skill or minigame** for arc 1 (it opens on clearing stage 3, D-182).
+7. **The unlock order** (D-182, drafted above).
 4. ~~**Seasons:**~~ removed (D-181): time skips are authored story beats, told through
    dialogue. Within arc 1, World 1 holds still; Maren's aging waits for arc 3's return.
 5. **The Rootwarden without Cleave** (D-178).

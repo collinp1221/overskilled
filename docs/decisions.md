@@ -1597,3 +1597,11 @@ in the fiction (D-155). Removed: the random 1–4 seasons per run, `Explorer.sea
 `WorldState.stage_visits` (old saves' values are ignored), `DialogueLine.min_season`, and Maren's
 aged line (it returns with arc 3). Re-entering a stage now says "World: <name>. Time elapsed:
 unknown." (placeholder wording).
+
+### D-182: Arc 1 opens the training constructs one at a time (2026-12-13)
+The user's proposal, for arc 1 specifically: instead of all constructs opening at the first fall
+(D-143), the first fall opens one and each stage clear opens another, trickle-feeding new
+content. Draft order (Claude's): Strike Calls at the first fall, Swinging Sandbags on clearing
+the Trail, Brace Drill on clearing stage 2, the new arc 1 minigame on clearing stage 3. The
+Rootwarden must then be beatable with Strike Calls alone (together with the no-Cleave retune,
+D-178). Not built yet.
