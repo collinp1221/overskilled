@@ -123,6 +123,7 @@ The real first region, designed and tuned, replacing the sample maps. Plan: `des
 
 ## Done log
 
+- 2026-12-15: Blightmother retuned for smart targeting: HP 750, ATK 32 (D-208).
 - 2026-12-15: Auto tactic finishes off what it kills within two goes (D-207).
 - 2026-12-15: Hollowmere: five new enemies (D-206): Chaff Mite, Blight Scarecrow, Dig Grub, Burrower, Rot Wisp.
 - 2026-12-15: Overworld lag fixed: marker index, cached minimap, terrain cached in chunks (Hollowmere 93 → 9 ms a frame).

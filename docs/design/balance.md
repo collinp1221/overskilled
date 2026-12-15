@@ -75,7 +75,24 @@ that moved; stages 1 and 2 unchanged):
 
 The sims stand in for a player choosing targets at every reaction level; only reactions 0 is
 auto-battle, and it barely moved. The Blightmother falls easily once her Blightlings die as they
-come: her HP (450) was tuned on summoner-first targeting (open question).
+come: her HP (450) was tuned on summoner-first targeting.
+
+**D-208, the Blightmother retuned** for that targeting (350/170/300; 0 / 0.5 / 0.8):
+
+| HP / ATK | Win % |
+|---|---|
+| 650 / 22 | 0 / 83 / 100% |
+| 850 / 22 | 0 / 44 / 99% |
+| 1050 / 22 | 0 / 14 / 94% |
+| 800 / 28 | 0 / 32 / 98% |
+| **750 / 32 (kept)** | 0 / 33 / 97% |
+| 850 / 32 | 0 / 14 / 96% |
+| 750 / 32, summons every 3 turns | 0 / 22 / 96% |
+| 650 / 42 | 0 / 27 / 94% |
+
+Good reactions stay near 95% whatever the numbers: a hero who dodges 80% of her attacks takes
+little damage, and pushing that column toward 50% leaves typical reactions near 0%. So the
+target is now hard at typical reactions, reliable at good ones (was 7 / 53%).
 
 The Rot Wisp first poisoned (2 stacks a turn); with a Rotcaller that was unwinnable even wisp
 first, so it hits for poison damage without the status. The auto tactic never kills the wisp

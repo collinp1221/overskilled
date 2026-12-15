@@ -367,7 +367,7 @@ type, element, power, `windup`, `heavy`, `hits`), XP and a gold range. Drops com
   spraying; placeholder art). To keep the stages'
   win rates, the hits that carry a status were weakened (the status is the threat now): Spore
   Bite and Spore Lash 1.0 → 0.7, Thorn Lash 0.6 → 0.4, Ember Breath 1.2 → 0.75, Cinder Breath
-  2.0 → 1.3, and the Blightmother's HP 520 → 470 (450 since D-204).
+  2.0 → 1.3, and the Blightmother's HP 520 → 470 (450 since D-204; 750 with ATK 32 since D-208).
 
 ### How the rough slice plays
 - Exploration hands the fight to the battle scene (`Game.pending_fight`), which

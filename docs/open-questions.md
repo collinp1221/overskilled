@@ -160,9 +160,3 @@ The user wants to play first, then decide these (D-020):
 - **Arc 1 grinding pace (D-184, D-185):** fight XP rates (Swordplay 8 XP per hit dealt,
   Endurance 25 per hit taken, both × the hit's size against the hero's max HP; keeping up 30% × 10, Endurance's new DEF 0.05/level) and the Rootwarden (380/13/15) are
   first guesses; simulated fresh heroes clear the Trail in 2–4 runs. Tune with playtesting.
-- **The Blightmother with smart targeting (D-207):** the sim's tactic now kills what it can
-  finish within two goes, her Blightlings included, and she drops from 7 / 53% to 99 / 100% at
-  reactions 0.5 / 0.8 (auto, 0, still 0%). Her 450 HP was tuned on summoner-first targeting, so a
-  player who clears her summons likely finds her easy already. Retune her for that (harder for
-  summoner-first players), or let clearing summons be the lesson she rewards? Rotcaller + Rot
-  Wisp stays 0% on auto: auto-battle takes every hit, whatever it targets.

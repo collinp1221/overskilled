@@ -162,8 +162,8 @@ is far past Swordplay 100 by now). **Clearing it opens Block** (taught in stage 
      every 3 turns, up to 2 standing. Hit the caller first, unless a **Rot Wisp** is with it:
      fragile (35 HP) and fast, its Rot Lash hits twice, so kill it first.
   4. **The blight's heart** (south-east, through the rot wood, by the mere): the **Blightmother**, a shelled summoner (two
-     Blightlings every 4 turns) with a 2-hit Thorn Lash (poisons) and a heavy Rot Slam. HP 450 (470 before D-204, 650 before D-200,
-     when Power Strike's stagger held back her slam; 520 before D-201's poison), ATK 22, DEF 16,
+     Blightlings every 4 turns) with a 2-hit Thorn Lash (poisons) and a heavy Rot Slam. HP 750, ATK 32 (D-208; 450 and 22 before, tuned on summoner-first targeting; 470 before D-204, 650 before D-200,
+     when Power Strike's stagger held back her slam; 520 before D-201's poison), DEF 16,
      SPD 9.
 - **Numbers** are set for a hero fresh from the caves (HP ~169, ATK ~36, DEF ~21, SPD ~16):
   Blightling 80/26/6 SPD 12, Husk Beetle 200/32/16 SPD 10, Rotcaller 150/28/12 SPD 12;

@@ -1866,3 +1866,10 @@ kills within two goes (low end of the damage spread, shells counted; fewest goes
 ATK), before a summoner. Simulated, stages 1 and 2 don't move; Rotcaller + Rot Wisp 2 → 26% (0.5),
 8 → 89% (0.8); the Blightmother 7 / 53% → 99 / 100% (her summons die as they come). Auto-battle
 itself (reactions 0) barely moves. Her tuning is an open question.
+
+### D-208: The Blightmother retuned for smart targeting (2026-12-15)
+The user asked to retune her after D-207 made her summons die as they come (99 / 100% at
+reactions 0.5 / 0.8). HP 450 → 750, ATK 22 → 32: now 33 / 97% (auto 0%). The old 7 / 53% shape
+can't be had: good reactions stay near 95% whatever her numbers (balance.md), so she is now
+hard at typical reactions and reliable at good ones. Rotcaller + Rot Wisp stays 0% on
+auto-battle: it takes every hit, whatever it targets.
