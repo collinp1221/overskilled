@@ -47,15 +47,19 @@ enemies do** (attack patterns, groups, statuses).
 - **People / System:** Maren; the first trial; "Path home: 1 / ?"; a pale pillar in the clearing.
 - **Secrets:** a Swordplay shrine, hidden chests (one needs Perception 10); elites off the trail.
 
-### 2. A second stage in Greenhollow's wild (e.g. the river caves or the high wood)
+### 2. Ember Caves (built, D-189)
 
-- **Teaches:** **dodging** (Stamina, Footwork) and **reading patterns:** combos, delayed and
-  heavy attacks (combat rework) from enemies that mix them; **weaknesses** (D-112): an enemy
-  that shrugs off one damage type. **Clearing it opens Block.**
-- **New enemies:** ember bats (fire), sporelings (poison, in packs), a Cinderhide elite.
-- **Systems:** the first **shrine** found by Perception; elites guarding gold for calibration.
-- **Guardian:** to decide (the Cinderhide as the guardian, or a new one).
-- **System:** "Path home: 2 / ?".
+- **Teaches:** **dodging** (Stamina, Footwork) and **reading attacks**, one kind per depth:
+  single hits from faster enemies (the first speed differences), delayed attacks, combos.
+  **Clearing it opens Block.** Weaknesses moved out (D-189): to stage 3 or 4, with a second weapon.
+- **Shape:** the Trail's grinding loop, plus a second fire pit halfway down that becomes the base
+  once lit. Target 25–35 minutes.
+- **New enemies:** Cave Bat (fast), Ashcrawler (a 2-hit combo; placeholder name); ember bats
+  (delayed fire breath). An Alpha Wolf elite guards gold in a side den.
+- **Guardian:** the Cinderhide, retuned (HP 650, ATK 24, DEF 16; was 500/22/18 for a Focus hero).
+- **People / System:** Maren points to the caves after the Trail; "Path home: 2 / ?"; a second
+  pale pillar, warm to the touch.
+- **Secrets:** a Footwork shrine, hidden chests (one needs Perception 10).
 
 ### 3. The settlement: Maren's people (D-180)
 
@@ -93,4 +97,4 @@ opening one at a time, is superseded; so is arc 1's own new minigame.)
 4. ~~**Seasons:**~~ removed (D-181): time skips are authored story beats, told through
    dialogue. Within arc 1, World 1 holds still; Maren's aging waits for arc 3's return.
 5. ~~**The Rootwarden without Cleave:**~~ retuned for Attack only (D-183); to playtest.
-6. **Order of stages 2 and 3:** wild then people (drafted), or the other way round?
+6. ~~**Order of stages 2 and 3:**~~ wild then people (D-189: stage 2 is built in the wild).

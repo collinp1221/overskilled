@@ -104,6 +104,29 @@ kept **short** (target 15–20 minutes to the Rootwarden): the hero has the fewe
   A **pale pillar** like the Threshold's old ones stands in the clearing, grown through with
   roots: a hint that the System placed the Rootwarden (D-125).
 
+### The second trial: Ember Caves (D-189)
+Opens after the Trail (`requires`); Maren points to it after the clear. It teaches **dodging**:
+Dodge opened on the Trail clear, and Stamina was raised for it (starts full at 2, +0.5 a turn).
+**Clearing it opens Block.**
+- **Fire pits** (`campfire unlit`): one at the mouth, one halfway down. Each lights on the first
+  visit and stays lit across runs; they're the only places to heal. The hero pushes out from the
+  mouth, finds the second pit, then pushes from there.
+- **One kind of attack per depth** (zones, random encounters, TODO(tuning)):
+  1. **Mouth** (`a`): Cave Bats (SPD 13, faster than the hero), alone or in pairs: plain single
+     hits, the first speed difference ("keeping up" trains Footwork).
+  2. **Middle** (`b`): Ember Bats (delayed Ember Breath, windup 1.6 s), Ashcrawlers, mixes.
+  3. **Deep** (`c`): Ashcrawler combos (Pincers, 2 hits) in pairs and with Ember Bats.
+  4. **The Cinderhide's hollow:** a 3-hit Claw combo and a heavy Cinder Breath, enraged below
+     30% HP. Retuned for Attack and Dodge: HP 650, ATK 24, DEF 16, SPD 8 (was 500/22/18).
+- **Numbers** are set for a hero fresh from the Trail (HP ~133, ATK ~23, DEF ~14): Cave Bat
+  50/15/4, Ember Bat 70/18/6, Ashcrawler 110/18/10 (HP/ATK/DEF), TODO(tuning).
+- **Measured** (simulated players who cleared the Trail, [../balance.md](../balance.md)):
+  typical reactions (50% of dodges on time) clear in a median 28 fights with about 4 falls;
+  good ones (80%) in 15 fights with 1.5 falls. Footwork reaches ~100 (its first Max Stamina).
+- **Off the path:** an Alpha Wolf elite in a side den guarding gold (its heavy attack previews
+  the Cinderhide's), a hidden Footwork shrine, hidden chests (one needs Perception 10).
+- **Story:** "Trial 2", "Path home: 2 / ?"; a second pale pillar, warm to the touch (D-125).
+
 ## Data
 `StageDef`: `id`, `display_name`, `description`, `maps` (first = start), `requires`, `order` (board order),
 `intro_prompts` (System Prompts on the first entry, `%s` = the hero's name; flag `stage_entered:<id>`),

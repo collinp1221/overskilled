@@ -313,12 +313,13 @@ func test_hero_turns_refill_stamina_and_guard_slowly() -> void:
 
 
 func test_fights_start_with_starting_stamina_and_guard() -> void:
-	# D-138: not full; the start stats, capped by the max.
+	# D-138: the start stats, capped by the max. Stamina starts full since D-189; Guard doesn't.
 	var hero := _hero()
 	var b := Battle.new(hero, [_dummy({&"spd": 1})] as Array[EnemyDef], 1)
 	assert_almost_eq(b.stamina, hero.stats.get_value(&"stamina_start"))
 	assert_almost_eq(b.guard, hero.stats.get_value(&"guard_start"))
-	assert_true(b.stamina < b.max_stamina() and b.guard < b.max_guard(), "not full at the start")
+	assert_almost_eq(b.stamina, float(b.max_stamina()), 0.0001, "Stamina starts full (D-189)")
+	assert_true(b.guard < b.max_guard(), "Guard isn't full at the start")
 	_give(hero, &"stamina_start", 10.0)
 	var capped := Battle.new(hero, [_dummy({&"spd": 1})] as Array[EnemyDef], 1)
 	assert_almost_eq(capped.stamina, float(capped.max_stamina()), 0.0001, "capped by the max")

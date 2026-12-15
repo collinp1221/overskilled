@@ -71,8 +71,8 @@ base_stats = Dictionary[StringName, float]({
 &"spd": 10.0,
 &"stealth": 0.0,
 &"stamina_max": 2.0,
-&"stamina_regen": 0.34,
-&"stamina_start": 1.0,
+&"stamina_regen": 0.5,
+&"stamina_start": 2.0,
 &"strike_window": 0.048,
 &"victory_heal": 0.0
 })

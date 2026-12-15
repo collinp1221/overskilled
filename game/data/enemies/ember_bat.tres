@@ -15,6 +15,7 @@ display_name = "Ember Breath"
 type = 1
 damage_type = &"fire"
 power = 1.2
+windup = 1.6
 
 [resource]
 script = ExtResource("2_jsau6")
@@ -22,10 +23,10 @@ id = &"ember_bat"
 display_name = "Ember Bat"
 family = &"beast"
 stats = Dictionary[StringName, float]({
-&"atk": 7.0,
-&"def": 2.0,
+&"atk": 18.0,
+&"def": 6.0,
 &"fire_resist": 0.5,
-&"hp": 22.0,
+&"hp": 70.0,
 &"spd": 12.0
 })
 attacks = Array[ExtResource("1_k7d6p")]([SubResource("Resource_t0g2o"), SubResource("Resource_i6m58")])

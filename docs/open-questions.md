@@ -101,6 +101,10 @@ Remove an entry when it's settled, and log the answer in `decisions.md`.
   without a tutorial (dodging and blocking moved to stages 2 and 3, D-183)? The grinding loop
   from Maren's camp (D-187, D-188) felt good in the user's playtest (2026-12-13); its real length
   hasn't been timed.
+- **Stage 2, the Ember Caves (D-189):** to playtest. Does it land in 25–35 minutes, and do the
+  depths read as single hits, then delayed attacks, then combos? "Ashcrawler" and "Ember Caves"
+  are placeholder names. Where do **weaknesses** get taught now (stage 3 or 4, and which second
+  weapon)? Typical dodgers fall about 4 times here, against the Trail's 2.5: too many?
 - **Training progression (roadmap item 5, to discuss):** how training XP multipliers should
   grow, whether construct calibration (D-156) stays as built, and whether shrines stay.
 - **Gold beyond calibration (D-156):** construct calibration costs (60 / 180 / 450, x1.25 each)

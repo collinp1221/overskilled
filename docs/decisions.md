@@ -1652,3 +1652,20 @@ The user: Shellbacks are too tanky, and Maren should look like a person rather t
 marker. Shellback HP 90 → 75, DEF 12 → 7 (TODO(tuning)): with Attack only and no Power Strike
 in arc 1, the old shell took about 20 hits from a fresh hero; it keeps the highest DEF on the
 Trail. Every `npc` marker is now drawn with the hero's figure in a placeholder hunter palette.
+
+### D-189: Stage 2, the Ember Caves (2026-12-14)
+The user approved Claude's proposal ("Build it"), with its recommendations:
+- **Place:** caves past the Trail's river (fits the fire enemies); Maren points there after the
+  Trail. Stage 2 is in the wild, stage 3 is Maren's people (arc 1's open order, settled).
+- **It teaches dodging,** one kind of attack per depth: single hits from faster enemies (the first
+  speed differences), delayed attacks, combos. Clearing it opens Block.
+- **Stamina for a dodging stage:** fights start with full Stamina (2, was 1) and it comes back at
+  0.5 a turn (was 0.34). TODO(tuning). Supersedes D-136's regen and D-138's start for Stamina.
+- **Weaknesses move out of stage 2,** to stage 3 or 4 with a second weapon (open).
+- **Two fire pits** (`campfire unlit`): the mouth and halfway down; each lights on the first visit
+  and stays lit. The grinding loop of D-187, with a second base.
+- **A new combo enemy** before the guardian: the Ashcrawler (placeholder name), Pincers ×2. Also a
+  Cave Bat (a faster bat, SPD 13). Ember Bat's breath became a delayed attack (windup 1.6 s).
+- **Guardian: the Cinderhide,** retuned for Attack and Dodge (HP 650, ATK 24, DEF 16).
+Cave numbers were set for a hero fresh from the Trail and measured with a simulated grinding loop
+(balance.md). TODO(tuning) throughout.

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="StageDef" format=3]
+
+[ext_resource type="Script" path="res://systems/exploration/stage_def.gd" id="1_stage"]
+
+[resource]
+script = ExtResource("1_stage")
+id = &"ember_caves"
+display_name = "Ember Caves"
+description = "The second trial: caves past the river that breathe fire. Light the fire pits, read the attacks, and dodge."
+maps = PackedStringArray("ember_caves")
+requires = Array[StringName]([&"greenhollow_trail"])
+order = 2
+intro_prompts = PackedStringArray("Trial 2. Objective: defeat the Cinderhide.", "Begin, %s.")
+clear_prompts = PackedStringArray("Trial 2 complete.", "Path home: 2 / ?")
+clear_mechanics = PackedStringArray("block")

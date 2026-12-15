@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://systems/combat/attack_def.gd" id="1_w5w5p"]
+[ext_resource type="Script" path="res://systems/combat/enemy_def.gd" id="2_3p0q2"]
+[ext_resource type="Script" path="res://systems/combat/drop_def.gd" id="2_jcxsq"]
+
+[sub_resource type="Resource" id="Resource_jcxsq"]
+script = ExtResource("1_w5w5p")
+display_name = "Bite"
+damage_type = &"pierce"
+
+[resource]
+script = ExtResource("2_3p0q2")
+id = &"cave_bat"
+display_name = "Cave Bat"
+family = &"beast"
+stats = Dictionary[StringName, float]({
+&"atk": 15.0,
+&"def": 4.0,
+&"dodge_chance": 0.1,
+&"hp": 50.0,
+&"spd": 13.0
+})
+attacks = Array[ExtResource("1_w5w5p")]([SubResource("Resource_jcxsq")])
+xp = 6.0
+gold_min = 1
+gold_max = 4

@@ -27,6 +27,7 @@ const ENEMY_COLORS := {
 	&"bristleback": Color(0.55, 0.38, 0.25), &"sporeling": Color(0.8, 0.75, 0.55),
 	&"shellback": Color(0.35, 0.5, 0.45), &"cinderhide": Color(0.75, 0.3, 0.15),
 	&"rootwarden": Color(0.3, 0.5, 0.25), &"alpha_wolf": Color(0.45, 0.45, 0.52),
+	&"cave_bat": Color(0.4, 0.35, 0.5), &"ashcrawler": Color(0.5, 0.45, 0.42),
 }
 ## Events shown as System Prompts instead of log lines (D-122): skills learned, levels gained.
 ## Skill gains (learn, level_up) show on the result screen's bars, not as prompts or log

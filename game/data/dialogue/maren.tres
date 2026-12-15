@@ -16,7 +16,7 @@ flag = "story:first_fall"
 
 [sub_resource type="Resource" id="Resource_q24us"]
 script = ExtResource("1_ohtvh")
-text = "\"The Rootwarden, felled. Thirty winters I hunted in its shadow, and you did it in a handful of seasons.\" // \"What are you?\""
+text = "\"The Rootwarden, felled. Thirty winters I hunted in its shadow, and you did it in a handful of seasons.\" // \"What are you?\" // \"Past the river there are caves that breathe fire. If you're looking for something harder, that's where I'd look.\""
 scans = PackedStringArray("Scan: Maren, native hunter.", "Swordplay 15, Footwork 11, Shieldwork 9")
 flag = "stage_cleared:greenhollow_trail"
 

@@ -9,6 +9,26 @@ The sample overworld, town and cave are placeholders that will be replaced (user
 per training run, skill levels per XP, and fight win rates for hero builds against
 enemy groups (`--builds=`, `--groups=`, `--seeds=`).
 
+## Stage 2, the Ember Caves (2026-12-14, D-189)
+
+30 simulated players grind the Trail (as below), then the caves: a line of steps out from the
+mouth's fire pit, with a second pit halfway that heals once reached. Same rules as stage 1, and
+after a loss to the guardian a player grinds 6 more fights before trying again. Dodge open;
+`bot_reaction` is the share of dodges on time.
+
+| Reactions | Fights to clear | Falls / player | Levels after (Sw / En / Fw) |
+|---|---|---|---|
+| 0.5 (typical) | median 28 (15–48) | 4.0 (1.7 at the Cinderhide) | 240 / 230 / 104 |
+| 0.8 (good) | median 15 (8–30) | 1.5 | 214 / 196 / 93 |
+
+- The hero after the Trail: HP ~133, ATK ~23, DEF ~14, SPD 10. The cave's enemies at their old
+  numbers were beaten in passing (4 fights to clear); scaled up to the hero (above).
+- The Cinderhide at its old 500/22/18 caused 11 falls a player (the hero reached it too
+  early, past the weak old cave enemies); 800/30/20 with the scaled enemies, ~3 at it alone.
+  650/24/16 kept.
+- Three-enemy packs (three Cave Bats; Ashcrawler + 2 Cave Bats) caused most falls on the way
+  and were removed.
+
 ## Stage 1 rebuilt for grinding (2026-12-13, D-187)
 
 Maren's camp by the spawn is the only heal; random encounters by zone get harder northward.

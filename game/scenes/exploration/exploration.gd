@@ -3,7 +3,8 @@ extends Control
 ## Explorer. This draws the map, forwards input and switches scenes.
 ## Debug args: --autowalk=<letters> walks a path of U/D/L/R steps, I presses the interact key
 ## (for recordings); --sneak
-## starts in sneak mode; --stage=<id> starts a run of that stage (from the hub).
+## starts in sneak mode; --stage=<id> starts a run of that stage (from the hub; the stages it
+## requires count as cleared, with their mechanics open).
 ## Hub and stages (D-114): the hub's stage board opens a stage list; in a stage, R retreats
 ## (press twice), M toggles the auto-map, and clearing it shows a result panel.
 
@@ -147,7 +148,13 @@ func _ready() -> void:
 	Game.pending_fight = {}
 	Game.fight_result = {}
 	if not debug_stage.is_empty() and StageDef.load_by_id(StringName(debug_stage)):
-		_explorer.enter_stage(StageDef.load_by_id(StringName(debug_stage)))
+		var stage := StageDef.load_by_id(StringName(debug_stage))
+		# Debug: as if the stages it needs were cleared, with the mechanics they open (D-189).
+		for id: StringName in stage.requires:
+			Game.world.set_flag("stage_cleared:%s" % id)
+			for mech: String in StageDef.load_by_id(id).clear_mechanics:
+				Game.hero.open_mechanic(StringName(mech))
+		_explorer.enter_stage(stage)
 
 
 func _process(delta: float) -> void:
@@ -1000,7 +1007,7 @@ func _draw_marker(m: MapMarker, rect: Rect2, font: Font) -> void:
 			draw_arc(c + Vector2(-2, -1), TILE * 0.18, PI * 1.1, PI * 1.7, 8, Color(1, 1, 1, shine), 2.0)
 			label = ""
 		"campfire":
-			_draw_campfire(c)
+			_draw_campfire(c, not _explorer.is_unlit_campfire(m))
 			label = ""
 		"sign":
 			draw_rect(Rect2(c - Vector2(10, 9), Vector2(20, 12)), Color(0.75, 0.6, 0.4))
@@ -1013,11 +1020,13 @@ func _draw_marker(m: MapMarker, rect: Rect2, font: Font) -> void:
 
 
 ## A campfire (D-187): a warm glow, a ring of stones, crossed logs and a flickering flame.
-func _draw_campfire(c: Vector2) -> void:
+## Unlit (D-189): only the stones and cold logs.
+func _draw_campfire(c: Vector2, lit: bool = true) -> void:
 	var t := _clock
 	var flicker := 0.5 + 0.25 * sin(t * 7.0) + 0.15 * sin(t * 11.3 + 1.7)
-	draw_circle(c, TILE * (0.62 + 0.04 * flicker), Color(1.0, 0.55, 0.2, 0.10 + 0.05 * flicker))
-	draw_circle(c, TILE * 0.42, Color(1.0, 0.6, 0.25, 0.10))
+	if lit:
+		draw_circle(c, TILE * (0.62 + 0.04 * flicker), Color(1.0, 0.55, 0.2, 0.10 + 0.05 * flicker))
+		draw_circle(c, TILE * 0.42, Color(1.0, 0.6, 0.25, 0.10))
 	var base := c + Vector2(0, 6)
 	# Stones around the fire.
 	for i in 8:
@@ -1029,6 +1038,9 @@ func _draw_campfire(c: Vector2) -> void:
 	var wood := Color(0.45, 0.28, 0.15)
 	draw_line(base + Vector2(-9, 3), base + Vector2(9, -3), wood, 4.0)
 	draw_line(base + Vector2(-9, -3), base + Vector2(9, 3), wood.darkened(0.2), 4.0)
+	if not lit:
+		draw_circle(base, 2.5, Color(0.2, 0.18, 0.17))  # ash
+		return
 	draw_circle(base, 3.0, Color(1.0, 0.45, 0.15, 0.9))  # embers
 	# The flame: three tongues swaying out of step, outer red, then orange, then yellow.
 	var layers: Array = [[Color(0.95, 0.3, 0.1, 0.9), 1.0], [Color(1.0, 0.6, 0.15, 0.95), 0.72], [Color(1.0, 0.92, 0.5), 0.42]]

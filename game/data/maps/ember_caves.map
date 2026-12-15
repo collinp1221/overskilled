@@ -1,0 +1,106 @@
+[map]
+name = Ember Caves
+ground = :
+fog = true
+encounter_rate = 0.06  ; TODO(tuning)
+
+[markers]
+@ = spawn
+f = campfire unlit A fire pit at the cave's mouth. You rest by it. HP fully restored.
+F = campfire unlit Your fire, halfway down. You rest by it. HP fully restored.
+s = sign The Ember Caves. Something deep inside breathes fire.
+n = sign The Cinderhide's hollow.
+G = guardian cinderhide 2
+P = prop pillar
+x = sign Another pale stone pillar, warm to the touch. Like the one in the Rootwarden's clearing.
+A = elite alpha_wolf
+q = chest gold 120
+S = shrine footwork 2 hidden
+k = chest gold 100 hidden 10
+g = chest item potion 2 hidden
+p = chest item potion 2
+o = chest gold 60
+
+[encounters]
+; The second trial (D-189): it teaches dodging, one kind of attack per depth. Fire pits by the
+; mouth and halfway down are the only places to heal; each lights on the first visit.
+; a mouth (single hits, faster enemies)  b middle (delayed attacks)  c deep (combos). TODO(tuning)
+a * = cave_bat | cave_bat+cave_bat
+b * = ember_bat | ashcrawler | ember_bat+cave_bat | cave_bat+cave_bat
+c * = ashcrawler+ember_bat | ashcrawler+ashcrawler | ember_bat+ember_bat | ashcrawler
+
+[zones]
+----------------------------------------
+----------------------------------------
+----------------------------------------
+----------------------------------------
+----------------------------------------
+----------------------------------------
+----------------------------------------
+-----------cccccccccccccccc-------------
+----ccccc--cccccccccccccccc--ccccc------
+---ccccccccccccc-----ccccccccccccc------
+---cccccc--ccccc-----cccccc--ccccc------
+----cccc---ccccccc-ccccccccc------------
+----------cccccccccccccccccc------------
+------------ccccccccccccccc-------------
+--------------bbbbbbbbbb----------------
+---------------bbbbbbbbb----------------
+---------------bbbbbbbbbbbbb------------
+----------bbbbbbbbbbbbbbbbbbbb----------
+--------bbbbbbbb-----bbbbbbbbbbbb-------
+-------bbbbbbbbb-----bbbb---bbbbb-------
+--------bbbbbbbbb---bbbbbb--bbbbb-------
+----------bbbbbbbbbbbbbbbbb-------------
+------------bbbbbbbbbbbbbb--------------
+---------------bbbbbbbbb----------------
+-----------------bbbbb------------------
+--------------aaaaaaaaaaaaa-------------
+-----------aaaaaaaaaaaaaaaaaa-----------
+---------aaaaaaaaaaaaaaaaaaaaaa---------
+--------aaaaaaaaaaaaaaaaaaaaaaa---------
+--------aaaaaaaaaaaaaaaaaaaaaaa---------
+---------aaaaaaaaaaaaaaaaaaaaa----------
+-----------aaaaaaaaaaaaaaaaa------------
+----------------------------------------
+----------------------------------------
+----------------------------------------
+----------------------------------------
+
+[grid]
+########################################
+##############::::::::::::##############
+#############:::::::G:::::P#############
+#############::::::::::::x:#############
+##############::::::::::::##############
+#################n:::###################
+##################:::###################
+###########::::::::::::::::#############
+####:::::##::::::::::::::::##:::::######
+###::q:::A::::::#####::::::::::::S######
+###::::::##:::::#####::::::##:::::######
+####::::###:::::::#:::::::::############
+##########::::::::::::::::::############
+############:::::::::::::::#############
+##############::::::::::################
+###############:::::::::################
+###############:::::F:::::::############
+##########::::::::::::::::::::##########
+########::::::::#####::::::::::::#######
+#######::::k::::#####::::###:::::#######
+########:::::::::###::::::##::::o#######
+##########:::::::::::::::::#############
+############::::::::::::::##############
+###############:::::::::################
+#################:::::##################
+##############:::::::::::::#############
+###########::::::::::::::::::###########
+#########::::g:::::::::::::::::#########
+########::::::::::::::::~~~~:::#########
+########::::::::::::::::~~~~~~:#########
+#########:::p:::::::::::~~~~::##########
+###########:::::::::::::::::############
+##############::s:::::::################
+###############:::f@::##################
+###############:::::::##################
+########################################

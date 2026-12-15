@@ -33,10 +33,10 @@ id = &"cinderhide"
 display_name = "Cinderhide"
 family = &"beast"
 stats = Dictionary[StringName, float]({
-&"atk": 22,
-&"def": 18,
+&"atk": 24,
+&"def": 16,
 &"fire_resist": 0.5,
-&"hp": 500,
+&"hp": 650,
 &"spd": 8.0
 })
 attacks = Array[ExtResource("1_tdg7g")]([SubResource("Resource_gdmwp"), SubResource("Resource_hj16v")])

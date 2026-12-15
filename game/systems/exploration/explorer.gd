@@ -59,6 +59,7 @@ const ARRIVAL_PROMPTS: Array[String] = [
 const CONSTRUCT_FLAG := "construct_open:"
 const CONSTRUCT_PROMPT := "Construct unlocked: %s."
 ## A combat mechanic opening on a stage clear (D-183). "%s" = Dodge or Block.
+const FIRE_LIT := "You light the cold fire pit: a place to rest. HP fully restored."
 const MECHANIC_PROMPT := "Combat technique unlocked: %s."
 const TRAINER_LOCKED := "The construct is dark. It doesn't answer you yet."
 ## An explicit page break in NPC and sign text (D-146). The scene also pages long text itself.
@@ -286,11 +287,24 @@ func try_move(dir: Vector2i) -> void:
 
 
 ## A place to recover mid-stage (D-145): walking over it restores HP, every time.
+## `campfire unlit <text>` (D-189) is a cold fire pit: the first visit lights it for good
+## (flag opened:<key>, kept across runs), and from then on it heals like any campfire.
 func _use_spring(m: MapMarker) -> void:
+	if is_unlit_campfire(m):
+		world.set_flag("opened:" + _key(m))
+		hero.heal_full()
+		message.emit(FIRE_LIT)
+		return
 	if hero.hp >= hero.max_hp():
 		return
 	hero.heal_full()
-	message.emit(m.text() if not m.args.is_empty() else "You rest a moment. HP fully restored.")
+	var text := " ".join(m.args.slice(1)) if m.arg(0) == "unlit" else m.text()
+	message.emit(text if not text.is_empty() else "You rest a moment. HP fully restored.")
+
+
+## A cold fire pit not lit yet (D-189).
+func is_unlit_campfire(m: MapMarker) -> bool:
+	return m.kind == "campfire" and m.arg(0) == "unlit" and not is_opened(m)
 
 
 ## A hidden marker the hero sensed but couldn't make out yet (Perception too low, D-077).

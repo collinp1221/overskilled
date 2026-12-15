@@ -37,12 +37,13 @@ X = door a D
 I = inn
 P = prop pillar
 W = spring
+F = campfire unlit A fire pit. You rest by it.
 R = sign Read me: nothing here.
 
 [grid]
 @X..I
 W...P
-.R...
+FR...
 """
 
 var _messages: PackedStringArray = []
@@ -377,6 +378,24 @@ func test_a_spring_heals_every_time_you_walk_over_it() -> void:
 		ex.resolve_fight(true)  # in case the step off rolled a fight
 		ex.try_move(Vector2i.UP)
 		ex.resolve_fight(true)
+
+
+func test_a_cold_fire_pit_lights_once_then_heals_like_a_campfire() -> void:
+	var ex := _explorer()
+	ex._enter_map("b", Vector2i(0, 0), "@")
+	var pit := ex.map.find_symbol("F")
+	assert_true(ex.is_unlit_campfire(pit))
+	ex.try_move(Vector2i.DOWN)  # the spring
+	ex.hero.hp = 1.0
+	ex.try_move(Vector2i.DOWN)  # the pit: lit, and a full heal
+	assert_false(ex.is_unlit_campfire(pit))
+	assert_almost_eq(ex.hero.hp, ex.hero.max_hp())
+	assert_eq(_messages[-1], Explorer.FIRE_LIT)
+	ex.try_move(Vector2i.UP)
+	ex.hero.hp = 1.0
+	ex.try_move(Vector2i.DOWN)
+	assert_almost_eq(ex.hero.hp, ex.hero.max_hp())
+	assert_eq(_messages[-1], "A fire pit. You rest by it.", "the word unlit isn't shown")
 
 
 func test_fog_reveals_around_hero() -> void:

@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://systems/combat/attack_def.gd" id="1_acrwl"]
+[ext_resource type="Script" path="res://systems/combat/enemy_def.gd" id="2_acrwl"]
+[ext_resource type="Script" path="res://systems/combat/drop_def.gd" id="3_acrwl"]
+
+[sub_resource type="Resource" id="Resource_pincer"]
+script = ExtResource("1_acrwl")
+display_name = "Pincers"
+damage_type = &"slash"
+power = 0.6
+windup = 0.5
+hits = 2
+
+[sub_resource type="Resource" id="Resource_acdrop"]
+script = ExtResource("3_acrwl")
+item_id = &"potion"
+chance = 0.1
+
+[resource]
+script = ExtResource("2_acrwl")
+id = &"ashcrawler"
+display_name = "Ashcrawler"
+family = &"beast"
+stats = Dictionary[StringName, float]({
+&"atk": 18.0,
+&"def": 10.0,
+&"hp": 110.0,
+&"spd": 11.0
+})
+attacks = Array[ExtResource("1_acrwl")]([SubResource("Resource_pincer")])
+xp = 12.0
+gold_min = 3
+gold_max = 8
+drops = Array[ExtResource("3_acrwl")]([SubResource("Resource_acdrop")])

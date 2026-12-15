@@ -5,9 +5,10 @@
 **M2, the real opening (D-055), reshaped as a hub plus stages (D-114).** Breadth first (D-021)
 still holds: every pillar exists in rough form, with placeholder tuning.
 
-Where things stand (2026-12-12):
+Where things stand (2026-12-14):
 - **Structure:** the Threshold hub (D-121, D-132, D-133) with a stage board; one stage,
-  Greenhollow Trail, rebuilt as the first trial (D-145); since D-187 a short grind outward from Maren's camp to the Rootwarden. The old open-world maps
+  Greenhollow Trail, rebuilt as the first trial (D-145); since D-187 a short grind outward from Maren's camp to the Rootwarden.
+  Stage 2, the Ember Caves (D-189), teaches dodging and opens Block. The old open-world maps
   were deleted (D-168).
 - **Story and look:** System Fantasy (D-120 to D-127), the opening on Earth, name entry,
   System Prompts, and a visual pass that puts every screen in the System's look (D-128 to D-135).
@@ -121,6 +122,8 @@ The real first region, designed and tuned, replacing the sample maps. Plan: `des
 
 ## Done log
 
+- 2026-12-14: Stage 2, the Ember Caves (D-189): teaches dodging, one kind of attack per depth; fire pits light on the first visit; new Cave Bat and Ashcrawler; the Cinderhide retuned as guardian; Stamina starts full (2) and comes back faster (0.5); clearing it opens Block.
+- 2026-12-13: Maren drawn as a person; Shellbacks softened (D-188).
 - 2026-12-13: Greenhollow Trail rebuilt for grinding (D-187): Maren's camp by the spawn is the only heal, random encounters get harder northward, springs and fixed lesson fights removed; Trail enemies at the hero's speed (D-186).
 
 - 2026-12-13: Arc 1 becomes learning by doing (D-184): training waits for arc 2, the first fall is no longer a beat; Swordplay, Footwork and Shieldwork learn in fights, Evasion and Bulwark fold in, Battle Experience removed (D-185); Attack only on the Trail, Dodge and Block open on stage clears (D-183); Focus gated to arc 2 (D-178); the Rootwarden and the bridge retuned.
