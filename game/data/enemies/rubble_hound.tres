@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://systems/combat/attack_def.gd" id="1_rubble_hound"]
+[ext_resource type="Script" path="res://systems/combat/enemy_def.gd" id="2_rubble_hound"]
+
+[sub_resource type="Resource" id="Resource_rubble_hound_0"]
+script = ExtResource("1_rubble_hound")
+display_name = "Gravel Bite"
+damage_type = &"slash"
+power = 0.5
+windup = 0.6
+hits = 2
+inflicts = &"bleeding"
+
+[resource]
+script = ExtResource("2_rubble_hound")
+id = &"rubble_hound"
+display_name = "Rubble Hound"
+family = &"construct"
+stats = Dictionary[StringName, float]({
+&"atk": 32.0,
+&"def": 12.0,
+&"hp": 70.0,
+&"spd": 20.0
+})
+attacks = Array[ExtResource("1_rubble_hound")]([SubResource("Resource_rubble_hound_0")])
+enrage_at = 0.4
+enrage_spd = 0.5
+xp = 10.0
+gold_min = 2
+gold_max = 6

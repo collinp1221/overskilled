@@ -1905,3 +1905,11 @@ Claude's plan, built as proposed ("Build this plan", with Claude's defaults on i
   with words after their type are examinable. It can be read any time, not only after the clear.
 Not in it: world 2's content, a cutscene, a farewell from Maren.
 
+### D-212: Four more constructs for the Pillar's random fights (2026-12-15)
+The user wanted more variety in stage 4's random encounters and chose all four of Claude's
+proposals: the Sunder Sentinel (a regular enemy that sunders, so groups ask dodge-or-block per
+attack before the guardian does), the Rubble Hound (fast, bleeding bites, speeds up when hurt;
+pairs only), the Sigil Mote (fragile, a heavy Flare to interrupt) and the Pillar Knight (a rare
+tough one that both bleeds and sunders). Added beside the existing groups, encounter rate kept.
+Numbers in balance.md; placeholder names.
+

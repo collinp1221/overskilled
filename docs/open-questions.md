@@ -122,7 +122,8 @@ Remove an entry when it's settled, and log the answer in `decisions.md`.
 - **Stage 4, the Pillar (D-210):** to playtest. Does the spiral of rings read, and does blocking
   feel worth it (Guard caps it at 2 early)? The sim's bleeders still let standing still beat
   reacting in Shard Sentry + Splinter at typical reactions (90% auto, 76% at 0.5). Placeholder
-  names: the Pillar, Shard Sentry, Splinter, Plinth Golem, Warden Shell, Unyielding.
+  names: the Pillar, Shard Sentry, Splinter, Plinth Golem, Warden Shell, Unyielding, and D-212's
+  Sunder Sentinel, Rubble Hound, Sigil Mote, Pillar Knight. Two Hounds + Splinter (53% at 0.5) may be harsh.
 - **Arc 1's ending (D-211):** the constructs open with their current rules, before arc 2 decides
   how training multiplies fight-learned growth (D-184): does that need changing first? Whether
   "Excellent growth." lands as odd or reads as praise. What the sealed World 2 entry becomes.

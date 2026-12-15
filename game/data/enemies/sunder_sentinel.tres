@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://systems/combat/attack_def.gd" id="1_sunder_sentinel"]
+[ext_resource type="Script" path="res://systems/combat/enemy_def.gd" id="2_sunder_sentinel"]
+
+[sub_resource type="Resource" id="Resource_sunder_sentinel_0"]
+script = ExtResource("1_sunder_sentinel")
+display_name = "Sundering Cut"
+damage_type = &"slash"
+power = 1.1
+windup = 0.9
+inflicts = &"sundered"
+
+[resource]
+script = ExtResource("2_sunder_sentinel")
+id = &"sunder_sentinel"
+display_name = "Sunder Sentinel"
+family = &"construct"
+stats = Dictionary[StringName, float]({
+&"atk": 40.0,
+&"def": 20.0,
+&"hp": 170.0,
+&"spd": 13.0
+})
+attacks = Array[ExtResource("1_sunder_sentinel")]([SubResource("Resource_sunder_sentinel_0")])
+xp = 18.0
+gold_min = 5
+gold_max = 10

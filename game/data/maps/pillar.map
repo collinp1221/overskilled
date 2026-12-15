@@ -31,9 +31,11 @@ o = chest gold 120
 ; south, round to the north gate, back to the south gate, then the centre. TODO(tuning)
 ; o outer ring (bleeders: block)  m middle ring (with packs, a shell, a summoner: Focus too)
 ; i the middle ring's south stretch before the last gate (short and hard)
-o * = splinter+splinter+splinter | shard_sentry | shard_sentry+splinter | warden_shell | splinter+splinter+splinter+splinter
-m * = plinth_golem | plinth_golem+splinter | warden_shell+splinter+splinter | shard_sentry+splinter | splinter+splinter+splinter+splinter
-i * = shard_sentry+splinter+splinter | warden_shell+splinter+splinter | plinth_golem+splinter | shard_sentry+splinter
+; D-212: Sunder Sentinels sunder (dodge them, block the bleeders), Rubble Hounds are fast and speed up
+; when hurt, Sigil Motes wind up a Flare (interrupt it), the Pillar Knight is a rare roaming tough one.
+o * = splinter+splinter+splinter | shard_sentry | shard_sentry+splinter | warden_shell | splinter+splinter+splinter+splinter | rubble_hound+rubble_hound | sunder_sentinel+splinter
+m * = plinth_golem | plinth_golem+splinter | warden_shell+splinter+splinter | shard_sentry+splinter | splinter+splinter+splinter+splinter | sigil_mote+plinth_golem | sigil_mote+sigil_mote+warden_shell | sunder_sentinel+rubble_hound | sunder_sentinel+sigil_mote+splinter
+i * = shard_sentry+splinter+splinter | warden_shell+splinter+splinter | plinth_golem+splinter | shard_sentry+splinter | rubble_hound+rubble_hound+splinter | sunder_sentinel+splinter+splinter | pillar_knight
 
 [zones]
 ----------------------------------------------------------------------

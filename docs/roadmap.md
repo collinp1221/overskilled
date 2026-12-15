@@ -125,6 +125,7 @@ The real first region, designed and tuned, replacing the sample maps. Plan: `des
 
 ## Done log
 
+- 2026-12-15: The Pillar's random fights get four more constructs (D-212): Sunder Sentinel, Rubble Hound, Sigil Mote, Pillar Knight.
 - 2026-12-15: Arc 1's ending (D-211): the Pillar's clear opens the constructs and lists World 2 (sealed); a rift over the console; the System's first "Excellent growth."; examinable props and flag-dependent markers.
 - 2026-12-15: Stage 4, the Pillar (D-210): three walled rings, four bleeding constructs, the Stone Warden rebuilt; Unyielding, the Sundered tolerance skill (D-209).
 - 2026-12-15: Blightmother retuned for smart targeting: HP 750, ATK 32 (D-208).

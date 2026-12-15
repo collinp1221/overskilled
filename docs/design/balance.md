@@ -283,3 +283,23 @@ otherwise it dodges as before. Builds Swordplay / Footwork / Shieldwork / Endura
 - **The Stone Warden** at 450/210/120/380 (a hero grown through the stage): HP 1100: 0 / 58 /
   99%; 1300: 0 / 42 / 98%; **1450 (kept): 0 / 27 / 97%**, like the Blightmother (33 / 97%).
 - Not measured: fights to clear the stage (no stage sim kept).
+
+### More variety (D-212)
+
+Same setup (350/170/40/300, reactions 0 / 0.5 / 0.8).
+
+| Group | Win % |
+|---|---|
+| Sunder Sentinel + Splinter (outer) | 100 / 100 / 100% |
+| 2 Rubble Hounds (outer) | 100 / 100 / 100% |
+| Sigil Mote + Plinth Golem (middle) | 47 / 100 / 100% |
+| 2 Sigil Motes + Warden Shell (middle) | 8 / 93 / 100% |
+| Sunder Sentinel + Rubble Hound (middle) | 98 / 100 / 100% |
+| Sunder Sentinel + Sigil Mote + Splinter (middle) | 88 / 100 / 100% |
+| 2 Rubble Hounds + Splinter (inner) | 31 / 53 / 74% |
+| Sunder Sentinel + 2 Splinters (inner) | 32 / 97 / 100% |
+| Pillar Knight (inner) | 0 / 58 / 96% |
+| Not used: 3 Hounds 2 / 2 / 1%; Hound + Shard Sentry 22 / 22 / 69%; Sentinel + Shard Sentry 0 / 9 / 52%; 2 Hounds + Mote 32 / 40 / 72% | |
+
+- Three Hounds is a cliff: fast enemies take two goes per hero turn, and each bite bleeds.
+- The Shard Sentry is harsh beside anything that isn't a Splinter.

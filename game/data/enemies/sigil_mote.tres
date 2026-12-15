@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://systems/combat/attack_def.gd" id="1_sigil_mote"]
+[ext_resource type="Script" path="res://systems/combat/enemy_def.gd" id="2_sigil_mote"]
+
+[sub_resource type="Resource" id="Resource_sigil_mote_0"]
+script = ExtResource("1_sigil_mote")
+display_name = "Spark"
+damage_type = &"blunt"
+power = 0.5
+windup = 0.8
+
+[sub_resource type="Resource" id="Resource_sigil_mote_1"]
+script = ExtResource("1_sigil_mote")
+display_name = "Sigil Flare"
+damage_type = &"blunt"
+power = 3.0
+windup = 1.2
+heavy = true
+
+[resource]
+script = ExtResource("2_sigil_mote")
+id = &"sigil_mote"
+display_name = "Sigil Mote"
+family = &"construct"
+stats = Dictionary[StringName, float]({
+&"atk": 40.0,
+&"def": 8.0,
+&"hp": 50.0,
+&"spd": 14.0
+})
+attacks = Array[ExtResource("1_sigil_mote")]([SubResource("Resource_sigil_mote_0"), SubResource("Resource_sigil_mote_1")])
+xp = 10.0
+gold_min = 3
+gold_max = 6
