@@ -38,6 +38,9 @@ const FAMILIES: Array[StringName] = [&"beast", &"plant", &"ooze", &"construct"]
 ## Enraged (D-081): when HP first drops to this share, SPD × (1 + enrage_spd). 0 = never.
 @export var enrage_at: float = 0.0
 @export var enrage_spd: float = 0.5
+## Phases (D-219): HP thresholds where it changes how it fights (attacks, shell, summons,
+## speed), highest `at` first.
+@export var phases: Array[EnemyPhase] = []
 
 
 ## Calls in allies on a schedule (D-190): the auto tactic targets it first.

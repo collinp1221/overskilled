@@ -126,6 +126,9 @@ Remove an entry when it's settled, and log the answer in `decisions.md`.
   Sunder Sentinel, Rubble Hound, Sigil Mote, Pillar Knight. Two Hounds + Splinter (53% at 0.5) may be harsh.
 - **Magic defence (D-215 to D-217):** Warding grows MDEF from magic hits (+0.05 a level, about
   +6 by a typical Warden win; balance.md).
+- **The three-phase Stone Warden (D-219):** to playtest. Phase 3 and Verdict are tested in code,
+  not yet seen in a recording. No setting fits both a stage hero and a strong one (18 / 72% vs
+  52 / 95%); is that spread right for a finale? Phase names and Verdict are placeholders.
 - **Arc 1's ending (D-211):** the constructs open with their current rules, before arc 2 decides
   how training multiplies fight-learned growth (D-184): does that need changing first? Whether
   "Excellent growth." lands as odd or reads as praise. What the sealed World 2 entry becomes.

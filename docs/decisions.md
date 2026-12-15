@@ -1955,3 +1955,14 @@ The user chose Claude's recommendation: a well-timed block on a magic attack is 
 it counted as a plain block (D-215), which left blocking magic with no reward for timing. The
 sim moved a few points at good reactions; no retune.
 
+### D-219: The Stone Warden in three phases; phases and mixed combos (2026-12-15)
+The user found the Warden too easy and not interesting for arc 1's final test, and asked for
+iconic mechanics and multiple phases; they approved Claude's plan. Phase 1, the Keeper: Stone
+Sword (sunders), Shard Rain (magic, bleeds), Pillarfall (heavy; Quake renamed). Phase 2 at 66%,
+the pillar cracks: 2 Splinters, a shell, and Verdict, a mixed combo (sword, shard, shard,
+sword). Phase 3 at 33%, the last stand: the shell shatters, +40% SPD, Verdict more often, a
+faster Pillarfall. SPD 12 → 15. New general mechanics: `EnemyPhase` (HP-triggered phases) and
+`AttackDef.sequence` (a combo of different hits), plus a phase banner and cracked look in battle.
+Tuned against a stage hero and the user's own hero from the play log (the sim gained `--skills`
+and `--perfect`): 18 / 72% and 52 / 95% at 0.5 / 0.8. Numbers in balance.md.
+

@@ -1,54 +1,122 @@
 [gd_resource type="Resource" script_class="EnemyDef" format=3]
 
-[ext_resource type="Script" path="res://systems/combat/attack_def.gd" id="1_v85ui"]
-[ext_resource type="Script" path="res://systems/combat/enemy_def.gd" id="2_ffeb2"]
-[ext_resource type="Script" path="res://systems/combat/drop_def.gd" id="2_xy03l"]
+[ext_resource type="Script" path="res://systems/combat/attack_def.gd" id="1_xy03l"]
+[ext_resource type="Script" path="res://systems/combat/drop_def.gd" id="2_bo3a8"]
+[ext_resource type="Script" path="res://systems/combat/enemy_phase.gd" id="3_dbk8k"]
+[ext_resource type="Script" path="res://systems/combat/enemy_def.gd" id="4_glyln"]
 
-[sub_resource type="Resource" id="Resource_xy03l"]
-script = ExtResource("1_v85ui")
+[sub_resource type="Resource" id="Resource_tkr7q"]
+script = ExtResource("1_xy03l")
 display_name = "Stone Sword"
-inflicts = &"sundered"
 damage_type = &"slash"
 power = 1.2
+windup = 0.9
+inflicts = &"sundered"
 
-[sub_resource type="Resource" id="Resource_shard"]
-script = ExtResource("1_v85ui")
+[sub_resource type="Resource" id="Resource_5wg5b"]
+script = ExtResource("1_xy03l")
 display_name = "Shard Rain"
 type = 2
-inflicts = &"bleeding"
 damage_type = &"pierce"
 power = 0.45
 windup = 0.6
 hits = 3
+inflicts = &"bleeding"
 
-[sub_resource type="Resource" id="Resource_bo3a8"]
-script = ExtResource("1_v85ui")
-display_name = "Quake"
+[sub_resource type="Resource" id="Resource_34cu3"]
+script = ExtResource("1_xy03l")
+display_name = "Pillarfall"
 damage_type = &"blunt"
-power = 2.5
+power = 2.3
 windup = 1.5
 heavy = true
 
-[sub_resource type="Resource" id="Resource_glyln"]
-script = ExtResource("2_xy03l")
+[sub_resource type="Resource" id="Resource_bgav8"]
+script = ExtResource("2_bo3a8")
 item_id = &"potion"
 chance = 1.0
 count = 2
 
+[sub_resource type="Resource" id="Resource_m4jae"]
+script = ExtResource("1_xy03l")
+display_name = "Verdict: Sword"
+damage_type = &"slash"
+power = 0.7
+windup = 0.8
+inflicts = &"sundered"
+
+[sub_resource type="Resource" id="Resource_fwtqw"]
+script = ExtResource("1_xy03l")
+display_name = "Verdict: Shard"
+type = 2
+damage_type = &"pierce"
+power = 0.5
+windup = 0.6
+inflicts = &"bleeding"
+
+[sub_resource type="Resource" id="Resource_450xc"]
+script = ExtResource("1_xy03l")
+display_name = "Verdict: Shard"
+type = 2
+damage_type = &"pierce"
+power = 0.5
+windup = 0.6
+inflicts = &"bleeding"
+
+[sub_resource type="Resource" id="Resource_5dv50"]
+script = ExtResource("1_xy03l")
+display_name = "Verdict: Sword"
+damage_type = &"slash"
+power = 0.7
+windup = 0.8
+inflicts = &"sundered"
+
+[sub_resource type="Resource" id="Resource_d00ex"]
+script = ExtResource("1_xy03l")
+display_name = "Verdict"
+damage_type = &"slash"
+windup = 0.8
+sequence = Array[Resource]([SubResource("Resource_m4jae"), SubResource("Resource_fwtqw"), SubResource("Resource_450xc"), SubResource("Resource_5dv50")])
+
+[sub_resource type="Resource" id="Resource_44ib3"]
+script = ExtResource("3_dbk8k")
+at = 0.66
+text = "The Stone Warden's pillar cracks! Shards break away."
+attacks = Array[ExtResource("1_xy03l")]([SubResource("Resource_tkr7q"), SubResource("Resource_5wg5b"), SubResource("Resource_d00ex"), SubResource("Resource_34cu3")])
+shell_reduction = 0.75
+summon_id = &"splinter"
+summon_count = 2
+
+[sub_resource type="Resource" id="Resource_dq3nx"]
+script = ExtResource("1_xy03l")
+display_name = "Pillarfall"
+damage_type = &"blunt"
+power = 2.3
+heavy = true
+
+[sub_resource type="Resource" id="Resource_txqkp"]
+script = ExtResource("3_dbk8k")
+at = 0.33
+text = "The shell shatters! The Stone Warden makes its last stand."
+attacks = Array[ExtResource("1_xy03l")]([SubResource("Resource_tkr7q"), SubResource("Resource_d00ex"), SubResource("Resource_d00ex"), SubResource("Resource_5wg5b"), SubResource("Resource_dq3nx")])
+shell_reduction = 0.0
+spd_bonus = 0.4
+
 [resource]
-script = ExtResource("2_ffeb2")
+script = ExtResource("4_glyln")
 id = &"stone_warden"
 display_name = "Stone Warden"
 family = &"construct"
 stats = Dictionary[StringName, float]({
-&"atk": 40.0,
-&"matk": 25.0,
+&"atk": 31.0,
 &"def": 30.0,
-&"hp": 1450.0,
-&"spd": 12.0
+&"hp": 1000.0,
+&"matk": 19.0,
+&"spd": 15.0
 })
-attacks = Array[ExtResource("1_v85ui")]([SubResource("Resource_xy03l"), SubResource("Resource_shard"), SubResource("Resource_bo3a8")])
+attacks = Array[ExtResource("1_xy03l")]([SubResource("Resource_tkr7q"), SubResource("Resource_5wg5b"), SubResource("Resource_34cu3")])
 xp = 120.0
 gold_min = 50
 gold_max = 80
-drops = Array[ExtResource("2_xy03l")]([SubResource("Resource_glyln")])
+drops = Array[ExtResource("2_bo3a8")]([SubResource("Resource_bgav8")])
+phases = Array[ExtResource("3_dbk8k")]([SubResource("Resource_44ib3"), SubResource("Resource_txqkp")])

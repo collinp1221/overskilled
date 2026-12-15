@@ -240,7 +240,23 @@ func test_enemy_attacks_are_valid() -> void:
 		if not file.ends_with(".tres"):
 			continue
 		var def := load(EnemyDef.DIR.path_join(file)) as EnemyDef
-		for a: AttackDef in def.attacks:
+		var all: Array[AttackDef] = []
+		all.append_array(def.attacks)
+		var last_at := 1.0
+		for ph: EnemyPhase in def.phases:  # D-219
+			assert_true(ph.at > 0.0 and ph.at < last_at, "%s: phases need falling thresholds" % def.id)
+			last_at = ph.at
+			assert_false(ph.text.is_empty(), "%s: a phase announces itself" % def.id)
+			assert_true(ph.shell_reduction < 1.0, "%s: phase shell" % def.id)
+			if not ph.summon_id.is_empty():
+				assert_true(EnemyDef.load_by_id(ph.summon_id) != null and ph.summon_count > 0, "%s: phase summon" % def.id)
+			all.append_array(ph.attacks)
+		for a: AttackDef in all.duplicate():
+			for entry: Resource in a.sequence:
+				assert_true(entry is AttackDef, "%s: %s's sequence holds attacks" % [def.id, a.display_name])
+				if entry is AttackDef:
+					all.append(entry as AttackDef)
+		for a: AttackDef in all:
 			assert_true(a.windup >= 0.3, "%s: %s windup too short" % [def.id, a.display_name])
 			assert_true(a.hits >= 1, "%s: %s hits" % [def.id, a.display_name])
 			assert_true(DamageTypes.is_known(a.damage_type), "%s: %s needs a damage type, has '%s'" % [def.id, a.display_name, a.damage_type])

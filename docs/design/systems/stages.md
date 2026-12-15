@@ -207,9 +207,16 @@ is far past Swordplay 100 by now). **Clearing it opens Block** (taught in stage 
 - **Groups:** outer adds a Hound pair and Sentinel + Splinter; middle adds Mote + Golem, two
   Motes + Shell, Sentinel + Hound, Sentinel + Mote + Splinter; the last stretch adds two Hounds +
   Splinter, Sentinel + two Splinters, and the Knight.
-- **The Stone Warden** (rebuilt, D-210): HP 1450, ATK 40, DEF 30, SPD 12. **Stone Sword**
-  (1.2, sunders: dodge it), **Shard Rain** (3 hits of 0.45, magic at MATK 25 since D-215, bleeds: block it), **Quake**
-  (heavy, 2.5: either, with the Guard for it).
+- **The Stone Warden** (three phases, D-219): HP 1000, ATK 31, MATK 19, DEF 30, SPD 15, all
+  TODO(tuning). The arc's final exam, a phase for each lesson:
+  1. **The Keeper** (100–66%): **Stone Sword** (1.2, sunders: dodge it), **Shard Rain** (3 magic
+     hits of 0.45, bleed: block them), **Pillarfall** (heavy 2.3, a turn's windup: interrupt it
+     with Focus or keep Guard for it).
+  2. **The pillar cracks** (66–33%): it calls 2 Splinters and grows a shell (75%: crack it with
+     Power Strike or Flurry); adds **Verdict**, a mixed combo: sword (sunders), shard, shard
+     (magic, bleed), sword. Dodge or block hit by hit.
+  3. **Last stand** (below 33%): the shell shatters, SPD +40%, Verdict twice as likely, and
+     Pillarfall's ring closes in 1.0 s, not 1.5.
 - **Optional:** a Plinth Golem + two Splinters elite in the middle ring's west alcove, by a
   220-gold chest; a 120-gold chest; a hidden Shieldwork ×2 shrine and a hidden potion chest in
   outer-ring alcoves.

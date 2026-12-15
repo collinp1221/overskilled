@@ -317,6 +317,15 @@ type, element, power, `windup`, `heavy`, `hits`), XP and a gold range. Drops com
 - Map `enemy` markers can list a group: `1 = enemy slime slime`.
 - Random encounters pick a group from the tile's encounter table (D-054, see exploration.md).
 - **Summons (D-058):** `summon_id`, `summon_count`, `summon_at` (HP shares, e.g. `[0.6, 0.3]`).
+- **Mixed combos (D-219):** `AttackDef.sequence`, one sub-attack per hit, each with its own type,
+  power, status and windup. The log names each hit ("Stone Warden's Verdict: Shard! (Magic)"),
+  and its ring and the Dodge hint follow the hit on its way.
+- **Phases (D-219):** `EnemyDef.phases`, a list of `EnemyPhase` (highest `at` first). When the
+  enemy's HP first drops to a phase's share, it announces it (log, and a "PHASE n" banner), drops
+  any wound-up heavy attack, and from then on picks from the phase's `attacks` (a phase with
+  none keeps the last), takes its `shell_reduction` (0 shatters the shell), calls in its summon
+  at once and gains `spd_bonus`. One big hit can pass several phases; each runs in order.
+  Phased enemies show cracks from their second phase, glowing in their third.
   The first time the enemy's HP is at or below each share, its next turn calls in
   `summon_count` of `summon_id` instead of attacking. They join the timeline a normal
   turn later and must be beaten too. (The Rootwarden used it before D-183.)

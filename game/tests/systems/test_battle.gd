@@ -394,6 +394,76 @@ func test_perfect_block_on_magic_stops_more_and_steadies_but_never_ripostes() ->
 		assert_true(b.focus > 0.0, "Steady Guard still gives Focus")
 
 
+
+# --- mixed combos and phases (D-219) -------------------------------------------------
+
+func test_a_mixed_combo_names_each_hit_and_each_has_its_own_type() -> void:
+	var sword := AttackDef.make("Verdict: Sword", AttackDef.Type.NATURAL)
+	var shard := AttackDef.make("Verdict: Shard", AttackDef.Type.MAGIC)
+	var verdict := AttackDef.make("Verdict", AttackDef.Type.NATURAL)
+	verdict.sequence = [sword, shard, sword] as Array[Resource]
+	assert_eq(verdict.hit_count(), 3)
+	var b := _incoming(_hero(), verdict)
+	assert_eq(b.incoming["attack"], sword, "the first hit is the sword")
+	assert_false(b.incoming_is_magic())
+	var e := b.update(1.5)
+	assert_true(e.any(func(x: Dictionary) -> bool: return x["type"] == "incoming" and String(x["text"]).contains("Verdict: Shard!")),
+		"the next hit is named, not \"again\"")
+	assert_true(b.incoming_is_magic(), "the shard is magic: Dodge can't touch it")
+	b.update(2.5)
+	assert_eq(b.incoming["attack"], sword, "then the sword again")
+	b.update(3.5)
+	assert_false(b.has_incoming(), "three hits, then done")
+
+
+func _phased() -> EnemyDef:
+	var def := _dummy({&"hp": 100, &"spd": 1})
+	var crack := EnemyPhase.new()
+	crack.at = 0.66
+	crack.text = "The pillar cracks!"
+	crack.attacks = [AttackDef.make("Slam", AttackDef.Type.NATURAL)] as Array[AttackDef]
+	crack.shell_reduction = 0.75
+	crack.summon_id = &"splinter"
+	crack.summon_count = 2
+	crack.spd_bonus = 0.5
+	var last := EnemyPhase.new()
+	last.at = 0.33
+	last.shell_reduction = 0.0
+	def.phases = [crack, last] as Array[EnemyPhase]
+	return def
+
+
+func test_a_phase_changes_attacks_shell_summons_and_speed() -> void:
+	var b := Battle.new(_hero(), [_phased()] as Array[EnemyDef], 1)
+	var u := b.enemies[0]
+	var spd := u.stat(&"spd")
+	assert_eq(b._check_phases(u).size(), 0, "full HP: no phase yet")
+	u.hp = 60.0
+	var e := b._check_phases(u)
+	assert_eq(u.phase, 0)
+	assert_true(e.any(func(x: Dictionary) -> bool: return x["type"] == "phase" and x["text"] == "The pillar cracks!"))
+	assert_eq(u.attack_pool()[0].display_name, "Slam", "its new attacks")
+	assert_true(u.has_status(&"shelled"))
+	assert_almost_eq(u.shell_reduction, 0.75)
+	assert_eq(b.enemies.size(), 3, "two allies called in")
+	assert_almost_eq(u.stat(&"spd"), spd * 1.5)
+	assert_eq(b._check_phases(u).size(), 0, "each phase once")
+	u.hp = 20.0
+	b._check_phases(u)
+	assert_eq(u.phase, 1)
+	assert_false(u.has_status(&"shelled"), "the last phase shatters the shell")
+	assert_eq(u.attack_pool()[0].display_name, "Slam", "a phase without attacks keeps the last ones")
+
+
+func test_one_big_hit_can_pass_several_phases() -> void:
+	var b := Battle.new(_hero(), [_phased()] as Array[EnemyDef], 1)
+	var u := b.enemies[0]
+	u.hp = 10.0
+	var e := b._check_phases(u)
+	assert_eq(u.phase, 1)
+	assert_eq(_types(e).count("phase"), 2, "both announced, in order")
+	assert_false(u.has_status(&"shelled"))
+
 func test_hero_turns_refill_stamina_and_guard_slowly() -> void:
 	var hero := _hero()
 	var b := Battle.new(hero, [_dummy({&"spd": 1})] as Array[EnemyDef], 1)

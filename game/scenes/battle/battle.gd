@@ -52,13 +52,16 @@ const LOG_COLORS := {
 	"fled": Color(0.7, 0.9, 1.0), "flee_failed": Color(1.0, 0.6, 0.4),
 	"block": Color(0.7, 0.9, 1.0), "dodge_failed": Color(1.0, 0.6, 0.4), "no_stamina": Color(1, 1, 1, 0.6),
 	"incoming": Color(1.0, 0.75, 0.45), "strike_perfect": Color(1.0, 0.86, 0.35), "strike_great": Color(0.9, 0.95, 1.0), "winding_up": Color(1.0, 0.4, 0.3), "interrupted": Color(0.5, 0.85, 1.0),
-	"enraged": Color(1.0, 0.4, 0.3), "status": Color(0.85, 0.85, 0.7),
+	"enraged": Color(1.0, 0.4, 0.3), "status": Color(0.85, 0.85, 0.7), "phase": Color(1.0, 0.86, 0.35),
 	"afflicted": Color(0.85, 0.6, 1.0), "status_tick": Color(0.85, 0.6, 1.0), "status_heal": Color(0.6, 1.0, 0.6), "cured": Color(0.7, 0.9, 1.0),
 	"item": Color(0.5, 0.85, 1.0), "summon": Color(1.0, 0.6, 0.4), "loot": Color(0.9, 0.8, 0.5), "absorb": Color(0.6, 1.0, 0.6), "heal": Color(0.6, 1.0, 0.6),
 }
 
 ## Magic attacks' telegraph (D-215): undodgeable, so it must read differently at a glance.
 const MAGIC_COLOR := Color(0.78, 0.5, 1.0)
+## A phase change's banner (D-219): {title, text, age}, shown this long.
+const PHASE_BANNER_TIME := 2.4  # TODO(tuning)
+var _phase_banner: Dictionary = {}
 ## A defeated enemy fades out over this long, then leaves the line-up (D-213).
 const DEFEAT_FADE := 0.5  # TODO(tuning)
 ## Enemies fading out: index -> seconds since their defeat. Then gone: index -> true.
@@ -217,6 +220,10 @@ func _now() -> float:
 func _process(delta: float) -> void:
 	_elapsed += delta
 	_update_line_up(delta)
+	if not _phase_banner.is_empty():
+		_phase_banner["age"] = float(_phase_banner["age"]) + delta
+		if float(_phase_banner["age"]) >= PHASE_BANNER_TIME:
+			_phase_banner = {}
 	for k: int in _flash.keys():
 		_flash[k] -= delta
 		if _flash[k] <= 0.0:
@@ -681,6 +688,11 @@ func _show(events: Array[Dictionary]) -> void:
 				_popups.append({"target": target, "text": "+%d" % int(e["heal"]), "age": 0.0, "color": Color(0.5, 1.0, 0.5)})
 			"cured":
 				_popups.append({"target": target, "text": "Put Out", "age": 0.0, "color": Color(0.7, 0.9, 1.0), "size": 20})
+			"phase":  # D-219: a banner across the field, a burst on the enemy
+				_phase_banner = {"title": "PHASE %d" % (int(e.get("phase", 0)) + 2), "text": e["text"], "age": 0.0}
+				_flash[target] = 0.4
+				_flash_color[target] = Color(1.0, 0.86, 0.35)
+				_bursts.append({"pos": _unit_pos(target), "age": 0.0})
 
 
 ## Weakness tiers (D-112): a popup for a non-neutral tier, and the hit reveals the tier.
@@ -774,6 +786,38 @@ func _draw() -> void:
 		var bt := float(b["age"]) / 0.4
 		draw_arc(b["pos"], lerpf(36.0, 90.0, bt), 0, TAU, 48, Color(1.0, 0.9, 0.4, 1.0 - bt), 6.0 * (1.0 - bt) + 1.0)
 	_draw_hud(font)
+	_draw_phase_banner(font)
+
+
+## A phased enemy's body (D-219): cracks from its second phase, glowing in its third.
+func _draw_cracks(c: Vector2, r: float, phase: int) -> void:
+	var col := Color(0.15, 0.12, 0.1) if phase == 0 else Color(1.0, 0.7 + 0.2 * sin(_elapsed * 6.0), 0.35)
+	var w := 2.0 if phase == 0 else 2.5
+	for crack: PackedVector2Array in [
+			PackedVector2Array([Vector2(-0.2, -0.95), Vector2(-0.05, -0.4), Vector2(-0.3, 0.05), Vector2(-0.1, 0.5)]),
+			PackedVector2Array([Vector2(0.75, -0.55), Vector2(0.3, -0.2), Vector2(0.45, 0.3), Vector2(0.2, 0.9)]),
+			PackedVector2Array([Vector2(-0.05, -0.4), Vector2(0.3, -0.2)])]:
+		var pts := PackedVector2Array()
+		for p: Vector2 in crack:
+			pts.append(c + p * r)
+		draw_polyline(pts, col, w)
+
+
+## A phase change (D-219): a band across the field with the phase and its announcement,
+## fading in and out over PHASE_BANNER_TIME.
+func _draw_phase_banner(font: Font) -> void:
+	if _phase_banner.is_empty():
+		return
+	var t := float(_phase_banner["age"]) / PHASE_BANNER_TIME
+	var a := clampf(minf(t * 6.0, (1.0 - t) * 4.0), 0.0, 1.0)
+	var band := Rect2(0, size.y * 0.16, size.x, 92)
+	draw_rect(band, Color(0.04, 0.04, 0.08, 0.8 * a))
+	draw_line(band.position, band.position + Vector2(size.x, 0), Color(1.0, 0.86, 0.35, 0.8 * a), 2.0)
+	draw_line(band.end - Vector2(size.x, 0), band.end, Color(1.0, 0.86, 0.35, 0.8 * a), 2.0)
+	draw_string(font, band.position + Vector2(0, 44), String(_phase_banner["title"]), HORIZONTAL_ALIGNMENT_CENTER,
+		size.x, 40, Color(1.0, 0.86, 0.35, a))
+	draw_string(font, band.position + Vector2(0, 76), String(_phase_banner["text"]), HORIZONTAL_ALIGNMENT_CENTER,
+		size.x, 20, Color(1, 1, 1, a))
 
 
 ## A status's damage on a unit (D-201), over STATUS_FX_TIME: poison bubbles up and pops,
@@ -1045,6 +1089,8 @@ func _draw_unit(font: Font, index: int, u: Combatant, color: Color, radius: floa
 		draw_circle(pos, radius, Color(color, 0.35 * (1.0 - t)))
 		draw_circle(pos.lerp(body, 0.5), radius, Color(color, 0.25 * (1.0 - t)))
 	draw_circle(body, radius, color)
+	if not u.is_hero and u.phase >= 0:
+		_draw_cracks(body, radius, u.phase)
 	draw_circle(body, radius, Color.BLACK, false, 2.0)
 	# The System's scan of it (D-130): lock brackets on enemies, a gauge and a name readout.
 	if not u.is_hero and u.is_alive():

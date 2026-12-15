@@ -22,6 +22,21 @@ enum Type { WEAPON, NATURAL, MAGIC }
 ## A status (data/statuses/<id>.tres) each hit leaves on the hero unless dodged: a block
 ## lessens the hit, not the status (D-201). &"" = none.
 @export var inflicts: StringName = &""
+## A mixed combo (D-219): one hit per entry, in order, each with its own type, power, status
+## and windup (e.g. sword, shard, shard, sword). Empty = `hits` repeats of this attack.
+## Each entry is an AttackDef; typed Resource because a script naming its own class in a typed
+## array is a reference cycle Godot leaks at exit.
+@export var sequence: Array[Resource] = []
+
+
+## How many hits it lands: one per sequence entry, or `hits`.
+func hit_count() -> int:
+	return sequence.size() if not sequence.is_empty() else maxi(hits, 1)
+
+
+## The attack its hit number `i` (from 0) is: a sequence entry, or itself.
+func hit(i: int) -> AttackDef:
+	return sequence[clampi(i, 0, sequence.size() - 1)] as AttackDef if not sequence.is_empty() else self
 
 
 static func make(p_name: String, p_type: Type, p_power: float = 1.0, p_damage_type: StringName = &"") -> AttackDef:

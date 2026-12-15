@@ -23,6 +23,10 @@ var statuses: Dictionary[StringName, int] = {}
 var afflictions: Dictionary[StringName, PackedInt32Array] = {}
 ## The heavy attack it's winding up (with the winding_up status).
 var winding_attack: AttackDef
+## Enemies only (D-219): the phase it's in, an index into its def's `phases`; -1 = none yet.
+var phase: int = -1
+## Enemies only: how much its shell cuts damage (its def's, until a phase changes it).
+var shell_reduction: float = 0.0
 
 
 static func for_hero(hero: Hero) -> Combatant:
@@ -43,9 +47,19 @@ static func for_enemy(def: EnemyDef, p_name: String = "") -> Combatant:
 	for id: StringName in def.stats:
 		c.stats.add_stat(id, def.stats[id])
 	c.hp = c.max_hp()
+	c.shell_reduction = def.shell_reduction
 	if def.shell_reduction > 0.0:
 		c.statuses[&"shelled"] = -1
 	return c
+
+
+## Enemies only: the attacks it picks from now (D-219): the latest phase so far that names
+## some, or its def's.
+func attack_pool() -> Array[AttackDef]:
+	for i in range(phase, -1, -1):
+		if not enemy_def.phases[i].attacks.is_empty():
+			return enemy_def.phases[i].attacks
+	return enemy_def.attacks
 
 
 func has_status(id: StringName) -> bool:

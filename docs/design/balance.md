@@ -357,3 +357,24 @@ barely moves the Warden's win rate (the other skills' growth does).
 Riposte), at 0 / 0.5 / 0.8: Shard Sentry + Splinter 92 / 100 / 100%, + 2 Splinters 1 / 28 / 58%,
 2 Sigil Motes + Warden Shell 8 / 94 / 100%, Pillar Knight 0 / 70 / 96%, Stone Warden (450/210/120/380)
 0 / 35 / 93%. A few points up, mostly at good reactions; no retune.
+
+### The three-phase Stone Warden (D-219)
+
+The user found the old Warden too easy. Their real win (play log, before D-215): Swordplay 444,
+Footwork 277, Shieldwork 127, Endurance 303, Precision 298, Construct Slayer 89; 14 of 20 strikes
+Perfect, won at 79% HP, while the Warden (SPD 12 against 26.6) got 11 attacks in. The sim agreed:
+100% at 0.8 with 64–69% HP left. The sim now models such heroes (`--skills`, `--perfect`).
+
+Two heroes (dodge + Focus + block), 150 seeds, reactions 0 / 0.5 / 0.8:
+- **Stage hero:** 450/210/120/380 with Precision 200, Construct Slayer 50, Perfect share 0.5.
+- **The user's hero:** as above, Perfect share 0.7.
+
+| Warden | Stage hero | User's hero |
+|---|---|---|
+| Old (one phase, HP 1450) | — | 79 / 100% at 0.5 / 0.8 (perfect 0.3) |
+| Three phases, HP 1450, ATK 40, MATK 25, SPD 16 | 0 / 0 / 1% | 0 / 3 / 36% |
+| HP 1100, ATK 32, MATK 20, Pillarfall 2.3, SPD 15 | 0 / 8 / 49% | 0 / 34 / 85% |
+| **HP 1000, ATK 31, MATK 19, Pillarfall 2.3, SPD 15 (kept)** | **0 / 18 / 72%** | **0 / 52 / 95%** |
+
+The two heroes are far apart, so no setting fits both targets (25 / 85% and 45 / 85%); the
+kept one is a real fight for a strong hero and beatable with good play for a stage hero.

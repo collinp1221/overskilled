@@ -714,24 +714,30 @@ func _judge(impact: float) -> Reaction:
 func _land_incoming(reaction: Reaction) -> Array[Dictionary]:
 	var attacker: Combatant = incoming["attacker"]
 	var attack: AttackDef = incoming["attack"]
+	var combo: AttackDef = incoming.get("combo", attack)
+	var hit_index: int = incoming.get("hit", 0)
 	var hits_left: int = incoming.get("hits_left", 0)
 	var impact: float = incoming["impact"]
 	incoming = {}
 	var events := _resolve_attack(attacker, attack, reaction)
 	events.append_array(_check_end())
 	if hits_left > 0 and not _over and attacker.is_alive():
+		var next := combo.hit(hit_index + 1)
 		if manual_reactions:
-			# A combo's next hit: its ring starts as the last one closes.
-			incoming = {"attacker": attacker, "attack": attack, "impact": maxf(impact, 0.0) + attack.windup,
-				"dodge": "", "hits_left": hits_left - 1}
-			var e := _event("incoming", "%s's %s again!%s" % [attacker.display_name, attack.display_name, _magic_tag(attack)], _index_of(attacker))
-			e["windup"] = attack.windup
+			# A combo's next hit: its ring starts as the last one closes. A mixed combo (D-219)
+			# names each hit; a plain one says "again".
+			incoming = {"attacker": attacker, "attack": next, "combo": combo, "hit": hit_index + 1,
+				"impact": maxf(impact, 0.0) + next.windup, "dodge": "", "hits_left": hits_left - 1}
+			var text := "%s's %s!%s" if not combo.sequence.is_empty() else "%s's %s again!%s"
+			var e := _event("incoming", text % [attacker.display_name, next.display_name, _magic_tag(next)], _index_of(attacker))
+			e["windup"] = next.windup
 			events.append(e)
 		else:
 			for i in hits_left:
 				if _over:
 					break
-				events.append_array(_resolve_attack(attacker, attack, _bot_reaction(attack)))
+				var later := combo.hit(hit_index + 1 + i)
+				events.append_array(_resolve_attack(attacker, later, _bot_reaction(later)))
 				events.append_array(_check_end())
 	return events
 
@@ -980,7 +986,7 @@ func _auto_target(ability: AbilityDef) -> Combatant:
 func _goes_to_kill(ability: AbilityDef, e: Combatant) -> int:
 	var per_hit := _damage_base(hero_unit, e, ability.power, hero.attack_damage_type) * (1.0 - DAMAGE_SPREAD)
 	if e.has_status(&"shelled"):
-		per_hit *= 1.0 - e.enemy_def.shell_reduction
+		per_hit *= 1.0 - e.shell_reduction
 	var per_go := per_hit * maxi(ability.hits, 1)
 	if per_go <= 0.0:
 		return FINISH_WITHIN + 1
@@ -1039,7 +1045,7 @@ func _enemy_act(actor: Combatant) -> Array[Dictionary]:
 		actor.winding_attack = null
 		actor.statuses.erase(&"winding_up")
 	else:
-		var attacks := actor.enemy_def.attacks
+		var attacks := actor.attack_pool()
 		attack = attacks[_rng.randi_range(0, attacks.size() - 1)] if not attacks.is_empty() \
 				else AttackDef.make("Attack", AttackDef.Type.NATURAL)
 		if attack.heavy:
@@ -1048,18 +1054,22 @@ func _enemy_act(actor: Combatant) -> Array[Dictionary]:
 			actor.statuses[&"winding_up"] = -1
 			return [_event("winding_up", "%s gathers itself for %s!" % [actor.display_name, attack.display_name],
 				_index_of(actor))]
-	var hits_left := maxi(attack.hits, 1) - 1
+	var hits_left := attack.hit_count() - 1
+	var first := attack.hit(0)
 	if manual_reactions:
 		# Telegraphed (D-081): wait for the scene to run the ring and the player to react.
-		incoming = {"attacker": actor, "attack": attack, "impact": -1.0, "dodge": "", "hits_left": hits_left}
-		var e := _event("incoming", "%s's %s!%s" % [actor.display_name, attack.display_name, _magic_tag(attack)], _index_of(actor))
-		e["windup"] = attack.windup
+		# "attack" is the hit on its way (a mixed combo's own entry, D-219); "combo" the whole.
+		incoming = {"attacker": actor, "attack": first, "combo": attack, "hit": 0, "impact": -1.0, "dodge": "",
+			"hits_left": hits_left}
+		var e := _event("incoming", "%s's %s!%s" % [actor.display_name, first.display_name, _magic_tag(first)], _index_of(actor))
+		e["windup"] = first.windup
 		return [e]
-	var events := _resolve_attack(actor, attack, _bot_reaction(attack))
+	var events := _resolve_attack(actor, first, _bot_reaction(first))
 	for i in hits_left:
 		if not hero_unit.is_alive():
 			break
-		events.append_array(_resolve_attack(actor, attack, _bot_reaction(attack)))
+		var next := attack.hit(i + 1)
+		events.append_array(_resolve_attack(actor, next, _bot_reaction(next)))
 	return events
 
 
@@ -1067,7 +1077,7 @@ func _enemy_act(actor: Combatant) -> Array[Dictionary]:
 func _end_enemy_turn(actor: Combatant) -> Array[Dictionary]:
 	var events: Array[Dictionary] = []
 	for id: StringName in actor.tick_statuses():
-		if id == &"cracked" and actor.enemy_def.shell_reduction > 0.0:
+		if id == &"cracked" and actor.shell_reduction > 0.0:
 			actor.statuses[&"shelled"] = -1
 			events.append(_event("status", "%s's shell hardens again." % actor.display_name, _index_of(actor)))
 	return events
@@ -1094,19 +1104,24 @@ func _should_summon_again(actor: Combatant) -> bool:
 
 
 ## The actor's turn calls in allies (D-058). They join the timeline a normal turn later.
-func _summon(actor: Combatant) -> Array[Dictionary]:
-	var def := EnemyDef.load_by_id(actor.enemy_def.summon_id)
+## A phase (D-219) names its own summon and count.
+func _summon(actor: Combatant, summon_id: StringName = &"", count: int = -1) -> Array[Dictionary]:
+	if summon_id.is_empty():
+		summon_id = actor.enemy_def.summon_id
+	if count < 0:
+		count = actor.enemy_def.summon_count
+	var def := EnemyDef.load_by_id(summon_id)
 	if def == null:
-		push_error("Unknown summon: %s" % actor.enemy_def.summon_id)
+		push_error("Unknown summon: %s" % summon_id)
 		return []
 	var same := 0
 	for e: Combatant in enemies:
 		if e.enemy_def.id == def.id:
 			same += 1
 	var names: PackedStringArray = []
-	for i in actor.enemy_def.summon_count:
+	for i in count:
 		var label := def.display_name
-		if same + actor.enemy_def.summon_count > 1:
+		if same + count > 1:
 			label += " " + "ABCDEFGHIJKLMNOPQRSTUVWXYZ"[(same + i) % 26]
 		var u := Combatant.for_enemy(def, label)
 		u.next_time = actor.next_time + _turn_delay(u, 100.0)
@@ -1150,7 +1165,7 @@ func _hit(attacker: Combatant, target: Combatant, power: float, type: AttackDef.
 			target.statuses[&"cracked"] = target.enemy_def.shell_crack_turns
 			events.append(_event("status", "%s's shell cracks!" % target.display_name, ti))
 		elif damage > 0.0:
-			damage = maxf(roundf(damage * (1.0 - target.enemy_def.shell_reduction)), 1.0)
+			damage = maxf(roundf(damage * (1.0 - target.shell_reduction)), 1.0)
 	# Enemy weakness tiers (D-112): the hero's typed hits on enemies carry the tier, which
 	# also reveals it (the scene records it as known).
 	var tier := &""
@@ -1205,6 +1220,38 @@ func _hit(attacker: Combatant, target: Combatant, power: float, type: AttackDef.
 			events.append_array(_learn("defeated", &"", size, target.enemy_def.family))
 	elif not target.is_hero:
 		events.append_array(_check_enrage(target))
+		events.append_array(_check_phases(target))
+	return events
+
+
+## Phases (D-219): each threshold the enemy's HP has reached, in order, changes how it fights.
+func _check_phases(u: Combatant) -> Array[Dictionary]:
+	var events: Array[Dictionary] = []
+	var phases := u.enemy_def.phases
+	while u.phase + 1 < phases.size() and u.hp <= u.max_hp() * phases[u.phase + 1].at:
+		u.phase += 1
+		var ph := phases[u.phase]
+		var ui := _index_of(u)
+		var e := _event("phase", ph.text if not ph.text.is_empty() else "%s changes!" % u.display_name, ui)
+		e["phase"] = u.phase
+		events.append(e)
+		# A wound-up heavy attack of the old phase is dropped: the new phase starts clean.
+		u.winding_attack = null
+		u.statuses.erase(&"winding_up")
+		if ph.shell_reduction > 0.0:
+			u.shell_reduction = ph.shell_reduction
+			u.statuses.erase(&"cracked")
+			u.statuses[&"shelled"] = -1
+			events.append(_event("status", "%s is shelled!" % u.display_name, ui))
+		elif ph.shell_reduction == 0.0:
+			u.shell_reduction = 0.0
+			if u.statuses.erase(&"shelled") or u.statuses.erase(&"cracked"):
+				events.append(_event("status", "%s's shell shatters!" % u.display_name, ui))
+		if ph.spd_bonus != 0.0:
+			u.stats.get_stat(&"spd").add_modifier(StatModifier.new(StatModifier.Type.PERCENT_ADD, ph.spd_bonus,
+				StringName("phase:%d" % u.phase)))
+		if not ph.summon_id.is_empty() and ph.summon_count > 0:
+			events.append_array(_summon(u, ph.summon_id, ph.summon_count))
 	return events
 
 
