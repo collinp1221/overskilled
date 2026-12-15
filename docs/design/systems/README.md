@@ -22,3 +22,4 @@ For how the systems fit together, see [../core-loop.md](../core-loop.md).
 | Significant skill levels | All | Prototype | [significant-levels.md](significant-levels.md) | A shared ladder of named ranks, +10%/rank bonus, rank-up banners; Light Step, Steady Guard, Recovery (D-078, D-079) |
 | Hub and stages | Exploration | Prototype | [stages.md](stages.md) | Hub with a stage board; stages run, retreat (keep loot), fall (lose run gold), clear (result panel); faster walk and auto-map (D-114); stage 1 is the first trial (D-145); seasons (D-152); gold calibrates the constructs (D-156) |
 | Perception (field skill) | Exploration | Prototype | [perception.md](perception.md) | Noticing replaces the search key; trains by exploring; secrets have levels (D-077) |
+| Debug tools | All | Prototype | [debug-tools.md](debug-tools.md) | Play log of fights, stage runs, trials and training; F9 bug snapshots with a screenshot, loadable with `--snapshot=latest` (D-197) |

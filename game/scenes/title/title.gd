@@ -19,6 +19,13 @@ const SLOT_GAP := 136.0
 
 
 func _ready() -> void:
+	var snap := _arg_value("--snapshot=", "")
+	if not snap.is_empty():  # debug: load a bug snapshot (D-197), with no save slot
+		var scene := Game.load_snapshot(snap)
+		if not scene.is_empty():
+			get_tree().change_scene_to_file.call_deferred(scene)
+			return
+		push_error("No bug snapshot '%s'." % snap)
 	var slot_arg := _arg_value("--continue=", "")
 	if not slot_arg.is_empty():  # debug: load a slot straight away (before --autowalk's new game)
 		if Game.load_game(int(slot_arg)):

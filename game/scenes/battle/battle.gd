@@ -60,6 +60,9 @@ var _popups: Array[Dictionary] = []  # {target, text, color, age}
 var _auto_return := false
 ## Hero and skill progress before the fight, for the result screen's XP bars.
 var _before: Dictionary = {}
+## For the play log (D-197): HP at the start, and how many of each battle event happened.
+var _hp_start: float = 0.0
+var _event_counts: Dictionary[String, int] = {}
 var _result_view: XpGainView
 var _result_rect := Rect2()
 ## The terrain the fight is on (D-131): from Game.pending_fight, or --terrain=<char>.
@@ -147,6 +150,7 @@ func _ready() -> void:
 		Game.hero.open_mechanic(Hero.BLOCK)
 		Game.hero.open_mechanic(Hero.FOCUS)
 	_before = XpGain.snapshot(Game.hero)
+	_hp_start = Game.hero.hp
 	_battle = Battle.new(Game.hero, defs)
 	_battle.allow_flee = Game.pending_fight.get("kind", "") != "guardian"
 	_battle.request_flee(flee)
@@ -276,8 +280,9 @@ func _entries(menu: Menu) -> Array[Dictionary]:
 	match menu:
 		Menu.ROOT:
 			out.append({"text": "Attack", "usable": _battle.can_use(&"attack"), "kind": "attack"})
-			out.append({"text": "Abilities", "usable": not _entries(Menu.ABILITIES).is_empty(), "kind": "abilities"})
-			out.append({"text": "Magic", "usable": false, "kind": "magic"})
+			# Abilities and Magic stay out of the menu until the hero has some (D-198); Magic has none yet.
+			if not _entries(Menu.ABILITIES).is_empty():
+				out.append({"text": "Abilities", "usable": true, "kind": "abilities"})
 			out.append({"text": "Items", "usable": not _entries(Menu.ITEMS).is_empty(), "kind": "items"})
 			out.append({"text": "Wait", "usable": true, "kind": "wait"})
 			out.append({"text": "Flee  %d%%" % roundi(_battle.flee_chance() * 100.0) if _battle.can_flee() else "Flee",
@@ -321,7 +326,6 @@ func _menu_confirm() -> void:
 	var e: Dictionary = entries[clampi(int(_cursor[_menu]), 0, entries.size() - 1)]
 	if not e["usable"]:
 		match e["kind"]:
-			"magic": _add_log("Magic comes later.", Color(1, 1, 1, 0.6))
 			"flee": _add_log("There's no running from this fight.", Color(1, 1, 1, 0.6))
 			"ability": _add_log("Not enough Focus for %s." % (e["ability"] as AbilityDef).display_name, Color(1, 1, 1, 0.6))
 		return
@@ -462,7 +466,43 @@ func _unhandled_input(event: InputEvent) -> void:
 func _finish() -> void:
 	Game.fight_result = {"won": _battle.won(), "fled": _battle.fled(), "gold": int(_battle.rewards.get("gold", 0)),
 		"enemy_hp_left": _battle.enemy_hp_left()}
+	_log_fight()
 	get_tree().change_scene_to_file(Game.return_scene)
+
+
+## The fight for the play log (D-197): who, how it went, and what the hero learned.
+func _log_fight() -> void:
+	var gains: Array[Dictionary] = []
+	for g: XpGain in XpGain.since(Game.hero, _before):
+		gains.append({"skill": g.label, "from": g.from_level, "to": g.to_level})
+	var enemies: PackedStringArray = []
+	for e: Combatant in _battle.enemies:
+		if e.enemy_def:
+			enemies.append(String(e.enemy_def.id))
+	var mechanics: PackedStringArray = []
+	for m: StringName in Game.hero.mechanics():
+		mechanics.append(String(m))
+	Game.log_event("fight", {
+		"kind": Game.pending_fight.get("kind", "direct"), "trial": Game.pending_fight.get("trial", ""),
+		"stage": Game.world.stage_id, "enemies": enemies,
+		"result": "won" if _battle.won() else ("fled" if _battle.fled() else "lost"),
+		"turns": _battle.turn_count, "seconds": snappedf(_now(), 0.1), "auto": Game.auto_battle,
+		"hp_start": snappedf(_hp_start, 0.1), "hp_end": snappedf(_battle.hero_unit.hp, 0.1),
+		"hp_max": snappedf(_battle.hero_unit.max_hp(), 0.1), "enemy_hp_left": snappedf(_battle.enemy_hp_left(), 0.01),
+		"gold": int(_battle.rewards.get("gold", 0)), "mechanics": mechanics, "events": _event_counts, "gains": gains,
+	})
+
+
+## What the fight looks like right now, for a bug snapshot (D-197).
+func debug_state() -> Dictionary:
+	var enemies: Array[Dictionary] = []
+	for e: Combatant in _battle.enemies:
+		enemies.append({"name": e.display_name, "id": String(e.enemy_def.id) if e.enemy_def else "",
+			"hp": snappedf(e.hp, 0.1), "hp_max": snappedf(e.max_hp(), 0.1)})
+	return {"turn": _battle.turn_count, "hero_hp": snappedf(_battle.hero_unit.hp, 0.1), "enemies": enemies,
+		"stamina": _battle.stamina, "guard": _battle.guard, "focus": _battle.focus, "over": _battle.is_over(),
+		"events": _event_counts}
+
 
 
 ## The combat result screen: victory or defeat, rewards, then every XP bar that moved.
@@ -544,6 +584,7 @@ func _result_done() -> bool:
 func _show(events: Array[Dictionary]) -> void:
 	for e: Dictionary in events:
 		var type: String = e["type"]
+		_event_counts[type] = _event_counts.get(type, 0) + 1
 		if type in RESULT_ONLY_EVENTS:
 			pass
 		elif not String(e["text"]).is_empty():
@@ -601,6 +642,7 @@ func _weakness_feedback(e: Dictionary) -> void:
 
 
 func _add_log(text: String, color: Color) -> void:
+	Game.note(text)
 	_log.append({"text": text, "color": color})
 	while _log.size() > MAX_LOG:
 		_log.remove_at(0)

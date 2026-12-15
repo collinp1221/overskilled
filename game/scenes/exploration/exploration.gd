@@ -120,6 +120,7 @@ func _ready() -> void:
 	_explorer.construct_opened.connect(_on_construct_opened)
 	_explorer.map_changed.connect(_on_map_changed)
 	_explorer.stage_board_requested.connect(_on_stage_board)
+	_explorer.logged.connect(Game.log_event)  # the play log (D-197)
 	_explorer.trial_board_requested.connect(_on_trial_board)
 	_explorer.stage_cleared.connect(_on_stage_cleared)
 	_explorer.system_prompt.connect(Game.system_prompt)
@@ -471,6 +472,7 @@ static func _time_text(seconds: float) -> String:
 # --- explorer signals -----------------------------------------------------------
 
 func _on_message(text: String) -> void:
+	Game.note(text)
 	_log.append(text)
 	while _log.size() > MAX_LOG:
 		_log.remove_at(0)

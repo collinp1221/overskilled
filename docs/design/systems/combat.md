@@ -68,8 +68,8 @@ On the hero's turn (manual), an early-Final-Fantasy-style **command menu** (D-10
 | Command | Does |
 |---|---|
 | Attack | The basic attack, on a target |
-| Abilities | Submenu: Power Strike, Cleave, … with Focus costs; unaffordable ones greyed |
-| Magic | Greyed out until magic exists |
+| Abilities | Submenu: Power Strike, Cleave, … with Focus costs; unaffordable ones greyed. Hidden until the hero has an ability (D-198) |
+| Magic | Hidden until magic exists (D-198; was greyed out) |
 | Items | Submenu: consumables with counts; using one takes the turn |
 | Wait | Skips the turn, nothing else (`hero_wait()`) |
 | Flee | Shows the chance; greyed where you can't flee |

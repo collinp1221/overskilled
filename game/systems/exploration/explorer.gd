@@ -29,6 +29,9 @@ signal stage_cleared(result: Dictionary)
 ## Someone speaks, or a sign is read (D-146): the scene shows a dialog box. `speaker` is "" for
 ## signs. `text` may hold page breaks (PAGE_BREAK). Call end_dialog() when it's closed.
 signal dialog(speaker: String, text: String)
+## Something worth keeping in the play log (D-197): a stage entered, cleared, fallen in or
+## retreated from, a trial won or lost. The scene hands it to Game's SessionLog.
+signal logged(type: String, data: Dictionary)
 
 const MAPS_DIR := "res://data/maps"
 ## Fog reveal radius and notice radius come from the hero's sight_radius / notice_radius
@@ -354,6 +357,8 @@ func resolve_fight(won: bool, gold: int = 0, enemy_hp_left: float = 0.0, fled: b
 	if not won and in_stage():
 		# Falling in a stage (D-114): back to the hub, losing the gold gained this run.
 		var run_gold := maxi(world.gold - world.stage_gold_start, 0)
+		logged.emit("stage_fall", {"stage": world.stage_id, "map": map.id, "pos": [world.pos.x, world.pos.y],
+			"time": snappedf(world.stage_time, 0.1), "enemies": fight["enemies"], "gold_lost": run_gold})
 		world.gold -= run_gold
 		_end_run()
 		message.emit("Beaten by the %s, you wake up back in %s. (Lost the run's %d gold.)" % [
@@ -703,6 +708,7 @@ func enter_stage(stage: StageDef) -> bool:
 					world.flags.erase(flag)
 	world.stage_id = String(stage.id)
 	_stage = stage
+	logged.emit("stage_enter", {"stage": world.stage_id, "hp": hero.max_hp(), "gold": world.gold})
 	world.stage_gold_start = world.gold
 	world.stage_time = 0.0
 	hero.heal_full()
@@ -730,6 +736,7 @@ func retreat() -> bool:
 	if not in_stage() or is_fighting():
 		return false
 	var gained := world.gold - world.stage_gold_start
+	logged.emit("stage_retreat", {"stage": world.stage_id, "time": snappedf(world.stage_time, 0.1), "gold": gained})
 	_end_run()
 	message.emit("You retreat to %s with your spoils (%+d gold)." % [map.display_name, gained])
 	return true
@@ -768,6 +775,9 @@ func _clear_stage() -> void:
 		for m: String in stage.clear_mechanics:
 			if not hero.has_mechanic(StringName(m)) and TrialDef.load_by_id(StringName(m)):
 				result["trials"].append(String(m).capitalize())
+	logged.emit("stage_clear", {"stage": result["stage_id"], "time": snappedf(float(result["time"]), 0.1),
+		"first_clear": result["first_clear"], "gold": result["gold"],
+		"secrets": [result["secrets_found"], result["secrets_total"]], "trials": result["trials"]})
 	_end_run()
 	stage_cleared.emit(result)
 	if first and stage:
@@ -789,6 +799,7 @@ func _end_trial(id: StringName, won: bool) -> void:
 	var trial := TrialDef.load_by_id(id)
 	var name := trial.display_name if trial else String(id).capitalize()
 	hero.heal_full()
+	logged.emit("trial_end", {"trial": String(id), "won": won})
 	if won:
 		system_prompt.emit(TRIAL_WON % String(id).capitalize())
 		return

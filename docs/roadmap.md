@@ -123,6 +123,7 @@ The real first region, designed and tuned, replacing the sample maps. Plan: `des
 
 ## Done log
 
+- 2026-12-15: Debug tools (D-197): a play log and F9 bug snapshots (`--snapshot=latest`); the debug train button removed. Abilities and Magic hidden from the combat menu until unlocked (D-198).
 - 2026-12-15: Trials no longer gate the next stage; the proving ring is dark when idle and blazes while a trial waits (D-195).
 - 2026-12-15: Saving mid-stage (D-194): every map allows saving outside a fight; a save resumes the run.
 - 2026-12-15: Fights are no longer resolved in passing (D-193): every encounter is fought on screen.

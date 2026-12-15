@@ -1745,3 +1745,22 @@ User feedback on the Ember Caves: an enemy that attacks several times in one tur
 Ashcrawler's Pincers, `hits = 2`) is a very good way to offset how strong dodging is. Each hit
 needs its own dodge and costs its own Stamina, so a combo can empty the pool. Direction for later
 stages: keep combos in the mix wherever Dodge is strong.
+
+### D-197: A play log and bug snapshots (2026-12-15)
+The user asked whether Claude could read their play data and reproduce their game state to
+track bugs down. Claude recommended against exact replay (every random roll and timed press
+made reproducible: too much work) and for two light tools; the user said build both:
+- **Play log:** one JSON line per event (fights with their result, turns, HP, reactions and
+  skill gains; stage entries, clears, falls, retreats; trials; training; saves and loads) in
+  `user://play_logs/`, so real play can be compared with the balance sims.
+- **Bug snapshot:** F9 anywhere writes the game state, a screenshot and the last lines shown to
+  `user://bug_reports/<time>/`; `--snapshot=latest` loads it with no save slot, back into its
+  fight if one was on.
+- Nothing is uploaded; scripted and recorded runs don't log. See `design/systems/debug-tools.md`.
+- The status screen's "Debug: Train Swordplay" button is removed (the user).
+
+### D-198: Locked combat commands are hidden (2026-12-15)
+The user: Abilities and Magic shouldn't show, greyed out, before they're unlocked. Abilities
+now appears once the hero has an ability (so once Focus is open, D-178); Magic stays hidden
+until magic exists. Items, Wait and Flee are unchanged (Flee still greys out where it can't be
+used).

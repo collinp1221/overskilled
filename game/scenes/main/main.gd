@@ -3,7 +3,6 @@ extends Control
 ## from: pick one on the left (arrows or mouse) and the panel breaks it down by source.
 ## Plus Save (world map only, D-033) and Quit to title. Rough (D-021).
 
-const STRIKE_CALLS := "res://scenes/minigames/strike_calls/strike_calls.tscn"
 const LIST_POS := Vector2(48, 112)
 const ROW_SIZE := Vector2(370, 30)
 const LIST_HEIGHT := 480.0
@@ -39,8 +38,6 @@ func _ready() -> void:
 	_save_button.pressed.connect(_save)
 	var quit := _add_button("Quit to Title", Vector2(792, 620))
 	quit.pressed.connect(func() -> void: get_tree().change_scene_to_file(Game.TITLE_SCENE))
-	var train := _add_button("Debug: Train Swordplay", Vector2(792, 560))
-	train.pressed.connect(func() -> void: get_tree().change_scene_to_file(STRIKE_CALLS))
 	_status = Label.new()
 	_status.position = Vector2(420, 580)
 	add_child(_status)

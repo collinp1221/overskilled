@@ -90,6 +90,11 @@ func delete(slot: int) -> void:
 
 
 ## Upgrades older save formats step by step. Add a case per VERSION bump.
+## Brings older save data (or a bug snapshot, D-197) up to VERSION.
+func migrate(data: Dictionary) -> Dictionary:
+	return _migrate(data)
+
+
 func _migrate(data: Dictionary) -> Dictionary:
 	if int(data.get("version", 0)) <= 1:
 		# v1 → v2: no inventory yet. Hero.load_save keeps the starting gear when it's missing.

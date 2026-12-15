@@ -27,6 +27,9 @@ func _ready() -> void:
 func show_result(title: String, lines: String, gain: XpGain) -> void:
 	_title = title
 	_lines = lines
+	var scene := get_tree().current_scene
+	Game.log_event("training", {"minigame": scene.scene_file_path.get_file().get_basename() if scene else "",
+		"summary": lines.replace("\n", " | "), "skill": gain.label, "from": gain.from_level, "to": gain.to_level})
 	var gains: Array[XpGain] = [gain]
 	_view.play(gains)
 	show()

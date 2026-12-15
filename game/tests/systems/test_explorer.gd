@@ -798,6 +798,17 @@ func test_a_clear_offers_a_technique_trial() -> void:
 	assert_false(ex.is_training_open(), "still no training (D-184)")
 
 
+func test_stage_runs_and_trials_reach_the_play_log() -> void:
+	# D-197: the explorer reports what the play log keeps.
+	var ex := _arrive()
+	var events: Array[String] = []
+	ex.logged.connect(func(type: String, _d: Dictionary) -> void: events.append(type))
+	_clear_offering(ex, "dodge")
+	ex.start_trial(TrialDef.load_by_id(&"dodge"))
+	ex.resolve_fight(false)
+	assert_eq(events, ["stage_enter", "stage_clear", "trial_end"])
+
+
 func test_winning_a_trial_keeps_the_technique() -> void:
 	var ex := _arrive()
 	_clear_offering(ex, "dodge")
