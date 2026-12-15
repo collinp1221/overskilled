@@ -1913,3 +1913,8 @@ pairs only), the Sigil Mote (fragile, a heavy Flare to interrupt) and the Pillar
 tough one that both bleeds and sunders). Added beside the existing groups, encounter rate kept.
 Numbers in balance.md; placeholder names.
 
+### D-213: Defeated enemies leave the battle (2026-12-15)
+The user: a defeated enemy should be removed rather than stay greyed out, to make room for more
+enemies. It now fades out over 0.5 s and the line-up re-forms around those still standing (a
+column, or two staggered ones at five or more, D-206), the rest gliding to their new places.
+

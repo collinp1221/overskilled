@@ -57,6 +57,13 @@ const LOG_COLORS := {
 	"item": Color(0.5, 0.85, 1.0), "summon": Color(1.0, 0.6, 0.4), "loot": Color(0.9, 0.8, 0.5), "absorb": Color(0.6, 1.0, 0.6), "heal": Color(0.6, 1.0, 0.6),
 }
 
+## A defeated enemy fades out over this long, then leaves the line-up (D-213).
+const DEFEAT_FADE := 0.5  # TODO(tuning)
+## Enemies fading out: index -> seconds since their defeat. Then gone: index -> true.
+var _fading: Dictionary[int, float] = {}
+var _gone: Dictionary[int, bool] = {}
+## Where each enemy is drawn now, gliding toward its slot.
+var _shown_pos: Dictionary[int, Vector2] = {}
 var _battle: Battle
 ## The technique trial being fought (D-191), or null.
 var _trial: TrialDef
@@ -207,6 +214,7 @@ func _now() -> float:
 
 func _process(delta: float) -> void:
 	_elapsed += delta
+	_update_line_up(delta)
 	for k: int in _flash.keys():
 		_flash[k] -= delta
 		if _flash[k] <= 0.0:
@@ -693,16 +701,51 @@ func _add_log(text: String, color: Color) -> void:
 
 # --- drawing ------------------------------------------------------------------
 
+## Where a unit is drawn now: enemies glide to their slot when the line-up changes (D-213).
 func _unit_pos(index: int) -> Vector2:
 	if index == Battle.HERO:
 		return Vector2(size.x * 0.25, size.y * 0.45)
-	var n := _battle.enemies.size()
+	return _shown_pos.get(index, _slot_pos(index))
+
+
+## The enemies still drawn (D-213): alive, or fading out after their defeat.
+func _lined_up() -> Array[int]:
+	var out: Array[int] = []
+	for i in _battle.enemies.size():
+		if _battle.enemies[i].is_alive() or _fading.has(i):
+			out.append(i)
+	return out
+
+
+## An enemy's place in the line-up of those still drawn; a gone one keeps its last place.
+func _slot_pos(index: int) -> Vector2:
+	var line := _lined_up()
+	var slot := line.find(index)
+	if slot < 0:
+		return _shown_pos.get(index, Vector2(size.x * 0.7, size.y * 0.41))
+	var n := line.size()
 	if n <= 4:
 		var spacing := minf(124.0, 300.0 / maxf(n - 1, 1))
-		return Vector2(size.x * 0.7, size.y * 0.41 + (index - (n - 1) / 2.0) * spacing)
+		return Vector2(size.x * 0.7, size.y * 0.41 + (slot - (n - 1) / 2.0) * spacing)
 	# Five or more (swarms, summons): staggered left and right, so names stay clear (D-206).
-	var side := -55.0 if index % 2 == 0 else 55.0
-	return Vector2(size.x * 0.7 + side, size.y * 0.4 + (index - (n - 1) / 2.0) * 300.0 / (n - 1))
+	var side := -55.0 if slot % 2 == 0 else 55.0
+	return Vector2(size.x * 0.7 + side, size.y * 0.4 + (slot - (n - 1) / 2.0) * 300.0 / (n - 1))
+
+
+## Fades out the defeated and moves the rest toward their slots (D-213).
+func _update_line_up(delta: float) -> void:
+	for i in _battle.enemies.size():
+		if not _battle.enemies[i].is_alive() and not _fading.has(i) and not _gone.has(i):
+			_fading[i] = 0.0
+	for i: int in _fading.keys():
+		_fading[i] = float(_fading[i]) + delta
+		if float(_fading[i]) >= DEFEAT_FADE:
+			_fading.erase(i)
+			_gone[i] = true
+	var step := 1.0 - exp(-delta * 10.0)
+	for i: int in _lined_up():
+		var target := _slot_pos(i)
+		_shown_pos[i] = target if not _shown_pos.has(i) else (_shown_pos[i] as Vector2).lerp(target, step)
 
 
 func _draw() -> void:
@@ -710,7 +753,7 @@ func _draw() -> void:
 	_draw_backdrop()
 	_draw_timeline(font)
 	_draw_unit(font, Battle.HERO, _battle.hero_unit, HERO_COLOR, 34.0)
-	for i in _battle.enemies.size():
+	for i: int in _lined_up():  # the defeated fade out, then are gone (D-213)
 		var e := _battle.enemies[i]
 		_draw_unit(font, i, e, ENEMY_COLORS.get(e.enemy_def.id, Color(0.8, 0.3, 0.3)), 28.0)
 	for f: Dictionary in _status_fx:
@@ -970,6 +1013,10 @@ func _showing_block() -> bool:
 func _draw_unit(font: Font, index: int, u: Combatant, color: Color, radius: float) -> void:
 	var pos := _unit_pos(index)
 	var body := pos + _anim_offset(index)
+	if not u.is_alive() and not u.is_hero:  # fading out (D-213): greys, shrinks, sinks
+		var t := clampf(float(_fading.get(index, DEFEAT_FADE)) / DEFEAT_FADE, 0.0, 1.0)
+		draw_circle(body + Vector2(0, 10.0 * t), radius * (1.0 - 0.4 * t), Color(0.3, 0.3, 0.3, 1.0 - t))
+		return
 	if not u.is_alive():
 		color = Color(0.3, 0.3, 0.3)
 	if _flash.has(index):

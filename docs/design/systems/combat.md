@@ -383,6 +383,10 @@ type, element, power, `windup`, `heavy`, `hits`), XP and a gold range. Drops com
 Side view: hero on the left, enemies on the right, HP bars, the turn timeline
 across the top, and a combat log. Auto-battle at x2 or x4 (D-205). Tab resolves the rest instantly.
 
+- **The line-up (D-206, D-213):** enemies stand in a column, or two staggered columns at five
+  or more. A defeated enemy fades out (greys, shrinks and sinks over 0.5 s) and leaves; the rest
+  glide into a new line-up, so summons and swarms have room.
+
 ### Rough M1 slice (breadth first, D-021)
 1. Timeline, Attack and Cleave, and the Dodge / Parry / Riposte traits.
 2. Enemies: slime, bat, wolf (weapon-less), and the stone warden guardian. Groups of 1–3.
