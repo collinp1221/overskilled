@@ -504,15 +504,18 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color.BLACK)
 	var center := size / 2.0
 	var origin := center - (Vector2(_explorer.world.pos) + Vector2(0.5, 0.5)) * TILE
+	var view_origin := center - (_view + Vector2(0.5, 0.5)) * TILE
 	if map.id == Explorer.HUB_MAP:
-		_draw_hub(map, center - (_view + Vector2(0.5, 0.5)) * TILE, get_theme_default_font())
+		_draw_hub(map, view_origin, get_theme_default_font())
 	else:
-		_draw_world(map, center - (_view + Vector2(0.5, 0.5)) * TILE, get_theme_default_font())
+		_draw_world(map, view_origin, get_theme_default_font())
 	var font := get_theme_default_font()
 	_draw_hero(center)
 	for pair: Array in _front:
 		_draw_marker(pair[0], pair[1], font)
 	_front.clear()
+	if map.id != Explorer.HUB_MAP and map.fog:
+		_draw_fog(map, view_origin)  # last, so nothing standing at the edge shows through it
 	_draw_interact_hint(center, font)
 	_draw_hud(font, map)
 	if _dialog_open():
@@ -625,14 +628,7 @@ func _draw_world(map: MapData, origin: Vector2, font: Font) -> void:
 			var p := Vector2i(x, y)
 			if _explorer.is_explored(p):
 				_draw_world_detail(map.terrain_at(p), origin + (Vector2(p) + Vector2(0.5, 0.5)) * t, p)
-	# Fog: unexplored tiles next to explored ones get dark discs, softening the edge.
-	if map.fog:
-		for y in range(lo.y, hi.y):
-			for x in range(lo.x, hi.x):
-				var p := Vector2i(x, y)
-				if not _explorer.is_explored(p) and _borders_explored(map, p):
-					draw_circle(origin + (Vector2(p) + Vector2(0.5, 0.5)) * t + _jitter(p, 4.0), t * 0.85, Color.BLACK)
-	# Markers and sensed secrets on top.
+	# Markers and sensed secrets on top (the fog comes after everything, in _draw_fog).
 	for y in range(lo.y, hi.y):
 		for x in range(lo.x, hi.x):
 			var p := Vector2i(x, y)
@@ -645,6 +641,20 @@ func _draw_world(map: MapData, origin: Vector2, font: Font) -> void:
 				_draw_or_defer(marker, rect, font)
 			else:
 				_draw_sensed(p, rect, font)
+
+
+## Fog: unexplored tiles next to explored ones get dark discs, softening the edge. Drawn after
+## the markers, the hero and what stands in front of it: the discs spill over the edge tiles,
+## and props there (fences, cottages) mustn't show on top of the dark.
+func _draw_fog(map: MapData, origin: Vector2) -> void:
+	var t := float(TILE)
+	var first := Vector2i(floori(-origin.x / t) - 1, floori(-origin.y / t) - 1)
+	var last := first + Vector2i(ceili(size.x / t) + 3, ceili(size.y / t) + 3)
+	for y in range(maxi(first.y, 0), mini(last.y, map.height)):
+		for x in range(maxi(first.x, 0), mini(last.x, map.width)):
+			var p := Vector2i(x, y)
+			if not _explorer.is_explored(p) and _borders_explored(map, p):
+				draw_circle(origin + (Vector2(p) + Vector2(0.5, 0.5)) * t + _jitter(p, 4.0), t * 0.85, Color.BLACK)
 
 
 func _is_terrain_edge(map: MapData, p: Vector2i) -> bool:
