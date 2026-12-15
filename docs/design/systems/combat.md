@@ -348,8 +348,8 @@ type, element, power, `windup`, `heavy`, `hits`), XP and a gold range. Drops com
     an element heals instead (D-038): enough Poison Resistance and poison is food.
   - **Absurd both ways:** stacks are uncapped.
   - **Each asks a different answer.** **They end with the fight** (a new `Combatant` each fight).
-  - Damage is a share of the unit's max HP, so it scales at any size. Ticks come at the end of
-    the unit's own turn, after its action.
+  - Damage is a share of the unit's max HP, so it scales at any size. Ticks come at the **start**
+    of the unit's own turn, before it acts (D-204); a tick that kills ends the turn there.
 
   | Status | Type | Effect (TODO(tuning)) | Answer | Where |
   |---|---|---|---|---|
@@ -370,14 +370,16 @@ type, element, power, `windup`, `heavy`, `hits`), XP and a gold range. Drops com
 ### How the rough slice plays
 - Exploration hands the fight to the battle scene (`Game.pending_fight`), which
   returns `Game.fight_result` ({won, gold}). Exploration then calls `Explorer.resolve_fight`.
-- Battle keys: **1–9** Focus abilities, **Space** speed x1/x2/x4, **Tab** skip to the end.
+- Battle keys: the command menu (W/S, Space/Enter, Esc), **Q** auto-battle, **Tab** skip to the end.
+- **Speed (D-205):** a fight you play runs at x1, with no speed control. Auto-battle runs at
+  x2; **E** toggles x2/x4 (shown only in auto), remembered for the session (`Game.auto_fast`).
 - The result screen animates every XP bar that moved (all skills, Battle Experience first): see [xp-gain-screen.md](xp-gain-screen.md) (D-048).
 - Rough balance: an untrained hero loses to the Stone Warden. Since D-047, about Swordplay 60 and
   hero Lv 2 beat it (measured, see [../balance.md](../balance.md)). The sample areas are not tuned.
 
 ### Presentation (rough)
 Side view: hero on the left, enemies on the right, HP bars, the turn timeline
-across the top, and a combat log. Speed control x1 / x2 / x4. Full auto resolves instantly.
+across the top, and a combat log. Auto-battle at x2 or x4 (D-205). Tab resolves the rest instantly.
 
 ### Rough M1 slice (breadth first, D-021)
 1. Timeline, Attack and Cleave, and the Dodge / Parry / Riposte traits.

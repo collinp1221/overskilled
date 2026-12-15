@@ -1832,3 +1832,15 @@ guardian was at the top of the map like stages 1 and 2, which is too predictable
 - A saved position the map no longer has (off the map, in rock, under a marker) falls back to
   the spawn, so saves from the old Hollowmere load safely.
 - Not re-measured: the bigger map means more walking and more fights per trip.
+
+### D-204: Statuses tick at the start of the unit's turn (2026-12-15)
+The user: a tick right after the hero's attack felt odd. Poison and burn now tick as the
+afflicted unit's turn begins, before it acts (for enemies too); a tick that kills ends the turn
+there. Same number of ticks. Waiting out a burn now takes the tick first, then puts it out.
+Measured (balance.md): the Blightmother at reactions 0.8 drops 54% → 44% (a tick can now fell
+the hero before a last blow); the rest within a few points. Not retuned.
+
+### D-205: Auto-battle runs faster; fights you play run at x1 (2026-12-15)
+The user: auto-battle at x2 by default, with a toggle to x4 remembered between fights; no speed
+change in fights you play, and no speed option shown there. E toggles x2/x4 in auto only
+(`Game.auto_fast`, kept for the session like auto-battle itself).

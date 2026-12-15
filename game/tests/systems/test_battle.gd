@@ -1357,22 +1357,44 @@ func test_a_landed_or_blocked_hit_afflicts_a_dodged_one_doesnt() -> void:
 	assert_true(b.hero_unit.has_status(&"poisoned"))
 
 
-func test_poison_ticks_per_stack_at_the_end_of_the_hero_s_turn_and_fades() -> void:
-	var b := Battle.new(_hero(), [_dummy({&"hp": 100000, &"atk": 0})] as Array[EnemyDef], 1)
+## Steps to the hero's turn, returning the events of the step that brought it.
+func _step_to_hero_turn(b: Battle) -> Array[Dictionary]:
 	b.manual_turns = true
+	for i in 20:
+		var e := b.step()
+		if b.is_awaiting_hero() or b.is_over():
+			return e
+	assert_true(false, "reached the hero's turn")
+	return []
+
+
+func test_poison_ticks_per_stack_at_the_start_of_the_hero_s_turn_and_fades() -> void:
+	var b := Battle.new(_hero(), [_dummy({&"hp": 100000, &"atk": 0})] as Array[EnemyDef], 1)
 	var poison := StatusDef.load_by_id(&"poisoned")
 	b.hero_unit.afflict(poison)
 	b.hero_unit.afflict(poison)
 	var hp := b.hero_unit.hp
 	var max_hp := b.hero_unit.max_hp()
-	_to_hero_turn(b)
-	var e := b.hero_wait()
-	assert_true("status_tick" in _types(e))
+	var e := _step_to_hero_turn(b)
+	var types := _types(e)
+	assert_true("status_tick" in types and "hero_turn" in types, "it ticks as the hero's turn begins (D-204)")
+	assert_true(types.find("status_tick") < types.find("hero_turn"), "before the hero chooses")
 	assert_almost_eq(hp - b.hero_unit.hp, roundf(max_hp * poison.tick_share * 2), 0.001)
+	assert_false("status_tick" in _types(b.hero_wait()), "the hero's action doesn't tick")
 	for i in poison.turns:
-		_to_hero_turn(b)
+		_step_to_hero_turn(b)
 		b.hero_wait()
 	assert_false(b.hero_unit.has_status(&"poisoned"), "it wears off")
+
+
+func test_a_tick_that_kills_ends_the_fight_before_the_hero_acts() -> void:
+	var b := Battle.new(_hero(), [_dummy({&"hp": 100000, &"atk": 0})] as Array[EnemyDef], 1)
+	b.hero_unit.afflict(StatusDef.load_by_id(&"burning"))
+	b.hero_unit.hp = 1.0
+	var types := _types(_step_to_hero_turn(b))
+	assert_true(b.is_over())
+	assert_true("defeat" in types)
+	assert_false("hero_turn" in types, "no menu for a fallen hero")
 
 
 func test_resistance_lessens_a_status_and_past_100_percent_heals() -> void:

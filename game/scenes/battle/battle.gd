@@ -11,7 +11,6 @@ extends Control
 ##   --swordplay=<level> (that Swordplay level, and full Focus: to try abilities)
 
 const TURN_TIME := 0.9  # seconds between turns at x1  # TODO(tuning)
-const SPEEDS: Array[float] = [1.0, 2.0, 4.0]
 const MAX_LOG := 7
 ## Where the fight is drawn when it didn't come from the map (scene run directly).
 const DEFAULT_TERRAIN := "."
@@ -56,7 +55,6 @@ var _battle: Battle
 var _trial: TrialDef
 var _log: Array[Dictionary] = []  # {text, color}
 var _timer := 0.0
-var _speed_index := 0
 var _flash: Dictionary[int, float] = {}  # target index → seconds left
 var _popups: Array[Dictionary] = []  # {target, text, color, age}
 var _auto_return := false
@@ -236,7 +234,7 @@ func _process(delta: float) -> void:
 			_battle.press_strike(_now())
 		var struck := _battle.update(_now())
 		if not struck.is_empty():
-			_timer = TURN_TIME - AFTER_RING * SPEEDS[_speed_index]
+			_timer = TURN_TIME - AFTER_RING * _speed()
 			_show(struck)
 	elif _battle.has_incoming():
 		if _auto_react:
@@ -247,7 +245,7 @@ func _process(delta: float) -> void:
 			_animate(attacker, "lunge", _toward(attacker, Battle.HERO))
 			if _auto_react:
 				_battle.set_block(false, _now())
-			_timer = TURN_TIME - AFTER_RING * SPEEDS[_speed_index]
+			_timer = TURN_TIME - AFTER_RING * _speed()
 			_show(resolved)
 	elif _battle.is_awaiting_hero():
 		# Turn-based (D-088): nothing moves until the player picks an action.
@@ -268,7 +266,7 @@ func _process(delta: float) -> void:
 				_timer = 0.0
 				_show(_battle.hero_auto_turn())
 	else:
-		_timer += delta * SPEEDS[_speed_index]
+		_timer += delta * _speed()
 		if _timer >= TURN_TIME:
 			_timer = 0.0
 			_show(_battle.step())
@@ -465,8 +463,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			_menu_confirm()  # nothing is in motion on the hero's turn, so Space confirms
 		else:
 			_dodge()
-	elif key.keycode == KEY_E:
-		_speed_index = (_speed_index + 1) % SPEEDS.size()
+	elif key.keycode == KEY_E and Game.auto_battle:
+		Game.auto_fast = not Game.auto_fast
 	elif key.keycode == KEY_Q:
 		Game.auto_battle = not Game.auto_battle
 		_battle.manual_reactions = not Game.auto_battle
@@ -1096,13 +1094,20 @@ func _draw_hud(font: Font) -> void:
 	var keys := "Space: Strike / Dodge" if _battle.dodge_open() else "Space: Strike"
 	if _battle.block_open():
 		keys += "    Hold Shift: Block"
-	var react := "Auto-Battle (Q: Off)" if Game.auto_battle \
+	var react := "Auto-Battle (Q: Off)    E: Speed x%d" % int(_speed()) if Game.auto_battle \
 		else "W/S: Choose    Space / Enter: Confirm    Esc: Back    %s    Q: Auto" % keys
-	var hint := "%s    E: Speed x%d    Tab: Skip to End" % [react, int(SPEEDS[_speed_index])]
+	var hint := "%s    Tab: Skip to End" % react
 	if _battle.is_over():
 		_draw_result(font)
 		return
 	draw_string(font, Vector2(16, 84), hint, HORIZONTAL_ALIGNMENT_RIGHT, size.x - 32, 15, Color(1, 1, 1, 0.7))
+
+
+## How fast turns pass (D-205): a fight you play runs at x1; auto-battle at x2, or x4 (E).
+func _speed() -> float:
+	if not Game.auto_battle:
+		return 1.0
+	return 4.0 if Game.auto_fast else 2.0  # TODO(tuning)
 
 
 ## The command menu (D-109), right of the resource pips on the hero's turn, kept above the log.

@@ -15,14 +15,14 @@ Poison in Hollowmere and burns in the Ember Caves, measured the same way (150 se
 fight win rates at reactions 0 / 0.5 / 0.8; builds Swordplay/Footwork/Endurance; no resistance
 levels, so a real player who has learned some does a bit better).
 
-| Fight (build) | Before | First try (2% poison, 6% burn) | Kept |
-|---|---|---|---|
-| 3 Blightlings (230/100/215) | 68 / 100 / 100% | 0 / 58 / 93% | 72 / 99 / 100% |
-| 3 Blightlings + wolf (230/100/215) | 0 / 62 / 95% | 0 / 0 / 19% | 0 / 58 / 96% |
-| Rotcaller (230/100/215) | 3 / 93 / 100% | 0 / 60 / 93% | 4 / 94 / 100% |
-| Blightmother (350/170/300) | 0 / 0 / 49% | 0 / 0 / 5% | 0 / 2 / 54% (HP 470) |
-| 2 Ember Bats (120/50/110) | 70 / 100 / 100% | 0 / 22 / 60% | 14 / 91 / 100% |
-| Cinderhide (240/104/230) | 0 / 88 / 98% | 0 / 78 / 100% | 0 / 84 / 99% |
+| Fight (build) | Before | First try (2% poison, 6% burn) | Kept | Ticks at turn start (D-204) |
+|---|---|---|---|---|
+| 3 Blightlings (230/100/215) | 68 / 100 / 100% | 0 / 58 / 93% | 72 / 99 / 100% | 72 / 100 / 100% |
+| 3 Blightlings + wolf (230/100/215) | 0 / 62 / 95% | 0 / 0 / 19% | 0 / 58 / 96% | 0 / 55 / 96% |
+| Rotcaller (230/100/215) | 3 / 93 / 100% | 0 / 60 / 93% | 4 / 94 / 100% | 4 / 93 / 100% |
+| Blightmother (350/170/300) | 0 / 0 / 49% | 0 / 0 / 5% | 0 / 2 / 54% (HP 470) | 0 / 3 / 44% |
+| 2 Ember Bats (120/50/110) | 70 / 100 / 100% | 0 / 22 / 60% | 14 / 91 / 100% | 9 / 84 / 98% |
+| Cinderhide (240/104/230) | 0 / 88 / 98% | 0 / 78 / 100% | 0 / 84 / 99% | 0 / 89 / 100% |
 
 Kept: poison 1% a stack, burn 4%, the inflicting hits weakened (see combat.md), and the auto
 tactic only Waits out a burn below half HP. On auto (0) early Ember Bat pairs are still much

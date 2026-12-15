@@ -288,6 +288,12 @@ func step() -> Array[Dictionary]:
 	var actor := _earliest(times)
 	turn_count += 1
 	var cost := 100.0
+	# Statuses tick at the start of the unit's own turn (D-204); one that kills ends the turn there.
+	events.append_array(_tick_afflictions(actor))
+	if not actor.is_alive():
+		actor.next_time += _turn_delay(actor, cost)
+		events.append_array(_check_end())
+		return events
 	if actor.is_hero:
 		focus = minf(focus + hero_unit.stat(&"focus_regen"), max_focus())
 		stamina = minf(stamina + hero_unit.stat(&"stamina_regen"), max_stamina())
@@ -297,7 +303,8 @@ func step() -> Array[Dictionary]:
 		elif manual_turns:
 			# Turn-based (D-088): wait for the player's choice.
 			_awaiting_hero = true
-			return [_event("hero_turn", "", HERO)]
+			events.append(_event("hero_turn", "", HERO))
+			return events
 		elif _should_wait():
 			events.append_array(_wait())
 		else:
@@ -311,8 +318,6 @@ func step() -> Array[Dictionary]:
 					break
 				events.append_array(_hero_act(ability, t, strike_mult(_bot_strike())))
 			_action_hits.clear()
-		if not _over and not _alive_enemies().is_empty():
-			events.append_array(_tick_afflictions(actor))
 	else:
 		events.append_array(_enemy_act(actor))
 		events.append_array(_end_enemy_turn(actor))
@@ -433,11 +438,7 @@ func hero_flee() -> Array[Dictionary]:
 func _end_hero_turn(cost: float) -> Array[Dictionary]:
 	_awaiting_hero = false
 	hero_unit.next_time += _turn_delay(hero_unit, cost)
-	var events: Array[Dictionary] = []
-	if not _over and not _alive_enemies().is_empty():  # a won fight ends here, statuses too
-		events.append_array(_tick_afflictions(hero_unit))
-	events.append_array(_check_end())
-	return events
+	return _check_end()
 
 
 func _spend_focus(ability: AbilityDef) -> Array[Dictionary]:
@@ -802,7 +803,7 @@ func _inflict(target: Combatant, attack: AttackDef) -> Array[Dictionary]:
 	return [e]
 
 
-## End of `u`'s own turn: each affliction ticks (damage per stack, typed), then counts down.
+## Start of `u`'s own turn (D-204): each affliction ticks (damage per stack, typed), then counts down.
 func _tick_afflictions(u: Combatant) -> Array[Dictionary]:
 	var events: Array[Dictionary] = []
 	for id: StringName in u.afflictions.keys():
@@ -1003,7 +1004,7 @@ func _enemy_act(actor: Combatant) -> Array[Dictionary]:
 
 ## End of an enemy's turn: timed statuses count down. A cracked shell grows back.
 func _end_enemy_turn(actor: Combatant) -> Array[Dictionary]:
-	var events := _tick_afflictions(actor)
+	var events: Array[Dictionary] = []
 	for id: StringName in actor.tick_statuses():
 		if id == &"cracked" and actor.enemy_def.shell_reduction > 0.0:
 			actor.statuses[&"shelled"] = -1

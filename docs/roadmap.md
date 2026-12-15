@@ -123,6 +123,7 @@ The real first region, designed and tuned, replacing the sample maps. Plan: `des
 
 ## Done log
 
+- 2026-12-15: Statuses tick at the start of the turn (D-204); auto-battle at x2, E for x4, fights you play at x1 (D-205); status damage effects.
 - 2026-12-15: Hollowmere redrawn bigger (D-203): an irregular village with a well, fences and barrels; the heart moved south-east, by the mere.
 - 2026-12-15: Status ground rules (D-202); Sundered built (blocks cost more Guard) for stage 4's guardian, Bleeding planned for stage 4's enemies.
 - 2026-12-15: Lingering statuses (D-201): Poisoned (Hollowmere), Burning (Ember Caves; Wait puts it out), Bleeding (built, for arc 2); each trains its resistance.

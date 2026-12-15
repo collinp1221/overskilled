@@ -27,6 +27,8 @@ var last_announced_map: String = ""
 var pending_fight: Dictionary = {}
 ## Auto-battle (D-081): enemy attacks land with no rings or reactions. Kept for the session.
 var auto_battle: bool = false
+## Auto-battle runs at x2, or x4 when this is on (E in an auto fight). Kept for the session (D-205).
+var auto_fast: bool = false
 ## Sneak mode on the map (D-104), toggled with C. Kept for the session.
 var sneaking: bool = false
 ## Set by the battle scene when it ends: {won: bool, gold: int}.
@@ -98,7 +100,7 @@ func take_snapshot() -> String:
 	var scene_state: Dictionary = scene.call("debug_state") if scene and scene.has_method("debug_state") else {}
 	var data := BugSnapshot.build(hero, world, {
 		"slot": current_slot, "scene": scene.scene_file_path if scene else "", "scene_state": scene_state,
-		"pending_fight": pending_fight, "auto_battle": auto_battle, "sneaking": sneaking, "recent": recent,
+		"pending_fight": pending_fight, "auto_battle": auto_battle, "auto_fast": auto_fast, "sneaking": sneaking, "recent": recent,
 	})
 	var folder := BugSnapshot.write(BugSnapshot.DEFAULT_DIR, data)
 	if folder.is_empty():
@@ -125,6 +127,7 @@ func load_snapshot(which: String) -> String:
 	_reset(loaded_hero, WorldState.from_save(data["world"]))
 	current_slot = 0
 	auto_battle = bool(data.get("auto_battle", false))
+	auto_fast = bool(data.get("auto_fast", false))
 	sneaking = bool(data.get("sneaking", false))
 	var fight: Dictionary = data.get("pending_fight", {})
 	if not fight.is_empty():
