@@ -19,7 +19,7 @@ rather than natural, and the console shows another world.
 | Place | World 1, its edge | Greenhollow's wild, then its people |
 | Scale | headline numbers ~10 → low hundreds | ATK 12 at the start; to be measured per guardian |
 | System | **learning by doing** (D-184): skills grow from fighting, with ranks and guardian XP multipliers | the training minigames wait for arc 2 |
-| Combat | Attack, then Dodge (Trail clear), Focus (stage 2 clear), Block (stage 3 clear) (D-183, D-190) | Focus came back from arc 2 (D-190): it differs most from Dodge |
+| Combat | Attack, then Dodge (Trail clear), Focus (stage 2 clear), Block (stage 3 clear), each kept by winning its technique trial (D-183, D-190, D-191) | Focus came back from arc 2 (D-190): it differs most from Dodge |
 | New minigames | none (D-184) | |
 | People | Maren, then his people | |
 | System's voice | neutral facts | "Path home: n / ?" counts the trials |

@@ -33,11 +33,16 @@ gold, loot, XP multipliers (D-047), and XP for the skills learned by doing (all 
   D-190 that's arc 1: the Ember Caves' clear opens it, and Hollowmere teaches it.
 - **Focus abilities stay quiet until Focus opens (D-178):** the result screen doesn't announce
   them and the status screen doesn't list them (`XpGain.is_locked_ability`).
-- **Mechanics open one by one (D-183, D-190):** a new hero has Attack only. **Dodge** opens on
-  clearing the Trail, **Focus** on clearing the Ember Caves, **Block** on clearing Hollowmere
-  (`StageDef.clear_mechanics`). Until then
+- **Mechanics open one by one (D-183, D-190, D-191):** a new hero has Attack only. Clearing the
+  Trail offers **Dodge**, the Ember Caves **Focus**, Hollowmere **Block**
+  (`StageDef.clear_mechanics`); each opens for good by winning its technique trial (below). Until then
   the key prompts, Stamina and Guard are hidden and the auto-battle bot can't react either.
   Saved with the hero (`mechanics`); saves from before keep both.
+- **Technique trials (D-191):** a guided fight that opens a mechanic (`TrialDef`, data in
+  `data/trials/<mechanic>.tres`: enemies, goal, hint). `Battle.goal_events`/`goal_count`: once
+  the hero has learned from that many of those events ("dodged", "blocked", "parried") the fight
+  ends as a win ("Trial complete!", no gold). The scene starts the pools full, plays it by hand
+  and shows the hint with progress.
 - **Rewards (D-030):** gold and loot, and **XP multipliers** from guardians (D-047; every skill
   since D-185). Battle Experience was removed (D-185).
 - **Learning by doing (D-030, D-185):** combat skills gain XP from fight events. Since D-185

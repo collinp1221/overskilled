@@ -190,6 +190,17 @@ func test_auto_tactic_hits_the_summoner_first() -> void:
 	assert_true(b.enemies[1].hp < 400.0)
 
 
+func test_a_trial_goal_ends_the_fight_as_a_win() -> void:
+	# D-191: the Dodge trial ends after 3 dodges, whatever is left standing.
+	var b := _incoming(_hero())
+	b.goal_events = PackedStringArray(["dodged"])
+	b.goal_count = 1
+	b.press_dodge(1.0)
+	b.update(1.1)
+	assert_eq(b.goal_progress, 1)
+	assert_true(b.is_over() and b.won(), "the goal won it")
+	assert_true(b.enemies[0].is_alive())
+
 func test_a_summoner_calls_on_a_schedule_up_to_its_cap() -> void:
 	var b := Battle.new(_hero(), [_caller(2, 2)] as Array[EnemyDef], 1)
 	var caller := b.enemies[0]

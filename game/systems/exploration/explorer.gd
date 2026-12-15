@@ -61,6 +61,12 @@ const CONSTRUCT_PROMPT := "Construct unlocked: %s."
 ## A combat mechanic opening on a stage clear (D-183). "%s" = Dodge or Block.
 const FIRE_LIT := "You light the cold fire pit: a place to rest. HP fully restored."
 const MECHANIC_PROMPT := "Combat technique unlocked: %s."
+## A clear offers a technique trial (D-191); winning it opens the technique.
+const TRIAL_PROMPT := "Technique trial available: %s. Take it at the Threshold's console."
+const TRIAL_LOST := "The trial ends. %s waits at the console: try again when ready."
+const TRIAL_WON := "Technique learned: %s."
+## Set when a clear offers a technique's trial: `trial_offered:<mechanic>`.
+const TRIAL_FLAG := "trial_offered:"
 const TRAINER_LOCKED := "The construct is dark. It doesn't answer you yet."
 ## An explicit page break in NPC and sign text (D-146). The scene also pages long text itself.
 const PAGE_BREAK := " // "
@@ -336,6 +342,9 @@ func resolve_fight(won: bool, gold: int = 0, enemy_hp_left: float = 0.0, fled: b
 	var fight := _fight
 	_fight = {}
 	var enemy_name := String(fight["enemy"]).capitalize()
+	if fight["kind"] == "trial":
+		_end_trial(StringName(fight["trial"]), won and not fled)
+		return
 	if fled:
 		_steps_since_encounter = 0
 		message.emit("You got away from the %s." % enemy_name)
@@ -669,11 +678,44 @@ func current_stage() -> StageDef:
 	return _stage
 
 
-## A stage is open once every stage it requires is cleared.
+## A stage is open once every stage it requires is cleared, and the technique trials those
+## clears offered are won (D-191).
 func is_stage_open(stage: StageDef) -> bool:
 	for id: StringName in stage.requires:
 		if not world.is_stage_cleared(id):
 			return false
+		var before := StageDef.load_by_id(id)
+		if before:
+			for m: String in before.clear_mechanics:
+				if not hero.has_mechanic(StringName(m)):
+					return false
+	return true
+
+
+## Technique trials waiting at the console (D-191): offered by a cleared stage, not won yet.
+func pending_trials() -> Array[TrialDef]:
+	var out: Array[TrialDef] = []
+	for flag: String in world.flags.keys():
+		if not flag.begins_with(TRIAL_FLAG):
+			continue
+		var trial := TrialDef.load_by_id(StringName(flag.trim_prefix(TRIAL_FLAG)))
+		if trial and not hero.has_mechanic(trial.id):
+			out.append(trial)
+	return out
+
+
+## Starts a technique trial (D-191): from the hub, at full HP, with the technique open for the
+## fight. Winning keeps it; losing or fleeing closes it again, with nothing else lost.
+func start_trial(trial: TrialDef) -> bool:
+	if in_stage() or is_fighting() or not pending_trials().has(trial):
+		return false
+	hero.heal_full()
+	hero.open_mechanic(trial.id)
+	var enemies: Array[String] = []
+	enemies.assign(trial.enemies)
+	_fight = {"enemies": enemies, "enemy": enemies[0], "kind": "trial", "key": "", "xp_bonus": 1.0,
+		"terrain": map.terrain_at(world.pos), "trial": String(trial.id)}
+	fight_started.emit(_fight.duplicate())
 	return true
 
 
@@ -749,14 +791,37 @@ func _clear_stage() -> void:
 	var result := {"stage_id": id, "name": stage.display_name if stage else id, "time": time,
 		"best_time": minf(best, time), "new_best": new_best and not first, "first_clear": first,
 		"gold": world.gold - world.stage_gold_start,
-		"secrets_found": secrets["found"], "secrets_total": secrets["total"]}
+		"secrets_found": secrets["found"], "secrets_total": secrets["total"], "trials": PackedStringArray()}
+	if stage:  # the technique trials this clear offers (D-191), for the clear panel
+		for m: String in stage.clear_mechanics:
+			if not hero.has_mechanic(StringName(m)) and TrialDef.load_by_id(StringName(m)):
+				result["trials"].append(String(m).capitalize())
 	_end_run()
 	stage_cleared.emit(result)
 	if first and stage:
 		_prompts(_lines(stage.clear_prompts))
 	if stage:  # every clear checks, so a mechanic added to a cleared stage still opens
 		for m: String in stage.clear_mechanics:
-			open_mechanic(StringName(m))
+			if hero.has_mechanic(StringName(m)):
+				continue
+			if TrialDef.load_by_id(StringName(m)):
+				if not world.has_flag(TRIAL_FLAG + m):
+					world.set_flag(TRIAL_FLAG + m)
+					system_prompt.emit(TRIAL_PROMPT % String(m).capitalize())
+			else:
+				open_mechanic(StringName(m))  # no trial for it: open at once
+
+
+## A technique trial is over (D-191): won, the technique stays open; otherwise it closes again.
+func _end_trial(id: StringName, won: bool) -> void:
+	var trial := TrialDef.load_by_id(id)
+	var name := trial.display_name if trial else String(id).capitalize()
+	hero.heal_full()
+	if won:
+		system_prompt.emit(TRIAL_WON % String(id).capitalize())
+		return
+	hero.close_mechanic(id)
+	message.emit(TRIAL_LOST % name)
 
 
 ## Back to the hub with full HP; the run is over.

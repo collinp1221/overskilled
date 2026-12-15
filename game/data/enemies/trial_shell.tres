@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://systems/combat/attack_def.gd" id="1_trial_shell"]
+[ext_resource type="Script" path="res://systems/combat/enemy_def.gd" id="2_trial_shell"]
+
+[sub_resource type="Resource" id="Resource_trial_shell_0"]
+script = ExtResource("1_trial_shell")
+display_name = "Strike"
+damage_type = &"blunt"
+type = 0
+windup = 1.4
+
+[resource]
+script = ExtResource("2_trial_shell")
+id = &"trial_shell"
+display_name = "Trial Shell"
+family = &"construct"
+stats = Dictionary[StringName, float]({
+&"atk": 16.0,
+&"def": 20.0,
+&"hp": 260.0,
+&"spd": 6.0
+})
+attacks = Array[ExtResource("1_trial_shell")]([SubResource("Resource_trial_shell_0")])
+shell_reduction = 0.9
+xp = 0.0
+gold_min = 0
+gold_max = 0

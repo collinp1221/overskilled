@@ -123,6 +123,7 @@ func _ready() -> void:
 	_explorer.dialog.connect(_on_dialog)
 	_log = Game.exploration_log
 	var debug_stage := ""
+	var debug_offer := ""
 	if not _autowalk_read:
 		_autowalk_read = true
 		for arg: String in OS.get_cmdline_user_args() + OS.get_cmdline_args():
@@ -133,6 +134,8 @@ func _ready() -> void:
 				_explorer.sneaking = true
 			elif arg.begins_with("--stage="):
 				debug_stage = arg.trim_prefix("--stage=")
+			elif arg.begins_with("--offer="):  # debug: the stage offering it cleared, its trial waiting (D-191)
+				debug_offer = arg.trim_prefix("--offer=")
 			elif arg.begins_with("--gold="):  # debug: gold, and every construct open (D-156)
 				Game.world.gold = int(arg.trim_prefix("--gold="))
 				Game.world.set_flag(Explorer.FLAG_TRAINING_OPEN)
@@ -147,6 +150,11 @@ func _ready() -> void:
 			float(Game.fight_result.get("enemy_hp_left", 0.0)), bool(Game.fight_result.get("fled", false)))
 	Game.pending_fight = {}
 	Game.fight_result = {}
+	for st: StageDef in StageDef.load_all():
+		if not debug_offer.is_empty() and debug_offer in st.clear_mechanics:
+			_debug_clear_required(st)
+			Game.world.set_flag("stage_cleared:%s" % st.id)
+			Game.world.set_flag(Explorer.TRIAL_FLAG + debug_offer)
 	if not debug_stage.is_empty() and StageDef.load_by_id(StringName(debug_stage)):
 		var stage := StageDef.load_by_id(StringName(debug_stage))
 		_debug_clear_required(stage)
@@ -178,6 +186,12 @@ func _process(delta: float) -> void:
 			_autowalk = _autowalk.substr(1)
 			_overlay = ""
 			_explorer.start_training(_construct_id)
+		elif _overlay == "board" and not _autowalk.is_empty():
+			if _autowalk[0] == ".":
+				_autowalk = _autowalk.substr(1)
+			elif _autowalk[0] == "I" and _clock > _dialog_wait:
+				_autowalk = _autowalk.substr(1)  # the console's first entry (D-191)
+				_board_select()
 		queue_redraw()
 		return
 	if _explorer.in_stage():
@@ -365,7 +379,30 @@ func _draw_interact_hint(center: Vector2, font: Font) -> void:
 
 func _on_stage_board() -> void:
 	_overlay = "board"
-	_board_cursor = clampi(_board_cursor, 0, maxi(StageDef.load_all().size() - 1, 0))
+	_board_cursor = 0 if not _explorer.pending_trials().is_empty() \
+		else clampi(_board_cursor, 0, maxi(_board_entries().size() - 1, 0))
+
+
+## Starts the console entry under the cursor: a technique trial or an open stage.
+func _board_select() -> void:
+	var entries := _board_entries()
+	if entries.is_empty():
+		return
+	var entry: Resource = entries[_board_cursor]
+	if entry is TrialDef:
+		_overlay = ""
+		_explorer.start_trial(entry as TrialDef)
+	elif _explorer.is_stage_open(entry as StageDef):
+		_overlay = ""
+		_explorer.enter_stage(entry as StageDef)
+
+
+## The console's list (D-114, D-191): technique trials waiting, then the stages.
+func _board_entries() -> Array[Resource]:
+	var out: Array[Resource] = []
+	out.append_array(_explorer.pending_trials())
+	out.append_array(StageDef.load_all())
+	return out
 
 
 func _on_construct_opened(minigame_id: String) -> void:
@@ -398,18 +435,15 @@ func _overlay_input(key: InputEventKey) -> void:
 			if key.keycode in [KEY_SPACE, KEY_ENTER, KEY_ESCAPE]:
 				_overlay = ""
 		"board":
-			var stages := StageDef.load_all()
+			var entries := _board_entries()
 			if key.keycode in [KEY_UP, KEY_W]:
-				_board_cursor = posmod(_board_cursor - 1, maxi(stages.size(), 1))
+				_board_cursor = posmod(_board_cursor - 1, maxi(entries.size(), 1))
 			elif key.keycode in [KEY_DOWN, KEY_S]:
-				_board_cursor = posmod(_board_cursor + 1, maxi(stages.size(), 1))
+				_board_cursor = posmod(_board_cursor + 1, maxi(entries.size(), 1))
 			elif key.keycode in [KEY_ESCAPE, KEY_BACKSPACE]:
 				_overlay = ""
-			elif key.keycode in [KEY_SPACE, KEY_ENTER] and not stages.is_empty():
-				var stage := stages[_board_cursor]
-				if _explorer.is_stage_open(stage):
-					_overlay = ""
-					_explorer.enter_stage(stage)
+			elif key.keycode in [KEY_SPACE, KEY_ENTER]:
+				_board_select()
 
 
 ## "4:07"
@@ -1231,13 +1265,24 @@ func _draw_overlay(font: Font) -> void:
 			lines.append("First clear!")
 		for i in lines.size():
 			draw_string(font, Vector2(x + 140, y + 120 + i * 40), lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 24)
+		# A technique trial on offer (D-191): stays until the panel is closed.
+		var trials: PackedStringArray = r.get("trials", PackedStringArray())
+		for i in trials.size():
+			var ty := y + 130 + lines.size() * 40 + i * 52
+			draw_string(font, Vector2(panel.position.x, ty), "NEW TECHNIQUE: %s" % trials[i].to_upper(),
+				HORIZONTAL_ALIGNMENT_CENTER, panel.size.x, 24, Color(0.5, 0.85, 1.0))
+			draw_string(font, Vector2(panel.position.x, ty + 24), "Its trial waits at the Threshold's console.",
+				HORIZONTAL_ALIGNMENT_CENTER, panel.size.x, 16, SystemStyle.TEXT)
 		draw_string(font, Vector2(panel.position.x, panel.end.y - 24), "Space: Back to the Hub",
 			HORIZONTAL_ALIGNMENT_CENTER, panel.size.x, 16, SystemStyle.DIM_TEXT)
 		return
-	var stages := StageDef.load_all()
-	for i in stages.size():
-		var st := stages[i]
+	var entries := _board_entries()
+	for i in entries.size():
 		var row_y := y + 10 + i * 84
+		if entries[i] is TrialDef:
+			_draw_board_trial(font, entries[i] as TrialDef, x, row_y, panel, i == _board_cursor)
+			continue
+		var st := entries[i] as StageDef
 		var open := _explorer.is_stage_open(st)
 		var alpha := 1.0 if open else 0.4
 		if i == _board_cursor:
@@ -1246,6 +1291,8 @@ func _draw_overlay(font: Font) -> void:
 			draw_colored_polygon(PackedVector2Array([Vector2(x - 6, row_y - 12), Vector2(x + 4, row_y - 6),
 				Vector2(x - 6, row_y)]), Color(1.0, 0.86, 0.35))
 		var status := "Locked"
+		if not open and _needs_trial(st):
+			status = "Locked: Technique Trial First"
 		if open:
 			var sec := _explorer.stage_secrets(st)
 			status = "Secrets %d/%d" % [sec["found"], sec["total"]]
@@ -1263,6 +1310,28 @@ func _draw_overlay(font: Font) -> void:
 				Color(SystemStyle.TEXT, 0.7 * alpha))
 	draw_string(font, Vector2(panel.position.x, panel.end.y - 24), "W/S: Choose    Space / Enter: Go    Esc: Back",
 		HORIZONTAL_ALIGNMENT_CENTER, panel.size.x, 16, SystemStyle.DIM_TEXT)
+
+
+## A technique trial on the console's list (D-191).
+func _draw_board_trial(font: Font, trial: TrialDef, x: float, row_y: float, panel: Rect2, selected: bool) -> void:
+	var accent := Color(0.5, 0.85, 1.0)
+	if selected:
+		draw_rect(Rect2(x - 12, row_y - 24, panel.size.x - 40, 78), Color(accent, 0.1))
+		draw_rect(Rect2(x - 12, row_y - 24, panel.size.x - 40, 78), Color(accent, 0.4), false, 1.0)
+		draw_colored_polygon(PackedVector2Array([Vector2(x - 6, row_y - 12), Vector2(x + 4, row_y - 6),
+			Vector2(x - 6, row_y)]), accent)
+	draw_string(font, Vector2(x + 14, row_y), trial.display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, accent)
+	draw_string(font, Vector2(x + 14, row_y), "Technique Trial", HORIZONTAL_ALIGNMENT_RIGHT, panel.size.x - 80, 16, accent)
+	draw_string(font, Vector2(x + 14, row_y + 24), "A guided fight. Win it to keep the technique; losing costs nothing.",
+		HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(SystemStyle.TEXT, 0.7))
+
+
+## A stage locked only by a technique trial not won yet (D-191).
+func _needs_trial(stage: StageDef) -> bool:
+	for id: StringName in stage.requires:
+		if not Game.world.is_stage_cleared(id):
+			return false
+	return true
 
 
 ## Splits text into lines no wider than `width`, breaking at spaces.

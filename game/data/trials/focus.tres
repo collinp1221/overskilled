@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="TrialDef" format=3]
+
+[ext_resource type="Script" path="res://systems/exploration/trial_def.gd" id="1_trial"]
+
+[resource]
+script = ExtResource("1_trial")
+id = &"focus"
+display_name = "Focus Trial"
+enemies = PackedStringArray("trial_shell", "trial_shard", "trial_shard")
+goal_events = PackedStringArray()
+goal_count = 0
+hint = "Focus builds every turn. On your turn, open Abilities: Power Strike (2 Focus) cracks a shell, Cleave (2 Focus) hits every enemy. Defeat all three."

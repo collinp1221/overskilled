@@ -42,7 +42,7 @@ window briefly. The user's keystrokes can reach it, so mention it before recordi
 ```
 Scenes that support it take debug flags: the minigames (Strike Calls, Swinging Sandbags, Brace Drill) have `--autostart`/`--autoplay`
  and `--autofinish=<seconds>` (ends the session, showing the result screen).
-Exploration has `--autowalk=<U/D/L/R letters>`, a scripted walk (`I` presses interact, which starts fights and pages dialogs, `.` waits a frame), `--sneak` (start in sneak mode), `--stage=<id>` (start a stage run; the stages it requires count as cleared) and `--gold=<n>` (that much gold, training open)
+Exploration has `--autowalk=<U/D/L/R letters>`, a scripted walk (`I` presses interact, which starts fights and pages dialogs, `.` waits a frame), `--sneak` (start in sneak mode), `--stage=<id>` (start a stage run; the stages it requires count as cleared), `--offer=<dodge|focus|block>` (that technique's trial waits at the console; `I` on the console list starts its first entry) and `--gold=<n>` (that much gold, training open)
 (it also skips the title with a new game; `--newgame` does that alone, `--name=<name>` names that hero, `--intro` plays the opening first,
 `--nameprompt` opens the title's name prompt).
 Battle (`res://scenes/battle/battle.tscn`) has `--enemies=wolf+bat`, `--terrain=<char or name>` (the ground it's drawn on, e.g. `--terrain=forest`), `--flee` (try to flee on the first turn), `--autoreturn`

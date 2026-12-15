@@ -21,7 +21,8 @@ hand-made, some generated and meant to be repeated (not built yet).
 - **Starting a run:** pick an open stage. The hero heals fully and starts at the first map's
   `@`. Each run brings back the stage's normal enemies, elites and guardians. Opened chests,
   used shrines and found secrets stay done for good.
-- **Locked stages:** a stage opens once every stage in its `requires` is cleared.
+- **Locked stages:** a stage opens once every stage in its `requires` is cleared and the
+  techniques those clears offer are learned (D-191).
 - **Clearing:** beating a guardian on a stage map clears it. The hero goes back to the hub
   (healed) and sees a result panel: time, best time, gold gained, secrets found / total, first clear.
   Sets the flag `stage_cleared:<id>`.
@@ -54,8 +55,12 @@ hand-made, some generated and meant to be repeated (not built yet).
 - Flags in the world state (saved): `story:arrived`, `story:first_fall`, `story:training_open`.
   A save from before the opening (any skill level or stage time) gets `arrived` and
   `training_open` silently; a save with `training_open` keeps every construct open.
-- **Clears open combat mechanics (D-183):** `StageDef.clear_mechanics` ("dodge", "block") opens
-  them on clearing, with a System Prompt ("Combat technique unlocked: Dodge.").
+- **Clears offer combat mechanics (D-183, D-191):** `StageDef.clear_mechanics` ("dodge", "focus",
+  "block") are offered on the first clear: the clear panel shows "NEW TECHNIQUE", a System Prompt
+  points to the console, and the world flag `trial_offered:<id>` lists the trial first on the
+  console (`Explorer.pending_trials`, `start_trial`). Winning the trial keeps the technique; a
+  loss or flight closes it again at no other cost. A mechanic with no `data/trials/` file opens
+  on the clear, as before (with "Combat technique unlocked: Dodge.").
 - All wording is placeholder for the user to rewrite.
 - **Calibrating the constructs (D-156):** once training is open, using a construct opens its
   menu: Train, or Calibrate for gold. Each calibration multiplies that construct's skill XP by

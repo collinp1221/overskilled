@@ -333,6 +333,24 @@ func test_enemy_resistances_use_named_tiers() -> void:
 
 
 
+func test_every_offered_technique_has_a_valid_trial() -> void:
+	# D-191: a stage clear offers its mechanics through technique trials.
+	for st: StageDef in StageDef.load_all():
+		for m: String in st.clear_mechanics:
+			var trial := TrialDef.load_by_id(StringName(m))
+			assert_true(trial != null, "%s: no trial for %s" % [st.id, m])
+			if trial == null:
+				continue
+			assert_eq(trial.id, StringName(m), "%s: trial id matches its file" % m)
+			assert_false(trial.enemies.is_empty(), "%s: trial needs enemies" % m)
+			for e: String in trial.enemies:
+				assert_true(EnemyDef.load_by_id(StringName(e)) != null, "%s: unknown enemy %s" % [m, e])
+			for ev: String in trial.goal_events:
+				assert_true(ev in XpTrigger.EVENTS, "%s: unknown goal event %s" % [m, ev])
+			assert_eq(trial.goal_count > 0, not trial.goal_events.is_empty(), "%s: a goal needs events and a count" % m)
+			assert_false(trial.hint.is_empty(), "%s: trial needs a hint" % m)
+
+
 func test_stages_reference_real_maps() -> void:
 	var stages := StageDef.load_all()
 	assert_true(not stages.is_empty(), "at least one stage")

@@ -1687,3 +1687,22 @@ the two (a choice on the hero's own turn, not a reaction). Then, approving Claud
 - **Built to support it (Claude):** summoners on a schedule (`summon_every`, `summon_cap`); the
   auto tactic now Power Strikes shells and lone enemies and targets summoners first (it used to
   leave Power Strike to the player), so grinding on auto works in a Focus stage; a cottage prop.
+
+### D-191: Techniques open through a trial at the console (2026-12-15)
+The user noticed nothing told the player Dodge (or Focus) had opened: the clear's System Prompt
+played under the clear panel. Of Claude's options they chose "show it, then a trial":
+- **A clear offers, it doesn't open.** A stage's `clear_mechanics` now offers each technique; the
+  clear panel shows "NEW TECHNIQUE: DODGE" (it stays up until closed) and a System Prompt says
+  the trial waits at the Threshold's console. Supersedes D-183's "opens on clearing".
+- **The technique trial:** a guided fight, listed first on the console. The technique is open
+  for the fight, with full pools, a hint window with the goal and progress, played by hand (no
+  auto). Win it and the technique stays ("Technique learned: Dodge."); lose or flee and it
+  closes again, at no other cost (full heal, no gold lost), to retry any time.
+- **Goals:** Dodge: dodge 3 attacks. Block: block or parry 3. Focus: defeat a shelled construct
+  and two shards (Power Strike and Cleave). A goal met wins the fight whatever is still standing.
+  Enemies are the System's own constructs, no XP or gold. Placeholder numbers and wording,
+  TODO(tuning).
+- **The next stage waits on the trial:** a stage opens once its required stages are cleared
+  **and** their techniques learned; the console says "Locked: Technique Trial First".
+- **Status screen** gets a Techniques entry: Attack plus each one learned, with how to use it.
+- A mechanic with no trial data still opens on the clear, as before.

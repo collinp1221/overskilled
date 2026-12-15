@@ -57,6 +57,11 @@ var manual_reactions: bool = false
 ## Off-manual reactions: the chance a reaction is timed well (0 = never reacts). For the
 ## balance script's "player who reacts" model and recordings.
 var bot_reaction: float = 0.0
+## A technique trial's goal (D-191): reaching `goal_count` of these learning events
+## ("dodged", "blocked", "parried") wins the fight. 0 = no goal.
+var goal_events: PackedStringArray = []
+var goal_count: int = 0
+var goal_progress: int = 0
 ## A what-if fight (D-153, the System's threat assessment): no XP, loot, learning or rewards.
 ## The hero's HP still changes: the caller restores it.
 var simulate: bool = false
@@ -1013,7 +1018,18 @@ func _check_end() -> Array[Dictionary]:
 		_over = true
 		_won = true
 		events.append_array(_give_rewards())
+	elif goal_met():
+		# A technique trial's goal (D-191): done, whatever is left standing.
+		_over = true
+		_won = true
+		events.append(_event("victory", "Trial complete!", HERO))
+		rewards = {"gold": 0, "items": {}}
 	return events
+
+
+## A goal (D-191): `goal_count` of the learning events in `goal_events` end the fight as a win.
+func goal_met() -> bool:
+	return goal_count > 0 and goal_progress >= goal_count
 
 
 func _give_rewards() -> Array[Dictionary]:
@@ -1057,6 +1073,8 @@ func _give_rewards() -> Array[Dictionary]:
 ## Rolls learn-by-doing XP and holds it until the fight is won (D-065). No events yet.
 func _learn(event: String, damage_type: StringName, significance: float,
 		family: StringName = &"") -> Array[Dictionary]:
+	if event in goal_events:
+		goal_progress += 1
 	if simulate:
 		return []
 	var rolled := CombatLearning.roll(hero, event, damage_type, significance, _rng, family)

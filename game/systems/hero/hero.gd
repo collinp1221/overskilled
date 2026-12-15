@@ -87,6 +87,18 @@ func has_mechanic(id: StringName) -> bool:
 	return _mechanics.has(id)
 
 
+## The combat mechanics open, in the order they opened.
+func mechanics() -> Array[StringName]:
+	var out: Array[StringName] = []
+	out.assign(_mechanics.keys())
+	return out
+
+
+## Closes a combat mechanic again (a technique trial lost or fled, D-191).
+func close_mechanic(id: StringName) -> void:
+	_mechanics.erase(id)
+
+
 ## Opens a combat mechanic. False if it was already open.
 func open_mechanic(id: StringName) -> bool:
 	if _mechanics.has(id):

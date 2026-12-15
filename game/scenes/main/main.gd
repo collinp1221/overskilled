@@ -104,6 +104,10 @@ func _build_rows() -> void:
 	var list := VBoxContainer.new()
 	list.add_theme_constant_override("separation", 1)
 	scroll.add_child(list)
+	var techniques: PackedStringArray = ["Attack"]
+	for m: StringName in hero.mechanics():
+		techniques.append(String(m).capitalize())
+	_add_row(list, "Techniques", ", ".join(techniques), {"kind": "techniques", "id": &""})
 	for id: StringName in _stat_ids():
 		var stat := hero.stats.get_stat(id)
 		var shown := StatFormat.value(id, stat.get_value()) + ("  (max)" if stat.get_uncapped_value() > stat.ceiling else "")
@@ -188,10 +192,38 @@ func _draw() -> void:
 	SystemStyle.draw_corners(self, PANEL, Color(SystemStyle.EDGE, 0.7), 8.0, 1.5)
 	if _selected.is_empty():
 		return
-	if _selected["kind"] == "stat":
+	if _selected["kind"] == "techniques":
+		_draw_techniques(font)
+	elif _selected["kind"] == "stat":
 		_draw_stat(font, _selected["id"])
 	else:
 		_draw_skill(font, _selected["id"])
+
+
+## How each combat technique is used (D-191), for the status screen.
+const TECHNIQUE_HELP := {
+	&"attack": ["Attack", "Space as the ring closes on the enemy: a well-timed strike hits harder."],
+	&"dodge": ["Dodge", "Space as the ring closes on you: the attack misses. 1 Stamina."],
+	&"focus": ["Focus", "Builds every turn. Abilities spend it: Power Strike cracks shells, Cleave hits every enemy."],
+	&"block": ["Block", "Hold Shift as the ring closes: half the hit, most of it if well timed. 1 Guard."],
+}
+
+
+## The techniques the hero has (D-191): Attack, then each opened by a technique trial.
+func _draw_techniques(font: Font) -> void:
+	var ids: Array[StringName] = [&"attack"]
+	ids.append_array(Game.hero.mechanics())
+	var y := _title(font, "Techniques", "%d" % ids.size(), Color.WHITE)
+	for id: StringName in ids:
+		var help: Array = TECHNIQUE_HELP.get(id, [String(id).capitalize(), ""])
+		draw_string(font, Vector2(PANEL.position.x + PAD, y), String(help[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, 20,
+			Color(0.5, 0.85, 1.0))
+		draw_string(font, Vector2(PANEL.position.x + PAD, y + 24), String(help[1]), HORIZONTAL_ALIGNMENT_LEFT,
+			PANEL.size.x - PAD * 2, 16, Color.WHITE)
+		y += 62
+	draw_string(font, Vector2(PANEL.position.x + PAD, PANEL.end.y - 14),
+		"New techniques come from technique trials at the Threshold's console, after a stage clear.",
+		HORIZONTAL_ALIGNMENT_LEFT, PANEL.size.x - PAD * 2, 14, DIM)
 
 
 func _draw_stat(font: Font, id: StringName) -> void:

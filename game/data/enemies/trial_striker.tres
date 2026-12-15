@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://systems/combat/attack_def.gd" id="1_trial_striker"]
+[ext_resource type="Script" path="res://systems/combat/enemy_def.gd" id="2_trial_striker"]
+
+[sub_resource type="Resource" id="Resource_trial_striker_0"]
+script = ExtResource("1_trial_striker")
+display_name = "Strike"
+damage_type = &"blunt"
+type = 0
+windup = 1.4
+
+[resource]
+script = ExtResource("2_trial_striker")
+id = &"trial_striker"
+display_name = "Trial Construct"
+family = &"construct"
+stats = Dictionary[StringName, float]({
+&"atk": 24.0,
+&"def": 40.0,
+&"hp": 600.0,
+&"spd": 7.0
+})
+attacks = Array[ExtResource("1_trial_striker")]([SubResource("Resource_trial_striker_0")])
+xp = 0.0
+gold_min = 0
+gold_max = 0

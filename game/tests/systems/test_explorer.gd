@@ -775,21 +775,63 @@ func test_the_first_fall_is_quiet_and_opens_nothing() -> void:
 		assert_false(ex.is_construct_open(String(id)), "%s stays dark" % id)
 
 
-func test_a_clear_opens_the_stage_s_mechanic() -> void:
-	# D-183: Dodge opens on clearing the Trail, Block on arc 1's second stage.
-	var ex := _arrive()
+## Clears a test stage whose clear offers `mechanic`.
+func _clear_offering(ex: Explorer, mechanic: String) -> void:
 	var st := _stage()
-	st.clear_mechanics = PackedStringArray(["dodge"])
-	assert_false(ex.hero.has_mechanic(Hero.DODGE), "a new hero only attacks")
-	_prompts.clear()
+	st.clear_mechanics = PackedStringArray([mechanic])
 	assert_true(ex.enter_stage(st))
 	ex.world.pos = Vector2i(1, 2)
 	_use(ex, Vector2i.DOWN)  # the guardian
 	ex.resolve_fight(true, 5)
-	assert_true(ex.hero.has_mechanic(Hero.DODGE))
-	assert_true(_prompts.has(Explorer.MECHANIC_PROMPT % "Dodge"))
-	assert_false(ex.hero.has_mechanic(Hero.BLOCK))
+
+
+func test_a_clear_offers_a_technique_trial() -> void:
+	# D-183, D-191: the clear doesn't open Dodge; it offers Dodge's trial at the console.
+	var ex := _arrive()
+	assert_false(ex.hero.has_mechanic(Hero.DODGE), "a new hero only attacks")
+	_prompts.clear()
+	_clear_offering(ex, "dodge")
+	assert_false(ex.hero.has_mechanic(Hero.DODGE))
+	assert_true(_prompts.has(Explorer.TRIAL_PROMPT % "Dodge"))
+	assert_eq(ex.pending_trials().map(func(t: TrialDef) -> StringName: return t.id), [&"dodge"])
 	assert_false(ex.is_training_open(), "still no training (D-184)")
+
+
+func test_winning_a_trial_keeps_the_technique() -> void:
+	var ex := _arrive()
+	_clear_offering(ex, "dodge")
+	_prompts.clear()
+	assert_true(ex.start_trial(TrialDef.load_by_id(&"dodge")))
+	assert_true(ex.hero.has_mechanic(Hero.DODGE), "open during the trial")
+	assert_true(ex.is_fighting())
+	ex.resolve_fight(true)
+	assert_true(ex.hero.has_mechanic(Hero.DODGE))
+	assert_true(_prompts.has(Explorer.TRIAL_WON % "Dodge"))
+	assert_true(ex.pending_trials().is_empty())
+
+
+func test_losing_or_fleeing_a_trial_costs_nothing_but_the_technique() -> void:
+	var ex := _arrive()
+	_clear_offering(ex, "dodge")
+	ex.world.gold = 50
+	ex.start_trial(TrialDef.load_by_id(&"dodge"))
+	ex.resolve_fight(false)
+	assert_false(ex.hero.has_mechanic(Hero.DODGE))
+	assert_eq(ex.world.gold, 50, "no gold lost")
+	assert_almost_eq(ex.hero.hp, ex.hero.max_hp())
+	assert_eq(ex.pending_trials().size(), 1, "still waiting")
+	ex.start_trial(TrialDef.load_by_id(&"dodge"))
+	ex.resolve_fight(false, 0, 0.0, true)
+	assert_false(ex.hero.has_mechanic(Hero.DODGE), "fled: closed again")
+
+
+func test_a_trial_not_won_locks_the_next_stage() -> void:
+	var ex := _arrive()
+	var next := StageDef.load_by_id(&"ember_caves")
+	ex.world.set_flag("stage_cleared:greenhollow_trail")
+	assert_false(ex.is_stage_open(next), "Dodge's trial first (D-191)")
+	ex.hero.open_mechanic(Hero.DODGE)
+	assert_true(ex.is_stage_open(next))
 
 
 func test_an_old_save_skips_the_opening() -> void:

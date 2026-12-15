@@ -30,6 +30,9 @@ const ENEMY_COLORS := {
 	&"cave_bat": Color(0.4, 0.35, 0.5), &"ashcrawler": Color(0.5, 0.45, 0.42),
 	&"blightling": Color(0.6, 0.65, 0.35), &"husk_beetle": Color(0.45, 0.35, 0.25),
 	&"rotcaller": Color(0.5, 0.3, 0.45), &"blightmother": Color(0.4, 0.25, 0.35),
+	# Technique trials (D-191): the System's own constructs, in its cyan.
+	&"trial_striker": Color(0.35, 0.75, 0.85), &"trial_shell": Color(0.3, 0.6, 0.75),
+	&"trial_shard": Color(0.45, 0.85, 0.9), &"trial_breaker": Color(0.25, 0.55, 0.7),
 }
 ## Events shown as System Prompts instead of log lines (D-122): skills learned, levels gained.
 ## Skill gains (learn, level_up) show on the result screen's bars, not as prompts or log
@@ -47,6 +50,8 @@ const LOG_COLORS := {
 }
 
 var _battle: Battle
+## The technique trial being fought (D-191), or null.
+var _trial: TrialDef
 var _log: Array[Dictionary] = []  # {text, color}
 var _timer := 0.0
 var _speed_index := 0
@@ -147,6 +152,16 @@ func _ready() -> void:
 	_battle.request_flee(flee)
 	_battle.manual_reactions = not Game.auto_battle
 	_battle.manual_turns = not Game.auto_battle
+	_trial = TrialDef.load_by_id(StringName(Game.pending_fight.get("trial", "")))
+	if _trial:
+		# A technique trial (D-191): played by hand, with full pools and the goal shown.
+		_battle.goal_events = _trial.goal_events
+		_battle.goal_count = _trial.goal_count
+		_battle.manual_reactions = true
+		_battle.manual_turns = true
+		_battle.stamina = float(_battle.max_stamina())
+		_battle.guard = float(_battle.max_guard())
+		_battle.focus = float(_battle.max_focus())
 	_frame_clock = not Engine.get_write_movie_path().is_empty()
 	_start_usec = Time.get_ticks_usec()
 	var names: PackedStringArray = []
@@ -618,10 +633,36 @@ func _draw() -> void:
 	_draw_ring()
 	_draw_strike_ring()
 	_draw_key_prompts(font)
+	_draw_trial_hint(font)
 	for b: Dictionary in _bursts:
 		var bt := float(b["age"]) / 0.4
 		draw_arc(b["pos"], lerpf(36.0, 90.0, bt), 0, TAU, 48, Color(1.0, 0.9, 0.4, 1.0 - bt), 6.0 * (1.0 - bt) + 1.0)
 	_draw_hud(font)
+
+
+## A technique trial's goal and how to reach it (D-191), under the turn order.
+func _draw_trial_hint(font: Font) -> void:
+	if _trial == null or _battle.is_over():
+		return
+	var text := _trial.hint
+	if _trial.goal_count > 0:
+		text = text % [mini(_battle.goal_progress, _trial.goal_count), _trial.goal_count]
+	var width := 600.0  # left of the enemy column
+	var lines: PackedStringArray = []
+	var line := ""
+	for word: String in text.split(" "):
+		var next := word if line.is_empty() else line + " " + word
+		if not line.is_empty() and font.get_string_size(next, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x > width - 36:
+			lines.append(line)
+			line = word
+		else:
+			line = next
+	lines.append(line)
+	var box := Rect2(40, 104, width, 34 + lines.size() * 21)
+	SystemStyle.draw_window(self, font, box, _trial.display_name)
+	for i in lines.size():
+		draw_string(font, box.position + Vector2(18, 44 + i * 21), lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 16,
+			SystemStyle.TEXT)
 
 
 ## The ground the fight started on (D-131): the terrain's own colour, dimmed so the System's
