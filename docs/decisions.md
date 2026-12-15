@@ -1949,3 +1949,9 @@ sixth run and the Warden's magic hit about 35% softer than tuned by a typical wi
 chose to halve it, matching Endurance's DEF rate: about +6 MDEF by then, about 20% softer.
 Supersedes D-216's rate.
 
+### D-218: A perfect block works on magic, without the Riposte (2026-12-15)
+The user chose Claude's recommendation: a well-timed block on a magic attack is a perfect block
+(more damage stopped, Steady Guard's Focus), but Riposte answers physical attacks only. Before,
+it counted as a plain block (D-215), which left blocking magic with no reward for timing. The
+sim moved a few points at good reactions; no retune.
+

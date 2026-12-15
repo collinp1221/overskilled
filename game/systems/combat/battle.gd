@@ -700,11 +700,10 @@ func _judge(impact: float) -> Reaction:
 			return Reaction.DODGE_FAILED
 	if not can_block():
 		return Reaction.NONE
-	var physical := (incoming["attack"] as AttackDef).type != AttackDef.Type.MAGIC
 	var started_near := absf(_block_down - impact) <= perfect_block_window()
 	var held_at_impact := _block_down <= impact and (_block_held or _block_up > impact)
 	if started_near and (held_at_impact or _block_down > impact):
-		return Reaction.PERFECT_BLOCK if physical else Reaction.BLOCK
+		return Reaction.PERFECT_BLOCK  # magic too (D-218), without the Riposte
 	if held_at_impact:
 		return Reaction.BLOCK
 	return Reaction.NONE
@@ -748,14 +747,14 @@ func _bot_reaction(attack: AttackDef) -> Reaction:
 	var sunders := not attack.inflicts.is_empty() and _status(attack.inflicts).block_cost > 0.0
 	if bleeding and not sunders and can_block():
 		var sure := _rng.randf() < bot_reaction
-		return Reaction.PERFECT_BLOCK if sure and _rng.randf() < 0.3 and attack.type != AttackDef.Type.MAGIC \
+		return Reaction.PERFECT_BLOCK if sure and _rng.randf() < 0.3 \
 			else (Reaction.BLOCK if sure else Reaction.NONE)
 	if can_dodge() and attack.type != AttackDef.Type.MAGIC:
 		stamina -= 1.0
 		return Reaction.DODGE if _rng.randf() < bot_reaction else Reaction.DODGE_FAILED
 	if can_block():
 		var good := _rng.randf() < bot_reaction
-		return Reaction.PERFECT_BLOCK if good and _rng.randf() < 0.3 and attack.type != AttackDef.Type.MAGIC \
+		return Reaction.PERFECT_BLOCK if good and _rng.randf() < 0.3 \
 			else (Reaction.BLOCK if good else Reaction.NONE)
 	return Reaction.NONE
 
@@ -787,7 +786,8 @@ func _resolve_attack(attacker: Combatant, attack: AttackDef, reaction: Reaction)
 			var steady := hero_unit.stat(&"parry_focus")
 			if steady > 0.0:
 				focus = minf(focus + steady, max_focus())
-			if hero.traits.has(&"riposte") and attacker.is_alive():
+			# No counter to a spell (D-218): Riposte answers physical attacks only.
+			if hero.traits.has(&"riposte") and attacker.is_alive() and attack.type != AttackDef.Type.MAGIC:
 				events.append(_event("riposte", "Riposte!", HERO))
 				events.append_array(_hit(hero_unit, attacker, 1.0, AttackDef.Type.WEAPON,
 					hero.attack_damage_type, "riposte"))

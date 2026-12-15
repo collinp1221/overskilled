@@ -125,6 +125,7 @@ The real first region, designed and tuned, replacing the sample maps. Plan: `des
 
 ## Done log
 
+- 2026-12-15: A perfect block works on magic, without the Riposte (D-218).
 - 2026-12-15: Warding halved to 0.05 MDEF a level after measuring its pace (D-217).
 - 2026-12-15: Warding (D-216): a skill that grows magic defence (MDEF), learned from magic hits.
 - 2026-12-15: Stage 4's shard and sigil attacks are magic (D-215): undodgeable, so block; a violet ring and "(Magic)" tag mark them.

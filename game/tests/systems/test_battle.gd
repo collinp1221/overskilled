@@ -31,7 +31,7 @@ func _enemy(id: StringName, stats: Dictionary, attacks: Array[AttackDef] = []) -
 
 
 func _dummy(stats: Dictionary = {}, attacks: Array[AttackDef] = []) -> EnemyDef:
-	var s := {&"hp": 40, &"atk": 5, &"def": 0, &"spd": 10}
+	var s := {&"hp": 40, &"atk": 5, &"matk": 5, &"def": 0, &"spd": 10}
 	s.merge(stats, true)
 	return _enemy(&"dummy", s, attacks)
 
@@ -373,10 +373,25 @@ func test_perfect_block_stops_more_than_a_block() -> void:
 	assert_almost_eq(perfect.perfect_block_reduction(), Battle.PERFECT_BLOCK_CAP, 0.0001, "capped")
 
 
-func test_perfect_block_on_magic_is_only_a_block() -> void:
-	var b := _incoming(_hero(), AttackDef.make("Spell", AttackDef.Type.MAGIC))
+func test_perfect_block_on_magic_stops_more_and_steadies_but_never_ripostes() -> void:
+	# D-218: everything a perfect block gives, except the counter.
+	var hero := _hero()
+	hero.get_skill(&"shieldwork").restore(250, 0.0, true)  # Riposte and Steady Guard
+	hero.get_skill(&"shieldwork").apply_to(hero)
+	var spell := AttackDef.make("Spell", AttackDef.Type.MAGIC, 20.0)
+	var plain := _incoming(hero, spell, 7)
+	plain.set_block(true, 0.3)
+	var block_dmg := _damage_to_hero(plain.update(2.0))
+	var b := _incoming(hero, spell, 7)
+	b.focus = 0.0
 	b.set_block(true, 1.0)
-	assert_true("block" in _types(b.update(2.0)))
+	var e := b.update(2.0)
+	assert_true("parry" in _types(e), "a perfect block")
+	assert_false("riposte" in _types(e), "no counter to a spell")
+	assert_true(_damage_to_hero(e) < block_dmg, "stops more than a plain block")
+	assert_eq(b.enemies[0].hp, b.enemies[0].max_hp(), "the caster isn't hit")
+	if hero.stats.get_value(&"parry_focus") > 0.0:
+		assert_true(b.focus > 0.0, "Steady Guard still gives Focus")
 
 
 func test_hero_turns_refill_stamina_and_guard_slowly() -> void:

@@ -153,7 +153,8 @@ telegraphed, and the player reacts. Full design: [combat-rework.md](combat-rewor
   try. Magic can't be dodged (no Stamina spent).
 - **Magic attacks (D-215):** enemies use them from stage 4 (the shard and sigil attacks). They
   use the attacker's `matk` against the hero's `mdef` (5 base, grown by **Warding**, D-216).
-  A block works on them, a perfect block counts as a plain one (no parry, no Riposte). The tell:
+  A block works on them; a perfect block (D-218) stops more and gives Steady Guard's Focus as
+  on a physical attack, but never Ripostes: there's no counter to a spell. The tell:
   a violet ring with glyphs riding it, "(Magic)" after the attack's name in the log, and the
   Dodge hint reading "Can't Dodge Magic". Stage 4's loop: the shards can't be dodged and bleed
   through a block, and bleeding makes every dodge cost HP, so you block.

@@ -125,7 +125,7 @@ Remove an entry when it's settled, and log the answer in `decisions.md`.
   names: the Pillar, Shard Sentry, Splinter, Plinth Golem, Warden Shell, Unyielding, and D-212's
   Sunder Sentinel, Rubble Hound, Sigil Mote, Pillar Knight. Two Hounds + Splinter (53% at 0.5) may be harsh.
 - **Magic defence (D-215 to D-217):** Warding grows MDEF from magic hits (+0.05 a level, about
-  +6 by a typical Warden win; balance.md). Should a perfect block ever parry magic?
+  +6 by a typical Warden win; balance.md).
 - **Arc 1's ending (D-211):** the constructs open with their current rules, before arc 2 decides
   how training multiplies fight-learned growth (D-184): does that need changing first? Whether
   "Excellent growth." lands as odd or reads as praise. What the sealed World 2 entry becomes.

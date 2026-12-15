@@ -352,3 +352,8 @@ about 16–20) the Shard Rain hits about 35% softer than the tuning assumed.
 
 By a typical Warden win (runs 3–4) the Shard Rain hits about 20% softer than tuned; Warding
 barely moves the Warden's win rate (the other skills' growth does).
+
+**Perfect blocks on magic (D-218):** with a perfect block stopping more against magic too (no
+Riposte), at 0 / 0.5 / 0.8: Shard Sentry + Splinter 92 / 100 / 100%, + 2 Splinters 1 / 28 / 58%,
+2 Sigil Motes + Warden Shell 8 / 94 / 100%, Pillar Knight 0 / 70 / 96%, Stone Warden (450/210/120/380)
+0 / 35 / 93%. A few points up, mostly at good reactions; no retune.
