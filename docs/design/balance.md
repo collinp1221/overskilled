@@ -340,3 +340,15 @@ kept on wins, lost on defeats; every skill learns. 20 runs of 6 runs each, avera
 At 0.1 MDEF a level, MDEF (5 base) passes the stage-start DEF (27) by about the sixth run. Stage
 4's MATK was tuned at MDEF 5, so by the time a typical player beats the Warden (runs 3–4, MDEF
 about 16–20) the Shard Rain hits about 35% softer than the tuning assumed.
+
+**Halved to 0.05 MDEF a level (D-217)**, same sim:
+
+| After run | MDEF + (0.5) | Warden won (0.5) | MDEF + (0.8) | Warden won (0.8) |
+|---|---|---|---|---|
+| 1 | 1.3 | 5% | 0.9 | 55% |
+| 3 | 5.8 | 50% | 7.8 | 100% |
+| 4 | 7.6 | 90% | 9.1 | 100% |
+| 6 | 12.0 | 100% | 11.4 | 100% |
+
+By a typical Warden win (runs 3–4) the Shard Rain hits about 20% softer than tuned; Warding
+barely moves the Warden's win rate (the other skills' growth does).

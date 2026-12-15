@@ -165,7 +165,7 @@ diminishing toward a 50% ceiling (`StatGrant.approach` / `half_level`), a quarte
 (event `blocked_sundered`, 30 XP at 50%); +0.0621% `sundered_tolerance` per level, like Fire and
 Poison: it cuts Sundered's extra Guard cost by that share, and past 100% a sundered block costs
 less than a plain one. A status names its tolerance stat (`StatusDef.tolerance`).
-**Warding (D-216):** magic defence, not a resistance: +0.1 flat MDEF per level (TODO(tuning)),
+**Warding (D-216):** magic defence, not a resistance: +0.05 flat MDEF per level (D-217; 0.1 at first; TODO(tuning)),
 the way Endurance grows DEF, so magic damage falls by the same formula as physical. Learned from
 magic hits taken (event `took_magic`, 30 XP at 40%, whatever the hit's damage type).
 **Precision (D-100, D-101):** learned by Great (3 XP), Perfect (9 XP) and mistimed (1 XP) strikes; +0.00048 Great and +0.0012 Perfect strike bonus per level (Perfect ×1.9 at 250, ×3.4 at 1000), plus +0.00001 / +0.000005 s strike windows. **Evasion (D-101):** learned by dodges (6 XP) and mistimed dodges (2 XP); +0.000044 s dodge window per level. **Bulwark (D-101):** learned by perfect blocks (6 XP) and blocks (2 XP); +0.000021 s perfect-block window per level. Endurance +0.24 HP/level and Recovery at 50, Fire Resistance +0.0621% fire_resist/level (100% at

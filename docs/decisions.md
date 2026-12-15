@@ -1943,3 +1943,9 @@ as Endurance grows DEF, learned by taking magic hits (a new `took_magic` event, 
 `took_damage`). Discovered after 10 magic hits. Named Warding, not Magic Resistance, so it isn't
 read as a percentage resistance.
 
+### D-217: Warding halved to 0.05 MDEF a level (2026-12-15)
+Measured in a stage 4 run sim (balance.md): at 0.1 a level, MDEF passed the hero's DEF by the
+sixth run and the Warden's magic hit about 35% softer than tuned by a typical win. The user
+chose to halve it, matching Endurance's DEF rate: about +6 MDEF by then, about 20% softer.
+Supersedes D-216's rate.
+
