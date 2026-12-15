@@ -123,6 +123,7 @@ The real first region, designed and tuned, replacing the sample maps. Plan: `des
 
 ## Done log
 
+- 2026-12-15: Trials no longer gate the next stage; the proving ring is dark when idle and blazes while a trial waits (D-195).
 - 2026-12-15: Saving mid-stage (D-194): every map allows saving outside a fight; a save resumes the run.
 - 2026-12-15: Fights are no longer resolved in passing (D-193): every encounter is fought on screen.
 - 2026-12-15: Technique trials moved to their own spot in the Threshold, the proving ring (D-192); the console lists stages only. Test saves for the trials (`tools/make_test_saves.gd`).

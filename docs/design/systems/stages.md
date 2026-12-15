@@ -20,8 +20,9 @@ hand-made, some generated and meant to be repeated (not built yet).
 - **Starting a run:** pick an open stage. The hero heals fully and starts at the first map's
   `@`. Each run brings back the stage's normal enemies, elites and guardians. Opened chests,
   used shrines and found secrets stay done for good.
-- **Locked stages:** a stage opens once every stage in its `requires` is cleared and the
-  techniques those clears offer are learned (D-191).
+- **Locked stages:** a stage opens once every stage in its `requires` is cleared. Technique
+  trials don't gate it (D-195, reverses D-191's gate): a hero who skips one meets the next stage
+  without the technique, falls, and comes back.
 - **Clearing:** beating a guardian on a stage map clears it. The hero goes back to the hub
   (healed) and sees a result panel: time, best time, gold gained, secrets found / total, first clear.
   Sets the flag `stage_cleared:<id>`.
@@ -57,7 +58,9 @@ hand-made, some generated and meant to be repeated (not built yet).
 - **Clears offer combat mechanics (D-183, D-191):** `StageDef.clear_mechanics` ("dodge", "focus",
   "block") are offered on the first clear: the clear panel shows "NEW TECHNIQUE", a System Prompt
   points to the proving ring, and the world flag `trial_offered:<id>` lists the trial at the
-  hub's **proving ring** (D-192), a spot of its own left of the console: lit while a trial waits,
+  hub's **proving ring** (D-192), a spot of its own left of the console: cold, unlit stone while no
+  trial waits; while one does, ablaze (D-195): a halo over the platform, a ripple running out,
+  turning runes and a column of light over the stone,
   dark (with a line) before any clear offers one; its list keeps won trials, dimmed as Learned
   (`Explorer.offered_trials`, `pending_trials`, `start_trial`). The stage console lists stages only. Winning the trial keeps the technique; a
   loss or flight closes it again at no other cost. A mechanic with no `data/trials/` file opens

@@ -803,16 +803,35 @@ func _draw_hub(map: MapData, origin: Vector2, font: Font) -> void:
 			draw_arc(c, t * 3.6, 0, TAU, 72, Color(CONSOLE_COLOR, 0.25 + 0.1 * sin(_clock * 1.5)), 1.5)
 			draw_arc(c, t * 1.6, 0, TAU, 48, Color(CONSOLE_COLOR, 0.18), 1.0)
 		elif m and m.kind == "trials":
-			# The proving ring (D-192): an engraved circle, lit once a trial waits.
+			# The proving ring (D-192, D-195): engraved stone, cold while no trial waits; ablaze when one does.
 			var c := origin + (Vector2(p) + Vector2(0.5, 0.5)) * t
 			var waiting := not _explorer.pending_trials().is_empty()
-			var lit := 0.35 + (0.25 + 0.15 * sin(_clock * 2.2) if waiting else 0.0)
-			draw_circle(c, t * 1.7, STONE.lightened(0.04))
+			draw_circle(c, t * 1.7, STONE.lightened(0.03))
 			draw_arc(c, t * 1.7, 0, TAU, 48, STONE_DARK, 2.0)
-			draw_arc(c, t * 1.45, 0, TAU, 48, Color(TRIAL_COLOR, lit), 1.5)
-			for k in 4:
-				var a := TAU * k / 4.0 + PI / 4.0
-				draw_circle(c + Vector2(cos(a), sin(a)) * t * 1.45, 3.0, Color(TRIAL_COLOR, lit + 0.1))
+			if not waiting:
+				draw_arc(c, t * 1.45, 0, TAU, 48, STONE_DARK, 1.5)
+				for k in 4:
+					var a := TAU * k / 4.0 + PI / 4.0
+					draw_circle(c + Vector2(cos(a), sin(a)) * t * 1.45, 3.0, STONE_DARK)
+			else:
+				var pulse := 0.5 + 0.5 * sin(_clock * 3.0)
+				# A wide halo spilling over the platform.
+				for k in 6:
+					draw_circle(c, t * (2.8 - k * 0.3), Color(TRIAL_COLOR, 0.035 + 0.02 * pulse))
+				# A ripple running outward.
+				var rip := fmod(_clock, 1.6) / 1.6
+				draw_arc(c, t * lerpf(1.5, 3.2, rip), 0, TAU, 64, Color(TRIAL_COLOR, 0.5 * (1.0 - rip)), 2.0)
+				# The ring itself, bright, and runes turning along it.
+				draw_arc(c, t * 1.45, 0, TAU, 64, Color(TRIAL_COLOR, 0.25), 7.0)
+				draw_arc(c, t * 1.45, 0, TAU, 64, Color(TRIAL_COLOR.lightened(0.4), 0.75 + 0.25 * pulse), 2.5)
+				for k in 8:
+					var a0 := _clock * 0.6 + TAU * k / 8.0
+					draw_arc(c, t * 1.2, a0, a0 + 0.35, 6, Color(TRIAL_COLOR, 0.6 + 0.3 * pulse), 2.0)
+				for k in 4:
+					var a := TAU * k / 4.0 + PI / 4.0
+					var n := c + Vector2(cos(a), sin(a)) * t * 1.45
+					draw_circle(n, 7.0, Color(TRIAL_COLOR, 0.2 + 0.15 * pulse))
+					draw_circle(n, 3.5, Color(1, 1, 1, 0.9))
 	# Loose rocks, bobbing slowly.
 	for p: Vector2i in rocks:
 		_draw_rock(origin + (Vector2(p) + Vector2(0.5, 0.5)) * t, hash(p))
@@ -1037,18 +1056,28 @@ func _draw_marker(m: MapMarker, rect: Rect2, font: Font) -> void:
 			draw_line(c + Vector2(0, 7), c + Vector2(0, 13), Color(0.3, 0.25, 0.4), 3)
 			label = ""
 		"trials":
-			# The proving ring's stone (D-192): a short obelisk with a glyph, bright while a trial waits.
+			# The proving ring's stone (D-192, D-195): dark and cold, or lit with a column of light.
 			var waiting := not _explorer.pending_trials().is_empty()
-			var glow := 0.6 + 0.4 * sin(_clock * 2.2) if waiting else 0.25
+			var pulse := 0.5 + 0.5 * sin(_clock * 3.0)
 			if waiting:
-				draw_circle(c, TILE * 0.55, Color(TRIAL_COLOR, 0.12 * glow))
+				# A beam rising from the stone, and motes drifting up it.
+				for k in 3:
+					var w := 22.0 - k * 7.0
+					draw_rect(Rect2(c.x - w / 2.0, c.y - TILE * 3.2, w, TILE * 3.2 - 6),
+						Color(TRIAL_COLOR, 0.1 + 0.07 * pulse))
+				for k in 6:
+					var f := fmod(_clock * 0.5 + k / 6.0, 1.0)
+					var mx := c.x + sin(_clock * 2.0 + k * 1.7) * 6.0
+					draw_circle(Vector2(mx, c.y - f * TILE * 3.0), 2.0, Color(1, 1, 1, 0.8 * (1.0 - f)))
+				draw_circle(c, TILE * 0.7, Color(TRIAL_COLOR, 0.18 + 0.12 * pulse))
 			var stone := PackedVector2Array([c + Vector2(-8, 12), c + Vector2(-6, -12), c + Vector2(0, -17),
 				c + Vector2(6, -12), c + Vector2(8, 12)])
-			draw_colored_polygon(stone, Color(0.14, 0.17, 0.24))
+			draw_colored_polygon(stone, Color(0.14, 0.17, 0.24) if waiting else Color(0.1, 0.1, 0.13))
 			stone.append(stone[0])
-			draw_polyline(stone, Color(TRIAL_COLOR, 0.35 + 0.5 * glow), 1.5)
-			draw_arc(c + Vector2(0, -3), 4.0, 0, TAU, 16, Color(TRIAL_COLOR, glow), 1.5)
-			draw_line(c + Vector2(0, -9), c + Vector2(0, 3), Color(TRIAL_COLOR, glow), 1.5)
+			var glyph := Color(TRIAL_COLOR.lightened(0.3), 0.8 + 0.2 * pulse) if waiting else Color(0.22, 0.22, 0.27)
+			draw_polyline(stone, Color(TRIAL_COLOR, 0.9) if waiting else Color(0.05, 0.05, 0.07), 1.5)
+			draw_arc(c + Vector2(0, -3), 4.0, 0, TAU, 16, glyph, 1.5)
+			draw_line(c + Vector2(0, -9), c + Vector2(0, 3), glyph, 1.5)
 			label = ""
 		"prop":
 			_draw_prop(m.arg(0), c)
@@ -1333,8 +1362,6 @@ func _draw_overlay(font: Font) -> void:
 			draw_colored_polygon(PackedVector2Array([Vector2(x - 6, row_y - 12), Vector2(x + 4, row_y - 6),
 				Vector2(x - 6, row_y)]), Color(1.0, 0.86, 0.35))
 		var status := "Locked"
-		if not open and _needs_trial(st):
-			status = "Locked: Technique Trial First"
 		if open:
 			var sec := _explorer.stage_secrets(st)
 			status = "Secrets %d/%d" % [sec["found"], sec["total"]]
@@ -1370,14 +1397,6 @@ func _draw_board_trial(font: Font, trial: TrialDef, x: float, row_y: float, pane
 		else "A guided fight. Win it to keep the technique; losing costs nothing."
 	draw_string(font, Vector2(x + 14, row_y + 24), desc, HORIZONTAL_ALIGNMENT_LEFT, -1, 15,
 		Color(SystemStyle.TEXT, 0.4 if learned else 0.7))
-
-
-## A stage locked only by a technique trial not won yet (D-191).
-func _needs_trial(stage: StageDef) -> bool:
-	for id: StringName in stage.requires:
-		if not Game.world.is_stage_cleared(id):
-			return false
-	return true
 
 
 ## Splits text into lines no wider than `width`, breaking at spaces.

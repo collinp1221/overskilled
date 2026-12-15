@@ -1729,3 +1729,13 @@ The user: allow saving within stages. Every map now allows saving outside a figh
 out with `save = false`); a save mid-stage resumes the run where it was, its clock and the gold
 a fall would cost included. Supersedes D-114's "save in the hub only". Reloading to undo a fall
 is possible; nothing stops it.
+
+### D-195: Trials don't gate stages; the proving ring blazes when a trial waits (2026-12-15)
+The user:
+- **No gate:** a stage no longer waits on the technique trial its required stages offered.
+  A player who moves on without the technique just falls and comes back. Reverses D-191's gate
+  (the console's "Locked: Technique Trial First" is gone).
+- **The proving ring's look:** dark stone with its ring unlit while no trial waits (all won, or
+  none offered yet); very prominent while one does. Built: a halo over the platform, a ripple
+  running outward, a bright ring with turning runes and glowing nodes, and a column of light
+  with rising motes over the stone.

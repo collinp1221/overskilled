@@ -845,12 +845,13 @@ func test_the_proving_ring_wakes_once_a_trial_is_offered() -> void:
 	assert_true(ex.pending_trials().is_empty())
 
 
-func test_a_trial_not_won_locks_the_next_stage() -> void:
+func test_a_trial_not_won_doesn_t_lock_the_next_stage() -> void:
+	# D-195 (was D-191's gate): skipping a trial only makes the next stage harder.
 	var ex := _arrive()
 	var next := StageDef.load_by_id(&"ember_caves")
+	assert_false(ex.is_stage_open(next), "the Trail first")
 	ex.world.set_flag("stage_cleared:greenhollow_trail")
-	assert_false(ex.is_stage_open(next), "Dodge's trial first (D-191)")
-	ex.hero.open_mechanic(Hero.DODGE)
+	assert_false(ex.hero.has_mechanic(Hero.DODGE))
 	assert_true(ex.is_stage_open(next))
 
 

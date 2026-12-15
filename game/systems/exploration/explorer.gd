@@ -649,17 +649,12 @@ func current_stage() -> StageDef:
 	return _stage
 
 
-## A stage is open once every stage it requires is cleared, and the technique trials those
-## clears offered are won (D-191).
+## A stage is open once every stage it requires is cleared. Technique trials don't gate it
+## (D-195): skipping one only makes the stage harder.
 func is_stage_open(stage: StageDef) -> bool:
 	for id: StringName in stage.requires:
 		if not world.is_stage_cleared(id):
 			return false
-		var before := StageDef.load_by_id(id)
-		if before:
-			for m: String in before.clear_mechanics:
-				if not hero.has_mechanic(StringName(m)):
-					return false
 	return true
 
 
