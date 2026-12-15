@@ -47,6 +47,7 @@ const LOG_COLORS := {
 	"block": Color(0.7, 0.9, 1.0), "dodge_failed": Color(1.0, 0.6, 0.4), "no_stamina": Color(1, 1, 1, 0.6),
 	"incoming": Color(1.0, 0.75, 0.45), "strike_perfect": Color(1.0, 0.86, 0.35), "strike_great": Color(0.9, 0.95, 1.0), "winding_up": Color(1.0, 0.4, 0.3), "interrupted": Color(0.5, 0.85, 1.0),
 	"enraged": Color(1.0, 0.4, 0.3), "status": Color(0.85, 0.85, 0.7),
+	"afflicted": Color(0.85, 0.6, 1.0), "status_tick": Color(0.85, 0.6, 1.0), "status_heal": Color(0.6, 1.0, 0.6), "cured": Color(0.7, 0.9, 1.0),
 	"item": Color(0.5, 0.85, 1.0), "summon": Color(1.0, 0.6, 0.4), "loot": Color(0.9, 0.8, 0.5), "absorb": Color(0.6, 1.0, 0.6), "heal": Color(0.6, 1.0, 0.6),
 }
 
@@ -86,6 +87,8 @@ const STATUS_TAGS := {
 	&"winding_up": ["Winding Up", Color(1.0, 0.4, 0.3)],
 	&"shelled": ["Shelled", Color(0.6, 0.8, 0.7)], &"cracked": ["Cracked", Color(1.0, 0.85, 0.4)],
 	&"enraged": ["Enraged", Color(1.0, 0.4, 0.3)],
+	&"poisoned": ["Poisoned", Color(0.6, 0.9, 0.35)], &"burning": ["Burning", Color(1.0, 0.55, 0.2)],
+	&"bleeding": ["Bleeding", Color(0.95, 0.3, 0.35)],
 }
 const ANIM_TIME := {"dodge": 0.4, "lunge": 0.22, "recoil": 0.25, "block": 0.2}
 var _anims: Dictionary[int, Dictionary] = {}
@@ -294,7 +297,9 @@ func _entries(menu: Menu) -> Array[Dictionary]:
 			if not _entries(Menu.ABILITIES).is_empty():
 				out.append({"text": "Abilities", "usable": true, "kind": "abilities"})
 			out.append({"text": "Items", "usable": not _entries(Menu.ITEMS).is_empty(), "kind": "items"})
-			out.append({"text": "Wait", "usable": true, "kind": "wait"})
+			# While burning, waiting puts it out (D-201): the menu says so.
+			var burning := _battle.hero_unit.has_status(&"burning")
+			out.append({"text": "Put Out Flames" if burning else "Wait", "usable": true, "kind": "wait"})
 			out.append({"text": "Flee  %d%%" % roundi(_battle.flee_chance() * 100.0) if _battle.can_flee() else "Flee",
 				"usable": _battle.can_flee(), "kind": "flee"})
 		Menu.ABILITIES:
@@ -638,6 +643,14 @@ func _show(events: Array[Dictionary]) -> void:
 						"size": 24, "dx": 130.0, "offset": 40.0})
 			"dodge_failed":
 				_popups.append({"target": target, "text": "Mistimed", "age": 0.0, "color": Color(1.0, 0.6, 0.4), "size": 22})
+			"status_tick":  # D-201 (a new status shows as its tag, no popup)
+				_flash[target] = 0.12
+				var tick_tag: Array = STATUS_TAGS.get(e["status"], ["", Color.WHITE])
+				_popups.append({"target": target, "text": str(int(e["damage"])), "age": 0.0, "color": tick_tag[1]})
+			"status_heal":
+				_popups.append({"target": target, "text": "+%d" % int(e["heal"]), "age": 0.0, "color": Color(0.5, 1.0, 0.5)})
+			"cured":
+				_popups.append({"target": target, "text": "Put Out", "age": 0.0, "color": Color(0.7, 0.9, 1.0), "size": 20})
 
 
 ## Weakness tiers (D-112): a popup for a non-neutral tier, and the hit reveals the tier.
@@ -876,12 +889,14 @@ func _draw_unit(font: Font, index: int, u: Combatant, color: Color, radius: floa
 		HORIZONTAL_ALIGNMENT_CENTER, 180, 12, SystemStyle.DIM_TEXT)
 	if u.winding_attack and u.is_alive():
 		draw_string(font, body + Vector2(-20, -radius - 8), "!", HORIZONTAL_ALIGNMENT_CENTER, 40, 34, Color(1.0, 0.35, 0.3))
+	if u.is_hero and u.is_alive():
+		_draw_hero_statuses(font, body + Vector2(0, -radius - 12))
 	if not u.is_hero and u.is_alive():
 		var tags: PackedStringArray = []
 		var tag_color := Color.WHITE
 		for id: StringName in u.statuses:
 			if STATUS_TAGS.has(id):
-				tags.append(STATUS_TAGS[id][0])
+				tags.append(_tag_label(u, id))
 				tag_color = STATUS_TAGS[id][1]
 		if not tags.is_empty():
 			draw_string(font, pos + Vector2(-110, radius + 72), ", ".join(tags), HORIZONTAL_ALIGNMENT_CENTER, 220, 14,
@@ -891,6 +906,33 @@ func _draw_unit(font: Font, index: int, u: Combatant, color: Color, radius: floa
 		if not known.is_empty():
 			draw_string(font, pos + Vector2(radius + 16, 5), known, HORIZONTAL_ALIGNMENT_LEFT, -1, 14,
 				Color(1.0, 0.9, 0.65, 0.9))
+
+
+## A status tag's text: its name, with the stack count once there are several (D-201).
+func _tag_label(u: Combatant, id: StringName) -> String:
+	var n := u.stacks(id)
+	return STATUS_TAGS[id][0] + (" ×%d" % n if n > 1 else "")
+
+
+## The hero's lingering statuses (D-201), each in its own colour, centred above the hero
+## (below sits the pools panel).
+func _draw_hero_statuses(font: Font, at: Vector2) -> void:
+	var labels: Array[String] = []
+	var colors: Array[Color] = []
+	for id: StringName in _battle.hero_unit.afflictions:
+		if STATUS_TAGS.has(id):
+			labels.append(_tag_label(_battle.hero_unit, id))
+			colors.append(STATUS_TAGS[id][1])
+	if labels.is_empty():
+		return
+	var gap := 14.0
+	var total := -gap
+	for l: String in labels:
+		total += font.get_string_size(l, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x + gap
+	var x := at.x - total / 2.0
+	for i in labels.size():
+		draw_string(font, Vector2(x, at.y), labels[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 15, colors[i])
+		x += font.get_string_size(labels[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x + gap
 
 
 func _draw_timeline(font: Font) -> void:

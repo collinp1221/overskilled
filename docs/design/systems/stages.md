@@ -124,9 +124,10 @@ Dodge opened on the Trail clear, and Stamina was raised for it (starts full at 2
 - **One kind of attack per depth** (zones, random encounters, TODO(tuning)):
   1. **Mouth** (`a`): Cave Bats (SPD 13, faster than the hero), alone or in pairs: plain single
      hits, the first speed difference ("keeping up" trains Footwork).
-  2. **Middle** (`b`): Ember Bats (delayed Ember Breath, windup 1.6 s), Ashcrawlers, mixes.
+  2. **Middle** (`b`): Ember Bats (delayed Ember Breath, windup 1.6 s; it **burns**, D-201),
+     Ashcrawlers, mixes.
   3. **Deep** (`c`): Ashcrawler combos (Pincers, 2 hits) in pairs and with Ember Bats.
-  4. **The Cinderhide's hollow:** a 3-hit Claw combo and a heavy Cinder Breath, enraged below
+  4. **The Cinderhide's hollow:** a 3-hit Claw combo and a heavy Cinder Breath (burns), enraged below
      30% HP. Retuned for Attack and Dodge: HP 650, ATK 24, DEF 16, SPD 8 (was 500/22/18).
 - **Numbers** are set for a hero fresh from the Trail (HP ~133, ATK ~23, DEF ~14): Cave Bat
   50/15/4, Ember Bat 70/18/6, Ashcrawler 110/18/10 (HP/ATK/DEF), TODO(tuning).
@@ -151,11 +152,13 @@ is far past Swordplay 100 by now). **Clearing it opens Block** (taught in stage 
   3. **The rot wood** (`r`, north): Rotcallers summon a Blightling on their first turn and
      every 3 turns, up to 2 standing. Hit the caller first.
   4. **The blight's heart** (past the rot wood): the **Blightmother**, a shelled summoner (two
-     Blightlings every 4 turns) with a 2-hit Thorn Lash and a heavy Rot Slam. HP 520 (650 before D-200: Power
-     Strike's stagger had been holding back her slam), ATK 22, DEF 16, SPD 9.
+     Blightlings every 4 turns) with a 2-hit Thorn Lash (poisons) and a heavy Rot Slam. HP 470 (650 before D-200,
+     when Power Strike's stagger held back her slam; 520 before D-201's poison), ATK 22, DEF 16,
+     SPD 9.
 - **Numbers** are set for a hero fresh from the caves (HP ~169, ATK ~36, DEF ~21, SPD ~16):
   Blightling 80/26/6 SPD 12, Husk Beetle 200/32/16 SPD 10, Rotcaller 150/28/12 SPD 12
-  (HP/ATK/DEF), TODO(tuning).
+  (HP/ATK/DEF), TODO(tuning). The blight **poisons** (D-201): Blightlings, Rotcallers and the
+  Blightmother; the hero learns Poison Resistance here.
 - **Measured** (simulated players through all three stages, [../balance.md](../balance.md)):
   median 21 fights to the clear, about 3 falls (1.5 at the Blightmother), with typical or good
   dodging alike: Focus decides this stage more than reactions do.

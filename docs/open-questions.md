@@ -29,9 +29,10 @@ Remove an entry when it's settled, and log the answer in `decisions.md`.
   and the other effects of the skill (SPD) keep it worth training.
 - **Timed strikes follow-ups (D-089):** other action kinds (magic) would key off their own
   skill. (Extra rewards for Perfects: no, D-200.)
-- **Combat statuses (D-200, after Flurry):** enemy-on-hero Poison, Burn and Bleed, each
-  training its resistance skill; the hero Exposed after a mistimed dodge (a punishment, not a
-  reward); hero-on-enemy statuses from abilities (e.g. Cleave applying Bleed), never from timing.
+- **More statuses (after D-201):** hero-on-enemy statuses from abilities or skill traits (e.g.
+  Cleave applying Bleed), never from timing; which enemies bleed the hero in arc 2; should a
+  Field Medicine item cure statuses? (Exposed after a mistimed dodge was dropped: a mistimed
+  dodge already costs Stamina and takes the hit.)
 - **Reactions in auto-battle (user idea, 2026-12-12; for the tactics discussion):** auto could
   dodge and block too, with a chance to try and a chance to succeed keyed off the skill.
   Claude's suggestion: model auto as a slightly sloppy player (a press at the impact ± random

@@ -157,7 +157,7 @@ to it per level, uncapped. **Field Medicine (D-103):** learned by healing with i
 +0.2% item healing per level, in and out of fights. **Escape Artist (D-103):** learned by
 fleeing (6 XP) and failed attempts (2 XP); +0.2% flee chance multiplier per level.
 **Resistances (D-102):** one per damage type, learned by
-taking it. Fire and Poison: +0.0621% per level, linear, can pass 100%. Slash, Pierce and Blunt:
+taking it, status damage included (D-201: poison ticks train Poison Resistance, burns Fire). Fire and Poison: +0.0621% per level, linear, can pass 100%. Slash, Pierce and Blunt:
 diminishing toward a 50% ceiling (`StatGrant.approach` / `half_level`), a quarter of the XP.
 **Precision (D-100, D-101):** learned by Great (3 XP), Perfect (9 XP) and mistimed (1 XP) strikes; +0.00048 Great and +0.0012 Perfect strike bonus per level (Perfect ×1.9 at 250, ×3.4 at 1000), plus +0.00001 / +0.000005 s strike windows. **Evasion (D-101):** learned by dodges (6 XP) and mistimed dodges (2 XP); +0.000044 s dodge window per level. **Bulwark (D-101):** learned by perfect blocks (6 XP) and blocks (2 XP); +0.000021 s perfect-block window per level. Endurance +0.24 HP/level and Recovery at 50, Fire Resistance +0.0621% fire_resist/level (100% at
 level 1000 with its ranks; past that it absorbs, D-038). **Composure (D-060):** learned by spending Focus

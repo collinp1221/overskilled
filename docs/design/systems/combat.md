@@ -334,6 +334,30 @@ type, element, power, `windup`, `heavy`, `hits`), XP and a gold range. Drops com
     `shell_crack_turns` (2) of its turns, then the shell grows back.
   - **Enraged** (`enrage_at`): when HP first drops to that share, SPD × (1 + `enrage_spd`),
     as a `status:enraged` stat modifier.
+- **Lingering statuses (D-201)** (`StatusDef`, `data/statuses/<id>.tres`; on a unit as
+  `Combatant.afflictions`, id → each stack's turns left). An attack with `inflicts` leaves one
+  on the hero with every hit that isn't dodged: **a dodge avoids it, a block lessens the hit but
+  not the status** (Perfect blocks too: no timing rewards). The rules:
+  - **Every status is a lesson.** Its damage is typed (`damage_type`): the matching resistance
+    lessens it, and taking it trains that resistance like any hit (`took_damage`). Past 100%
+    an element heals instead (D-038): enough Poison Resistance and poison is food.
+  - **Absurd both ways:** stacks are uncapped.
+  - **Each asks a different answer.** **They end with the fight** (a new `Combatant` each fight).
+  - Damage is a share of the unit's max HP, so it scales at any size. Ticks come at the end of
+    the unit's own turn, after its action.
+
+  | Status | Type | Effect (TODO(tuning)) | Answer | Where |
+  |---|---|---|---|---|
+  | **Poisoned** | poison | 1% max HP per stack per turn; each hit adds a stack lasting 3 turns | Dodge, kill the source, Poison Resistance | Hollowmere: Spore Bite, Spore Lash, the Blightmother's Thorn Lash |
+  | **Burning** | fire | 4% max HP per turn for 3 turns; doesn't stack, a new burn refreshes it | **Wait puts it out** (the menu shows Wait as "Put Out Flames") | Ember Caves: Ember Breath, Cinder Breath |
+  | **Bleeding** | slash | 4% max HP per stack on every dodge attempt, 3 turns | Block or tank instead of dodging | Built, unused: arc 2 |
+
+  The default tactic Waits out a burn with 2+ turns left once below half HP (waiting every
+  time would never attack against bats that burn each turn). The hero's statuses show as
+  coloured tags above the hero ("Poisoned ×3"); ticks pop up as numbers. To keep the stages'
+  win rates, the hits that carry a status were weakened (the status is the threat now): Spore
+  Bite and Spore Lash 1.0 → 0.7, Thorn Lash 0.6 → 0.4, Ember Breath 1.2 → 0.75, Cinder Breath
+  2.0 → 1.3, and the Blightmother's HP 520 → 470.
 
 ### How the rough slice plays
 - Exploration hands the fight to the battle scene (`Game.pending_fight`), which

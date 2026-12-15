@@ -16,8 +16,11 @@ var summons_done: int = 0
 ## Its own turns so far (D-190: summoners count them).
 var turns_taken: int = 0
 ## Statuses (D-081): id → turns left, -1 = until something removes it. Ids: winding_up,
-## shelled, cracked, enraged. Turn counts tick down at the end of its own turns.
+## shelled, cracked, enraged, and the afflictions below (as -1). Turn counts tick down at the
+## end of its own turns.
 var statuses: Dictionary[StringName, int] = {}
+## Lingering statuses from attacks (D-201, StatusDef): id → each stack's turns left.
+var afflictions: Dictionary[StringName, PackedInt32Array] = {}
 ## The heavy attack it's winding up (with the winding_up status).
 var winding_attack: AttackDef
 
@@ -47,6 +50,51 @@ static func for_enemy(def: EnemyDef, p_name: String = "") -> Combatant:
 
 func has_status(id: StringName) -> bool:
 	return statuses.has(id)
+
+
+## Stacks of an affliction (0 = none).
+func stacks(id: StringName) -> int:
+	return afflictions[id].size() if afflictions.has(id) else 0
+
+
+## The most turns any stack of an affliction has left (0 = none).
+func affliction_turns(id: StringName) -> int:
+	var most := 0
+	for t: int in afflictions.get(id, PackedInt32Array()):
+		most = maxi(most, t)
+	return most
+
+
+## Adds an affliction: a new stack, or a refresh for one that doesn't stack.
+func afflict(def: StatusDef) -> void:
+	var timers: PackedInt32Array = afflictions.get(def.id, PackedInt32Array())
+	if def.stacks or timers.is_empty():
+		timers.append(def.turns)
+	else:
+		timers[0] = def.turns
+	afflictions[def.id] = timers
+	statuses[def.id] = -1
+
+
+func cure(id: StringName) -> void:
+	afflictions.erase(id)
+	statuses.erase(id)
+
+
+## Counts every stack down by a turn; spent stacks fall off. Returns ids now gone.
+func tick_afflictions() -> Array[StringName]:
+	var gone: Array[StringName] = []
+	for id: StringName in afflictions.keys():
+		var left := PackedInt32Array()
+		for t: int in afflictions[id]:
+			if t > 1:
+				left.append(t - 1)
+		if left.is_empty():
+			cure(id)
+			gone.append(id)
+		else:
+			afflictions[id] = left
+	return gone
 
 
 ## Ends this unit's own turn: counts down timed statuses. Returns ids that ran out.

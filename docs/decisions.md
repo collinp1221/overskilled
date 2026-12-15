@@ -1788,3 +1788,19 @@ The user: Power Strike's stagger was close to a stun, too strong. Agreed:
   the clear; 520 puts her back near the old win rates. TODO(tuning).
 - The default tactic follows: Flurry a shell, Power Strike a windup, Cleave packs.
 - Statuses (Poison, Burn, Bleed, Exposed) come after this; see open-questions.
+
+### D-201: Lingering statuses: Poisoned, Burning, Bleeding (2026-12-15)
+Agreed with the user (Claude proposed, the user accepted every point):
+- **Every status is a lesson:** its damage is typed, so it trains that resistance skill.
+- **Absurd both ways:** stacks are uncapped, and past 100% resistance an element heals (poison
+  you're resistant enough to becomes food, D-038).
+- **Each asks a different answer:** Poisoned stacks (dodge, kill fast, resist); Burning is
+  put out by Waiting; Bleeding costs HP on every dodge (block or tank instead).
+- **No timing rewards:** the hero's statuses on enemies will come from abilities, never from
+  timing. **They end with the fight.**
+- **A dodge avoids a status; a block lessens the hit but the status still lands.**
+- **Placement:** Poison in Hollowmere (the blight), Burn back into the Ember Caves, Bleed
+  built but waiting for arc 2.
+- Tuning to keep the stages' win rates: poison 1% max HP a stack a turn, burn 4% for 3 turns;
+  the hits that carry them weakened; the Blightmother 520 → 470 HP. All TODO(tuning).
+- Dropped: Exposed after a mistimed dodge (it would punish the same mistake twice).

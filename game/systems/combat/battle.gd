@@ -92,6 +92,7 @@ var _over := false
 var _won := false
 var _fled := false
 var _abilities: Dictionary[StringName, AbilityDef] = {}
+var _statuses: Dictionary[StringName, StatusDef] = {}
 ## Learn-by-doing XP earned so far this fight. Given only on a victory (D-065).
 var _pending_xp: Dictionary[StringName, float] = {}
 ## Discovery-condition counts held the same way (D-107): skill id → events.
@@ -289,6 +290,8 @@ func step() -> Array[Dictionary]:
 			# Turn-based (D-088): wait for the player's choice.
 			_awaiting_hero = true
 			return [_event("hero_turn", "", HERO)]
+		elif _should_wait():
+			events.append_array(_wait())
 		else:
 			var ability := _choose_hero_ability()
 			cost = ability.cost
@@ -300,6 +303,8 @@ func step() -> Array[Dictionary]:
 					break
 				events.append_array(_hero_act(ability, t, strike_mult(_bot_strike())))
 			_action_hits.clear()
+		if not _over and not _alive_enemies().is_empty():
+			events.append_array(_tick_afflictions(actor))
 	else:
 		events.append_array(_enemy_act(actor))
 		events.append_array(_end_enemy_turn(actor))
@@ -349,6 +354,8 @@ func strike_hits_left() -> int:
 func hero_auto_turn() -> Array[Dictionary]:
 	if not is_awaiting_hero():
 		return []
+	if _should_wait():
+		return hero_wait()
 	var ability := _choose_hero_ability()
 	return hero_act(ability.id, enemies.find(_auto_target(ability)))
 
@@ -381,9 +388,29 @@ func hero_use_item(item_id: StringName) -> Array[Dictionary]:
 func hero_wait() -> Array[Dictionary]:
 	if not is_awaiting_hero():
 		return []
-	var events: Array[Dictionary] = [_event("wait", "%s waits." % hero_unit.display_name, HERO)]
+	var events := _wait()
 	events.append_array(_end_hero_turn(100.0))
 	return events
+
+
+## Waiting: puts out what a stop puts out (Burning, D-201), else just passes.
+func _wait() -> Array[Dictionary]:
+	for id: StringName in hero_unit.afflictions.keys():
+		if _status(id).wait_clears:
+			hero_unit.cure(id)
+			return [_event("cured", "%s stops and puts out the flames." % hero_unit.display_name, HERO)]
+	return [_event("wait", "%s waits." % hero_unit.display_name, HERO)]
+
+
+## The default tactic waits to put out a burn with 2+ turns still to run, once below half
+## HP (D-201): against enemies that burn every turn, waiting each time would never attack.
+func _should_wait() -> bool:
+	if hero_unit.hp > hero_unit.max_hp() * 0.5:  # TODO(tuning)
+		return false
+	for id: StringName in hero_unit.afflictions.keys():
+		if _status(id).wait_clears and hero_unit.affliction_turns(id) >= 2:
+			return true
+	return false
 
 
 ## The hero's turn: a flee attempt (D-062). On a failure the turn is spent.
@@ -398,7 +425,11 @@ func hero_flee() -> Array[Dictionary]:
 func _end_hero_turn(cost: float) -> Array[Dictionary]:
 	_awaiting_hero = false
 	hero_unit.next_time += _turn_delay(hero_unit, cost)
-	return _check_end()
+	var events: Array[Dictionary] = []
+	if not _over and not _alive_enemies().is_empty():  # a won fight ends here, statuses too
+		events.append_array(_tick_afflictions(hero_unit))
+	events.append_array(_check_end())
+	return events
 
 
 func _spend_focus(ability: AbilityDef) -> Array[Dictionary]:
@@ -695,6 +726,7 @@ func _resolve_attack(attacker: Combatant, attack: AttackDef, reaction: Reaction)
 		Reaction.DODGE:
 			events.append(_event("dodge", "%s dodges %s!" % [hero_unit.display_name, what], HERO))
 			events.append_array(_learn("dodged", attack.damage_type, 1.0))
+			events.append_array(_dodge_costs())
 			return events
 		Reaction.PERFECT_BLOCK:
 			guard -= 1.0
@@ -706,6 +738,7 @@ func _resolve_attack(attacker: Combatant, attack: AttackDef, reaction: Reaction)
 					e["type"] = "parry"
 					e["text"] = "Perfect block! " + String(e["text"])
 			events.append_array(parried)
+			events.append_array(_inflict(hero_unit, attack))
 			events.append_array(_learn("parried", attack.damage_type, 1.0))
 			# Steady Guard (Parry 50, D-079): a parry steadies you, giving Focus.
 			var steady := hero_unit.stat(&"parry_focus")
@@ -725,17 +758,98 @@ func _resolve_attack(attacker: Combatant, attack: AttackDef, reaction: Reaction)
 					e["type"] = "block"
 					e["text"] = "Blocked! " + String(e["text"])
 			events.append_array(blocked)
+			events.append_array(_inflict(hero_unit, attack))
 			events.append_array(_learn("blocked", attack.damage_type, 1.0))
 			return events
 		Reaction.DODGE_FAILED:
 			events.append(_event("dodge_failed", "Mistimed!", HERO))
 			# Every attempt teaches Evasion a little (D-101). Rolled after the hit below.
 			var after := _hit(attacker, hero_unit, attack.power, attack.type, attack.damage_type, attack.display_name)
+			after.append_array(_inflict(hero_unit, attack))
 			after.append_array(_learn("dodge_failed", attack.damage_type, 1.0))
+			after.append_array(_dodge_costs())
 			events.append_array(after)
 			return events
 	events.append_array(_hit(attacker, hero_unit, attack.power, attack.type, attack.damage_type, attack.display_name))
+	events.append_array(_inflict(hero_unit, attack))
 	return events
+
+
+# --- lingering statuses (D-201) ----------------------------------------------
+
+## The status `attack` leaves on `target`, if any (it must still stand).
+func _inflict(target: Combatant, attack: AttackDef) -> Array[Dictionary]:
+	if attack.inflicts.is_empty() or not target.is_alive():
+		return []
+	var def := _status(attack.inflicts)
+	if def == null:
+		return []
+	target.afflict(def)
+	var n := target.stacks(def.id)
+	var text := "%s is %s!" % [target.display_name, def.display_name.to_lower()]
+	if n > 1:
+		text += " (%d)" % n
+	var e := _event("afflicted", text, _index_of(target))
+	e["status"] = def.id
+	return [e]
+
+
+## End of `u`'s own turn: each affliction ticks (damage per stack, typed), then counts down.
+func _tick_afflictions(u: Combatant) -> Array[Dictionary]:
+	var events: Array[Dictionary] = []
+	for id: StringName in u.afflictions.keys():
+		var def := _status(id)
+		if def.tick_share > 0.0 and u.is_alive():
+			events.append_array(_status_damage(u, def, def.tick_share * u.stacks(id)))
+	u.tick_afflictions()
+	if not u.is_alive():
+		events.append(_event("defeated", "%s is defeated!" % u.display_name, _index_of(u)))
+	return events
+
+
+## Bleeding (D-201): each dodge attempt opens the wounds.
+func _dodge_costs() -> Array[Dictionary]:
+	var events: Array[Dictionary] = []
+	for id: StringName in hero_unit.afflictions.keys():
+		var def := _status(id)
+		if def.dodge_share > 0.0 and hero_unit.is_alive():
+			events.append_array(_status_damage(hero_unit, def, def.dodge_share * hero_unit.stacks(id)))
+	return events
+
+
+## A status's damage: `share` of max HP, less the resistance to its type (D-102). Past 100%
+## an element heals instead (D-038). Taking it trains that resistance like any hit.
+func _status_damage(u: Combatant, def: StatusDef, share: float) -> Array[Dictionary]:
+	var resist := u.stat(DamageTypes.resist_stat(def.damage_type))
+	if DamageTypes.is_physical(def.damage_type):
+		resist = minf(resist, 1.0)
+	var amount := u.max_hp() * share * (1.0 - resist)
+	var ui := _index_of(u)
+	if amount < 0.0:
+		var healed := minf(maxf(roundf(-amount), 1.0), u.max_hp() - u.hp)
+		u.hp += healed
+		var h := _event("status_heal", "%s: %s recovers %d HP." % [def.display_name, u.display_name, int(healed)], ui)
+		h["heal"] = healed
+		h["status"] = def.id
+		return [h]
+	if resist >= 1.0:
+		return []
+	var damage := maxf(roundf(amount), 1.0)
+	u.hp = maxf(u.hp - damage, 0.0)
+	var e := _event("status_tick", "%s: %s takes %d damage." % [def.display_name, u.display_name, int(damage)], ui)
+	e["damage"] = damage
+	e["status"] = def.id
+	e["damage_type"] = def.damage_type
+	var events: Array[Dictionary] = [e]
+	if u.is_hero:
+		events.append_array(_learn("took_damage", def.damage_type, _significance(damage, u)))
+	return events
+
+
+func _status(id: StringName) -> StatusDef:
+	if not _statuses.has(id):
+		_statuses[id] = StatusDef.load_by_id(id)
+	return _statuses[id]
 
 
 # --- turns ------------------------------------------------------------------
@@ -881,7 +995,7 @@ func _enemy_act(actor: Combatant) -> Array[Dictionary]:
 
 ## End of an enemy's turn: timed statuses count down. A cracked shell grows back.
 func _end_enemy_turn(actor: Combatant) -> Array[Dictionary]:
-	var events: Array[Dictionary] = []
+	var events := _tick_afflictions(actor)
 	for id: StringName in actor.tick_statuses():
 		if id == &"cracked" and actor.enemy_def.shell_reduction > 0.0:
 			actor.statuses[&"shelled"] = -1

@@ -6,6 +6,8 @@
 [sub_resource type="Resource" id="Resource_blightling_0"]
 script = ExtResource("1_blightling")
 display_name = "Spore Bite"
+power = 0.7
+inflicts = &"poisoned"
 damage_type = &"poison"
 
 [resource]

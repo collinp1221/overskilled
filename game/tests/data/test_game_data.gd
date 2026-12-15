@@ -244,6 +244,8 @@ func test_enemy_attacks_are_valid() -> void:
 			assert_true(a.windup >= 0.3, "%s: %s windup too short" % [def.id, a.display_name])
 			assert_true(a.hits >= 1, "%s: %s hits" % [def.id, a.display_name])
 			assert_true(DamageTypes.is_known(a.damage_type), "%s: %s needs a damage type, has '%s'" % [def.id, a.display_name, a.damage_type])
+			if not a.inflicts.is_empty():
+				assert_true(StatusDef.load_by_id(a.inflicts) != null, "%s: %s inflicts unknown '%s'" % [def.id, a.display_name, a.inflicts])
 		assert_true(def.family in EnemyDef.FAMILIES, "%s needs a family, has '%s'" % [def.id, def.family])
 		assert_true(def.shell_reduction >= 0.0 and def.shell_reduction < 1.0, "%s shell" % def.id)
 		assert_true(def.enrage_at >= 0.0 and def.enrage_at < 1.0, "%s enrage" % def.id)
@@ -380,3 +382,13 @@ func test_stages_reference_real_maps() -> void:
 			assert_true(ids.has(req), "%s requires unknown stage %s" % [st.id, req])
 		for m: String in st.clear_mechanics:
 			assert_true(m in [String(Hero.DODGE), String(Hero.BLOCK), String(Hero.FOCUS)], "%s opens unknown mechanic %s" % [st.id, m])
+
+
+func test_statuses_are_valid() -> void:
+	for f: String in DirAccess.get_files_at(StatusDef.DIR):
+		if not f.ends_with(".tres"):
+			continue
+		var d := load(StatusDef.DIR.path_join(f)) as StatusDef
+		assert_eq(String(d.id), f.get_basename(), "file name = id")
+		assert_true(DamageTypes.is_known(d.damage_type), "%s: damage type" % d.id)
+		assert_true(d.turns > 0 and (d.tick_share > 0.0 or d.dodge_share > 0.0), "%s does something" % d.id)

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StatusDef" format=3]
+
+[ext_resource type="Script" path="res://systems/combat/status_def.gd" id="1_status"]
+
+[resource]
+script = ExtResource("1_status")
+id = &"bleeding"
+display_name = "Bleeding"
+damage_type = &"slash"
+dodge_share = 0.04
+turns = 3
+stacks = true
+wait_clears = false

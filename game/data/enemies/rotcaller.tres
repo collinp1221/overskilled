@@ -6,6 +6,8 @@
 [sub_resource type="Resource" id="Resource_rotcaller_0"]
 script = ExtResource("1_rotcaller")
 display_name = "Spore Lash"
+power = 0.7
+inflicts = &"poisoned"
 damage_type = &"poison"
 
 [resource]

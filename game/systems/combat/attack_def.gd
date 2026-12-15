@@ -19,6 +19,9 @@ enum Type { WEAPON, NATURAL, MAGIC }
 @export var heavy: bool = false
 ## Combo: this many hits in a row, each with its own ring and reaction. Power is per hit.
 @export var hits: int = 1
+## A status (data/statuses/<id>.tres) each hit leaves on the hero unless dodged: a block
+## lessens the hit, not the status (D-201). &"" = none.
+@export var inflicts: StringName = &""
 
 
 static func make(p_name: String, p_type: Type, p_power: float = 1.0, p_damage_type: StringName = &"") -> AttackDef:

@@ -1334,3 +1334,112 @@ func test_fights_train_swordplay_and_keeping_up_trains_footwork() -> void:
 	for i in 40:
 		slow._hit(slow.hero_unit, slow.enemies[0], 10.0, AttackDef.Type.WEAPON, &"slash", "Attack")
 	assert_eq(float(slow._pending_xp.get(&"footwork", 0.0)), 0.0, "a slower foe teaches no speed")
+
+
+# --- lingering statuses (D-201) -------------------------------------------------
+
+func _afflicting(status: StringName, damage_type: StringName = &"") -> AttackDef:
+	var a := AttackDef.make("Sting", AttackDef.Type.NATURAL, 1.0, damage_type)
+	a.inflicts = status
+	return a
+
+
+func test_a_landed_or_blocked_hit_afflicts_a_dodged_one_doesnt() -> void:
+	var b := Battle.new(_hero(), [_dummy()] as Array[EnemyDef], 1)
+	var sting := _afflicting(&"poisoned")
+	b._resolve_attack(b.enemies[0], sting, Battle.Reaction.DODGE)
+	assert_eq(b.hero_unit.stacks(&"poisoned"), 0, "a dodge avoids it")
+	b.guard = 2.0
+	var e := b._resolve_attack(b.enemies[0], sting, Battle.Reaction.BLOCK)
+	assert_true("afflicted" in _types(e), "a block lessens the hit, not the status")
+	b._resolve_attack(b.enemies[0], sting, Battle.Reaction.NONE)
+	assert_eq(b.hero_unit.stacks(&"poisoned"), 2, "poison stacks")
+	assert_true(b.hero_unit.has_status(&"poisoned"))
+
+
+func test_poison_ticks_per_stack_at_the_end_of_the_hero_s_turn_and_fades() -> void:
+	var b := Battle.new(_hero(), [_dummy({&"hp": 100000, &"atk": 0})] as Array[EnemyDef], 1)
+	b.manual_turns = true
+	var poison := StatusDef.load_by_id(&"poisoned")
+	b.hero_unit.afflict(poison)
+	b.hero_unit.afflict(poison)
+	var hp := b.hero_unit.hp
+	var max_hp := b.hero_unit.max_hp()
+	_to_hero_turn(b)
+	var e := b.hero_wait()
+	assert_true("status_tick" in _types(e))
+	assert_almost_eq(hp - b.hero_unit.hp, roundf(max_hp * poison.tick_share * 2), 0.001)
+	for i in poison.turns:
+		_to_hero_turn(b)
+		b.hero_wait()
+	assert_false(b.hero_unit.has_status(&"poisoned"), "it wears off")
+
+
+func test_resistance_lessens_a_status_and_past_100_percent_heals() -> void:
+	var hero := _hero()
+	var b := Battle.new(hero, [_dummy()] as Array[EnemyDef], 1)
+	var poison := StatusDef.load_by_id(&"poisoned")
+	_give(hero, &"poison_resist", 0.5)
+	var e := b._status_damage(b.hero_unit, poison, 0.1)
+	assert_almost_eq(float(e[0]["damage"]), roundf(b.hero_unit.max_hp() * 0.05), 0.001)
+	_give(hero, &"poison_resist", 1.0)
+	b.hero_unit.hp = 10.0
+	e = b._status_damage(b.hero_unit, poison, 0.1)
+	assert_eq(String(e[0]["type"]), "status_heal", "150%: the poison heals (D-038)")
+	assert_true(b.hero_unit.hp > 10.0)
+
+
+func test_status_damage_trains_its_resistance() -> void:
+	var hero := _found_hero()
+	var b := Battle.new(hero, [_dummy({&"hp": 1})] as Array[EnemyDef], 1)
+	var poison := StatusDef.load_by_id(&"poisoned")
+	for i in 40:
+		b._status_damage(b.hero_unit, poison, 0.05)
+	assert_true(b._pending_xp.get(&"poison_resistance", 0.0) > 0.0)
+
+
+func test_burning_refreshes_and_wait_puts_it_out() -> void:
+	var b := Battle.new(_hero(), [_dummy({&"hp": 100000, &"atk": 0})] as Array[EnemyDef], 1)
+	b.manual_turns = true
+	var burn := _afflicting(&"burning", &"fire")
+	b._resolve_attack(b.enemies[0], burn, Battle.Reaction.NONE)
+	b._resolve_attack(b.enemies[0], burn, Battle.Reaction.NONE)
+	assert_eq(b.hero_unit.stacks(&"burning"), 1, "burning doesn't stack")
+	_to_hero_turn(b)
+	var hp := b.hero_unit.hp
+	var e := b.hero_wait()
+	assert_true("cured" in _types(e))
+	assert_false("status_tick" in _types(e), "put out before it ticks")
+	assert_almost_eq(b.hero_unit.hp, hp)
+
+
+func test_auto_tactic_waits_out_a_fresh_burn() -> void:
+	var b := Battle.new(_hero(), [_dummy({&"hp": 100000, &"atk": 0})] as Array[EnemyDef], 1)
+	b.hero_unit.afflict(StatusDef.load_by_id(&"burning"))
+	b.hero_unit.hp = b.hero_unit.max_hp() * 0.4
+	var types: Array = []
+	while b.hero_unit.has_status(&"burning") and types.size() < 50:
+		types.append_array(_types(b.step()))
+	assert_true("cured" in types)
+
+
+func test_bleeding_costs_hp_per_dodge() -> void:
+	var b := Battle.new(_hero(), [_dummy({&"atk": 0})] as Array[EnemyDef], 1)
+	var swipe := AttackDef.make("Swipe", AttackDef.Type.NATURAL, 1.0, &"slash")
+	b.hero_unit.afflict(StatusDef.load_by_id(&"bleeding"))
+	var hp := b.hero_unit.hp
+	var e := b._resolve_attack(b.enemies[0], swipe, Battle.Reaction.DODGE)
+	assert_true("status_tick" in _types(e))
+	assert_true(b.hero_unit.hp < hp)
+	hp = b.hero_unit.hp
+	b.guard = 1.0
+	b._resolve_attack(b.enemies[0], AttackDef.make("Tap", AttackDef.Type.NATURAL, 0.0), Battle.Reaction.BLOCK)
+	assert_true(b.hero_unit.hp >= hp - 1.0, "blocking doesn't open the wounds")
+
+
+func test_statuses_end_with_the_fight() -> void:
+	var hero := _hero()
+	var b := Battle.new(hero, [_dummy()] as Array[EnemyDef], 1)
+	b.hero_unit.afflict(StatusDef.load_by_id(&"poisoned"))
+	var next := Battle.new(hero, [_dummy()] as Array[EnemyDef], 2)
+	assert_false(next.hero_unit.has_status(&"poisoned"))
