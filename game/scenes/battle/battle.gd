@@ -94,6 +94,11 @@ const ANIM_TIME := {"dodge": 0.4, "lunge": 0.22, "recoil": 0.25, "block": 0.2}
 var _anims: Dictionary[int, Dictionary] = {}
 ## Expanding rings (perfect blocks): {pos, age}.
 var _bursts: Array[Dictionary] = []
+## Status damage effects (D-201): {target, status, age}: bubbles, flames or drops on the unit.
+var _status_fx: Array[Dictionary] = []
+## A flash's tint by unit (absent = the red of a hit).
+var _flash_color: Dictionary[int, Color] = {}
+const STATUS_FX_TIME := 0.8  # TODO(tuning)
 ## The targeted enemy (index into enemies) for single-target actions. Kept between turns.
 var _target := 0
 ## The command menu (D-109): which list the cursor is in, the cursor in each, and the
@@ -201,6 +206,7 @@ func _process(delta: float) -> void:
 		_flash[k] -= delta
 		if _flash[k] <= 0.0:
 			_flash.erase(k)
+			_flash_color.erase(k)
 	for k: int in _anims.keys():
 		_anims[k]["age"] = float(_anims[k]["age"]) + delta
 		if float(_anims[k]["age"]) >= float(ANIM_TIME[_anims[k]["kind"]]):
@@ -208,6 +214,9 @@ func _process(delta: float) -> void:
 	for b: Dictionary in _bursts:
 		b["age"] = float(b["age"]) + delta
 	_bursts = _bursts.filter(func(b: Dictionary) -> bool: return float(b["age"]) < 0.4)
+	for f: Dictionary in _status_fx:
+		f["age"] = float(f["age"]) + delta
+	_status_fx = _status_fx.filter(func(f: Dictionary) -> bool: return float(f["age"]) < STATUS_FX_TIME)
 	for p: Dictionary in _popups:
 		p["age"] = float(p["age"]) + delta
 	_popups = _popups.filter(func(p: Dictionary) -> bool: return float(p["age"]) < 1.0)
@@ -648,7 +657,9 @@ func _show(events: Array[Dictionary]) -> void:
 			"dodge_failed":
 				_popups.append({"target": target, "text": "Mistimed", "age": 0.0, "color": Color(1.0, 0.6, 0.4), "size": 22})
 			"status_tick":  # D-201 (a new status shows as its tag, no popup)
-				_flash[target] = 0.12
+				_flash[target] = 0.2
+				_flash_color[target] = (STATUS_TAGS.get(e["status"], ["", Color(1, 0.3, 0.3)])[1] as Color).lerp(Color.WHITE, 0.15)
+				_status_fx.append({"target": target, "status": e["status"], "age": 0.0})
 				var tick_tag: Array = STATUS_TAGS.get(e["status"], ["", Color.WHITE])
 				_popups.append({"target": target, "text": str(int(e["damage"])), "age": 0.0, "color": tick_tag[1]})
 			"status_heal":
@@ -693,6 +704,8 @@ func _draw() -> void:
 	for i in _battle.enemies.size():
 		var e := _battle.enemies[i]
 		_draw_unit(font, i, e, ENEMY_COLORS.get(e.enemy_def.id, Color(0.8, 0.3, 0.3)), 28.0)
+	for f: Dictionary in _status_fx:
+		_draw_status_fx(f)
 	for p: Dictionary in _popups:
 		var age: float = p["age"]
 		var pos := _unit_pos(p["target"]) + Vector2(-90 + float(p.get("dx", 0.0)), -50 + float(p.get("offset", 0.0)) - age * 40.0)
@@ -707,6 +720,60 @@ func _draw() -> void:
 		var bt := float(b["age"]) / 0.4
 		draw_arc(b["pos"], lerpf(36.0, 90.0, bt), 0, TAU, 48, Color(1.0, 0.9, 0.4, 1.0 - bt), 6.0 * (1.0 - bt) + 1.0)
 	_draw_hud(font)
+
+
+## A status's damage on a unit (D-201), over STATUS_FX_TIME: poison bubbles up and pops,
+## flames lick up the body, blood drops spray out and fall.
+func _draw_status_fx(f: Dictionary) -> void:
+	var target: int = f["target"]
+	var at := _unit_pos(target) + _anim_offset(target)
+	var t := float(f["age"]) / STATUS_FX_TIME
+	var fade := clampf((1.0 - t) * 1.6, 0.0, 1.0)
+	match StringName(f["status"]):
+		&"poisoned":
+			for k in 9:
+				var start := k * 0.07
+				if t < start:
+					continue  # bubbles start one after another
+				var phase := (t - start) / (1.0 - start)
+				var x := ((k * 5) % 9 - 4) * 8.0 + sin(phase * 8.0 + k) * 5.0  # scattered, not in order
+				var p := at + Vector2(x, 24.0 - phase * 95.0)
+				var r := 4.0 + phase * 7.0 + (k % 3) * 1.5
+				var c := Color(0.55, 0.95, 0.3, 0.95 * fade)
+				draw_circle(p, r, Color(0.45, 0.85, 0.2, 0.45 * fade))
+				draw_arc(p, r, 0, TAU, 20, c, 2.0)
+				draw_circle(p + Vector2(-r * 0.35, -r * 0.35), r * 0.28, Color(1, 1, 1, 0.75 * fade))
+		&"burning":
+			var grow := clampf(t * 5.0, 0.0, 1.0)
+			for k in 7:
+				var x := (k - 3) * 10.0
+				var flick := 0.75 + 0.25 * sin(_elapsed * 28.0 + k * 2.1)
+				var h := (48.0 + 22.0 * sin(k * 1.7 + 0.5)) * flick * grow * fade
+				if h <= 1.0:
+					continue
+				var base := at + Vector2(x, 34.0)
+				var sway := sin(_elapsed * 9.0 + k) * 5.0
+				draw_colored_polygon(PackedVector2Array([base + Vector2(-9, 0), base + Vector2(sway, -h),
+					base + Vector2(9, 0)]), Color(1.0, 0.35, 0.05, 0.85 * fade))
+				draw_colored_polygon(PackedVector2Array([base + Vector2(-5, 0), base + Vector2(sway * 0.6, -h * 0.6),
+					base + Vector2(5, 0)]), Color(1.0, 0.85, 0.3, 0.95 * fade))
+			for k in 8:  # embers
+				var e := at + Vector2(sin(k * 2.3) * 28.0 + sin(_elapsed * 5.0 + k) * 4.0, 10.0 - t * 110.0 - k * 7.0)
+				draw_circle(e, 2.5, Color(1.0, 0.75, 0.3, fade))
+		&"bleeding":
+			var s := t * 0.75
+			for k in 12:
+				var ang := -PI / 2.0 + (k - 5.5) * 0.26
+				var v := Vector2(cos(ang), sin(ang)) * (110.0 + (k % 3) * 35.0)
+				var p := at + v * s + Vector2(0, 320.0 * s * s)
+				var r := 5.0 - t * 2.5
+				draw_circle(p, r, Color(0.8, 0.05, 0.1, fade))
+				draw_circle(p - v.normalized() * r * 0.9, r * 0.6, Color(0.8, 0.05, 0.1, 0.7 * fade))  # a tail
+			if t < 0.3:  # the wound opening: a red slash across the body
+				var a := 1.0 - t / 0.3
+				draw_line(at + Vector2(-20, -14), at + Vector2(20, 14), Color(0.9, 0.1, 0.15, a), 4.0)
+		_:
+			pass
 
 
 ## A technique trial's goal and how to reach it (D-191), under the turn order.
@@ -892,7 +959,7 @@ func _draw_unit(font: Font, index: int, u: Combatant, color: Color, radius: floa
 	if not u.is_alive():
 		color = Color(0.3, 0.3, 0.3)
 	if _flash.has(index):
-		color = Color(1, 0.3, 0.3)
+		color = _flash_color.get(index, Color(1, 0.3, 0.3))
 	if _anims.has(index) and _anims[index]["kind"] == "dodge":
 		# Afterimages along the hop.
 		var t := float(_anims[index]["age"]) / float(ANIM_TIME["dodge"])
