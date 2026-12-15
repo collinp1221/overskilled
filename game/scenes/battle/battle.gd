@@ -57,6 +57,8 @@ const LOG_COLORS := {
 	"item": Color(0.5, 0.85, 1.0), "summon": Color(1.0, 0.6, 0.4), "loot": Color(0.9, 0.8, 0.5), "absorb": Color(0.6, 1.0, 0.6), "heal": Color(0.6, 1.0, 0.6),
 }
 
+## Magic attacks' telegraph (D-215): undodgeable, so it must read differently at a glance.
+const MAGIC_COLOR := Color(0.78, 0.5, 1.0)
 ## A defeated enemy fades out over this long, then leaves the line-up (D-213).
 const DEFEAT_FADE := 0.5  # TODO(tuning)
 ## Enemies fading out: index -> seconds since their defeat. Then gone: index -> true.
@@ -957,7 +959,10 @@ func _draw_key_prompts(font: Font) -> void:
 	var at := _unit_pos(Battle.HERO) + Vector2(-300, -26)
 	if _battle.has_incoming():  # only the reactions the hero has (D-183)
 		if _battle.dodge_open():
-			_draw_key(font, at, "Space", "Dodge", _battle.can_dodge())
+			if _battle.incoming_is_magic():  # D-215: say so, so the player blocks instead
+				_draw_key(font, at, "Space", "Can't Dodge Magic", false, false, true)
+			else:
+				_draw_key(font, at, "Space", "Dodge", _battle.can_dodge())
 		if _battle.block_open():
 			# Sundered (D-202): the prompt says what a block costs now.
 			var cost := _battle.block_cost()
@@ -968,13 +973,15 @@ func _draw_key_prompts(font: Font) -> void:
 
 
 ## One prompt: a key cap and what it does. `lit` highlights it while held.
-func _draw_key(font: Font, at: Vector2, key: String, action: String, usable: bool, lit := false) -> void:
+## `as_is` shows `action` unchanged when unusable (no "(empty)").
+func _draw_key(font: Font, at: Vector2, key: String, action: String, usable: bool, lit := false,
+		as_is := false) -> void:
 	var alpha := 1.0 if usable else 0.35
 	var cap := Rect2(at, Vector2(64, 28))
 	draw_rect(cap, Color(SystemStyle.EDGE, 0.35) if lit else Color(SystemStyle.BG, 0.9 * alpha))
 	draw_rect(cap, Color(SystemStyle.EDGE, 0.85 * alpha), false, 1.5)
 	draw_string(font, at + Vector2(0, 20), key, HORIZONTAL_ALIGNMENT_CENTER, 64, 15, Color(1, 1, 1, alpha))
-	draw_string(font, at + Vector2(74, 20), action if usable else "%s (empty)" % action,
+	draw_string(font, at + Vector2(74, 20), action if usable or as_is else "%s (empty)" % action,
 		HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(1, 1, 1, alpha))
 
 
@@ -989,8 +996,11 @@ func _draw_ring() -> void:
 	var attack: AttackDef = _battle.incoming["attack"]
 	var start := RING_START
 	var width := 5.0
+	var magic := attack.type == AttackDef.Type.MAGIC
+	if magic:  # D-215: violet, whatever the attacker's color
+		color = MAGIC_COLOR
 	if attack.heavy:
-		color = Color(1.0, 0.35, 0.3)
+		color = MAGIC_COLOR.lerp(Color(1.0, 0.35, 0.3), 0.35) if magic else Color(1.0, 0.35, 0.3)
 		start *= 1.4
 		width = 9.0
 	var p := _battle.incoming_progress(_now())
@@ -999,7 +1009,15 @@ func _draw_ring() -> void:
 	draw_line(from, hero_pos, Color(color, 0.15 + 0.25 * p), 2.0)
 	draw_circle(from, 36.0, Color(color, 0.8), false, 3.0)
 	draw_arc(hero_pos, 34.0, 0, TAU, 48, Color(1, 1, 1, 0.5), 2.0)
-	draw_arc(hero_pos, lerpf(34.0 + start, 34.0, p), 0, TAU, 64, Color(color, 0.4 + 0.6 * p), width)
+	var r := lerpf(34.0 + start, 34.0, p)
+	draw_arc(hero_pos, r, 0, TAU, 64, Color(color, 0.4 + 0.6 * p), width)
+	if magic:  # glyphs riding the ring as it closes (D-215)
+		for k in 6:
+			var a := TAU * k / 6.0 + _elapsed * 1.6
+			var g := hero_pos + Vector2(cos(a), sin(a)) * r
+			var d := 5.0 + width * 0.4
+			draw_colored_polygon(PackedVector2Array([g + Vector2(0, -d), g + Vector2(d * 0.6, 0), g + Vector2(0, d),
+				g + Vector2(-d * 0.6, 0)]), Color(1.0, 0.9, 1.0, 0.5 + 0.5 * p))
 	if _showing_block():
 		hero_pos += _anim_offset(Battle.HERO)
 		draw_arc(hero_pos, 42.0, -PI * 0.75, -PI * 0.25, 16, Color(0.7, 0.9, 1.0), 6.0)

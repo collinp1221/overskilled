@@ -638,6 +638,16 @@ func incoming_progress(now: float) -> float:
 
 ## The Dodge key. Costs 1 Stamina, timed or not. In the window around the impact the
 ## attack misses; outside it the dodge fails and the hit lands in full (no second try).
+## " (Magic)" after a magic attack's name in the log (D-215): it can't be dodged, so block.
+static func _magic_tag(attack: AttackDef) -> String:
+	return " (Magic)" if attack.type == AttackDef.Type.MAGIC else ""
+
+
+## Whether the attack on its way is magic (D-215): Dodge can't touch it.
+func incoming_is_magic() -> bool:
+	return has_incoming() and (incoming["attack"] as AttackDef).type == AttackDef.Type.MAGIC
+
+
 func press_dodge(now: float) -> Array[Dictionary]:
 	if not has_incoming() or float(incoming["impact"]) < 0.0 or incoming["dodge"] != "" or not dodge_open():
 		return []
@@ -713,7 +723,7 @@ func _land_incoming(reaction: Reaction) -> Array[Dictionary]:
 			# A combo's next hit: its ring starts as the last one closes.
 			incoming = {"attacker": attacker, "attack": attack, "impact": maxf(impact, 0.0) + attack.windup,
 				"dodge": "", "hits_left": hits_left - 1}
-			var e := _event("incoming", "%s's %s again!" % [attacker.display_name, attack.display_name], _index_of(attacker))
+			var e := _event("incoming", "%s's %s again!%s" % [attacker.display_name, attack.display_name, _magic_tag(attack)], _index_of(attacker))
 			e["windup"] = attack.windup
 			events.append(e)
 		else:
@@ -1040,7 +1050,7 @@ func _enemy_act(actor: Combatant) -> Array[Dictionary]:
 	if manual_reactions:
 		# Telegraphed (D-081): wait for the scene to run the ring and the player to react.
 		incoming = {"attacker": actor, "attack": attack, "impact": -1.0, "dodge": "", "hits_left": hits_left}
-		var e := _event("incoming", "%s's %s!" % [actor.display_name, attack.display_name], _index_of(actor))
+		var e := _event("incoming", "%s's %s!%s" % [actor.display_name, attack.display_name, _magic_tag(attack)], _index_of(actor))
 		e["windup"] = attack.windup
 		return [e]
 	var events := _resolve_attack(actor, attack, _bot_reaction(attack))

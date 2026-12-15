@@ -14,6 +14,7 @@ inflicts = &"sundered"
 [sub_resource type="Resource" id="Resource_pillar_knight_1"]
 script = ExtResource("1_pillar_knight")
 display_name = "Shard Volley"
+type = 2
 damage_type = &"pierce"
 power = 0.45
 windup = 0.6
@@ -27,6 +28,7 @@ display_name = "Pillar Knight"
 family = &"construct"
 stats = Dictionary[StringName, float]({
 &"atk": 42.0,
+&"matk": 29.0,
 &"def": 26.0,
 &"hp": 480.0,
 &"spd": 12.0

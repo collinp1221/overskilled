@@ -125,6 +125,7 @@ The real first region, designed and tuned, replacing the sample maps. Plan: `des
 
 ## Done log
 
+- 2026-12-15: Stage 4's shard and sigil attacks are magic (D-215): undodgeable, so block; a violet ring and "(Magic)" tag mark them.
 - 2026-12-15: Dodge's window tightened to 0.13 s (cap 0.19 s; D-214).
 - 2026-12-15: Defeated enemies fade out of battle and the rest re-form (D-213).
 - 2026-12-15: The Pillar's random fights get four more constructs (D-212): Sunder Sentinel, Rubble Hound, Sigil Mote, Pillar Knight.

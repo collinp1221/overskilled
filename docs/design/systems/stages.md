@@ -194,21 +194,21 @@ is far past Swordplay 100 by now). **Clearing it opens Block** (taught in stage 
   `m` the middle ring (with a shell, a summoner and packs: Focus too), `i` the middle ring's
   south stretch before the last gate (the hardest groups).
 - **Enemies (constructs, D-210), HP/ATK/DEF SPD, TODO(tuning):** **Shard Sentry** 150/44/18
-  SPD 18, Shard Flurry: 3 hits of 0.4, each bleeds (block the combo). **Splinter** 45/36/10
+  SPD 18, Shard Flurry: 3 hits of 0.4, magic (MATK 30, D-215), each bleeds (block the combo). **Splinter** 45/36/10
   SPD 17, packs of 3–4, a bleeding jab. **Plinth Golem** 420/48/24 SPD 9, a bleeding Edge
   Strike and a heavy Plinth Slam (2.4); sheds a Splinter on its first turn and every 3 (up to
   2). **Warden Shell** 220/46/22 SPD 11, shelled, a bleeding Shard Ram.
 - **More variety (D-212), HP/ATK/DEF SPD, TODO(tuning):** **Sunder Sentinel** 170/40/20 SPD 13,
   Sundering Cut (1.1, sunders: dodge it beside bleeders you block). **Rubble Hound** 70/32/12 SPD
   20, Gravel Bite (2 hits of 0.5, bleeds), speeds up at 40% HP; in pairs (three was a cliff: 2%).
-  **Sigil Mote** 50/40/8 SPD 14, a Spark (0.5) and a heavy Sigil Flare (3.0): interrupt it or kill
-  it first. **Pillar Knight** 480/42/26 SPD 12, a sundering Knight's Edge and a bleeding 3-hit
-  Shard Volley: a rare roaming tough one in the last stretch.
+  **Sigil Mote** 50/40/8 SPD 14, a Spark (0.5) and a heavy Sigil Flare (3.0), both magic (MATK 28,
+  D-215): block, interrupt it or kill it first. **Pillar Knight** 480/42/26 SPD 12, a sundering Knight's Edge (dodge it) and a bleeding 3-hit
+  Shard Volley, magic at MATK 29 (D-215: block it): a rare roaming tough one in the last stretch.
 - **Groups:** outer adds a Hound pair and Sentinel + Splinter; middle adds Mote + Golem, two
   Motes + Shell, Sentinel + Hound, Sentinel + Mote + Splinter; the last stretch adds two Hounds +
   Splinter, Sentinel + two Splinters, and the Knight.
 - **The Stone Warden** (rebuilt, D-210): HP 1450, ATK 40, DEF 30, SPD 12. **Stone Sword**
-  (1.2, sunders: dodge it), **Shard Rain** (3 hits of 0.45, bleeds: block it), **Quake**
+  (1.2, sunders: dodge it), **Shard Rain** (3 hits of 0.45, magic at MATK 25 since D-215, bleeds: block it), **Quake**
   (heavy, 2.5: either, with the Guard for it).
 - **Optional:** a Plinth Golem + two Splinters elite in the middle ring's west alcove, by a
   220-gold chest; a 120-gold chest; a hidden Shieldwork ×2 shrine and a hidden potion chest in

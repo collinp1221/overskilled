@@ -303,3 +303,20 @@ Same setup (350/170/40/300, reactions 0 / 0.5 / 0.8).
 
 - Three Hounds is a cliff: fast enemies take two goes per hero turn, and each bite bleeds.
 - The Shard Sentry is harsh beside anything that isn't a Splinter.
+
+### Magic shards (D-215)
+
+The shard and sigil attacks became magic. With the hero's flat 5 `mdef`, MATK = ATK hit far
+harder (Sentry + Splinter 64 / 80%, the Knight 21 / 67%, the Warden 9 / 65% at 0.5 / 0.8), so each
+MATK was set near 0.7 × ATK. Reactions 0 / 0.5 / 0.8:
+
+| Group | Before (physical) | After (magic) |
+|---|---|---|
+| Shard Sentry + Splinter (MATK 30) | 90 / 76 / 97% | 92 / 100 / 100% |
+| Shard Sentry + 2 Splinters | 1 / 10 / 44% | 1 / 27 / 56% |
+| 2 Sigil Motes + Warden Shell (MATK 28) | 8 / 93 / 100% | 8 / 92 / 100% |
+| Pillar Knight (MATK 29) | 0 / 58 / 96% | 0 / 65 / 94% |
+| Stone Warden (MATK 25; 450/210/120/380) | 0 / 27 / 97% | 0 / 31 / 92% |
+
+The reaction bot can't dodge magic and gets a plain block from a "perfect" one, so good
+reactions gain less against magic than against physical attacks.

@@ -124,6 +124,9 @@ Remove an entry when it's settled, and log the answer in `decisions.md`.
   reacting in Shard Sentry + Splinter at typical reactions (90% auto, 76% at 0.5). Placeholder
   names: the Pillar, Shard Sentry, Splinter, Plinth Golem, Warden Shell, Unyielding, and D-212's
   Sunder Sentinel, Rubble Hound, Sigil Mote, Pillar Knight. Two Hounds + Splinter (53% at 0.5) may be harsh.
+- **Magic defence (D-215):** the hero's `mdef` is a flat 5 and nothing grows it, so enemy MATK
+  is kept low (about 0.7 × ATK). What should grow it: Shieldwork, or a Magic Resistance learned
+  by taking magic hits like the others? And should a perfect block ever parry magic?
 - **Arc 1's ending (D-211):** the constructs open with their current rules, before arc 2 decides
   how training multiplies fight-learned growth (D-184): does that need changing first? Whether
   "Excellent growth." lands as odd or reads as praise. What the sealed World 2 entry becomes.

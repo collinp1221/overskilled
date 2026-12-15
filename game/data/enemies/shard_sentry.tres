@@ -6,6 +6,7 @@
 [sub_resource type="Resource" id="Resource_shard_sentry_0"]
 script = ExtResource("1_shard_sentry")
 display_name = "Shard Flurry"
+type = 2
 damage_type = &"slash"
 power = 0.4
 windup = 0.55
@@ -19,6 +20,7 @@ display_name = "Shard Sentry"
 family = &"construct"
 stats = Dictionary[StringName, float]({
 &"atk": 44.0,
+&"matk": 30.0,
 &"def": 18.0,
 &"hp": 150.0,
 &"spd": 18.0

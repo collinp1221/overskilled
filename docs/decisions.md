@@ -1925,3 +1925,14 @@ TODO(tuning). The perfect-block window (0.078 s) is unchanged. The balance sim's
 rolls a success chance and ignores the window, so its numbers don't move; in play, each reaction
 level now asks for tighter timing.
 
+### D-215: Stage 4's shards are magic (2026-12-15)
+The user: Dodge beats Block most of the time; even bleeding attacks are best dodged, since a
+dodge avoids the status. Their idea, built from Claude's plan: magic attacks, which can't be
+dodged. The shard and sigil attacks become magic: the Shard Sentry's Shard Flurry, the Stone
+Warden's Shard Rain, the Pillar Knight's Shard Volley, the Sigil Mote's Spark and Flare. The
+Warden and the Knight now ask dodge the sword, block the shards. Bleeding shards that can't be
+dodged and bleed through a block make the stage a blocking lesson. A perfect block still counts
+as a plain one against magic. The tell (the user asked for one): a violet ring with glyphs, a
+"(Magic)" tag in the log, and "Can't Dodge Magic" on the Dodge hint. MATK about 0.7 × ATK, since
+the hero's `mdef` is a flat 5 that nothing grows yet (open). Numbers in balance.md.
+

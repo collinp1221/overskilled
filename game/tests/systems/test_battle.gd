@@ -305,6 +305,15 @@ func test_dodge_needs_stamina_and_misses_magic() -> void:
 	assert_true("hit" in _types(m.update(1.5)))
 
 
+
+func test_a_magic_attack_says_so() -> void:
+	var spell := AttackDef.make("Spell", AttackDef.Type.MAGIC)
+	assert_true(_incoming(_hero(), spell).incoming_is_magic(), "D-215: the scene draws it differently")
+	assert_false(_incoming(_hero()).incoming_is_magic())
+	assert_eq(Battle._magic_tag(spell), " (Magic)", "the log names it")
+	assert_eq(Battle._magic_tag(AttackDef.make("Bite", AttackDef.Type.NATURAL)), "")
+
+
 func test_held_block_halves_damage_and_spends_guard() -> void:
 	var plain := _incoming(_hero(), null, 7)
 	var full := _damage_to_hero(plain.update(2.0))

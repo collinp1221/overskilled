@@ -151,6 +151,12 @@ telegraphed, and the player reacts. Full design: [combat-rework.md](combat-rewor
   +0.000044 s per **Footwork** level (Evasion's until D-185), cap 0.19 s (was 0.27); D-098, D-101: it widens
   only barely, so dodging stays a skill check), the attack misses. Outside it the dodge fails ("Mistimed!") and the hit lands in full; there's no second
   try. Magic can't be dodged (no Stamina spent).
+- **Magic attacks (D-215):** enemies use them from stage 4 (the shard and sigil attacks). They
+  use the attacker's `matk` against the hero's `mdef` (a flat 5 for now: nothing grows it yet).
+  A block works on them, a perfect block counts as a plain one (no parry, no Riposte). The tell:
+  a violet ring with glyphs riding it, "(Magic)" after the attack's name in the log, and the
+  Dodge hint reading "Can't Dodge Magic". Stage 4's loop: the shards can't be dodged and bleed
+  through a block, and bleeding makes every dodge cost HP, so you block.
 - **Block** (hold Shift, 1 **Guard**): held at the impact, damage × (1 − `block_reduction`).
   Started within `perfect_block_window` (0.078 s base, +0.000021 s per **Shieldwork**
   level (Bulwark's until D-185), cap 0.11 s; D-099, D-101: it widens only barely) of the impact (just before or after): a **perfect
