@@ -112,6 +112,8 @@ const WEAKNESS_POPUPS := {
 const DAMAGE_COLORS := {&"fire": Color(1.0, 0.55, 0.2), &"poison": Color(0.6, 0.9, 0.35)}
 ## The enemy the current timed strike is aimed at (for its ring and popups).
 var _strike_target := -1
+## True while the strike hits every enemy (Cleave): a ring on each of them.
+var _strike_all := false
 ## Debug: scripted menu keys for recordings (--menu=).
 var _menu_keys := ""
 var _menu_key_timer := 0.0
@@ -219,6 +221,7 @@ func _process(delta: float) -> void:
 	elif _battle.has_outgoing():
 		# Timed strike (D-089): the ring closes on the target; Space grades it.
 		_strike_target = _battle.strike_target_index()
+		_strike_all = (_battle.outgoing["ability"] as AbilityDef).target == AbilityDef.Target.ALL
 		_battle.begin_strike(_now())
 		if _auto_react and _now() >= float(_battle.outgoing["impact"]) - 0.01:
 			_battle.press_strike(_now())
@@ -636,7 +639,8 @@ func _show(events: Array[Dictionary]) -> void:
 				if _strike_target >= 0:
 					_popups.append({"target": _strike_target, "text": "PERFECT", "age": 0.0, "color": Color(1.0, 0.86, 0.35),
 						"size": 30, "dx": 130.0, "offset": 40.0})
-					_bursts.append({"pos": _unit_pos(_strike_target), "age": 0.0})
+					for t: int in _strike_targets():
+						_bursts.append({"pos": _unit_pos(t), "age": 0.0})
 			"strike_great":
 				if _strike_target >= 0:
 					_popups.append({"target": _strike_target, "text": "GREAT", "age": 0.0, "color": Color(0.9, 0.95, 1.0),
@@ -800,15 +804,30 @@ func _draw_strike_ring() -> void:
 	if not _battle.has_outgoing() or _strike_target < 0:
 		return
 	var p := _battle.strike_progress(_now())
-	var pos := _unit_pos(_strike_target)
 	var gold := Color(1.0, 0.86, 0.35)
-	draw_line(_unit_pos(Battle.HERO), pos, Color(gold, 0.15 + 0.25 * p), 2.0)
-	draw_arc(pos, 28.0, 0, TAU, 48, Color(1, 1, 1, 0.5), 2.0)
-	draw_arc(pos, lerpf(28.0 + RING_START, 28.0, p), 0, TAU, 64, Color(gold, 0.4 + 0.6 * p), 5.0)
+	# One ring per enemy the strike will hit: Cleave's close on all of them together.
+	for t: int in _strike_targets():
+		var at := _unit_pos(t)
+		draw_line(_unit_pos(Battle.HERO), at, Color(gold, 0.15 + 0.25 * p), 2.0)
+		draw_arc(at, 28.0, 0, TAU, 48, Color(1, 1, 1, 0.5), 2.0)
+		draw_arc(at, lerpf(28.0 + RING_START, 28.0, p), 0, TAU, 64, Color(gold, 0.4 + 0.6 * p), 5.0)
+	var pos := _unit_pos(_strike_target)
 	# A Flurry's rings still to come (D-200): a gold pip each, under the target.
 	var left := _battle.strike_hits_left()
 	for i in left:
 		draw_circle(pos + Vector2((i - (left - 1) / 2.0) * 14.0, 44.0), 4.0, Color(gold, 0.85))
+
+
+## The enemies the current strike will hit: every living one for Cleave, else its target.
+func _strike_targets() -> Array[int]:
+	var out: Array[int] = []
+	if _strike_all:
+		for i in _battle.enemies.size():
+			if _battle.enemies[i].is_alive():
+				out.append(i)
+	elif _strike_target >= 0:
+		out.append(_strike_target)
+	return out
 
 
 ## Key prompts left of the hero while an attack is in motion (D-110): Dodge and Block when an

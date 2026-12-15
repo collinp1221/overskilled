@@ -106,7 +106,8 @@ the turn. The menu itself is presentation only (`scenes/battle/battle.gd`).
   The rings come back to back and close **1.75× faster** (`AbilityDef.ring_speed`); gold pips
   under the target show the rings still to come. If the target falls, the rest go to the weakest.
   Its second hit cracks a shell (below).
-- **Cleave** (Swordplay 100): 2 Focus, every enemy at power 0.7, timeline cost 130.
+- **Cleave** (Swordplay 100): 2 Focus, every enemy at power 0.7, timeline cost 130. Its strike shows a ring
+  on every living enemy, closing together (one press grades them all), so it reads as hitting all.
 - **Power Strike** (Swordplay 500, D-200): 2 Focus, power 2.0. **Interrupts:** a hit on an enemy
   winding up a heavy attack breaks it off (the attack is lost, Winding Up cleared). Nothing else:
   no delay. Until it arrives, Dodge and Block are the answer to heavy attacks.
