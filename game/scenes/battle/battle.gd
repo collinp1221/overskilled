@@ -88,7 +88,7 @@ const STATUS_TAGS := {
 	&"shelled": ["Shelled", Color(0.6, 0.8, 0.7)], &"cracked": ["Cracked", Color(1.0, 0.85, 0.4)],
 	&"enraged": ["Enraged", Color(1.0, 0.4, 0.3)],
 	&"poisoned": ["Poisoned", Color(0.6, 0.9, 0.35)], &"burning": ["Burning", Color(1.0, 0.55, 0.2)],
-	&"bleeding": ["Bleeding", Color(0.95, 0.3, 0.35)],
+	&"bleeding": ["Bleeding", Color(0.95, 0.3, 0.35)], &"sundered": ["Sundered", Color(0.75, 0.7, 0.6)],
 }
 const ANIM_TIME := {"dodge": 0.4, "lunge": 0.22, "recoil": 0.25, "block": 0.2}
 var _anims: Dictionary[int, Dictionary] = {}
@@ -840,7 +840,10 @@ func _draw_key_prompts(font: Font) -> void:
 		if _battle.dodge_open():
 			_draw_key(font, at, "Space", "Dodge", _battle.can_dodge())
 		if _battle.block_open():
-			_draw_key(font, at + Vector2(0, 36), "Shift", "Hold to Block", _battle.can_block(), _battle.is_blocking())
+			# Sundered (D-202): the prompt says what a block costs now.
+			var cost := _battle.block_cost()
+			var label := "Hold to Block" if cost <= 1.0 else "Hold to Block: %d Guard" % int(cost)
+			_draw_key(font, at + Vector2(0, 36), "Shift", label, _battle.can_block(), _battle.is_blocking())
 	elif _battle.has_outgoing():
 		_draw_key(font, at + Vector2(0, 18), "Space", "Strike", true)
 

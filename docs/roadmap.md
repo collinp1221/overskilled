@@ -123,6 +123,7 @@ The real first region, designed and tuned, replacing the sample maps. Plan: `des
 
 ## Done log
 
+- 2026-12-15: Status ground rules (D-202); Sundered built (blocks cost more Guard) for stage 4's guardian, Bleeding planned for stage 4's enemies.
 - 2026-12-15: Lingering statuses (D-201): Poisoned (Hollowmere), Burning (Ember Caves; Wait puts it out), Bleeding (built, for arc 2); each trains its resistance.
 - 2026-12-15: Flurry (3 fast strike rings, cracks shells) is the early ability; Power Strike interrupts heavy attacks instead of staggering and unlocks at Swordplay 500; Blightmother HP 520 (D-200).
 - 2026-12-15: Secret counts removed from the stage console and the clear panel (D-199).

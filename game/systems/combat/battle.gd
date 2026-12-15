@@ -142,7 +142,15 @@ func can_dodge() -> bool:
 
 ## Whether a Block can absorb a hit (the hero has Block, D-183, and a whole Guard point).
 func can_block() -> bool:
-	return block_open() and guard >= _WHOLE
+	return block_open() and guard >= block_cost() - (1.0 - _WHOLE)
+
+
+## Guard a block costs: 1, plus what Sundered adds (D-202).
+func block_cost() -> float:
+	var cost := 1.0
+	for id: StringName in hero_unit.afflictions.keys():
+		cost += _status(id).block_cost * hero_unit.stacks(id)
+	return cost
 
 
 ## Dodge opens with the Swinging Sandbags construct (D-183).
@@ -729,7 +737,7 @@ func _resolve_attack(attacker: Combatant, attack: AttackDef, reaction: Reaction)
 			events.append_array(_dodge_costs())
 			return events
 		Reaction.PERFECT_BLOCK:
-			guard -= 1.0
+			guard = maxf(guard - block_cost(), 0.0)
 			# Most of the hit is stopped, not all of it (D-139).
 			var parried := _hit(attacker, hero_unit, attack.power * (1.0 - perfect_block_reduction()), attack.type,
 				attack.damage_type, attack.display_name)
@@ -750,7 +758,7 @@ func _resolve_attack(attacker: Combatant, attack: AttackDef, reaction: Reaction)
 					hero.attack_damage_type, "riposte"))
 			return events
 		Reaction.BLOCK:
-			guard -= 1.0
+			guard = maxf(guard - block_cost(), 0.0)
 			var blocked := _hit(attacker, hero_unit, attack.power * (1.0 - block_reduction()), attack.type,
 				attack.damage_type, attack.display_name)
 			for e: Dictionary in blocked:

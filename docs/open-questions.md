@@ -29,9 +29,16 @@ Remove an entry when it's settled, and log the answer in `decisions.md`.
   and the other effects of the skill (SPD) keep it worth training.
 - **Timed strikes follow-ups (D-089):** other action kinds (magic) would key off their own
   skill. (Extra rewards for Perfects: no, D-200.)
+- **Tolerance skills (D-202):** non-damage statuses each get a skill learned by suffering them
+  that shortens them, and past mastery inverts them. Sundered is the first: name and numbers
+  (e.g. -turns per rank; inverted, a block costs less than 1 Guard)? Due before stage 4 ships.
+- **Arc 2 status candidates (D-202, proposed):** Slowed (SPD down; answer: kill the caster,
+  Footwork; inverts to Hasted), Chilled (stacks, 3 = Frozen, lose a turn; Burning cancels it),
+  Blinded (incoming rings appear late; block, Perception), Fatigued (no Stamina regen), Dazed
+  (no Focus gain). One per stage, picked as the stages are designed.
 - **More statuses (after D-201):** hero-on-enemy statuses from abilities or skill traits (e.g.
-  Cleave applying Bleed), never from timing; which enemies bleed the hero in arc 2; should a
-  Field Medicine item cure statuses? (Exposed after a mistimed dodge was dropped: a mistimed
+  Cleave applying Bleed, a fire ability Burning), never from timing, with combinations (Flurry
+  on a bleeding enemy, Burning thaws Chill); should a Field Medicine item cure statuses? (Exposed after a mistimed dodge was dropped: a mistimed
   dodge already costs Stamina and takes the hit.)
 - **Reactions in auto-battle (user idea, 2026-12-12; for the tactics discussion):** auto could
   dodge and block too, with a chance to try and a chance to succeed keyed off the skill.

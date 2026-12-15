@@ -1443,3 +1443,27 @@ func test_statuses_end_with_the_fight() -> void:
 	b.hero_unit.afflict(StatusDef.load_by_id(&"poisoned"))
 	var next := Battle.new(hero, [_dummy()] as Array[EnemyDef], 2)
 	assert_false(next.hero_unit.has_status(&"poisoned"))
+
+
+func test_sundered_makes_each_block_cost_more_guard() -> void:
+	var b := Battle.new(_hero(), [_dummy()] as Array[EnemyDef], 1)
+	var tap := AttackDef.make("Tap", AttackDef.Type.NATURAL, 0.1)
+	b.guard = 2.0
+	b._resolve_attack(b.enemies[0], tap, Battle.Reaction.BLOCK)
+	assert_almost_eq(b.guard, 1.0, 0.001, "a block costs 1 Guard")
+	b.hero_unit.afflict(StatusDef.load_by_id(&"sundered"))
+	assert_almost_eq(b.block_cost(), 2.0, 0.001)
+	assert_false(b.can_block(), "1 Guard isn't enough while sundered")
+	b.guard = 2.0
+	assert_true(b.can_block())
+	b._resolve_attack(b.enemies[0], tap, Battle.Reaction.BLOCK)
+	assert_almost_eq(b.guard, 0.0, 0.001)
+
+
+func test_a_dodge_avoids_being_sundered() -> void:
+	var b := Battle.new(_hero(), [_dummy()] as Array[EnemyDef], 1)
+	var cleave := _afflicting(&"sundered", &"slash")
+	b._resolve_attack(b.enemies[0], cleave, Battle.Reaction.DODGE)
+	assert_false(b.hero_unit.has_status(&"sundered"))
+	b._resolve_attack(b.enemies[0], cleave, Battle.Reaction.NONE)
+	assert_true(b.hero_unit.has_status(&"sundered"))

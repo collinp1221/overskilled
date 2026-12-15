@@ -390,5 +390,7 @@ func test_statuses_are_valid() -> void:
 			continue
 		var d := load(StatusDef.DIR.path_join(f)) as StatusDef
 		assert_eq(String(d.id), f.get_basename(), "file name = id")
-		assert_true(DamageTypes.is_known(d.damage_type), "%s: damage type" % d.id)
-		assert_true(d.turns > 0 and (d.tick_share > 0.0 or d.dodge_share > 0.0), "%s does something" % d.id)
+		var deals_damage := d.tick_share > 0.0 or d.dodge_share > 0.0
+		if deals_damage:
+			assert_true(DamageTypes.is_known(d.damage_type), "%s: its damage needs a type" % d.id)
+		assert_true(d.turns > 0 and (deals_damage or d.block_cost > 0.0), "%s does something" % d.id)

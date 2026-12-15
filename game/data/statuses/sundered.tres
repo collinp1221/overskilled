@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="StatusDef" format=3]
+
+[ext_resource type="Script" path="res://systems/combat/status_def.gd" id="1_status"]
+
+[resource]
+script = ExtResource("1_status")
+id = &"sundered"
+display_name = "Sundered"
+block_cost = 1.0
+turns = 3
+stacks = false

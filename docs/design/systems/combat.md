@@ -335,6 +335,10 @@ type, element, power, `windup`, `heavy`, `hits`), XP and a gold range. Drops com
     `shell_crack_turns` (2) of its turns, then the shell grows back.
   - **Enraged** (`enrage_at`): when HP first drops to that share, SPD × (1 + `enrage_spd`),
     as a `status:enraged` stat modifier.
+- **Ground rules for new statuses (D-202):** at most one new status per stage, tied to what
+  that stage teaches; each has an answer and a skill (damage ones train their resistance, the
+  others a tolerance skill learned by suffering them); **mastery inverts** a status (past 100%,
+  it becomes its opposite: poison heals, Slowed hastes).
 - **Lingering statuses (D-201)** (`StatusDef`, `data/statuses/<id>.tres`; on a unit as
   `Combatant.afflictions`, id → each stack's turns left). An attack with `inflicts` leaves one
   on the hero with every hit that isn't dodged: **a dodge avoids it, a block lessens the hit but
@@ -351,7 +355,8 @@ type, element, power, `windup`, `heavy`, `hits`), XP and a gold range. Drops com
   |---|---|---|---|---|
   | **Poisoned** | poison | 1% max HP per stack per turn; each hit adds a stack lasting 3 turns | Dodge, kill the source, Poison Resistance | Hollowmere: Spore Bite, Spore Lash, the Blightmother's Thorn Lash |
   | **Burning** | fire | 4% max HP per turn for 3 turns; doesn't stack, a new burn refreshes it | **Wait puts it out** (the menu shows Wait as "Put Out Flames") | Ember Caves: Ember Breath, Cinder Breath |
-  | **Bleeding** | slash | 4% max HP per stack on every dodge attempt, 3 turns | Block or tank instead of dodging | Built, unused: arc 2 |
+  | **Bleeding** | slash | 4% max HP per stack on every dodge attempt, 3 turns | Block or tank instead of dodging | Stage 4's regular enemies (D-202; stage 4 isn't built yet) |
+  | **Sundered** (D-202) | none | Every block costs 1 more Guard, 3 turns, refreshes. The Block prompt reads "Hold to Block: 2 Guard" | Dodge the sundering attack | Stage 4's guardian: the Stone Warden's Stone Sword |
 
   The default tactic Waits out a burn with 2+ turns left once below half HP (waiting every
   time would never attack against bats that burn each turn). The hero's statuses show as

@@ -1804,3 +1804,16 @@ Agreed with the user (Claude proposed, the user accepted every point):
 - Tuning to keep the stages' win rates: poison 1% max HP a stack a turn, burn 4% for 3 turns;
   the hits that carry them weakened; the Blightmother 520 → 470 HP. All TODO(tuning).
 - Dropped: Exposed after a mistimed dodge (it would punish the same mistake twice).
+
+### D-202: Ground rules for statuses; Bleeding and Sundered in stage 4 (2026-12-15)
+Claude proposed, the user agreed:
+- **At most one new status per stage,** tied to what the stage teaches.
+- **Each status has an answer and a skill:** damage statuses train their resistance (D-201);
+  others get a tolerance skill learned by suffering them.
+- **Mastery inverts a status:** past 100%, it becomes its opposite (poison heals, Slowed hastes).
+- **Bleeding moves to stage 4** (was arc 2): it pushes Block, which stage 4 teaches.
+- **Sundered** (new) for stage 4's guardian: while it lasts every block costs 1 more Guard;
+  dodge the sundering attack instead. With Bleeding on the regulars, the final fight asks
+  dodge-or-block per attack. Built (`StatusDef.block_cost`) and on the Stone Warden's Stone
+  Sword; the Stone Warden itself is still the old untuned enemy until stage 4 is designed.
+- Open: Sundered's tolerance skill; the arc 2 candidates (open-questions).

@@ -76,7 +76,10 @@ enemies do** (attack patterns, groups, statuses).
 ### 4. The last trial: the pillar
 
 - **Teaches:** **blocking** (Guard, Shieldwork; opened by Hollowmere's clear, D-190), then
-  everything at once; a real guardian check. Weaknesses and statuses may land here too (open).
+  everything at once; a real guardian check. Weaknesses may land here too (open).
+- **Statuses (D-202):** its regular enemies **bleed** the hero (each dodge costs HP: block
+  instead), and the guardian **sunders** (each block costs 2 Guard: dodge that attack
+  instead). The final fight asks dodge-or-block for every attack.
 - **Place:** where the pale pillars lead: a trial site the System placed (D-125's hint grows).
 - **New enemies:** the Stone Warden (a System construct, not a creature).
 - **Arc end:** "Path home: 4 / ?"; the Threshold's console shows **another world**, and the hub
