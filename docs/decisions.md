@@ -1764,3 +1764,9 @@ The user: Abilities and Magic shouldn't show, greyed out, before they're unlocke
 now appears once the hero has an ability (so once Focus is open, D-178); Magic stays hidden
 until magic exists. Items, Wait and Flee are unchanged (Flee still greys out where it can't be
 used).
+
+### D-199: Secrets aren't counted for the player (2026-12-15)
+The user: secrets should feel mysterious and be a surprise, so the game doesn't say how many
+there are or how many are found. Removed the "Secrets n/m" from the stage console and from the
+clear panel. The counts stay in the play log (D-197), which only Claude reads. Matches the
+exploration doc's "no discovery records" (earlier, region-wide only).

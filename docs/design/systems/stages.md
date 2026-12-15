@@ -24,7 +24,8 @@ hand-made, some generated and meant to be repeated (not built yet).
   trials don't gate it (D-195, reverses D-191's gate): a hero who skips one meets the next stage
   without the technique, falls, and comes back.
 - **Clearing:** beating a guardian on a stage map clears it. The hero goes back to the hub
-  (healed) and sees a result panel: time, best time, gold gained, secrets found / total, first clear.
+  (healed) and sees a result panel: time, best time, gold gained, first clear. Secrets are never
+  counted for the player, here or on the console (D-199): finding one should be a surprise.
   Sets the flag `stage_cleared:<id>`.
 - **Retreat:** R, then R again within 2 s. Back to the hub, keeping all loot, gold and XP.
 - **Falling** in a stage: back to the hub, healed, losing the gold gained this run (gold above

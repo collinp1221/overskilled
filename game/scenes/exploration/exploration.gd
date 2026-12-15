@@ -1332,8 +1332,7 @@ func _draw_overlay(font: Font) -> void:
 		var lines: Array[String] = [
 			"Time  %s%s" % [_time_text(r["time"]), best],
 			"Gold  %+d" % int(r["gold"]),
-			"Secrets  %d / %d" % [int(r["secrets_found"]), int(r["secrets_total"])],
-		]
+		]  # no secret count: secrets stay a surprise (D-199)
 		if r["first_clear"]:
 			lines.append("First clear!")
 		for i in lines.size():
@@ -1364,13 +1363,11 @@ func _draw_overlay(font: Font) -> void:
 			draw_colored_polygon(PackedVector2Array([Vector2(x - 6, row_y - 12), Vector2(x + 4, row_y - 6),
 				Vector2(x - 6, row_y)]), Color(1.0, 0.86, 0.35))
 		var status := "Locked"
-		if open:
-			var sec := _explorer.stage_secrets(st)
-			status = "Secrets %d/%d" % [sec["found"], sec["total"]]
+		if open:  # no secret count (D-199)
 			if Game.world.is_stage_cleared(st.id):
-				status = "Cleared   Best %s   %s" % [_time_text(Game.world.stage_best_times.get(String(st.id), 0.0)), status]
+				status = "Cleared   Best %s" % _time_text(Game.world.stage_best_times.get(String(st.id), 0.0))
 			else:
-				status = "New   " + status
+				status = "New"
 		draw_string(font, Vector2(x + 14, row_y), st.display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 22,
 			Color(SystemStyle.TEXT, alpha))
 		draw_string(font, Vector2(x + 14, row_y), status, HORIZONTAL_ALIGNMENT_RIGHT, panel.size.x - 80, 16,

@@ -24,7 +24,8 @@ signal stage_board_requested
 ## The hub's proving ring was used with a trial offered (D-192): the scene shows the trial list.
 signal trial_board_requested
 ## A stage run ended in a clear (D-114). result = {stage_id, name, time, best_time, new_best,
-## first_clear, gold, secrets_found, secrets_total}. The hero is already back in the hub.
+## first_clear, gold, secrets_found, secrets_total}. The hero is already back in the hub. The
+## secret counts are for the play log only: the player is never told them (D-199).
 signal stage_cleared(result: Dictionary)
 ## Someone speaks, or a sign is read (D-146): the scene shows a dialog box. `speaker` is "" for
 ## signs. `text` may hold page breaks (PAGE_BREAK). Call end_dialog() when it's closed.
@@ -742,7 +743,7 @@ func retreat() -> bool:
 	return true
 
 
-## Secrets (hidden markers) in a stage: {found, total}.
+## Secrets (hidden markers) in a stage: {found, total}. For the play log only, never shown (D-199).
 func stage_secrets(stage: StageDef) -> Dictionary:
 	var found := 0
 	var total := 0

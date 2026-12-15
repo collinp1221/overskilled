@@ -22,7 +22,8 @@ fights. See [../core-loop.md](../core-loop.md).
   - **XP shrines:** hidden shrines or relics that multiply one skill's XP for good (D-047).
   - **Gear and items:** chests and secret spots.
 - Field skills gate some spots, sparingly (D-012).
-- Region-wide discovery records ("12/15 secrets found") are **not** wanted for now.
+- Discovery records ("12/15 secrets found") are **not** wanted: the game never tells the player how
+  many secrets a place has or how many are found (D-199). Secrets should feel mysterious.
 
 ## Details (approved, D-026)
 
