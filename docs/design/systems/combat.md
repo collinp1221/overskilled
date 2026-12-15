@@ -312,6 +312,9 @@ type, element, power, `windup`, `heavy`, `hits`), XP and a gold range. Drops com
     attack, with a big red ring.
   - **Combo** (`hits = 3`): one turn, several hits; each has its own ring (`windup` per hit)
     and its own reaction. In manual mode each ring starts as the last one closes.
+    **Combos are Dodge's counterweight (D-196):** every hit needs its own dodge and its own
+    Stamina, so a combo drains a pool a single attack can't. Keep using them wherever Dodge is
+    strong.
   - **Delayed:** just a long `windup` (1.8 s), to catch early presses.
 - **Statuses** (`Combatant.statuses`, id → turns left, -1 = until removed; shown as tags
   under the name):

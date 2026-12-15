@@ -1739,3 +1739,9 @@ The user:
   none offered yet); very prominent while one does. Built: a halo over the platform, a ripple
   running outward, a bright ring with turning runes and glowing nodes, and a column of light
   with rising motes over the stone.
+
+### D-196: Combo attacks are Dodge's counterweight (2026-12-15)
+User feedback on the Ember Caves: an enemy that attacks several times in one turn (the
+Ashcrawler's Pincers, `hits = 2`) is a very good way to offset how strong dodging is. Each hit
+needs its own dodge and costs its own Stamina, so a combo can empty the pool. Direction for later
+stages: keep combos in the mix wherever Dodge is strong.
