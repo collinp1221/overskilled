@@ -36,7 +36,8 @@ gold, loot, XP multipliers (D-047), and XP for the skills learned by doing (all 
 - **Mechanics open one by one (D-183, D-190, D-191):** a new hero has Attack only. Clearing the
   Trail offers **Dodge**, the Ember Caves **Focus**, Hollowmere **Block**
   (`StageDef.clear_mechanics`); each opens for good by winning its technique trial (below). Until then
-  the key prompts, Stamina and Guard are hidden and the auto-battle bot can't react either.
+  the key prompts, Stamina and Guard are hidden, the keys do nothing (Shift shows no guard), and
+  the auto-battle bot can't react either.
   Saved with the hero (`mechanics`); saves from before keep both.
 - **Technique trials (D-191):** a guided fight that opens a mechanic (`TrialDef`, data in
   `data/trials/<mechanic>.tres`: enemies, goal, hint). `Battle.goal_events`/`goal_count`: once

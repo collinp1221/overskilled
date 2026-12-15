@@ -568,6 +568,8 @@ func press_dodge(now: float) -> Array[Dictionary]:
 
 ## The Block key, held or released at scene time `now`.
 func set_block(held: bool, now: float) -> void:
+	if held and not block_open():
+		return  # no Block yet (D-183): the key does nothing, and nothing shows a guard
 	if held == _block_held:
 		return
 	_block_held = held

@@ -190,6 +190,18 @@ func test_auto_tactic_hits_the_summoner_first() -> void:
 	assert_true(b.enemies[1].hp < 400.0)
 
 
+func test_holding_block_before_it_opens_does_nothing() -> void:
+	# D-183: before Block opens, Shift shows no guard and blocks nothing.
+	var hero := _hero()
+	hero.close_mechanic(Hero.BLOCK)
+	var b := _incoming(hero)
+	b.set_block(true, 0.5)
+	assert_false(b.is_blocking(), "no guard shown")
+	b.set_block(false, 0.6)
+	hero.open_mechanic(Hero.BLOCK)
+	b.set_block(true, 0.7)
+	assert_true(b.is_blocking(), "once open, Shift blocks")
+
 func test_a_trial_goal_ends_the_fight_as_a_win() -> void:
 	# D-191: the Dodge trial ends after 3 dodges, whatever is left standing.
 	var b := _incoming(_hero())
