@@ -1838,7 +1838,7 @@ The user: a tick right after the hero's attack felt odd. Poison and burn now tic
 afflicted unit's turn begins, before it acts (for enemies too); a tick that kills ends the turn
 there. Same number of ticks. Waiting out a burn now takes the tick first, then puts it out.
 Measured (balance.md): the Blightmother at reactions 0.8 drops 54% → 44% (a tick can now fell
-the hero before a last blow); the rest within a few points. Not retuned.
+the hero before a last blow); the rest within a few points. Then (the user agreed) her HP 470 → 450: 53% again.
 
 ### D-205: Auto-battle runs faster; fights you play run at x1 (2026-12-15)
 The user: auto-battle at x2 by default, with a toggle to x4 remembered between fights; no speed
