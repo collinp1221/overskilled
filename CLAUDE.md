@@ -27,6 +27,7 @@ the winget install folder) and forwards all arguments.
 ./tools/godot.ps1 --headless --path game --quit-after 30   # smoke-test the main scene for script errors
 ./tools/godot.ps1 --path game res://scenes/minigames/strike_calls/strike_calls.tscn   # run one scene directly
 ./tools/godot.ps1 --headless --path game --script res://tools/balance_sim.gd   # balance report (args in the script)
+./tools/godot.ps1 --headless --path game --script res://tools/make_test_saves.gd   # slots 1-3: Dodge/Focus/Block trial waiting (backs up old slots first)
 ./tools/build.ps1                                # shareable Windows builds: builds/Overskilled-windows.zip (full) and -lite.zip (pck + Play.bat, player supplies Godot)
 ```
 
@@ -43,7 +44,7 @@ window briefly. The user's keystrokes can reach it, so mention it before recordi
 Scenes that support it take debug flags: the minigames (Strike Calls, Swinging Sandbags, Brace Drill) have `--autostart`/`--autoplay`
  and `--autofinish=<seconds>` (ends the session, showing the result screen).
 Exploration has `--autowalk=<U/D/L/R letters>`, a scripted walk (`I` presses interact, which starts fights and pages dialogs, `.` waits a frame), `--sneak` (start in sneak mode), `--stage=<id>` (start a stage run; the stages it requires count as cleared), `--offer=<dodge|focus|block>` (that technique's trial waits at the console; `I` on the console list starts its first entry) and `--gold=<n>` (that much gold, training open)
-(it also skips the title with a new game; `--newgame` does that alone, `--name=<name>` names that hero, `--intro` plays the opening first,
+(it also skips the title with a new game; `--continue=<slot>` loads that slot instead; `--newgame` does that alone, `--name=<name>` names that hero, `--intro` plays the opening first,
 `--nameprompt` opens the title's name prompt).
 Battle (`res://scenes/battle/battle.tscn`) has `--enemies=wolf+bat`, `--terrain=<char or name>` (the ground it's drawn on, e.g. `--terrain=forest`), `--flee` (try to flee on the first turn), `--autoreturn`
 (leave the result screen after 2 s, so autowalk recordings continue through fights), `--autoreact` (dodge or block every

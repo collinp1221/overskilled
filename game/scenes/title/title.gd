@@ -19,6 +19,12 @@ const SLOT_GAP := 136.0
 
 
 func _ready() -> void:
+	var slot_arg := _arg_value("--continue=", "")
+	if not slot_arg.is_empty():  # debug: load a slot straight away (before --autowalk's new game)
+		if Game.load_game(int(slot_arg)):
+			get_tree().change_scene_to_file.call_deferred(Game.EXPLORATION_SCENE)
+			return
+		push_error("Couldn't load slot %s." % slot_arg)
 	for arg: String in OS.get_cmdline_user_args() + OS.get_cmdline_args():
 		if arg == "--newgame" or arg.begins_with("--autowalk="):
 			_start_new(1, _arg_value("--name=", Hero.DEFAULT_NAME), "--intro" in OS.get_cmdline_user_args()
