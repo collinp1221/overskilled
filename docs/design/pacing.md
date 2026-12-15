@@ -130,8 +130,8 @@ mechanic comes from that arc's progression layer.
 
 | Arc | New in combat | Tied to |
 |---|---|---|
-| 1 | timed attacks; Dodge (Stamina) from the Trail clear, Block (Guard) from stage 2's (D-183); weaknesses | the basics, one button per stage |
-| 2 | **Focus abilities** (D-178; built, gated until arc 2) | |
+| 1 | timed attacks; Dodge (Stamina) from the Trail clear, Focus abilities from stage 2's, Block (Guard) from stage 3's (D-183, D-190); weaknesses | the basics, one button per stage |
+| 2 | open (Focus moved to arc 1, D-190) | |
 | 3 | **magic**: its own skills, MATK/MDEF and elements (D-052, D-053; can't be dodged, only blocked) | the first return to World 1 |
 | 4 | **fused techniques**: fused skills bring abilities that combine both | Fusions |
 | 5 | **gear actives**: equipment with its own moves | Gear that grows |

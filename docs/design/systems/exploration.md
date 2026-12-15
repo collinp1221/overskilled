@@ -165,7 +165,7 @@ S = shrine swordplay 5 hidden
 | `shrine` | `<skill> <xp factor>` | Interact once to multiply that skill's XP by the factor (default 2) |
 | `trainer` | `<minigame id>` | Interact to open the minigame |
 | `stages` | none | The hub's stage board: interact to pick a stage (D-114, [stages.md](stages.md)) |
-| `prop` | `<type>` | Scenery (D-133): blocks the way, nothing to interact with. Types: `dummy`, `bag_frame`, `shield_rack`, `pillar`, `broken_pillar`, `pylon` (`MapMarker.PROP_TYPES`, drawn by the scene) |
+| `prop` | `<type>` | Scenery (D-133): blocks the way, nothing to interact with. Types: `dummy`, `bag_frame`, `shield_rack`, `pillar`, `broken_pillar`, `pylon`, `house` (a cottage over 3×2 tiles, it at the bottom middle; D-190) and `house_wall` (the rest of that footprint: blocks, draws nothing) (`MapMarker.PROP_TYPES`, drawn by the scene) |
 | `inn` | none | Rest: full HP, and the hero wakes here after a defeat |
 | `spring` | free text (optional) | Walk over it to restore full HP, every time; no encounter roll on it (D-145) |
 | `campfire` | `[unlit]` free text (optional) | A spring drawn as a campfire (D-187): same healing, e.g. Maren's camp. `unlit` (D-189): a cold fire pit, lit for good on the first visit (flag `opened:<map>:<x>,<y>`, kept across runs) |

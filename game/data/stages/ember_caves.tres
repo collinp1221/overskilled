@@ -12,4 +12,4 @@ requires = Array[StringName]([&"greenhollow_trail"])
 order = 2
 intro_prompts = PackedStringArray("Trial 2. Objective: defeat the Cinderhide.", "Begin, %s.")
 clear_prompts = PackedStringArray("Trial 2 complete.", "Path home: 2 / ?")
-clear_mechanics = PackedStringArray("block")
+clear_mechanics = PackedStringArray("focus")

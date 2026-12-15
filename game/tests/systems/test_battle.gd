@@ -154,6 +154,53 @@ func test_cleave_used_against_groups() -> void:
 	assert_almost_eq(b.focus, 0.5, 0.001, "2 spent, 0.5 regained")
 
 
+func _focus_hero() -> Hero:
+	var hero := _hero()
+	hero.open_mechanic(Hero.FOCUS)
+	hero.train(&"swordplay", 1_000_000)  # Power Strike and Cleave
+	return hero
+
+
+func _caller(every: int, cap: int) -> EnemyDef:
+	var d := _dummy({&"hp": 400})
+	d.id = &"caller"
+	d.summon_id = &"slime"
+	d.summon_count = 1
+	d.summon_every = every
+	d.summon_cap = cap
+	return d
+
+
+func test_auto_tactic_power_strikes_a_shell() -> void:
+	var shelled := _dummy({&"hp": 400})
+	shelled.shell_reduction = 0.75
+	var b := Battle.new(_focus_hero(), [_dummy(), shelled] as Array[EnemyDef], 1)
+	assert_true(b.enemies[1].has_status(&"shelled"))
+	b.focus = 2.0
+	var events := b.step()
+	assert_true(events.any(func(e: Dictionary) -> bool: return String(e["text"]).contains("Power Strike")))
+	assert_false(b.enemies[1].has_status(&"shelled"), "the shell cracked (D-190)")
+
+
+func test_auto_tactic_hits_the_summoner_first() -> void:
+	var b := Battle.new(_focus_hero(), [_dummy({&"hp": 5}), _caller(3, 3)] as Array[EnemyDef], 1)
+	b.focus = 0.0  # a plain Attack
+	b.step()
+	assert_almost_eq(b.enemies[0].hp, 5.0, 0.001, "the weak one is left alone")
+	assert_true(b.enemies[1].hp < 400.0)
+
+
+func test_a_summoner_calls_on_a_schedule_up_to_its_cap() -> void:
+	var b := Battle.new(_hero(), [_caller(2, 2)] as Array[EnemyDef], 1)
+	var caller := b.enemies[0]
+	var counts: Array[int] = []
+	for i in 6:
+		b._enemy_act(caller)
+		counts.append(b.enemies.size())
+	# Turns 1 and 3 summon; turn 5 doesn't: two slimes already stand (the cap).
+	assert_eq(counts, [2, 2, 3, 3, 3, 3] as Array[int])
+
+
 # --- traits -----------------------------------------------------------------------
 
 # --- reactions (D-081, D-083) --------------------------------------------------

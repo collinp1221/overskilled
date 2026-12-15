@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://systems/combat/attack_def.gd" id="1_husk_beetle"]
+[ext_resource type="Script" path="res://systems/combat/enemy_def.gd" id="2_husk_beetle"]
+
+[sub_resource type="Resource" id="Resource_husk_beetle_0"]
+script = ExtResource("1_husk_beetle")
+display_name = "Ram"
+damage_type = &"blunt"
+windup = 1.2
+
+[resource]
+script = ExtResource("2_husk_beetle")
+id = &"husk_beetle"
+display_name = "Husk Beetle"
+family = &"beast"
+stats = Dictionary[StringName, float]({
+&"atk": 32.0,
+&"def": 16.0,
+&"hp": 200.0,
+&"spd": 10.0
+})
+attacks = Array[ExtResource("1_husk_beetle")]([SubResource("Resource_husk_beetle_0")])
+shell_reduction = 0.75
+xp = 14.0
+gold_min = 4
+gold_max = 9

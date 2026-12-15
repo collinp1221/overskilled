@@ -8,13 +8,14 @@ still holds: every pillar exists in rough form, with placeholder tuning.
 Where things stand (2026-12-14):
 - **Structure:** the Threshold hub (D-121, D-132, D-133) with a stage board; one stage,
   Greenhollow Trail, rebuilt as the first trial (D-145); since D-187 a short grind outward from Maren's camp to the Rootwarden.
-  Stage 2, the Ember Caves (D-189), teaches dodging and opens Block. The old open-world maps
+  Stage 2, the Ember Caves (D-189), teaches dodging and opens Focus; stage 3, Hollowmere
+  (D-190), teaches Focus and opens Block. The old open-world maps
   were deleted (D-168).
 - **Story and look:** System Fantasy (D-120 to D-127), the opening on Earth, name entry,
   System Prompts, and a visual pass that puts every screen in the System's look (D-128 to D-135).
 - **Combat:** turn-based with timed strikes, manual Dodge/Block, Focus abilities, weaknesses
-  (D-081 to D-112). Arc 1 opens Attack, then Dodge, then Block; Focus waits for arc 2 (D-178,
-  D-183). Progression is skills only, all learned in fights in arc 1 (D-184, D-185).
+  (D-081 to D-112). Arc 1 opens Attack, then Dodge, then Focus, then Block (D-183,
+  D-190). Progression is skills only, all learned in fights in arc 1 (D-184, D-185).
   Potions are the only items (D-118).
 - **Training:** Strike Calls, Swinging Sandbags and Brace Drill (Shieldwork, D-167); dark until
   arc 2, where they become a multiplier on fight-learned growth (D-184).
@@ -122,6 +123,7 @@ The real first region, designed and tuned, replacing the sample maps. Plan: `des
 
 ## Done log
 
+- 2026-12-14: Stage 3, Hollowmere (D-190): Maren's village teaches Focus (opened by the caves' clear) and opens Block; Blightling, Husk Beetle, Rotcaller, the Blightmother; scheduled summoners; the auto tactic uses Power Strike and targets summoners; cottages.
 - 2026-12-14: Stage 2, the Ember Caves (D-189): teaches dodging, one kind of attack per depth; fire pits light on the first visit; new Cave Bat and Ashcrawler; the Cinderhide retuned as guardian; Stamina starts full (2) and comes back faster (0.5); clearing it opens Block.
 - 2026-12-13: Maren drawn as a person; Shellbacks softened (D-188).
 - 2026-12-13: Greenhollow Trail rebuilt for grinding (D-187): Maren's camp by the spawn is the only heal, random encounters get harder northward, springs and fixed lesson fights removed; Trail enemies at the hero's speed (D-186).

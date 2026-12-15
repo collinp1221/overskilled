@@ -15,11 +15,11 @@ rather than natural, and the console shows another world.
 | | Target | Notes |
 |---|---|---|
 | Length | 2–3 h | runs, falls and the grinding between them |
-| Stages | 4 (3 new) | stage 1 is built |
+| Stages | 4 (3 new) | stages 1–3 are built |
 | Place | World 1, its edge | Greenhollow's wild, then its people |
 | Scale | headline numbers ~10 → low hundreds | ATK 12 at the start; to be measured per guardian |
 | System | **learning by doing** (D-184): skills grow from fighting, with ranks and guardian XP multipliers | the training minigames wait for arc 2 |
-| Combat | Attack, then Dodge (Trail clear), then Block (stage 2 clear), weaknesses (D-183) | **no Focus**: it arrives in arc 2 |
+| Combat | Attack, then Dodge (Trail clear), Focus (stage 2 clear), Block (stage 3 clear) (D-183, D-190) | Focus came back from arc 2 (D-190): it differs most from Dodge |
 | New minigames | none (D-184) | |
 | People | Maren, then his people | |
 | System's voice | neutral facts | "Path home: n / ?" counts the trials |
@@ -51,7 +51,7 @@ enemies do** (attack patterns, groups, statuses).
 
 - **Teaches:** **dodging** (Stamina, Footwork) and **reading attacks**, one kind per depth:
   single hits from faster enemies (the first speed differences), delayed attacks, combos.
-  **Clearing it opens Block.** Weaknesses moved out (D-189): to stage 3 or 4, with a second weapon.
+  **Clearing it opens Focus** (D-190; Block until then). Weaknesses moved out (D-189): to stage 4 or later, with a second weapon.
 - **Shape:** the Trail's grinding loop, plus a second fire pit halfway down that becomes the base
   once lit. Target 25–35 minutes.
 - **New enemies:** Cave Bat (fast), Ashcrawler (a 2-hit combo; placeholder name); ember bats
@@ -61,20 +61,22 @@ enemies do** (attack patterns, groups, statuses).
   pale pillar, warm to the touch.
 - **Secrets:** a Footwork shrine, hidden chests (one needs Perception 10).
 
-### 3. The settlement: Maren's people (D-180)
+### 3. Hollowmere, Maren's people (built, D-180, D-190)
 
-- **The first people beat:** a village under threat. The hero is already the strongest person
-  they've ever seen (the System's scan of villagers, like Maren's).
-- **Teaches:** **blocking** (Guard, Shieldwork); **groups without Focus**: target order matters
-  (kill the healer, the summoner); **statuses** (poison, and what Field Medicine and the
-  resistances do).
-- **Shape:** a stage without one fixed route: side paths, a defence, elites.
-- **Guardian:** the threat's leader.
-- **System:** "Path home: 3 / ?".
+- **The first people beat:** Maren's village, its fields eaten by a blight. The hero is already
+  stronger than anyone in it (the System's scans of the villagers).
+- **Teaches:** **Focus**: Power Strike for shells, Cleave for packs, and target order (hit the
+  summoner). **Clearing it opens Block.** Statuses (poison) moved out: they don't exist yet.
+- **Shape:** the village is the camp (its hearth heals); three spokes in any order (fields, old
+  dig, rot wood), then the blight's heart.
+- **New enemies:** Blightling, Husk Beetle (shelled), Rotcaller (summoner); placeholder names.
+- **Guardian:** the Blightmother, a shelled summoner.
+- **People / System:** Elder Hollis, Bram; "Path home: 3 / ?".
 
 ### 4. The last trial: the pillar
 
-- **Teaches:** everything at once; a real guardian check.
+- **Teaches:** **blocking** (Guard, Shieldwork; opened by Hollowmere's clear, D-190), then
+  everything at once; a real guardian check. Weaknesses and statuses may land here too (open).
 - **Place:** where the pale pillars lead: a trial site the System placed (D-125's hint grows).
 - **New enemies:** the Stone Warden (a System construct, not a creature).
 - **Arc end:** "Path home: 4 / ?"; the Threshold's console shows **another world**, and the hub

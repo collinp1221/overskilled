@@ -13,6 +13,8 @@ var enemy_def: EnemyDef
 var next_time: float = 0.0
 ## Enemies only: how many of its summon thresholds it has already used (D-058).
 var summons_done: int = 0
+## Its own turns so far (D-190: summoners count them).
+var turns_taken: int = 0
 ## Statuses (D-081): id → turns left, -1 = until something removes it. Ids: winding_up,
 ## staggered, shelled, cracked, enraged. Turn counts tick down at the end of its own turns.
 var statuses: Dictionary[StringName, int] = {}

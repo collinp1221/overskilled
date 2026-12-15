@@ -1,0 +1,102 @@
+[map]
+name = Hollowmere
+ground = .
+fog = true
+encounter_rate = 0.06  ; TODO(tuning)
+
+[markers]
+@ = spawn
+h = campfire The village hearth. You rest by it. HP fully restored.
+E = npc @elder_hollis
+v = npc "Our hunters went into the rot wood and came back coughing. You came from Maren? Then you're welcome here." | Scan: Bram, farmer. | Swordplay 3, Endurance 8
+s = sign Hollowmere, Maren's village. The fields lie west, the old dig east, the rot wood north.
+w = sign West: the fields. The blight came through here first.
+y = sign East: the old dig. Something with a shell nests in the tunnels.
+t = sign North: the rot wood. Whatever calls the blight up is in there.
+n = sign The blight's heart.
+K = prop house
+j = prop house_wall
+G = guardian blightmother 2
+S = shrine composure 2 hidden
+X = elite rotcaller husk_beetle husk_beetle
+q = chest gold 150
+B = elite husk_beetle husk_beetle
+k = chest gold 100 hidden 10
+g = chest item potion 2 hidden
+o = chest gold 80
+
+[encounters]
+; The third trial (D-190): it teaches Focus. The village hearth is the only place to heal; three
+; spokes, each leaning on one use of Focus, then the heart. Roads count via "*". TODO(tuning)
+; f fields (packs: Cleave)  d old dig (shells: Power Strike)  r rot wood (summoners: target order)
+f * = blightling+blightling+blightling | blightling+blightling | wolf+blightling+blightling | blightling+blightling+blightling+blightling
+d * = husk_beetle | husk_beetle+blightling | shellback+husk_beetle | husk_beetle+husk_beetle
+r * = rotcaller | rotcaller+blightling | rotcaller+husk_beetle | blightling+blightling+blightling
+
+[zones]
+----------------------------------------
+----------------------------------------
+----------------------------------------
+----------------------------------------
+----------------------------------------
+----------------------------------------
+------------rrrrrrrrrrrrrrrrrrrr--------
+--------rrrrrrrrrrrrrrrrrrrrrrrrrrr-----
+-----rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr---
+----rr---rrrrrrrrrrrrrrrrrrrrrrrrrrrrrr-
+---rrr-rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr-
+---rrr---rrrrrrrrrrrrrrrrrrrrrrrrrrrrrr-
+----rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr--
+------rrrrrrrrrrrrrrrrrrrrrrrrrrrrrr----
+--------rrrrrrrrrrrrrrrrrrrrrrrr--------
+---------------rrrrrrrrrrrr-------------
+----------------------------------------
+----------------------------------------
+-fffffffff----------------------dddddd--
+-ffffffffff------------------ddddddddd--
+-fffffffffff----------------ddddddd-ddd-
+-ffffffffffff---------------dddd---dddd-
+-ffffffffffff---------------ddddddddddd-
+-ffffffffffff---------------ddddddddddd-
+--fffffffffff---------------dddd---dddd-
+---fffffffff-----------------dddddddddd-
+------ffffff------------------ddddddd---
+--------------------------------dddd----
+----------------------------------------
+----------------------------------------
+----------------------------------------
+----------------------------------------
+
+[grid]
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^""""........""""^^^^^^^^^^
+^^^^^^^^^^^^^"""......G......"""^^^^^^^^
+^^^^^^^^^^^^^"""..............""^^^^^^^^
+^^^^^^^^^^^^^^""""..........""""^^^^^^^^
+^^^^^^^^^^^^^^^^""""n....""""^^^^^^^^^^^
+^^^^^^^^^^^^""""""""""..""""""""^^^^^^^^
+^^^^^^^^"""""""""""""".."""""""""""^^^^^
+^^^^^""""""""..."""""""..""""""""""""^^^
+^^^^""^^^"""....""""""""...""""S"""""""^
+^^^"""^qX"""......"""""""".."""""""""""^
+^^^"""^^^""""""""..."""""""""..."""""""^
+^^^^""""""""""""""""..""""""""""..."""^^
+^^^^^^""""""""""""""..""""""""""""""^^^^
+^^^^^^^^""""""""""""..""""""""""^^^^^^^^
+^^^^^^^^^^^^^^^"""""..t""""^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^..^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^......=......^^^^^^^^^^^^^
+^.........^^^^..jjj.=.jjj..^^^^^::::::^^
+^.......k..^^^..jKj.=.jKj..^^:::::::::^^
+^...........^^w.....=.....y^:::::::^:::^
+^.....g......=====..=..=====::::^^^::::^
+^............^......=......^:::::::::::^
+^............^..jjj.=.jjj..^:::B:::::::^
+^^...........^..jKj.=.jKj..^::::^^^::::^
+^^^.........^^.....E=v.....^^::::::::o:^
+^^^^^^......^^......=.......^^:::::::^^^
+^^^^^^^^^^^^^^......=h......^^^^::::^^^^
+^^^^^^^^^^^^^^......=.......^^^^^^^^^^^^
+^^^^^^^^^^^^^^......=...s...^^^^^^^^^^^^
+^^^^^^^^^^^^^^^.....@......^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

@@ -9,7 +9,10 @@ const BLOCKING_KINDS: PackedStringArray = ["enemy", "elite", "guardian", "npc", 
 	"stages", "prop"]
 ## Scenery (D-133): `prop <type>` blocks the way and does nothing when bumped; the scene draws
 ## it by type. The types it knows how to draw:
-const PROP_TYPES: PackedStringArray = ["dummy", "bag_frame", "shield_rack", "pillar", "broken_pillar", "pylon"]
+## `house` (D-190) is a cottage drawn over 3×2 tiles with it at the bottom middle; `house_wall`
+## fills the rest of that footprint (blocks, draws nothing).
+const PROP_TYPES: PackedStringArray = ["dummy", "bag_frame", "shield_rack", "pillar", "broken_pillar", "pylon",
+	"house", "house_wall"]
 
 var symbol: String
 var kind: String

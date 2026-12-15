@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="DialogueDef" format=3]
+
+[ext_resource type="Script" path="res://systems/exploration/dialogue_line.gd" id="1_line"]
+[ext_resource type="Script" path="res://systems/exploration/dialogue_def.gd" id="2_def"]
+
+[sub_resource type="Resource" id="Resource_first"]
+script = ExtResource("1_line")
+text = "\"Maren's word reached us: a stranger who felled the Rootwarden. I hoped it was true.\" // \"The blight is eating our fields, and something in the rot wood keeps calling it up. Strike the callers first; the rest will follow.\""
+scans = PackedStringArray("Scan: Hollis, village elder.", "Swordplay 6, Endurance 9, Composure 12")
+
+[sub_resource type="Resource" id="Resource_cleared"]
+script = ExtResource("1_line")
+text = "\"The fields are quiet. The children watched you from the walls, you know.\" // \"Stay as long as you like. Though I don't think a village can hold you for long.\""
+scans = PackedStringArray("Scan: Hollis, village elder.", "Swordplay 6, Endurance 9, Composure 12")
+flag = "stage_cleared:hollowmere"
+
+[resource]
+script = ExtResource("2_def")
+id = &"elder_hollis"
+speaker = "Elder Hollis"
+lines = Array[ExtResource("1_line")]([SubResource("Resource_first"), SubResource("Resource_cleared")])

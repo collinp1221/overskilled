@@ -28,13 +28,14 @@ gold, loot, XP multipliers (D-047), and XP for the skills learned by doing (all 
   **Hidden until it means something (D-150):** until the hero has an ability that costs Focus
   (Power Strike comes with Swordplay 1, so after the first training), fights don't show the
   Focus pips and the status screen hides the Focus stats (`Hero.uses_focus()`).
-  **Moves to arc 2 (D-178, built):** skills still grant Focus abilities, but fights only offer
-  them once the hero's Focus mechanic is open (`Hero.has_mechanic(Hero.FOCUS)`, arc 2; what opens
-  it is open).
+  **Gated by the Focus mechanic (D-178, built):** skills still grant Focus abilities, but fights
+  only offer them once the hero's Focus mechanic is open (`Hero.has_mechanic(Hero.FOCUS)`). Since
+  D-190 that's arc 1: the Ember Caves' clear opens it, and Hollowmere teaches it.
 - **Focus abilities stay quiet until Focus opens (D-178):** the result screen doesn't announce
   them and the status screen doesn't list them (`XpGain.is_locked_ability`).
-- **Mechanics open one by one (D-183):** a new hero has Attack only. **Dodge** opens on clearing
-  the Trail, **Block** on clearing arc 1's second stage (`StageDef.clear_mechanics`). Until then
+- **Mechanics open one by one (D-183, D-190):** a new hero has Attack only. **Dodge** opens on
+  clearing the Trail, **Focus** on clearing the Ember Caves, **Block** on clearing Hollowmere
+  (`StageDef.clear_mechanics`). Until then
   the key prompts, Stamina and Guard are hidden and the auto-battle bot can't react either.
   Saved with the hero (`mechanics`); saves from before keep both.
 - **Rewards (D-030):** gold and loot, and **XP multipliers** from guardians (D-047; every skill
@@ -97,8 +98,10 @@ the turn. The menu itself is presentation only (`scenes/battle/battle.gd`).
 - **Attack:** single target, power 1.0, free.
 - **Power Strike** (Swordplay 1): 2 Focus, power 2.0, staggers.
 - **Cleave** (Swordplay 100): 2 Focus, every enemy at power 0.7, timeline cost 130.
-- **Default tactic (auto-battle):** Cleave if 2+ enemies stand and Focus allows, else Attack
-  the weakest. Power Strike is left to the player, so auto stays the weaker mode.
+- **Default tactic (auto-battle, D-190):** as Focus allows, Power Strike an enemy with its shell
+  up, else Cleave 2+ enemies, else Power Strike a lone one, else Attack. Targets: a summoner
+  first, then the weakest enemy without a shell (Power Strike: the shell). (Before D-190: Cleave
+  or Attack the weakest, Power Strike left to the player; but stage 3 needs it on auto.)
 - Enemies have their own attacks, each tagged with a **type**: `weapon`, `natural`
   (claws, bites) or `magic`. Traits care about this.
 
@@ -293,7 +296,10 @@ type, element, power, `windup`, `heavy`, `hits`), XP and a gold range. Drops com
 - **Summons (D-058):** `summon_id`, `summon_count`, `summon_at` (HP shares, e.g. `[0.6, 0.3]`).
   The first time the enemy's HP is at or below each share, its next turn calls in
   `summon_count` of `summon_id` instead of attacking. They join the timeline a normal
-  turn later and must be beaten too. The Rootwarden uses it (2 sporelings at 60% and 30%).
+  turn later and must be beaten too. (The Rootwarden used it before D-183.)
+  **Summoners (D-190):** `summon_every` > 0 also summons on its first turn and every that many
+  of its own turns after, while fewer than `summon_cap` of `summon_id` stand. The Rotcaller and
+  the Blightmother use it; the auto tactic hits summoners first.
 - **Attack patterns (D-081, step 2):** elites and guardians only. Normal enemies have plain attacks.
   - **Heavy** (`heavy = true`): the turn it's picked, the enemy winds up ("gathers itself for
     …", a red **!** on its next turn in the turn order and over it). Its next turn is that

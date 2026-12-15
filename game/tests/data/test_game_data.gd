@@ -160,7 +160,9 @@ func test_enemies_are_valid() -> void:
 		assert_true(e.gold_max >= e.gold_min, "%s: gold range" % e.id)
 		if not e.summon_id.is_empty():
 			assert_true(EnemyDef.load_by_id(e.summon_id) != null, "%s: unknown summon %s" % [e.id, e.summon_id])
-			assert_true(e.summon_count > 0 and not e.summon_at.is_empty(), "%s: summon needs a count and thresholds" % e.id)
+			assert_true(e.summon_count > 0 and (not e.summon_at.is_empty() or e.summon_every > 0),
+				"%s: summon needs a count, and thresholds or a schedule" % e.id)
+			assert_true(e.summon_every <= 0 or e.summon_cap > 0, "%s: a summon schedule needs a cap" % e.id)
 
 
 func test_abilities_exist_for_every_unlock() -> void:

@@ -105,6 +105,10 @@ Remove an entry when it's settled, and log the answer in `decisions.md`.
   depths read as single hits, then delayed attacks, then combos? "Ashcrawler" and "Ember Caves"
   are placeholder names. Where do **weaknesses** get taught now (stage 3 or 4, and which second
   weapon)? Typical dodgers fall about 4 times here, against the Trail's 2.5: too many?
+- **Stage 3, Hollowmere (D-190):** to playtest. The simulation says a median 21 fights, short of
+  the 30–40 minute target (but its fights have more enemies and last longer). Placeholder names:
+  Hollowmere, Elder Hollis, Bram, Blightling, Husk Beetle, Rotcaller, Blightmother. Block now
+  opens on its clear: stage 4 teaches it along with everything else.
 - **Training progression (roadmap item 5, to discuss):** how training XP multipliers should
   grow, whether construct calibration (D-156) stays as built, and whether shrines stay.
 - **Gold beyond calibration (D-156):** construct calibration costs (60 / 180 / 450, x1.25 each)
@@ -138,9 +142,8 @@ The user wants to play first, then decide these (D-020):
   maybe Bonds (deferred, D-176). Open: arc 3's slot without Bonds, the order, how each works. Absorbs the
   training-progression item (XP multipliers, calibration, shrines).
 - **Generated stages (D-114, D-174):** the bulk of the ~25–30 stages, or extras for replay? See [design/pacing.md](design/pacing.md).
-- **Focus in arc 2 (D-178):** what unlocks it (an arc 2 story beat, a System Prompt; the hero's
-  `focus` mechanic needs a trigger, D-183), and does arc 1's combat stay interesting with
-  Attack, Dodge and Block?
+- **Arc 2's new combat layer:** Focus moved to arc 1 (D-190), so arc 2 has none yet (the
+  training minigames are its system).
 - **How the training minigames multiply (arc 2, D-184):** direct XP to their skill, a rate
   multiplier on the skill's fight XP (for a while or permanently; calibration raising it), or
   both? And does the Learning meta-skill join arc 2's training layer or move later?

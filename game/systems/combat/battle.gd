@@ -283,7 +283,7 @@ func step() -> Array[Dictionary]:
 			var ability := _choose_hero_ability()
 			cost = ability.cost
 			events.append_array(_spend_focus(ability))
-			events.append_array(_hero_act(ability, null, strike_mult(_bot_strike())))
+			events.append_array(_hero_act(ability, _auto_target(ability), strike_mult(_bot_strike())))
 	else:
 		actor.statuses.erase(&"staggered")
 		events.append_array(_enemy_act(actor))
@@ -319,7 +319,8 @@ func hero_act(ability_id: StringName, target: int = -1) -> Array[Dictionary]:
 func hero_auto_turn() -> Array[Dictionary]:
 	if not is_awaiting_hero():
 		return []
-	return hero_act(_choose_hero_ability().id)
+	var ability := _choose_hero_ability()
+	return hero_act(ability.id, enemies.find(_auto_target(ability)))
 
 
 func can_use_item(item_id: StringName) -> bool:
@@ -718,12 +719,43 @@ func _try_flee() -> Array[Dictionary]:
 	return failed
 
 
-## Default tactic (auto-battle, until the tactics editor): Cleave if 2+ enemies stand and
-## Focus allows, else Attack, on the weakest. Power Strike is left to the player (D-088).
+## Default tactic (auto-battle, until the tactics editor; D-190): Power Strike a shelled
+## enemy, Cleave 2+ enemies, Power Strike a lone one, else Attack (as Focus allows).
 func _choose_hero_ability() -> AbilityDef:
+	if _shelled_enemy() and can_use(&"power_strike"):
+		return _ability(&"power_strike")
 	if _alive_enemies().size() >= 2 and can_use(&"cleave"):
 		return _ability(&"cleave")
+	if can_use(&"power_strike"):
+		return _ability(&"power_strike")
 	return _ability(&"attack")
+
+
+## The default tactic's target (D-190): Power Strike goes to a shell; otherwise a summoner
+## first, then the weakest enemy without a shell, then the weakest.
+func _auto_target(ability: AbilityDef) -> Combatant:
+	if ability.id == &"power_strike" and _shelled_enemy():
+		return _shelled_enemy()
+	var open: Array[Combatant] = []
+	for e: Combatant in _alive_enemies():
+		if e.enemy_def.is_summoner():
+			return e
+		if not e.has_status(&"shelled"):
+			open.append(e)
+	var best: Combatant = null
+	for e: Combatant in open:
+		if best == null or e.hp < best.hp:
+			best = e
+	return best if best else _weakest_enemy()
+
+
+## A living enemy with its shell up (a summoner first), or null.
+func _shelled_enemy() -> Combatant:
+	var found: Combatant = null
+	for e: Combatant in _alive_enemies():
+		if e.has_status(&"shelled") and (found == null or e.enemy_def.is_summoner()):
+			found = e
+	return found
 
 
 func _hero_act(ability: AbilityDef, target: Combatant = null, mult: float = 1.0) -> Array[Dictionary]:
@@ -753,7 +785,11 @@ func _hero_act(ability: AbilityDef, target: Combatant = null, mult: float = 1.0)
 
 
 func _enemy_act(actor: Combatant) -> Array[Dictionary]:
+	actor.turns_taken += 1
 	if _should_summon(actor):
+		actor.summons_done += 1
+		return _summon(actor)
+	if _should_summon_again(actor):
 		return _summon(actor)
 	var attack: AttackDef
 	if actor.winding_attack:
@@ -803,9 +839,21 @@ func _should_summon(actor: Combatant) -> bool:
 	return actor.hp <= actor.max_hp() * def.summon_at[actor.summons_done]
 
 
+## A summoner (D-190): on its first turn and every `summon_every` turns after, while fewer
+## than `summon_cap` of its summons stand.
+func _should_summon_again(actor: Combatant) -> bool:
+	var def := actor.enemy_def
+	if def.summon_every <= 0 or def.summon_id.is_empty() or (actor.turns_taken - 1) % def.summon_every != 0:
+		return false
+	var standing := 0
+	for e: Combatant in _alive_enemies():
+		if e.enemy_def.id == def.summon_id:
+			standing += 1
+	return standing < def.summon_cap
+
+
 ## The actor's turn calls in allies (D-058). They join the timeline a normal turn later.
 func _summon(actor: Combatant) -> Array[Dictionary]:
-	actor.summons_done += 1
 	var def := EnemyDef.load_by_id(actor.enemy_def.summon_id)
 	if def == null:
 		push_error("Unknown summon: %s" % actor.enemy_def.summon_id)

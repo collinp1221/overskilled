@@ -20,8 +20,14 @@ text = "\"The Rootwarden, felled. Thirty winters I hunted in its shadow, and you
 scans = PackedStringArray("Scan: Maren, native hunter.", "Swordplay 15, Footwork 11, Shieldwork 9")
 flag = "stage_cleared:greenhollow_trail"
 
+[sub_resource type="Resource" id="Resource_caves"]
+script = ExtResource("1_ohtvh")
+text = "\"Back from the caves, and not even singed.\" // \"North of here is Hollowmere, my people's village. A blight is eating their fields, and they're too proud to ask. I'm asking for them.\""
+scans = PackedStringArray("Scan: Maren, native hunter.", "Swordplay 15, Footwork 11, Shieldwork 9")
+flag = "stage_cleared:ember_caves"
+
 [resource]
 script = ExtResource("2_xk8yl")
 id = &"maren"
 speaker = "Hunter Maren"
-lines = Array[ExtResource("1_ohtvh")]([SubResource("Resource_hg43t"), SubResource("Resource_cyjlv"), SubResource("Resource_q24us")])
+lines = Array[ExtResource("1_ohtvh")]([SubResource("Resource_hg43t"), SubResource("Resource_cyjlv"), SubResource("Resource_q24us"), SubResource("Resource_caves")])

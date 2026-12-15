@@ -28,6 +28,8 @@ const ENEMY_COLORS := {
 	&"shellback": Color(0.35, 0.5, 0.45), &"cinderhide": Color(0.75, 0.3, 0.15),
 	&"rootwarden": Color(0.3, 0.5, 0.25), &"alpha_wolf": Color(0.45, 0.45, 0.52),
 	&"cave_bat": Color(0.4, 0.35, 0.5), &"ashcrawler": Color(0.5, 0.45, 0.42),
+	&"blightling": Color(0.6, 0.65, 0.35), &"husk_beetle": Color(0.45, 0.35, 0.25),
+	&"rotcaller": Color(0.5, 0.3, 0.45), &"blightmother": Color(0.4, 0.25, 0.35),
 }
 ## Events shown as System Prompts instead of log lines (D-122): skills learned, levels gained.
 ## Skill gains (learn, level_up) show on the result screen's bars, not as prompts or log
@@ -135,9 +137,10 @@ func _ready() -> void:
 			defs.append(def)
 		else:
 			push_error("Unknown enemy: %s" % id)
-	if Game.pending_fight.is_empty():  # run directly (debug): Dodge and Block open (D-183)
+	if Game.pending_fight.is_empty():  # run directly (debug): every mechanic open (D-183, D-190)
 		Game.hero.open_mechanic(Hero.DODGE)
 		Game.hero.open_mechanic(Hero.BLOCK)
+		Game.hero.open_mechanic(Hero.FOCUS)
 	_before = XpGain.snapshot(Game.hero)
 	_battle = Battle.new(Game.hero, defs)
 	_battle.allow_flee = Game.pending_fight.get("kind", "") != "guardian"

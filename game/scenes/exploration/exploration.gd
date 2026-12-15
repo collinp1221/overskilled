@@ -149,11 +149,7 @@ func _ready() -> void:
 	Game.fight_result = {}
 	if not debug_stage.is_empty() and StageDef.load_by_id(StringName(debug_stage)):
 		var stage := StageDef.load_by_id(StringName(debug_stage))
-		# Debug: as if the stages it needs were cleared, with the mechanics they open (D-189).
-		for id: StringName in stage.requires:
-			Game.world.set_flag("stage_cleared:%s" % id)
-			for mech: String in StageDef.load_by_id(id).clear_mechanics:
-				Game.hero.open_mechanic(StringName(mech))
+		_debug_clear_required(stage)
 		_explorer.enter_stage(stage)
 
 
@@ -680,7 +676,8 @@ func _draw_world_detail(t: String, c: Vector2, p: Vector2i) -> void:
 
 ## A soft shadow under things standing on the map.
 func _draw_marker_shadow(m: MapMarker, rect: Rect2) -> void:
-	if m.kind in ["door", "spawn", "npc"]:  # people draw their own shadow
+	if m.kind in ["door", "spawn", "npc"] or (m.kind == "prop" and m.arg(0) in ["house", "house_wall"]):
+		# people and houses draw their own shadow
 		return
 	var at := rect.get_center() + Vector2(0, TILE * 0.32)
 	draw_set_transform(at, 0.0, Vector2(1.0, 0.32))
@@ -798,6 +795,11 @@ func _rock_shape(c: Vector2, h: int, r_min: float, r_max: float) -> PackedVector
 ## System-made (dark, edged in the constructs' cyan); the pillars are old pale stone, older than
 ## the constructs; pylons hold a floating crystal.
 func _draw_prop(type: String, c: Vector2) -> void:
+	if type == "house_wall":
+		return  # part of a house's footprint, drawn by the house
+	if type == "house":
+		_draw_house(c)
+		return
 	var base := c + Vector2(0, TILE * 0.38)
 	draw_set_transform(base, 0.0, Vector2(1.0, 0.3))
 	draw_circle(Vector2.ZERO, TILE * 0.45, Color(0, 0, 0, 0.35))  # shadow
@@ -1020,6 +1022,52 @@ func _draw_marker(m: MapMarker, rect: Rect2, font: Font) -> void:
 
 
 ## A campfire (D-187): a warm glow, a ring of stones, crossed logs and a flickering flame.
+## A village cottage (D-190), 3 tiles wide and 2 high, `c` its bottom-middle tile: plaster
+## walls, a thatched roof, a door and two lit windows. Placeholder art.
+func _draw_house(c: Vector2) -> void:
+	var t := float(TILE)
+	var floor_y := c.y + t * 0.45
+	draw_set_transform(Vector2(c.x, floor_y), 0.0, Vector2(1.0, 0.25))
+	draw_circle(Vector2.ZERO, t * 1.6, Color(0, 0, 0, 0.3))
+	draw_set_transform(Vector2.ZERO)
+	var line := Color(0.12, 0.09, 0.08)
+	var wall := Rect2(c.x - t * 1.3, floor_y - t * 0.95, t * 2.6, t * 0.95)
+	draw_rect(wall.grow(1.5), line)
+	draw_rect(wall, Color(0.86, 0.78, 0.62))
+	for x: float in [wall.position.x + 3.0, wall.end.x - 7.0]:  # timber corners
+		draw_rect(Rect2(x, wall.position.y, 4.0, wall.size.y), Color(0.45, 0.3, 0.18))
+	var door := Rect2(c.x - 7.0, floor_y - 20.0, 14.0, 20.0)
+	draw_rect(door.grow(1.0), line)
+	draw_rect(door, Color(0.48, 0.3, 0.17))
+	var warm := 0.8 + 0.1 * sin(_clock * 1.3 + c.x)
+	for dx: float in [-t * 0.75, t * 0.75]:
+		var win := Rect2(c.x + dx - 6.0, floor_y - 22.0, 12.0, 9.0)
+		draw_rect(win.grow(1.0), line)
+		draw_rect(win, Color(1.0, 0.82, 0.45, warm))
+	var eave := floor_y - t * 0.95
+	var roof := PackedVector2Array([Vector2(c.x - t * 1.5, eave + 2.0), Vector2(c.x - t * 1.05, eave - t * 0.95),
+		Vector2(c.x + t * 1.05, eave - t * 0.95), Vector2(c.x + t * 1.5, eave + 2.0)])
+	var outline := roof.duplicate()
+	outline.append(roof[0])
+	draw_colored_polygon(roof, Color(0.72, 0.56, 0.3))
+	for i in 4:  # thatch lines
+		var y := eave - t * 0.95 * (i + 1) / 5.0
+		var half := t * 1.5 - (t * 0.45) * (i + 1) / 5.0
+		draw_line(Vector2(c.x - half, y), Vector2(c.x + half, y), Color(0.58, 0.43, 0.22), 1.0)
+	draw_polyline(outline, line, 1.5)
+
+
+## Debug (--stage, D-189): as if every stage it needs, and theirs, were cleared, with the
+## mechanics they open.
+func _debug_clear_required(stage: StageDef) -> void:
+	for id: StringName in stage.requires:
+		var before := StageDef.load_by_id(id)
+		_debug_clear_required(before)
+		Game.world.set_flag("stage_cleared:%s" % id)
+		for mech: String in before.clear_mechanics:
+			Game.hero.open_mechanic(StringName(mech))
+
+
 ## Unlit (D-189): only the stones and cold logs.
 func _draw_campfire(c: Vector2, lit: bool = true) -> void:
 	var t := _clock

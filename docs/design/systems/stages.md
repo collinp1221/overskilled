@@ -107,7 +107,7 @@ kept **short** (target 15–20 minutes to the Rootwarden): the hero has the fewe
 ### The second trial: Ember Caves (D-189)
 Opens after the Trail (`requires`); Maren points to it after the clear. It teaches **dodging**:
 Dodge opened on the Trail clear, and Stamina was raised for it (starts full at 2, +0.5 a turn).
-**Clearing it opens Block.**
+**Clearing it opens Focus** (D-190; it was Block in D-189).
 - **Fire pits** (`campfire unlit`): one at the mouth, one halfway down. Each lights on the first
   visit and stays lit across runs; they're the only places to heal. The hero pushes out from the
   mouth, finds the second pit, then pushes from there.
@@ -126,6 +126,32 @@ Dodge opened on the Trail clear, and Stamina was raised for it (starts full at 2
 - **Off the path:** an Alpha Wolf elite in a side den guarding gold (its heavy attack previews
   the Cinderhide's), a hidden Footwork shrine, hidden chests (one needs Perception 10).
 - **Story:** "Trial 2", "Path home: 2 / ?"; a second pale pillar, warm to the touch (D-125).
+
+### The third trial: Hollowmere (D-190)
+Maren's village (D-180), opened by the caves; Maren sends the hero there after the caves. It
+teaches **Focus**, opened by the caves' clear: Power Strike and Cleave arrive together (the hero
+is far past Swordplay 100 by now). **Clearing it opens Block** (taught in stage 4).
+- **The village is the camp:** the hearth (a lit `campfire`) is the only place to heal. Four
+  cottages (`prop house`), **Elder Hollis** (`data/dialogue/elder_hollis.tres`: a first meeting
+  and an after-clear line) and Bram, a farmer; the System scans them (Swordplay 3 to 6).
+- **Three spokes, any order,** each leaning on one use of Focus (zones, TODO(tuning)):
+  1. **The fields** (`f`, west): Blightling packs of 2–4, a wolf with them. Cleave.
+  2. **The old dig** (`d`, east): Husk Beetles (shelled) and Shellbacks. Power Strike, or a
+     Perfect strike, cracks a shell.
+  3. **The rot wood** (`r`, north): Rotcallers summon a Blightling on their first turn and
+     every 3 turns, up to 2 standing. Hit the caller first.
+  4. **The blight's heart** (past the rot wood): the **Blightmother**, a shelled summoner (two
+     Blightlings every 4 turns) with a 2-hit Thorn Lash and a heavy Rot Slam. HP 650, ATK 22,
+     DEF 16, SPD 9.
+- **Numbers** are set for a hero fresh from the caves (HP ~169, ATK ~36, DEF ~21, SPD ~16):
+  Blightling 80/26/6 SPD 12, Husk Beetle 200/32/16 SPD 10, Rotcaller 150/28/12 SPD 12
+  (HP/ATK/DEF), TODO(tuning).
+- **Measured** (simulated players through all three stages, [../balance.md](../balance.md)):
+  median 21 fights to the clear, about 3 falls (1.5 at the Blightmother), with typical or good
+  dodging alike: Focus decides this stage more than reactions do.
+- **Optional:** a Rotcaller + two Husk Beetles elite in the rot wood walls in a gold chest; two
+  Husk Beetles in the dig; a hidden Composure shrine; hidden chests (one needs Perception 10).
+- **Story:** "Trial 3", "Path home: 3 / ?". The villagers know Maren's word about the hero.
 
 ## Data
 `StageDef`: `id`, `display_name`, `description`, `maps` (first = start), `requires`, `order` (board order),

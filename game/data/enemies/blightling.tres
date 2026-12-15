@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://systems/combat/attack_def.gd" id="1_blightling"]
+[ext_resource type="Script" path="res://systems/combat/enemy_def.gd" id="2_blightling"]
+
+[sub_resource type="Resource" id="Resource_blightling_0"]
+script = ExtResource("1_blightling")
+display_name = "Spore Bite"
+damage_type = &"poison"
+
+[resource]
+script = ExtResource("2_blightling")
+id = &"blightling"
+display_name = "Blightling"
+family = &"plant"
+stats = Dictionary[StringName, float]({
+&"slash_resist": -0.5,
+&"fire_resist": -0.5,
+&"atk": 26.0,
+&"def": 6.0,
+&"hp": 80.0,
+&"spd": 12.0
+})
+attacks = Array[ExtResource("1_blightling")]([SubResource("Resource_blightling_0")])
+xp = 6.0
+gold_min = 2
+gold_max = 5

@@ -9,6 +9,24 @@ The sample overworld, town and cave are placeholders that will be replaced (user
 per training run, skill levels per XP, and fight win rates for hero builds against
 enemy groups (`--builds=`, `--groups=`, `--seeds=`).
 
+## Stage 3, Hollowmere (2026-12-14, D-190)
+
+30 simulated players through all three stages (the Trail and caves as below; Focus opens after
+the caves). Hollowmere: each trip goes out one spoke from the hearth (4 safe steps, then 10 of
+the spoke), pushed fields → dig → rot wood, then the heart. The auto tactic uses Focus (D-190).
+
+| Reactions | Fights to clear | Falls / player | Levels after (Sw / En / Fw / Composure) |
+|---|---|---|---|
+| 0.5 | median 21 (7–31) | 3.0 (1.5 at the Blightmother) | 354 / 308 / 169 / 143 |
+| 0.8 | median 19 (7–29) | 2.9 | 341 / 280 / 169 / 131 |
+
+- The hero after the caves: HP ~169, ATK ~36, DEF ~21, SPD ~16 (Footwork), Focus 0.5 a turn.
+- First pass (Blightling 45/14, Husk Beetle 120/18, Rotcaller 90/14, Blightmother 900/26): the
+  spokes were free (no falls) and every fall was at the guardian.
+- Blightmother 800/24: 29 fights but 2.5 falls at it per player; 650/22/16 kept (1.5).
+- Good reactions barely help here: the hero is far faster than these enemies, and Focus does
+  the work.
+
 ## Stage 2, the Ember Caves (2026-12-14, D-189)
 
 30 simulated players grind the Trail (as below), then the caves: a line of steps out from the

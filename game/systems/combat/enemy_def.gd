@@ -27,6 +27,10 @@ const FAMILIES: Array[StringName] = [&"beast", &"plant", &"ooze", &"construct"]
 @export var summon_id: StringName = &""
 @export var summon_count: int = 2
 @export var summon_at: Array[float] = []
+## A summoner (D-190): also summons on its first turn and every this many of its turns after,
+## while fewer than `summon_cap` of `summon_id` stand. 0 = only `summon_at`.
+@export var summon_every: int = 0
+@export var summon_cap: int = 3
 ## Shelled (D-081): damage taken is cut by this share (0.75 = takes 25%) until a hit of
 ## power ≥ SHELL_BREAK_POWER cracks the shell for `shell_crack_turns` of its turns.
 @export var shell_reduction: float = 0.0
@@ -34,6 +38,11 @@ const FAMILIES: Array[StringName] = [&"beast", &"plant", &"ooze", &"construct"]
 ## Enraged (D-081): when HP first drops to this share, SPD × (1 + enrage_spd). 0 = never.
 @export var enrage_at: float = 0.0
 @export var enrage_spd: float = 0.5
+
+
+## Calls in allies on a schedule (D-190): the auto tactic targets it first.
+func is_summoner() -> bool:
+	return summon_every > 0 and not summon_id.is_empty()
 
 
 static func load_by_id(p_id: StringName) -> EnemyDef:

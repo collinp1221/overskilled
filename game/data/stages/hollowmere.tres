@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="StageDef" format=3]
+
+[ext_resource type="Script" path="res://systems/exploration/stage_def.gd" id="1_stage"]
+
+[resource]
+script = ExtResource("1_stage")
+id = &"hollowmere"
+display_name = "Hollowmere"
+description = "The third trial: Maren's village, its fields eaten by a blight. Something in the rot wood keeps calling it up."
+maps = PackedStringArray("hollowmere")
+requires = Array[StringName]([&"ember_caves"])
+order = 3
+intro_prompts = PackedStringArray("Trial 3. Objective: defeat the Blightmother.", "Begin, %s.")
+clear_prompts = PackedStringArray("Trial 3 complete.", "Path home: 3 / ?")
+clear_mechanics = PackedStringArray("block")

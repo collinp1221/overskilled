@@ -1669,3 +1669,21 @@ The user approved Claude's proposal ("Build it"), with its recommendations:
 - **Guardian: the Cinderhide,** retuned for Attack and Dodge (HP 650, ATK 24, DEF 16).
 Cave numbers were set for a hero fresh from the Trail and measured with a simulated grinding loop
 (balance.md). TODO(tuning) throughout.
+
+### D-190: Focus is stage 3's mechanic; stage 3 is Hollowmere (2026-12-14)
+The user: Focus should be stage 3's new mechanic instead of Block, as it's the more different of
+the two (a choice on the hero's own turn, not a reaction). Then, approving Claude's proposal
+("Build it") with its recommendations:
+- **Order:** the Ember Caves' clear opens **Focus** (was Block, D-189); Hollowmere's clear opens
+  **Block**, taught in stage 4 with everything else. Supersedes D-178's "Focus waits for arc 2";
+  arc 2's new combat layer is open.
+- **Hollowmere** (placeholder name), Maren's village (D-180) under a blight: the village is the
+  camp (its hearth heals); three spokes in any order, each leaning on one use of Focus (fields:
+  packs for Cleave; old dig: shells for Power Strike; rot wood: summoners, target order), then
+  the blight's heart. An elder with lines (Elder Hollis) and a villager.
+- **Poison and statuses move out** of stage 3 (they don't exist yet), with weaknesses (D-189).
+- **New enemies:** Blightling, Husk Beetle (shelled), Rotcaller (summoner); guardian the
+  Blightmother (shelled summoner). Placeholder names and numbers, TODO(tuning).
+- **Built to support it (Claude):** summoners on a schedule (`summon_every`, `summon_cap`); the
+  auto tactic now Power Strikes shells and lone enemies and targets summoners first (it used to
+  leave Power Strike to the player), so grinding on auto works in a Focus stage; a cottage prop.
