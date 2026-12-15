@@ -1918,3 +1918,10 @@ The user: a defeated enemy should be removed rather than stay greyed out, to mak
 enemies. It now fades out over 0.5 s and the line-up re-forms around those still standing (a
 column, or two staggered ones at five or more, D-206), the rest gliding to their new places.
 
+### D-214: A tighter Dodge window (2026-12-15)
+The user found Dodge too easy to land. Its window (a press counts within it before or after the
+impact) goes from 0.188 s to 0.13 s base, and its Footwork-grown cap from 0.27 s to 0.19 s, both
+TODO(tuning). The perfect-block window (0.078 s) is unchanged. The balance sim's reaction bot
+rolls a success chance and ignores the window, so its numbers don't move; in play, each reaction
+level now asks for tighter timing.
+

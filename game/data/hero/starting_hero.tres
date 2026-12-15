@@ -28,7 +28,7 @@ script = ExtResource("1_cwhsw")
 stat_ceilings = Dictionary[StringName, float]({
 &"block_reduction": 0.9,
 &"blunt_resist": 0.5,
-&"dodge_window": 0.27,
+&"dodge_window": 0.19,
 &"perfect_block_window": 0.11,
 &"perfect_strike_window": 0.03,
 &"pierce_resist": 0.5,
@@ -43,7 +43,7 @@ base_stats = Dictionary[StringName, float]({
 &"construct_slayer": 0.0,
 &"def": 7.0,
 &"encounter_rate": 1.0,
-&"dodge_window": 0.188,
+&"dodge_window": 0.13,
 &"fire_resist": 0.0,
 &"flee_bonus": 0.0,
 &"great_strike_bonus": 0.2,

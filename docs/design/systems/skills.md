@@ -73,7 +73,7 @@ Example, the **Shieldwork** skill (named Parry until D-101; placeholder numbers)
   Bonuses are `PERCENT_MULT` modifiers tagged with their source (`guardian:<key>`,
   `shrine:<key>`), granted once per source, saved with the hero (`xp_bonuses`).
 - **Some stats have hard ceilings** (`HeroDef.stat_ceilings`, placeholders): `dodge_window`
-  0.27 s, `perfect_block_window` 0.11 s, `block_reduction` 90%. The old 60% dodge/parry chance
+  0.19 s (0.27 until D-214), `perfect_block_window` 0.11 s, `block_reduction` 90%. The old 60% dodge/parry chance
   ceilings (D-047) went with the passive chances (D-083).
 - Everything a skill grants is tagged with source `skill:<id>`. On level-up the Hero
   clears that source (stat modifiers, traits, abilities) and re-applies every

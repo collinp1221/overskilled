@@ -56,7 +56,7 @@ func test_stat_ceilings_name_known_stats() -> void:
 	for id: StringName in hero_def.stat_ceilings:
 		assert_true(hero_def.base_stats.has(id), "ceiling on unknown stat %s" % id)
 	var hero := hero_def.create_hero()
-	assert_almost_eq(hero.stats.get_stat(&"dodge_window").ceiling, 0.27)
+	assert_almost_eq(hero.stats.get_stat(&"dodge_window").ceiling, 0.19)
 
 
 func test_starting_hero_has_all_skills() -> void:

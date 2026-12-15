@@ -450,7 +450,7 @@ func test_combat_skills_widen_the_windows() -> void:
 	var hero := _hero()
 	var b := Battle.new(hero, [_dummy()] as Array[EnemyDef], 1)
 	var before := [b.dodge_window(), b.perfect_block_window(), b.strike_window(), b.perfect_strike_window()]
-	assert_almost_eq(float(before[0]), 0.188)
+	assert_almost_eq(float(before[0]), 0.13)
 	assert_almost_eq(float(before[1]), 0.078)
 	assert_almost_eq(float(before[2]), 0.048)
 	assert_almost_eq(float(before[3]), 0.022)
