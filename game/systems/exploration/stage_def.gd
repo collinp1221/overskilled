@@ -22,6 +22,12 @@ const DIR := "res://data/stages"
 @export var clear_prompts: PackedStringArray = []
 ## Combat mechanics its clear opens (D-183): "dodge", "block".
 @export var clear_mechanics: PackedStringArray = []
+## Training constructs its first clear opens (D-211), by minigame id.
+@export var clear_constructs: PackedStringArray = []
+## The world it's in (D-211): the console lists each world under its own heading.
+@export var world: int = 1
+## A world's stages are listed only once one of them is open (D-211), so a new world
+## appears at the right moment. A stage with no maps is listed but sealed: it can't be entered.
 
 
 static func load_by_id(p_id: StringName) -> StageDef:

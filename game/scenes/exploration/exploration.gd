@@ -60,10 +60,13 @@ const KEY_DIRS := {
 const DIALOG_CPS := 70.0  # TODO(tuning)
 const DIALOG_LINES := 3
 const DIALOG_FONT_SIZE := 20
+## The stage list's row and world heading heights (D-211).
+const BOARD_ROW := 84
+const BOARD_HEADING := 30
 ## The interact hint over what the hero faces (D-146).
 const INTERACT_VERBS := {"npc": "Talk", "sign": "Read", "chest": "Open", "shrine": "Touch",
 	"trainer": "Train", "inn": "Rest", "stages": "Stages", "trials": "Trials", "enemy": "Fight", "elite": "Fight",
-	"guardian": "Fight"}
+	"guardian": "Fight", "prop": "Examine"}
 ## The placeholder hero sprite (D-146): drawn in code until real art.
 ## Threat ratings on the fight hint (D-153), Negligible to Severe.
 const THREAT_COLORS: Array[Color] = [Color(0.6, 0.65, 0.7), Color(0.55, 0.95, 0.55), Color(1.0, 0.86, 0.35),
@@ -428,7 +431,16 @@ func _board_entries() -> Array[Resource]:
 	if _overlay == "trials":
 		out.append_array(_explorer.offered_trials())
 	else:
-		out.append_array(StageDef.load_all())
+		var stages := StageDef.load_all()
+		var open_worlds := {1: true}
+		for st: StageDef in stages:
+			if _explorer.is_stage_open(st):
+				open_worlds[st.world] = true
+		for st: StageDef in stages:
+			if open_worlds.has(st.world):
+				out.append(st)
+		out.sort_custom(func(a: Resource, b: Resource) -> bool:
+			return [(a as StageDef).world, (a as StageDef).order] < [(b as StageDef).world, (b as StageDef).order])
 	return out
 
 
@@ -995,6 +1007,9 @@ func _draw_prop(type: String, c: Vector2) -> void:
 	if type in ["well", "fence", "fence_v", "barrels"]:
 		_draw_village_prop(type, c)  # D-203
 		return
+	if type == "rift":
+		_draw_rift(c)
+		return
 	var base := c + Vector2(0, TILE * 0.38)
 	draw_set_transform(base, 0.0, Vector2(1.0, 0.3))
 	draw_circle(Vector2.ZERO, TILE * 0.45, Color(0, 0, 0, 0.35))  # shadow
@@ -1045,6 +1060,41 @@ func _draw_prop(type: String, c: Vector2) -> void:
 				draw_colored_polygon(PackedVector2Array([base + Vector2(-6, -tall), base + Vector2(-1, -tall - 6),
 					base + Vector2(2, -tall - 2), base + Vector2(6, -tall - 7), base + Vector2(6, -tall)]), pale)
 				draw_rect(Rect2(base + Vector2(9, -6), Vector2(10, 6)), pale.darkened(0.15))  # a fallen piece
+
+
+## A tear in the void over the console's dais (D-211): another world shows through it, a sky
+## over green land, while its cyan edges shimmer. Arc 1's ending puts it on the Threshold.
+func _draw_rift(c: Vector2) -> void:
+	var top := c + Vector2(0, -TILE * 1.6)
+	var bottom := c + Vector2(0, TILE * 0.45)
+	var mid := (top + bottom) / 2.0
+	var half_h := (bottom.y - top.y) / 2.0
+	var breathe := 1.0 + 0.06 * sin(_clock * 1.3)
+	var w := TILE * 0.55 * breathe
+	for k in 5:  # a halo
+		draw_circle(mid, half_h * (1.1 - k * 0.12), Color(CONSOLE_COLOR, 0.03))
+	var lens := PackedVector2Array()
+	var n := 28
+	for i in n:
+		var a := TAU * i / n
+		lens.append(mid + Vector2(sin(a) * w * pow(absf(sin(a)), 0.4), -cos(a) * half_h))
+	draw_colored_polygon(lens, Color(0.45, 0.68, 0.92))  # the other world's sky
+	# Its land: green below a horizon, clipped to the lens by drawing only inside its width.
+	var horizon := mid.y + half_h * 0.25
+	for row in int(bottom.y - horizon):
+		var y := horizon + row
+		var t := (y - mid.y) / half_h
+		var hw := w * pow(maxf(1.0 - t * t, 0.0), 0.7) * 0.98  # the lens's width at this height
+		draw_line(Vector2(mid.x - hw, y), Vector2(mid.x + hw, y), Color(0.38, 0.62, 0.32).darkened(0.25 * float(row) / half_h), 1.0)
+	draw_line(Vector2(mid.x - w * 0.8, horizon), Vector2(mid.x + w * 0.8, horizon), Color(0.7, 0.85, 0.6, 0.6), 1.0)
+	var edge := lens.duplicate()
+	edge.append(lens[0])
+	draw_polyline(edge, Color(CONSOLE_COLOR, 0.75 + 0.25 * sin(_clock * 3.0)), 2.0)
+	for k in 6:  # motes drifting off its edges
+		var f := fmod(_clock * 0.4 + k / 6.0, 1.0)
+		var side := -1.0 if k % 2 else 1.0
+		var p := mid + Vector2(side * (w + f * 14.0), -half_h * 0.8 + (k * 0.33 - f * 0.2) * half_h)
+		draw_circle(p, 1.6, Color(CONSOLE_COLOR, 0.8 * (1.0 - f)))
 
 
 ## A small fixed offset per tile, so the platform's edge isn't regular.
@@ -1318,7 +1368,7 @@ func _draw_village_prop(type: String, c: Vector2) -> void:
 
 
 ## Debug (--stage, D-189): as if every stage it needs, and theirs, were cleared, with the
-## mechanics they open.
+## mechanics and constructs they open. A sealed stage (D-211) then stays on the hub.
 func _debug_clear_required(stage: StageDef) -> void:
 	for id: StringName in stage.requires:
 		var before := StageDef.load_by_id(id)
@@ -1326,6 +1376,8 @@ func _debug_clear_required(stage: StageDef) -> void:
 		Game.world.set_flag("stage_cleared:%s" % id)
 		for mech: String in before.clear_mechanics:
 			Game.hero.open_mechanic(StringName(mech))
+		for c: String in before.clear_constructs:
+			Game.world.set_flag(Explorer.CONSTRUCT_FLAG + c)
 
 
 ## Unlit (D-189): only the stones and cold logs.
@@ -1477,6 +1529,10 @@ func _draw_overlay(font: Font) -> void:
 		_draw_construct_menu(font)
 		return
 	var panel := Rect2((size.x - 720) / 2.0, 90, 720, 460)
+	var entries := _board_entries() if _overlay != "clear" else []
+	var worlds := _board_worlds(entries)
+	if worlds > 1:  # D-211: room for a heading per world
+		panel = Rect2((size.x - 720) / 2.0, 30, 720, 72 + entries.size() * BOARD_ROW + worlds * BOARD_HEADING + 50)
 	# The console's own window (D-133): the System lists the stages.
 	SystemStyle.draw_window(self, font, panel,
 		{"clear": "Stage Clear", "trials": "Technique Trials"}.get(_overlay, "Stages"))
@@ -1511,9 +1567,16 @@ func _draw_overlay(font: Font) -> void:
 		draw_string(font, Vector2(panel.position.x, panel.end.y - 24), "Space: Back to the Hub",
 			HORIZONTAL_ALIGNMENT_CENTER, panel.size.x, 16, SystemStyle.DIM_TEXT)
 		return
-	var entries := _board_entries()
+	var row_y := y + 10 - BOARD_ROW
+	var last_world := 0
 	for i in entries.size():
-		var row_y := y + 10 + i * 84
+		row_y += BOARD_ROW
+		if entries[i] is StageDef and worlds > 1 and (entries[i] as StageDef).world != last_world:
+			last_world = (entries[i] as StageDef).world
+			draw_string(font, Vector2(x, row_y - 4), "WORLD %d" % last_world, HORIZONTAL_ALIGNMENT_LEFT, -1, 14,
+				SystemStyle.DIM_TEXT)
+			draw_line(Vector2(x + 80, row_y - 9), Vector2(panel.end.x - 32, row_y - 9), Color(SystemStyle.EDGE, 0.25), 1.0)
+			row_y += BOARD_HEADING
 		if entries[i] is TrialDef:
 			_draw_board_trial(font, entries[i] as TrialDef, x, row_y, panel, i == _board_cursor)
 			continue
@@ -1526,7 +1589,10 @@ func _draw_overlay(font: Font) -> void:
 			draw_colored_polygon(PackedVector2Array([Vector2(x - 6, row_y - 12), Vector2(x + 4, row_y - 6),
 				Vector2(x - 6, row_y)]), Color(1.0, 0.86, 0.35))
 		var status := "Locked"
-		if open:  # no secret count (D-199)
+		if st.maps.is_empty():
+			status = "Sealed"  # D-211: shown, not enterable
+			alpha = 0.55
+		elif open:  # no secret count (D-199)
 			if Game.world.is_stage_cleared(st.id):
 				status = "Cleared   Best %s" % _time_text(Game.world.stage_best_times.get(String(st.id), 0.0))
 			else:
@@ -1541,6 +1607,15 @@ func _draw_overlay(font: Font) -> void:
 				Color(SystemStyle.TEXT, 0.7 * alpha))
 	draw_string(font, Vector2(panel.position.x, panel.end.y - 24), "W/S: Choose    Space / Enter: Go    Esc: Back",
 		HORIZONTAL_ALIGNMENT_CENTER, panel.size.x, 16, SystemStyle.DIM_TEXT)
+
+
+## How many worlds the stage list shows (D-211): one heading each when more than one.
+func _board_worlds(entries: Array) -> int:
+	var seen := {}
+	for e: Resource in entries:
+		if e is StageDef:
+			seen[(e as StageDef).world] = true
+	return maxi(seen.size(), 1)
 
 
 ## A technique trial on the proving ring's list (D-191, D-192): dimmed once won.

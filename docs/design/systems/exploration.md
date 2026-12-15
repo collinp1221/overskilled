@@ -172,7 +172,7 @@ S = shrine swordplay 5 hidden
 | `trainer` | `<minigame id>` | Interact to open the minigame |
 | `stages` | none | The hub's stage board: interact to pick a stage (D-114, [stages.md](stages.md)) |
 | `trials` | none | The hub's proving ring: interact to pick a technique trial (D-192, [stages.md](stages.md)) |
-| `prop` | `<type>` | Scenery (D-133): blocks the way, nothing to interact with. Types: `dummy`, `bag_frame`, `shield_rack`, `pillar`, `broken_pillar`, `pylon`, `house` (a cottage over 3×2 tiles, it at the bottom middle; D-190), `house_wall` (the rest of that footprint: blocks, draws nothing), and the village's `well`, `fence` (across), `fence_v` (along a column) and `barrels` (D-203) (`MapMarker.PROP_TYPES`, drawn by the scene) |
+| `prop` | `<type>` | Scenery (D-133): blocks the way, nothing to interact with. Types: `dummy`, `bag_frame`, `shield_rack`, `pillar`, `broken_pillar`, `pylon`, `house` (a cottage over 3×2 tiles, it at the bottom middle; D-190), `house_wall` (the rest of that footprint: blocks, draws nothing), and the village's `well`, `fence` (across), `fence_v` (along a column), `barrels` (D-203) and `rift` (a tear over the Threshold's console showing another world, D-211) (`MapMarker.PROP_TYPES`, drawn by the scene). Words after the type make it **examinable** (D-211): Space shows them like a sign, with System Prompts after ` \| ` like an NPC's: `prop pillar Old marks. \| Scan: [no data].` |
 | `inn` | none | Rest: full HP, and the hero wakes here after a defeat |
 | `spring` | free text (optional) | Walk over it to restore full HP, every time; no encounter roll on it (D-145) |
 | `campfire` | `[unlit]` free text (optional) | A spring drawn as a campfire (D-187): same healing, e.g. Maren's camp. `unlit` (D-189): a cold fire pit, lit for good on the first visit (flag `opened:<map>:<x>,<y>`, kept across runs) |
@@ -186,6 +186,10 @@ S = shrine swordplay 5 hidden
 - **Fast-forward was removed (D-105):** every random fight opens the battle scene. To avoid
   fights, sneak (C, D-104).
 - Add `hidden` (or `hidden <level>`) at the end of any marker to make it invisible until the hero notices it: within notice range, with Perception at least that level (D-077).
+- **Markers that change with the story (D-211):** a word `if:<flag>` anywhere after the kind shows the
+  marker only once that world flag is set, `unless:<flag>` only until then (`MapMarker.is_present`):
+  `Q = prop rift if:stage_cleared:pillar`. An absent marker doesn't draw, block or get noticed. This is
+  how the hub grows (D-121).
 - Comments outside `[grid]` start with `;`. `tests/data/test_game_data.gd` checks
   that every map parses, every door target exists, and every shrine or trainer
   references something real.

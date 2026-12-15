@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="StageDef" format=3]
+
+[ext_resource type="Script" path="res://systems/exploration/stage_def.gd" id="1_stage"]
+
+[resource]
+script = ExtResource("1_stage")
+id = &"world2_unknown"
+display_name = "Unknown"
+description = "A new world. The way is not yet open."
+requires = Array[StringName]([&"pillar"])
+order = 1
+world = 2

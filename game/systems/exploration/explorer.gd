@@ -229,7 +229,7 @@ func calibrate(minigame_id: String) -> bool:
 ## The marker the hero faces, if the interact key would do something with it (D-146).
 func interactable_ahead() -> MapMarker:
 	var m := visible_marker_at(world.pos + facing)
-	return m if m and m.kind in INTERACTABLE else null
+	return m if m and (m.kind in INTERACTABLE or m.examinable()) else null
 
 
 ## The enemies a fight marker holds (D-153), or [] for any other marker.
@@ -396,6 +396,8 @@ func resolve_fight(won: bool, gold: int = 0, enemy_hp_left: float = 0.0, fled: b
 ## defeated markers don't count.
 func visible_marker_at(p: Vector2i) -> MapMarker:
 	for m: MapMarker in map.markers_at(p):
+		if not m.is_present(world.has_flag):
+			continue
 		if m.hidden and not _is_found(m):
 			continue
 		if m.kind == "enemy" and world.has_flag("cleared:" + _key(m)):
@@ -438,6 +440,10 @@ func _interact(m: MapMarker) -> void:
 			dialog.emit(speaker, said)
 		"sign":
 			dialog.emit("", m.text())
+		"prop":  # an examinable prop (D-211)
+			var parts := m.prop_text().split(" | ")
+			_pending_scans.assign(parts.slice(1))
+			dialog.emit("", parts[0])
 		"trainer":
 			if is_construct_open(m.arg(0)):
 				construct_opened.emit(m.arg(0))
@@ -525,7 +531,7 @@ func _can_stand(p: Vector2i) -> bool:
 	if not map.is_walkable(p):
 		return false
 	for m: MapMarker in map.markers_at(p):
-		if m.blocks():
+		if m.blocks() and m.is_present(world.has_flag):
 			return false
 	return true
 
@@ -606,7 +612,7 @@ func _notice() -> void:
 	var radius := notice_radius()
 	var perception := hero.get_skill_level(PERCEPTION) if hero.has_skill(PERCEPTION) else 0
 	for m: MapMarker in map.markers:
-		if not m.hidden or _is_found(m) or _chebyshev(m.pos, world.pos) > radius:
+		if not m.hidden or _is_found(m) or _chebyshev(m.pos, world.pos) > radius or not m.is_present(world.has_flag):
 			continue
 		if perception >= m.hidden_level:
 			world.set_flag("found:" + _key(m))
@@ -795,6 +801,8 @@ func _clear_stage() -> void:
 	stage_cleared.emit(result)
 	if first and stage:
 		_prompts(_lines(stage.clear_prompts))
+		for c: String in stage.clear_constructs:
+			open_construct(c)
 	if stage:  # every clear checks, so a mechanic added to a cleared stage still opens
 		for m: String in stage.clear_mechanics:
 			if hero.has_mechanic(StringName(m)):

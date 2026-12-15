@@ -367,7 +367,11 @@ func test_stages_reference_real_maps() -> void:
 	for st: StageDef in stages:
 		assert_false(ids.has(st.id), "duplicate stage id %s" % st.id)
 		ids[st.id] = true
-		assert_true(not st.maps.is_empty(), "%s has maps" % st.id)
+		for c: String in st.clear_constructs:
+			assert_true(ConstructUpgradeDef.load_by_id(StringName(c)) != null, "%s opens unknown construct %s" % [st.id, c])
+		if st.maps.is_empty():  # sealed (D-211): listed, not enterable; a later world's stage
+			assert_true(st.world > 1 and not st.requires.is_empty(), "%s: a sealed stage waits for a clear" % st.id)
+			continue
 		var guardians := 0
 		for map_id: String in st.maps:
 			var m := Explorer.load_map_file(map_id)

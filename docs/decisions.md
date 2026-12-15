@@ -1891,3 +1891,17 @@ Stone Sword (sunders), Shard Rain (bleeds), Quake (heavy), HP 1450. Bleeding's d
 a stack (at 4%, reacting did worse than standing still). The sim's reaction bot blocks while
 bleeding and dodges a sundering attack. Not built yet: arc 1's ending. Numbers in balance.md.
 
+### D-211: Arc 1's ending (2026-12-15)
+Claude's plan, built as proposed ("Build this plan", with Claude's defaults on its three choices):
+- **The Pillar's first clear** adds "A new world is within reach." and "Excellent growth.", the
+  System's first odd line (D-126; it was due in arc 2, and comes once here as a foretaste), then
+  opens all three training constructs (`StageDef.clear_constructs`), ending arc 1's dark hub.
+- **The Threshold changes:** a rift prop over the console's dais shows another world. Markers
+  can now depend on flags (`if:<flag>` / `unless:<flag>`), so the hub grows by editing its map.
+- **World 2 on the console:** stages have a `world`; the console lists each world under a
+  heading, a world only once one of its stages is open. `world2_unknown` is sealed (no maps).
+- **The pillar at the Pillar's centre** can be examined: marks the System can't read ("Scan:
+  [no data]."), a hint at whoever built the pillars (D-133) with no answer given (D-127). Props
+  with words after their type are examinable. It can be read any time, not only after the clear.
+Not in it: world 2's content, a cutscene, a farewell from Maren.
+

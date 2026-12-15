@@ -122,8 +122,10 @@ Remove an entry when it's settled, and log the answer in `decisions.md`.
 - **Stage 4, the Pillar (D-210):** to playtest. Does the spiral of rings read, and does blocking
   feel worth it (Guard caps it at 2 early)? The sim's bleeders still let standing still beat
   reacting in Shard Sentry + Splinter at typical reactions (90% auto, 76% at 0.5). Placeholder
-  names: the Pillar, Shard Sentry, Splinter, Plinth Golem, Warden Shell, Unyielding. Arc 1's
-  ending (the console's second world, the hub changing) is the next step.
+  names: the Pillar, Shard Sentry, Splinter, Plinth Golem, Warden Shell, Unyielding.
+- **Arc 1's ending (D-211):** the constructs open with their current rules, before arc 2 decides
+  how training multiplies fight-learned growth (D-184): does that need changing first? Whether
+  "Excellent growth." lands as odd or reads as praise. What the sealed World 2 entry becomes.
 - **Training progression (roadmap item 5, to discuss):** how training XP multipliers should
   grow, whether construct calibration (D-156) stays as built, and whether shrines stay.
 - **Gold beyond calibration (D-156):** construct calibration costs (60 / 180 / 450, x1.25 each)

@@ -15,7 +15,7 @@ rather than natural, and the console shows another world.
 | | Target | Notes |
 |---|---|---|
 | Length | 2–3 h | runs, falls and the grinding between them |
-| Stages | 4 (3 new) | all 4 built (stage 4 D-210); the arc's ending isn't |
+| Stages | 4 (3 new) | all 4 built (stage 4 D-210), and the ending (D-211) |
 | Place | World 1, its edge | Greenhollow's wild, then its people |
 | Scale | headline numbers ~10 → low hundreds | ATK 12 at the start; to be measured per guardian |
 | System | **learning by doing** (D-184): skills grow from fighting, with ranks and guardian XP multipliers | the training minigames wait for arc 2 |
@@ -87,8 +87,10 @@ enemies do** (attack patterns, groups, statuses).
 - **Built (D-210):** the Pillar, three walled rings with the Stone Warden at the centre
   (stages.md). **New enemies:** constructs: Shard Sentry, Splinter, Plinth Golem, Warden Shell,
   and the Stone Warden rebuilt; placeholder names. Unyielding (D-209) is learned here.
-- **Arc end:** "Path home: 4 / ?"; the Threshold's console shows **another world**, and the hub
-  changes for the first time.
+- **Arc end (built, D-211):** "Path home: 4 / ?", "A new world is within reach.", then the
+  System's first odd line, "Excellent growth." The three constructs light up. On the Threshold a
+  rift opens over the console with another world showing through, and the console lists World 2
+  with one sealed entry. The Pillar's own pillar carries marks the System can't read.
 
 ## Training waits for arc 2 (D-184)
 

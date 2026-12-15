@@ -5,7 +5,7 @@ save = true
 
 [markers]
 ; The hub (D-114, D-121, D-133): a platform adrift in the System's void. Constructs train skills
-; beside their equipment; light pylons ring the stage console; the proving ring (D-192) holds technique trials; old pillars stand at the rim.
+; beside their equipment; light pylons ring the stage console (a rift opens over it at arc 1's end, D-211); the proving ring (D-192) holds technique trials; old pillars stand at the rim.
 @ = spawn
 E = stages
 T = trials
@@ -18,6 +18,7 @@ s = prop shield_rack
 Y = prop pylon
 P = prop pillar
 p = prop broken_pillar
+Q = prop rift if:stage_cleared:pillar
 
 [grid]
 *******************************
@@ -27,7 +28,7 @@ p = prop broken_pillar
 *****+++Rd++++Fb++++Ws++++*****
 ****+++++++++++++++++++++++****
 ****+++++++++++++++++++++++****
-**++++++++++++++++++++++++++***
+**+++++++++++++Q++++++++++++***
 **++P+++++++Y+++++Y+++++++P+***
 *+++++++++++++++++++++++++++++*
 *+++++T++++++++E++++++++++++++*

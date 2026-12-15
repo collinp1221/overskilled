@@ -204,17 +204,25 @@ is far past Swordplay 100 by now). **Clearing it opens Block** (taught in stage 
 - **Optional:** a Plinth Golem + two Splinters elite in the middle ring's west alcove, by a
   220-gold chest; a 120-gold chest; a hidden Shieldwork ×2 shrine and a hidden potion chest in
   outer-ring alcoves.
-- **Story:** "Trial 4", "Path home: 4 / ?". The arc's ending (the console's second world, the
-  hub changing) isn't built yet.
+- **Story:** "Trial 4", "Path home: 4 / ?". The pillar at the centre can be examined: marks the
+  System can't read ("Scan: [no data].", D-211).
+- **Arc 1's ending (D-211):** the first clear adds "A new world is within reach." and the
+  System's first odd line, "Excellent growth.", then opens the three training constructs. Back
+  on the Threshold, a rift hangs over the console's dais with another world showing through, and
+  the console lists **World 2** under its own heading with one sealed entry, "Unknown".
 
 ## Data
 `StageDef`: `id`, `display_name`, `description`, `maps` (first = start), `requires`, `order` (board order),
 `intro_prompts` (System Prompts on the first entry, `%s` = the hero's name; flag `stage_entered:<id>`),
-`clear_prompts` (on the first clear).
+`clear_prompts` (on the first clear), `clear_mechanics` (techniques it offers), `clear_constructs` (training
+constructs its first clear opens, D-211), `world` (the console's heading for it, D-211). A world's stages are
+listed once one of them is open, so World 2 appears on the Pillar's clear. A stage with no maps is
+**sealed**: listed, not enterable (`world2_unknown`, a placeholder for arc 2).
 
 | Stage | Maps | Boss | Notes |
 |---|---|---|---|
-| The Pillar | `pillar` (70×56) | Stone Warden | The fourth trial (D-210): three walled rings, gates alternating south / north / south, the guardian at the centre. Two fire pits (one lit on use). |
+| The Pillar | `pillar` (70×56) | Stone Warden | The fourth trial (D-210): three walled rings, gates alternating south / north / south, the guardian at the centre. Two fire pits (one lit on use). Its clear ends arc 1 (D-211). |
+| Unknown (World 2) | none (sealed) | none | Arc 2's placeholder (D-211): listed after the Pillar's clear. |
 | Greenhollow Trail | `greenhollow_trail` (40×41) | Rootwarden | The first trial (D-145): a lesson trail (meadow → wood edge → bridge → camp → clearing) with the deep wood west and the hills east. 4 secrets: a Swordplay ×2 shrine in the deep wood, three hidden chests (one needs Perception 10). The Alpha Wolf pack guards potions in its den; a Shellback + Bristleback elite guards a 150-gold ledge. |
 
 The old open-world maps (`overworld`, `dripstone_hollow`, `greyfang_caverns`) were deleted (D-168);

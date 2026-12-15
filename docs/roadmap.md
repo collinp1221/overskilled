@@ -10,7 +10,7 @@ Where things stand (2026-12-14):
   Greenhollow Trail, rebuilt as the first trial (D-145); since D-187 a short grind outward from Maren's camp to the Rootwarden.
   Stage 2, the Ember Caves (D-189), teaches dodging and opens Focus; stage 3, Hollowmere
   (D-190), teaches Focus and opens Block; stage 4, the Pillar (D-210), teaches blocking and
-  ends arc 1 (its ending beat isn't built). The old open-world maps
+  ends arc 1 (D-211: a rift over the console, World 2 listed but sealed). The old open-world maps
   were deleted (D-168).
 - **Story and look:** System Fantasy (D-120 to D-127), the opening on Earth, name entry,
   System Prompts, and a visual pass that puts every screen in the System's look (D-128 to D-135).
@@ -18,8 +18,9 @@ Where things stand (2026-12-14):
   (D-081 to D-112). Arc 1 opens Attack, then Dodge, then Focus, then Block (D-183,
   D-190). Progression is skills only, all learned in fights in arc 1 (D-184, D-185).
   Potions are the only items (D-118).
-- **Training:** Strike Calls, Swinging Sandbags and Brace Drill (Shieldwork, D-167); dark until
-  arc 2, where they become a multiplier on fight-learned growth (D-184).
+- **Training:** Strike Calls, Swinging Sandbags and Brace Drill (Shieldwork, D-167); dark through
+  arc 1, opened by its ending (D-211) with their current rules; in arc 2 they become a multiplier
+  on fight-learned growth (D-184, how is open).
 
 **Next, in order (2026-12-13, after the first-stage playtest):** (1) ~~first-stage follow-ups~~
 (done: D-152 to D-156); (2) ~~the Shieldwork minigame~~ (done: Brace Drill, D-161 to D-167);
@@ -124,6 +125,7 @@ The real first region, designed and tuned, replacing the sample maps. Plan: `des
 
 ## Done log
 
+- 2026-12-15: Arc 1's ending (D-211): the Pillar's clear opens the constructs and lists World 2 (sealed); a rift over the console; the System's first "Excellent growth."; examinable props and flag-dependent markers.
 - 2026-12-15: Stage 4, the Pillar (D-210): three walled rings, four bleeding constructs, the Stone Warden rebuilt; Unyielding, the Sundered tolerance skill (D-209).
 - 2026-12-15: Blightmother retuned for smart targeting: HP 750, ATK 32 (D-208).
 - 2026-12-15: Auto tactic finishes off what it kills within two goes (D-207).

@@ -367,6 +367,72 @@ func test_a_sign_reads_without_a_speaker() -> void:
 	assert_eq(_dialogs, [["", "Read me: nothing here."]])
 
 
+
+# --- markers that change with the story (D-211) ----------------------------------------
+
+const MAP_FLAGS := """[map]
+name = F
+ground = .
+
+[markers]
+@ = spawn
+Q = prop pylon if:arc_end
+U = sign Still here. unless:arc_end
+P = prop pillar Old marks. | Scan: [no data].
+B = prop pillar
+
+[grid]
+@Q.
+U..
+PB.
+"""
+
+
+func _flag_explorer() -> Explorer:
+	var maps := {"f": MAP_FLAGS, Explorer.HUB_MAP: MAP_B}
+	var loader := func(id: String) -> MapData: return MapData.parse(id, maps[id])
+	var hero := (load("res://data/hero/starting_hero.tres") as HeroDef).create_hero()
+	var world := WorldState.new()
+	world.map_id = "f"
+	var ex := Explorer.new(world, hero, loader, 1)
+	ex.start()
+	ex._enter_map("f", Vector2i(0, 0), "@")
+	return ex
+
+
+func test_a_marker_can_wait_for_a_flag_or_go_with_it() -> void:
+	var m := MapData.parse("f", MAP_FLAGS)
+	assert_eq(m.find_symbol("Q").condition, "arc_end")
+	assert_eq(m.find_symbol("U").text(), "Still here.", "the condition isn't part of its text")
+	var ex := _flag_explorer()
+	assert_eq(ex.visible_marker_at(Vector2i(1, 0)), null, "not there before the flag")
+	assert_eq(ex.visible_marker_at(Vector2i(0, 1)).kind, "sign")
+	ex.try_move(Vector2i.RIGHT)
+	assert_eq(ex.world.pos, Vector2i(1, 0), "an absent prop doesn't block")
+	ex.world.pos = Vector2i(0, 0)
+	ex.world.set_flag("arc_end")
+	assert_eq(ex.visible_marker_at(Vector2i(1, 0)).kind, "prop")
+	assert_eq(ex.visible_marker_at(Vector2i(0, 1)), null, "unless: gone once the flag is set")
+	ex.try_move(Vector2i.RIGHT)
+	assert_eq(ex.world.pos, Vector2i(0, 0), "now it blocks")
+
+
+func test_a_prop_with_words_can_be_examined() -> void:
+	var ex := _flag_explorer()
+	ex.dialog.connect(func(who: String, t: String) -> void: _dialogs.append([who, t]))
+	ex.system_prompt.connect(func(t: String) -> void: _prompts.append(t))
+	ex.world.pos = Vector2i(0, 1)
+	ex.world.set_flag("arc_end")  # clears the sign out of the way
+	ex.try_move(Vector2i.DOWN)
+	ex.interact()
+	assert_eq(_dialogs, [["", "Old marks."]])
+	ex.end_dialog()
+	assert_true(_prompts.has("Scan: [no data]."), "its scan follows")
+	ex.world.pos = Vector2i(1, 1)
+	ex.facing = Vector2i.DOWN
+	assert_eq(ex.interactable_ahead(), null, "a bare prop is only scenery")
+
+
 func test_a_spring_heals_every_time_you_walk_over_it() -> void:
 	var ex := _explorer()
 	ex._enter_map("b", Vector2i(0, 0), "@")
@@ -916,6 +982,23 @@ func test_clear_prompts_play_on_the_first_clear_only() -> void:
 		ex.resolve_fight(true, 5)
 		assert_eq(_prompts.count("Trial complete."), 1 if run == 0 else 0)
 
+
+
+func test_a_first_clear_opens_its_constructs() -> void:
+	var ex := _arrive()
+	ex.world.set_flag(Explorer.FLAG_TRAINING_OPEN)
+	var st := _trial()
+	st.clear_constructs = PackedStringArray(["strike_calls", "brace_drill"])
+	assert_true(ex.enter_stage(st))
+	assert_false(ex.is_construct_open("strike_calls"))
+	ex.world.pos = Vector2i(1, 2)
+	_use(ex, Vector2i.DOWN)  # the guardian
+	ex.resolve_fight(true, 5)
+	assert_true(ex.is_construct_open("strike_calls"))
+	assert_true(ex.is_construct_open("brace_drill"))
+	assert_false(ex.is_construct_open("swinging_sandbags"))
+	assert_true(_prompts.find("Trial complete.") < _prompts.find(Explorer.CONSTRUCT_PROMPT % "Strike Calls"),
+		"after the clear's own prompts")
 
 # --- time and changing NPCs (D-152, D-181) -------------------------------------------
 
