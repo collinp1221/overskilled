@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://systems/combat/attack_def.gd" id="1_plinth_golem"]
+[ext_resource type="Script" path="res://systems/combat/enemy_def.gd" id="2_plinth_golem"]
+
+[sub_resource type="Resource" id="Resource_plinth_golem_0"]
+script = ExtResource("1_plinth_golem")
+display_name = "Edge Strike"
+damage_type = &"slash"
+power = 0.8
+inflicts = &"bleeding"
+
+[sub_resource type="Resource" id="Resource_plinth_golem_1"]
+script = ExtResource("1_plinth_golem")
+display_name = "Plinth Slam"
+damage_type = &"blunt"
+power = 2.4
+windup = 1.4
+heavy = true
+
+[resource]
+script = ExtResource("2_plinth_golem")
+id = &"plinth_golem"
+display_name = "Plinth Golem"
+family = &"construct"
+stats = Dictionary[StringName, float]({
+&"atk": 48.0,
+&"def": 24.0,
+&"hp": 420.0,
+&"spd": 9.0
+})
+attacks = Array[ExtResource("1_plinth_golem")]([SubResource("Resource_plinth_golem_0"), SubResource("Resource_plinth_golem_1")])
+summon_id = &"splinter"
+summon_count = 1
+summon_every = 3
+summon_cap = 2
+xp = 26.0
+gold_min = 8
+gold_max = 16

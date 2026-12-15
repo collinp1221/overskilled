@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://systems/combat/attack_def.gd" id="1_warden_shell"]
+[ext_resource type="Script" path="res://systems/combat/enemy_def.gd" id="2_warden_shell"]
+
+[sub_resource type="Resource" id="Resource_warden_shell_0"]
+script = ExtResource("1_warden_shell")
+display_name = "Shard Ram"
+damage_type = &"slash"
+power = 1.0
+inflicts = &"bleeding"
+
+[resource]
+script = ExtResource("2_warden_shell")
+id = &"warden_shell"
+display_name = "Warden Shell"
+family = &"construct"
+stats = Dictionary[StringName, float]({
+&"atk": 46.0,
+&"def": 22.0,
+&"hp": 220.0,
+&"spd": 11.0
+})
+attacks = Array[ExtResource("1_warden_shell")]([SubResource("Resource_warden_shell_0")])
+shell_reduction = 0.75
+xp = 20.0
+gold_min = 6
+gold_max = 12

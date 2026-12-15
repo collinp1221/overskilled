@@ -1873,3 +1873,21 @@ reactions 0.5 / 0.8). HP 450 → 750, ATK 22 → 32: now 33 / 97% (auto 0%). The
 can't be had: good reactions stay near 95% whatever her numbers (balance.md), so she is now
 hard at typical reactions and reliable at good ones. Rotcaller + Rot Wisp stays 0% on
 auto-battle: it takes every hit, whatever it targets.
+
+### D-209: Unyielding, the first tolerance skill (2026-12-15)
+Part of the user's stage 4 plan ("Build this plan"). Learned by blocking while sundered; its
+stat `sundered_tolerance` (+0.0621% a level) cuts Sundered's extra Guard cost by that share, and
+past 100% a sundered block costs less than a plain one. Changed from the plan's "a turn shorter
+per rank": a share works like every resistance and inverts on its own. Statuses name their
+tolerance stat (`StatusDef.tolerance`).
+
+### D-210: Stage 4, the Pillar (2026-12-15)
+The user approved the plan: a System trial site of three walled rings (70×56), gates on
+alternating sides (south, north, south), the Stone Warden at the centre (a new direction after
+north, north, south-east). Rest at a fire pit outside the walls; a second, lit on use, inside
+the north gate (added to the plan: the walk back out is long). Four construct enemies that bleed
+(Shard Sentry, Splinter, Plinth Golem as a summoner, Warden Shell); the Stone Warden rebuilt with
+Stone Sword (sunders), Shard Rain (bleeds), Quake (heavy), HP 1450. Bleeding's dodge tax 4% → 2%
+a stack (at 4%, reacting did worse than standing still). The sim's reaction bot blocks while
+bleeding and dodges a sundering attack. Not built yet: arc 1's ending. Numbers in balance.md.
+

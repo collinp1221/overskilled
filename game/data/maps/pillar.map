@@ -1,0 +1,152 @@
+[map]
+name = The Pillar
+ground = .
+fog = true
+encounter_rate = 0.06  ; TODO(tuning)
+
+[markers]
+@ = spawn
+h = campfire A fire pit at the foot of the old walls. You rest by it. HP fully restored.
+f = campfire unlit A cold fire pit inside the second wall. You light it and rest. HP fully restored.
+s = sign The pale pillars led here. Three walls, one inside the next. Something waits at the centre.
+y = sign The second wall. The way in is here; the way on is round the far side.
+t = sign The last wall. Whatever keeps this place stands beyond it.
+P = prop pillar
+p = prop pillar
+r = prop pillar
+b = prop broken_pillar
+c = prop broken_pillar
+d = prop broken_pillar
+e = prop broken_pillar
+G = guardian stone_warden 2
+S = shrine shieldwork 2 hidden
+k = chest item potion 2 hidden
+X = elite plinth_golem splinter splinter
+q = chest gold 220
+o = chest gold 120
+
+[encounters]
+; The fourth trial (D-210): it teaches blocking. Everything here bleeds the hero (D-202): each
+; dodge costs HP, so block instead. Three walls, the gates on alternating sides: in from the
+; south, round to the north gate, back to the south gate, then the centre. TODO(tuning)
+; o outer ring (bleeders: block)  m middle ring (with packs, a shell, a summoner: Focus too)
+; i the middle ring's south stretch before the last gate (short and hard)
+o * = splinter+splinter+splinter | shard_sentry | shard_sentry+splinter | warden_shell | splinter+splinter+splinter+splinter
+m * = plinth_golem | plinth_golem+splinter | warden_shell+splinter+splinter | shard_sentry+splinter | splinter+splinter+splinter+splinter
+i * = shard_sentry+splinter+splinter | warden_shell+splinter+splinter | plinth_golem+splinter | shard_sentry+splinter
+
+[zones]
+----------------------------------------------------------------------
+----------------------------------------------------------------------
+----------------------------------------------------------------------
+----------------------------------------------------------------------
+----------------------------------------------------------------------
+---------oooooooooooooooooooooooooooooooooooooooooooooooooooo---------
+---------oooooooooooooooooooooooooooooooooooooooooooooooooooo---------
+---------oooooooooooooooooooooooooooooooooooooooooooooooooooo---------
+---------oooooooooooooooooooooooooooooooooooooooooooooooooooo---------
+---------oooooooooooooooooooooooooooooooooooooooooooooooooooo---------
+---------oooooooooooooooooooooooooooooooooooooooooooooooooooo---------
+---------ooooooo--------------------------------------ooooooo---------
+---------ooooooo-mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm-ooooooo---------
+---------ooooooo-mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm-ooooooo---------
+---------ooooooo-mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm-ooooooo---------
+---------ooooooo-mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm-ooooooo---------
+---------ooooooo-mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm-ooooooo---------
+---------ooooooo-mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm-ooooooo---------
+---------ooooooo-mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm-ooooooo---------
+---------ooooooo-mmmmmmmm--------------------mmmmmmmm-ooooooo---------
+---------ooooooo-mmmmmmmm--------------------mmmmmmmm-ooooooo---------
+---------ooooooo-mmmmmmmm--------------------mmmmmmmm-ooooooo---------
+---------ooooooo-mmmmmmmm--------------------mmmmmmmm-ooooooo---------
+---------ooooooo-mmmmmmmm--------------------mmmmmmmm-ooooooo---------
+---------ooooooo-mmmmmmmm--------------------mmmmmmmm-ooooooo---------
+---------ooooooo-mmmmmmmm--------------------mmmmmmmm-ooooooo---------
+---------ooooooo-mmmmmmmm--------------------mmmmmmmm-ooooooo---------
+---------ooooooo-mmmmmmmm--------------------mmmmmmmm-ooooooo---------
+---------ooooooo-mmmmmmmm--------------------mmmmmmmm-ooooooo---------
+---------ooooooo-mmmmmmmm--------------------mmmmmmmm-ooooooo---------
+---------ooooooo-mmmmmmmm--------------------mmmmmmmm-ooooooo---------
+---------ooooooo-mmmmmmmm--------------------mmmmmmmm-ooooooo---------
+---------ooooooo-mmmmmmmm--------------------mmmmmmmm-ooooooo---------
+---------ooooooo-iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii-ooooooo---------
+---------ooooooo-iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii-ooooooo---------
+---------ooooooo-iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii-ooooooo---------
+---------ooooooo-iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii-ooooooo---------
+---------ooooooo-iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii-ooooooo---------
+---------ooooooo-iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii-ooooooo---------
+---------ooooooo-iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii-ooooooo---------
+---------ooooooo--------------------------------------ooooooo---------
+---------oooooooooooooooooooooooooooooooooooooooooooooooooooo---------
+---------oooooooooooooooooooooooooooooooooooooooooooooooooooo---------
+---------oooooooooooooooooooooooooooooooooooooooooooooooooooo---------
+---------oooooooooooooooooooooooooooooooooooooooooooooooooooo---------
+---------oooooooooooooooooooooooooooooooooooooooooooooooooooo---------
+---------oooooooooooooooooooooooooooooooooooooooooooooooooooo---------
+----------------------------------------------------------------------
+----------------------------------------------------------------------
+----------------------------------------------------------------------
+----------------------------------------------------------------------
+----------------------------------------------------------------------
+----------------------------------------------------------------------
+----------------------------------------------------------------------
+----------------------------------------------------------------------
+----------------------------------------------------------------------
+
+[grid]
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^..^^^^^..^^."^.^^^^.^^..^^.^^"^.^^^.^^.^..^^^.^^^^^.."^.^..^^^
+^^^^^.^^^.^^.^^^^"^^^"^".^^^^^.^^^^^^"^....^^^....^.^.^."""^^..^^"".^^
+^^".....######################################################......^^
+^^^.....#_...___________________....._...____________________#....^^^^
+^^^^....#_______..._____________.___._._.____________________#....^^^^
+^^"""...#___.___.________________....______._._______________#"...^"^^
+^^^^..."#_...____._________________________..._______________#""".^.^^
+^^^^..."#...._________________________y____._._______________#""".^^^^
+^^.^....#____________________________..._____________________#"...^^^^
+^^^^..."#____.._##################___#################____.__#".."^^^^
+^^^^..."#____...#.____#________..______....._________#___..k_#."""..^^
+^^^.....#____._.#.____#______.._._____f_.....________#_____._#..."^^^^
+^^.^."."#______.#.____#_______....___________________#___#####."...^^^
+^^^...."#____...#.____#____._.....__________....._d__#^______#."..^^^^
+^^^^"...#_______#_________..._._.___________._.._____#_____^_#.""...^^
+^^....."#_______#..__~~___..._...____________^...____#_______#......^^
+^^.^."..#_______#.___~~_...._.______________...______#_______#""."^^^^
+^^".".."#_______#_______.####################..._____#_______#."..^"^^
+^^"^..."#####___#_______.#__________________#______o_#_______#.....^^^
+^^..."."#_______#________#__________________#_.._....#___^___#""".^.^^
+^^^^....#__...__#________#__________________#...___..#___^~__#......^^
+^^......#_S...__#________#__________________#..._.._.#___~~__#....^.^^
+^^^.....#__...__#___...._#_________P________#____#####_______#."...^^^
+^^.^....#_______#__.__.._#__________________#____..._#_______#."..^^^^
+^^.^....#####___#____..._#__________________#________#_______#..""^.^^
+^^.^..."#.._____#__.._.._#_________G________#________#_______#....^.^^
+^^^.""".#_______#__....__#__________________#_.._.___#.______#...".^^^
+^^.^."..#_______#_____.__#__________________#_._.____#.______#..".^^^^
+^^.^."..#___~._.#####.___#__________________#.....__.#.______#.....^^^
+^^^.."..#___~~._#._______#__________________#.....___#_______#".".^.^^
+^^.^....#_____._#._______#########.._########....____#._.____#.....^^^
+^^^.....#_______#.X.____________..__.___..___________#..^.___#""."^.^^
+^^.^"...#____.._#._._____________...._t._.___________#.._#####""""^^^^
+^^""..".#_______#.q_____________._...________._._____#....___#".""^^^^
+^^^.....#_______#__e_____________....________..#~~___#....___#..""..^^
+^^^"..""#_______#._____________________________#~~___#__.____#."..^"^^
+^^"^."..#_______#..____________________________#_____#_._.___#.....^^^
+^^^^."..#.._____#._____________________________#_____#_...___#....^.^^
+^^^.....#_.b____######################################__..___#"...^^^^
+^^.^""..#._______________________________________._.______c__#..."^^^^
+^^^^..."#_____________________.__________._._____._..._______#.""..^^^
+^^.^....#____________________._.___________.__......_._______#....."^^
+^^......#_________________..._..______.._._.__........_______#".".^^^^
+^^^^".".#_________________....________..._____._......_^_____#"."..^^^
+^^....".#_______________._._...__p___r___________....._______#.."".^^^
+^^^^....##########################___#########################"."..^^^
+^^"..........."...".........".....===............""""""......."".."^^^
+^^^"........"."...."......".......===s...........""....."...".."..^^^^
+^^^...""""...."......."".""""....h===........."..""..".".".........^^^
+^^^^."".""..."."."".........".....===......."....""........"......^.^^
+^^".^^^^.^^."^"^"^^.^.^^^^.""^....===.....^^^"^".^"^...^^^^^^^^^.^^.^^
+^^^^^"^"".^.^"^^"^".^.^^^""...^^^^=@=..^^^.^."^"^."^^.^.^^^^^..^^^.^^^
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^===^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^===^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

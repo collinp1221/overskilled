@@ -9,14 +9,24 @@ script = ExtResource("1_v85ui")
 display_name = "Stone Sword"
 inflicts = &"sundered"
 damage_type = &"slash"
-type = 0
+power = 1.2
+
+[sub_resource type="Resource" id="Resource_shard"]
+script = ExtResource("1_v85ui")
+display_name = "Shard Rain"
+inflicts = &"bleeding"
+damage_type = &"pierce"
+power = 0.45
+windup = 0.6
+hits = 3
 
 [sub_resource type="Resource" id="Resource_bo3a8"]
 script = ExtResource("1_v85ui")
 display_name = "Quake"
 damage_type = &"blunt"
-type = 1
-power = 0.8
+power = 2.5
+windup = 1.5
+heavy = true
 
 [sub_resource type="Resource" id="Resource_glyln"]
 script = ExtResource("2_xy03l")
@@ -30,12 +40,12 @@ id = &"stone_warden"
 display_name = "Stone Warden"
 family = &"construct"
 stats = Dictionary[StringName, float]({
-&"atk": 14.0,
-&"def": 10.0,
-&"hp": 220.0,
-&"spd": 7.0
+&"atk": 40.0,
+&"def": 30.0,
+&"hp": 1450.0,
+&"spd": 12.0
 })
-attacks = Array[ExtResource("1_v85ui")]([SubResource("Resource_xy03l"), SubResource("Resource_bo3a8")])
+attacks = Array[ExtResource("1_v85ui")]([SubResource("Resource_xy03l"), SubResource("Resource_shard"), SubResource("Resource_bo3a8")])
 xp = 120.0
 gold_min = 50
 gold_max = 80

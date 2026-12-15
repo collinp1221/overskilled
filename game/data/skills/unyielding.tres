@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="SkillDef" format=3]
+
+[ext_resource type="Script" path="res://systems/skills/skill_effect.gd" id="1_skfx"]
+[ext_resource type="Script" path="res://systems/skills/stat_grant.gd" id="2_grant"]
+[ext_resource type="Script" path="res://systems/skills/skill_def.gd" id="3_sdef"]
+[ext_resource type="Script" path="res://systems/skills/xp_trigger.gd" id="4_xptr"]
+
+[sub_resource type="Resource" id="Resource_tol"]
+script = ExtResource("2_grant")
+stat = &"sundered_tolerance"
+per_level = 0.000621
+
+[sub_resource type="Resource" id="Resource_learn"]
+script = ExtResource("4_xptr")
+event = "blocked_sundered"
+chance = 0.5
+xp = 30.0
+
+[sub_resource type="Resource" id="Resource_disc0"]
+script = ExtResource("4_xptr")
+event = "blocked_sundered"
+
+[resource]
+script = ExtResource("3_sdef")
+id = &"unyielding"
+display_name = "Unyielding"
+effects = Array[ExtResource("1_skfx")]([SubResource("Resource_tol")])
+source = 1
+starts_hidden = true
+discovery = Array[ExtResource("4_xptr")]([SubResource("Resource_disc0")])
+discovery_count = 5
+xp_triggers = Array[ExtResource("4_xptr")]([SubResource("Resource_learn")])
+discovery_text = "Your guard learns to hold against the blows that break it..."

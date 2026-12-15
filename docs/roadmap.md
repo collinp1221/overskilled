@@ -9,7 +9,8 @@ Where things stand (2026-12-14):
 - **Structure:** the Threshold hub (D-121, D-132, D-133) with a stage board; one stage,
   Greenhollow Trail, rebuilt as the first trial (D-145); since D-187 a short grind outward from Maren's camp to the Rootwarden.
   Stage 2, the Ember Caves (D-189), teaches dodging and opens Focus; stage 3, Hollowmere
-  (D-190), teaches Focus and opens Block. The old open-world maps
+  (D-190), teaches Focus and opens Block; stage 4, the Pillar (D-210), teaches blocking and
+  ends arc 1 (its ending beat isn't built). The old open-world maps
   were deleted (D-168).
 - **Story and look:** System Fantasy (D-120 to D-127), the opening on Earth, name entry,
   System Prompts, and a visual pass that puts every screen in the System's look (D-128 to D-135).
@@ -123,6 +124,7 @@ The real first region, designed and tuned, replacing the sample maps. Plan: `des
 
 ## Done log
 
+- 2026-12-15: Stage 4, the Pillar (D-210): three walled rings, four bleeding constructs, the Stone Warden rebuilt; Unyielding, the Sundered tolerance skill (D-209).
 - 2026-12-15: Blightmother retuned for smart targeting: HP 750, ATK 32 (D-208).
 - 2026-12-15: Auto tactic finishes off what it kills within two goes (D-207).
 - 2026-12-15: Hollowmere: five new enemies (D-206): Chaff Mite, Blight Scarecrow, Dig Grub, Burrower, Rot Wisp.

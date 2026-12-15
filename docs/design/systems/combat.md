@@ -357,8 +357,8 @@ type, element, power, `windup`, `heavy`, `hits`), XP and a gold range. Drops com
   |---|---|---|---|---|
   | **Poisoned** | poison | 1% max HP per stack per turn; each hit adds a stack lasting 3 turns | Dodge, kill the source, Poison Resistance | Hollowmere: Spore Bite, Spore Lash, the Blightmother's Thorn Lash |
   | **Burning** | fire | 4% max HP per turn for 3 turns; doesn't stack, a new burn refreshes it | **Wait puts it out** (the menu shows Wait as "Put Out Flames") | Ember Caves: Ember Breath, Cinder Breath |
-  | **Bleeding** | slash | 4% max HP per stack on every dodge attempt, 3 turns | Block or tank instead of dodging | Stage 4's regular enemies (D-202; stage 4 isn't built yet) |
-  | **Sundered** (D-202) | none | Every block costs 1 more Guard, 3 turns, refreshes. The Block prompt reads "Hold to Block: 2 Guard" | Dodge the sundering attack | Stage 4's guardian: the Stone Warden's Stone Sword |
+  | **Bleeding** | slash | 2% max HP per stack on every dodge attempt, 3 turns (4% made reacting worse than standing still, D-210) | Block or tank instead of dodging | The Pillar's constructs and the Stone Warden's Shard Rain (D-210) |
+  | **Sundered** (D-202) | none | Every block costs 1 more Guard, 3 turns, refreshes. The Block prompt reads "Hold to Block: 2 Guard". **Unyielding** (D-209) cuts the extra cost by its `sundered_tolerance` share; past 100% a block costs less than 1 | Dodge the sundering attack | The Stone Warden's Stone Sword |
 
   The default tactic Waits out a burn with 2+ turns left once below half HP (waiting every
   time would never attack against bats that burn each turn). The hero's statuses show as

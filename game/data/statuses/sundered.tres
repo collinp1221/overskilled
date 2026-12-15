@@ -7,5 +7,6 @@ script = ExtResource("1_status")
 id = &"sundered"
 display_name = "Sundered"
 block_cost = 1.0
+tolerance = &"sundered_tolerance"
 turns = 3
 stacks = false

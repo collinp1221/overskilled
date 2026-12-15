@@ -29,9 +29,8 @@ Remove an entry when it's settled, and log the answer in `decisions.md`.
   and the other effects of the skill (SPD) keep it worth training.
 - **Timed strikes follow-ups (D-089):** other action kinds (magic) would key off their own
   skill. (Extra rewards for Perfects: no, D-200.)
-- **Tolerance skills (D-202):** non-damage statuses each get a skill learned by suffering them
-  that shortens them, and past mastery inverts them. Sundered is the first: name and numbers
-  (e.g. -turns per rank; inverted, a block costs less than 1 Guard)? Due before stage 4 ships.
+- **Tolerance skills (D-202):** Sundered's is built (Unyielding, D-209: a share off the extra
+  Guard cost, not fewer turns). Statuses to come each get one the same way.
 - **Arc 2 status candidates (D-202, proposed):** Slowed (SPD down; answer: kill the caster,
   Footwork; inverts to Hasted), Chilled (stacks, 3 = Frozen, lose a turn; Burning cancels it),
   Blinded (incoming rings appear late; block, Perception), Fatigued (no Stamina regen), Dazed
@@ -120,6 +119,11 @@ Remove an entry when it's settled, and log the answer in `decisions.md`.
   the 30–40 minute target (but its fights have more enemies and last longer). Placeholder names:
   Hollowmere, Elder Hollis, Bram, Blightling, Husk Beetle, Rotcaller, Blightmother. Block now
   opens on its clear: stage 4 teaches it along with everything else.
+- **Stage 4, the Pillar (D-210):** to playtest. Does the spiral of rings read, and does blocking
+  feel worth it (Guard caps it at 2 early)? The sim's bleeders still let standing still beat
+  reacting in Shard Sentry + Splinter at typical reactions (90% auto, 76% at 0.5). Placeholder
+  names: the Pillar, Shard Sentry, Splinter, Plinth Golem, Warden Shell, Unyielding. Arc 1's
+  ending (the console's second world, the hub changing) is the next step.
 - **Training progression (roadmap item 5, to discuss):** how training XP multipliers should
   grow, whether construct calibration (D-156) stays as built, and whether shrines stay.
 - **Gold beyond calibration (D-156):** construct calibration costs (60 / 180 / 450, x1.25 each)

@@ -32,6 +32,9 @@ const ENEMY_COLORS := {
 	&"rotcaller": Color(0.5, 0.3, 0.45), &"blightmother": Color(0.4, 0.25, 0.35),
 	&"chaff_mite": Color(0.85, 0.75, 0.45), &"blight_scarecrow": Color(0.7, 0.6, 0.3),
 	&"dig_grub": Color(0.75, 0.65, 0.55), &"burrower": Color(0.5, 0.4, 0.32), &"rot_wisp": Color(0.75, 0.9, 0.55),
+	# Stage 4's constructs (D-210): pale stone, edged in the System's cyan.
+	&"shard_sentry": Color(0.7, 0.75, 0.8), &"splinter": Color(0.8, 0.82, 0.85),
+	&"plinth_golem": Color(0.5, 0.52, 0.56), &"warden_shell": Color(0.6, 0.66, 0.7),
 	# Technique trials (D-191): the System's own constructs, in its cyan.
 	&"trial_striker": Color(0.35, 0.75, 0.85), &"trial_shell": Color(0.3, 0.6, 0.75),
 	&"trial_shard": Color(0.45, 0.85, 0.9), &"trial_breaker": Color(0.25, 0.55, 0.7),
@@ -913,7 +916,7 @@ func _draw_key_prompts(font: Font) -> void:
 		if _battle.block_open():
 			# Sundered (D-202): the prompt says what a block costs now.
 			var cost := _battle.block_cost()
-			var label := "Hold to Block" if cost <= 1.0 else "Hold to Block: %d Guard" % int(cost)
+			var label := "Hold to Block" if is_equal_approx(cost, 1.0) else "Hold to Block: %s Guard" % StatFormat.num(cost)
 			_draw_key(font, at + Vector2(0, 36), "Shift", label, _battle.can_block(), _battle.is_blocking())
 	elif _battle.has_outgoing():
 		_draw_key(font, at + Vector2(0, 18), "Space", "Strike", true)

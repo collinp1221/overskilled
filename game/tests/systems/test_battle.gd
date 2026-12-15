@@ -1503,3 +1503,15 @@ func test_auto_finishes_off_a_fragile_enemy_before_the_summoner() -> void:
 	assert_eq(b._auto_target(attack), wisp, "falls in a go or two: it goes first")
 	wisp.hp = wisp.max_hp() * 100.0
 	assert_eq(b._auto_target(attack), b.enemies[0], "too tough to finish: the summoner first")
+
+
+func test_sunder_tolerance_lessens_the_extra_guard_cost_and_past_mastery_inverts_it() -> void:
+	# D-209: Unyielding's stat cuts Sundered's tax on blocks; past 100% a block costs less.
+	var hero := _hero()
+	var b := Battle.new(hero, [_dummy()] as Array[EnemyDef], 1)
+	b.hero_unit.afflict(StatusDef.load_by_id(&"sundered"))
+	assert_almost_eq(b.block_cost(), 2.0, 0.001)
+	_give(hero, &"sundered_tolerance", 0.5)
+	assert_almost_eq(b.block_cost(), 1.5, 0.001)
+	_give(hero, &"sundered_tolerance", 1.0)
+	assert_almost_eq(b.block_cost(), 0.5, 0.001, "150%: a sundered block costs half a plain one")

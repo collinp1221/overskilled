@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://systems/combat/attack_def.gd" id="1_shard_sentry"]
+[ext_resource type="Script" path="res://systems/combat/enemy_def.gd" id="2_shard_sentry"]
+
+[sub_resource type="Resource" id="Resource_shard_sentry_0"]
+script = ExtResource("1_shard_sentry")
+display_name = "Shard Flurry"
+damage_type = &"slash"
+power = 0.4
+windup = 0.55
+hits = 3
+inflicts = &"bleeding"
+
+[resource]
+script = ExtResource("2_shard_sentry")
+id = &"shard_sentry"
+display_name = "Shard Sentry"
+family = &"construct"
+stats = Dictionary[StringName, float]({
+&"atk": 44.0,
+&"def": 18.0,
+&"hp": 150.0,
+&"spd": 18.0
+})
+attacks = Array[ExtResource("1_shard_sentry")]([SubResource("Resource_shard_sentry_0")])
+xp = 20.0
+gold_min = 6
+gold_max = 12

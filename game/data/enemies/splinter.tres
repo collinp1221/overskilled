@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://systems/combat/attack_def.gd" id="1_splinter"]
+[ext_resource type="Script" path="res://systems/combat/enemy_def.gd" id="2_splinter"]
+
+[sub_resource type="Resource" id="Resource_splinter_0"]
+script = ExtResource("1_splinter")
+display_name = "Splinter Jab"
+damage_type = &"pierce"
+power = 0.6
+windup = 0.8
+inflicts = &"bleeding"
+
+[resource]
+script = ExtResource("2_splinter")
+id = &"splinter"
+display_name = "Splinter"
+family = &"construct"
+stats = Dictionary[StringName, float]({
+&"atk": 36.0,
+&"def": 10.0,
+&"hp": 45.0,
+&"spd": 17.0
+})
+attacks = Array[ExtResource("1_splinter")]([SubResource("Resource_splinter_0")])
+xp = 6.0
+gold_min = 1
+gold_max = 4

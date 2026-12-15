@@ -179,6 +179,34 @@ is far past Swordplay 100 by now). **Clearing it opens Block** (taught in stage 
   Husk Beetles in the dig; a hidden Composure shrine; hidden chests (one needs Perception 10).
 - **Story:** "Trial 3", "Path home: 3 / ?". The villagers know Maren's word about the hero.
 
+### The fourth trial: the Pillar (D-210)
+- **Teaches:** blocking (Block opened on Hollowmere's clear), then everything at once. Every
+  regular enemy **bleeds** the hero (each dodge costs HP, so block), and the guardian also
+  **sunders** (each block costs more Guard, so dodge that attack).
+- **The map (70×56, the biggest yet):** a trial site the System built where the pale pillars
+  lead: three walled rings of flagstone courts, overgrown, with rubble, pools and alcoves, inside
+  wild woods and hills. The gates alternate: in from the south (a lit fire pit outside the
+  walls), round the outer ring to the north gate, round the middle ring to the south gate, then
+  the centre court. A second fire pit just inside the north gate lights when used. The guardian
+  stands at the **centre**, before a pale pillar (stage 1 and 2 put theirs north, stage 3
+  south-east).
+- **Zones:** `o` the outer ring (bleeders only: Shard Sentries, Splinter packs, a Warden Shell),
+  `m` the middle ring (with a shell, a summoner and packs: Focus too), `i` the middle ring's
+  south stretch before the last gate (the hardest groups).
+- **Enemies (constructs, D-210), HP/ATK/DEF SPD, TODO(tuning):** **Shard Sentry** 150/44/18
+  SPD 18, Shard Flurry: 3 hits of 0.4, each bleeds (block the combo). **Splinter** 45/36/10
+  SPD 17, packs of 3–4, a bleeding jab. **Plinth Golem** 420/48/24 SPD 9, a bleeding Edge
+  Strike and a heavy Plinth Slam (2.4); sheds a Splinter on its first turn and every 3 (up to
+  2). **Warden Shell** 220/46/22 SPD 11, shelled, a bleeding Shard Ram.
+- **The Stone Warden** (rebuilt, D-210): HP 1450, ATK 40, DEF 30, SPD 12. **Stone Sword**
+  (1.2, sunders: dodge it), **Shard Rain** (3 hits of 0.45, bleeds: block it), **Quake**
+  (heavy, 2.5: either, with the Guard for it).
+- **Optional:** a Plinth Golem + two Splinters elite in the middle ring's west alcove, by a
+  220-gold chest; a 120-gold chest; a hidden Shieldwork ×2 shrine and a hidden potion chest in
+  outer-ring alcoves.
+- **Story:** "Trial 4", "Path home: 4 / ?". The arc's ending (the console's second world, the
+  hub changing) isn't built yet.
+
 ## Data
 `StageDef`: `id`, `display_name`, `description`, `maps` (first = start), `requires`, `order` (board order),
 `intro_prompts` (System Prompts on the first entry, `%s` = the hero's name; flag `stage_entered:<id>`),
@@ -186,11 +214,12 @@ is far past Swordplay 100 by now). **Clearing it opens Block** (taught in stage 
 
 | Stage | Maps | Boss | Notes |
 |---|---|---|---|
+| The Pillar | `pillar` (70×56) | Stone Warden | The fourth trial (D-210): three walled rings, gates alternating south / north / south, the guardian at the centre. Two fire pits (one lit on use). |
 | Greenhollow Trail | `greenhollow_trail` (40×41) | Rootwarden | The first trial (D-145): a lesson trail (meadow → wood edge → bridge → camp → clearing) with the deep wood west and the hills east. 4 secrets: a Swordplay ×2 shrine in the deep wood, three hidden chests (one needs Perception 10). The Alpha Wolf pack guards potions in its den; a Shellback + Bristleback elite guards a 150-gold ledge. |
 
 The old open-world maps (`overworld`, `dripstone_hollow`, `greyfang_caverns`) were deleted (D-168);
-they're in git history. Their enemies (ember bats, sporelings, the Cinderhide, the Stone Warden)
-stay as data for later stages.
+they're in git history. Their enemies (ember bats, sporelings, the Cinderhide) stay as data;
+the Stone Warden was rebuilt as the Pillar's guardian (D-210).
 
 ## Interactions
 - Exploration: same map format, markers and encounters ([exploration.md](exploration.md)).

@@ -152,8 +152,18 @@ func can_block() -> bool:
 func block_cost() -> float:
 	var cost := 1.0
 	for id: StringName in hero_unit.afflictions.keys():
-		cost += _status(id).block_cost * hero_unit.stacks(id)
-	return cost
+		var def := _status(id)
+		var keep := 1.0 - (hero_unit.stat(def.tolerance) if not def.tolerance.is_empty() else 0.0)
+		cost += def.block_cost * hero_unit.stacks(id) * keep  # past mastery, negative (D-209)
+	return maxf(cost, 0.0)
+
+
+## Blocking through a status that taxes blocks teaches its tolerance (D-209).
+func _blocked_afflicted() -> Array[Dictionary]:
+	for id: StringName in hero_unit.afflictions.keys():
+		if _status(id).block_cost > 0.0:
+			return _learn("blocked_sundered", &"", 1.0)
+	return []
 
 
 ## Dodge opens with the Swinging Sandbags construct (D-183).
@@ -720,6 +730,16 @@ func _land_incoming(reaction: Reaction) -> Array[Dictionary]:
 func _bot_reaction(attack: AttackDef) -> Reaction:
 	if bot_reaction <= 0.0:
 		return Reaction.NONE
+	# Stage 4's lessons (D-202, D-209): block while a dodge would cost HP (bleeding), but dodge
+	# an attack that would tax every block after it (sundering).
+	var bleeding := false
+	for id: StringName in hero_unit.afflictions.keys():
+		bleeding = bleeding or _status(id).dodge_share > 0.0
+	var sunders := not attack.inflicts.is_empty() and _status(attack.inflicts).block_cost > 0.0
+	if bleeding and not sunders and can_block():
+		var sure := _rng.randf() < bot_reaction
+		return Reaction.PERFECT_BLOCK if sure and _rng.randf() < 0.3 and attack.type != AttackDef.Type.MAGIC \
+			else (Reaction.BLOCK if sure else Reaction.NONE)
 	if can_dodge() and attack.type != AttackDef.Type.MAGIC:
 		stamina -= 1.0
 		return Reaction.DODGE if _rng.randf() < bot_reaction else Reaction.DODGE_FAILED
@@ -741,6 +761,7 @@ func _resolve_attack(attacker: Combatant, attack: AttackDef, reaction: Reaction)
 			events.append_array(_dodge_costs())
 			return events
 		Reaction.PERFECT_BLOCK:
+			events.append_array(_blocked_afflicted())
 			guard = maxf(guard - block_cost(), 0.0)
 			# Most of the hit is stopped, not all of it (D-139).
 			var parried := _hit(attacker, hero_unit, attack.power * (1.0 - perfect_block_reduction()), attack.type,
@@ -772,6 +793,7 @@ func _resolve_attack(attacker: Combatant, attack: AttackDef, reaction: Reaction)
 			events.append_array(blocked)
 			events.append_array(_inflict(hero_unit, attack))
 			events.append_array(_learn("blocked", attack.damage_type, 1.0))
+			events.append_array(_blocked_afflicted())
 			return events
 		Reaction.DODGE_FAILED:
 			events.append(_event("dodge_failed", "Mistimed!", HERO))

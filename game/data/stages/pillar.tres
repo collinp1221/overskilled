@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="StageDef" format=3]
+
+[ext_resource type="Script" path="res://systems/exploration/stage_def.gd" id="1_stage"]
+
+[resource]
+script = ExtResource("1_stage")
+id = &"pillar"
+display_name = "The Pillar"
+description = "The fourth trial: where the pale pillars lead. Three walls, one inside the next, and a keeper at the centre."
+maps = PackedStringArray("pillar")
+requires = Array[StringName]([&"hollowmere"])
+order = 4
+intro_prompts = PackedStringArray("Trial 4. Objective: defeat the Stone Warden.", "Begin, %s.")
+clear_prompts = PackedStringArray("Trial 4 complete.", "Path home: 4 / ?")

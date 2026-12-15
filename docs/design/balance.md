@@ -256,3 +256,30 @@ ember bats: Fire Resistance ~Lv 22 (+2.2%).
 - Win rates still ramp fairly quickly; the defeat screen's "HP left" and best try carry
   the sense of progress before a gate opens. Crits are gone (D-100); timed strikes
   and the ±25% roll carry the swing.
+
+## Stage 4, the Pillar (D-210)
+
+Win % at reactions 0 / 0.5 / 0.8, 150 seeds, mechanics dodge + Focus + block. The sim's reaction
+bot now plays the stage's rules (D-210): it blocks while bleeding and dodges a sundering attack;
+otherwise it dodges as before. Builds Swordplay / Footwork / Shieldwork / Endurance.
+
+| Group (350/170/40/300, the stage's start) | Win % |
+|---|---|
+| Shard Sentry | 100 / 100 / 100% |
+| Shard Sentry + Splinter | 90 / 76 / 97% |
+| Shard Sentry + 2 Splinters (inner) | 1 / 10 / 44% |
+| 3 Splinters | 100 / 100 / 100% |
+| 4 Splinters | 100 / 91 / 100% |
+| Plinth Golem (HP 420) | 84 / 99 / 100% |
+| Plinth Golem + Splinter | 44 / 100 / 100% |
+| Warden Shell + 2 Splinters | 36 / 92 / 100% |
+| Elite: Plinth Golem + 2 Splinters | 4 / 84 / 99% (92 / 100 / 100% at 420/200/100/360) |
+| Shard Sentry + Warden Shell (not used) | 0 / 1 / 16% |
+
+- **Bleeding at 4% a stack** made reacting worse than not: Shard Sentry + Splinter was 100% on
+  auto, 60% at 0.5. At 2% reacting helps again, though not by much in that one group.
+- **Block helps modestly:** without it (dodge + Focus), Sentry + Splinter 66% at 0.8 (82% with),
+  Warden Shell + 2 Splinters 79% at 0.5 (92% with). A fresh blocker has 2 Guard.
+- **The Stone Warden** at 450/210/120/380 (a hero grown through the stage): HP 1100: 0 / 58 /
+  99%; 1300: 0 / 42 / 98%; **1450 (kept): 0 / 27 / 97%**, like the Blightmother (33 / 97%).
+- Not measured: fights to clear the stage (no stage sim kept).
