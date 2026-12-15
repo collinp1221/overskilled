@@ -1186,6 +1186,8 @@ func _hit(attacker: Combatant, target: Combatant, power: float, type: AttackDef.
 	events.append(hit)
 	if target.is_hero:
 		events.append_array(_learn("took_damage", damage_type, _significance(damage, target)))
+		if type == AttackDef.Type.MAGIC:  # Warding learns from these (D-216)
+			events.append_array(_learn("took_magic", damage_type, _significance(damage, target)))
 	elif attacker.is_hero:
 		# Measured against the hero's own max HP, like a hit taken (D-185): a share of a small
 		# enemy's HP would make every early hit look huge.

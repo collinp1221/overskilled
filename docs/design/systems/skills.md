@@ -103,6 +103,7 @@ Every skill starts hidden and appears on the status screen once discovered:
   | Slash / Pierce / Blunt Resistance | 25 hits of that type taken |
   | Fire / Poison Resistance | 10 hits of that type taken |
   | Unyielding (D-209) | 5 blocks while sundered |
+  | Warding (D-216) | 10 magic hits taken |
   | Precision | 10 Great-or-better strikes |
 
   In fights the counts are held like XP: kept on a win or an escape, lost on a defeat. The
@@ -164,6 +165,9 @@ diminishing toward a 50% ceiling (`StatGrant.approach` / `half_level`), a quarte
 (event `blocked_sundered`, 30 XP at 50%); +0.0621% `sundered_tolerance` per level, like Fire and
 Poison: it cuts Sundered's extra Guard cost by that share, and past 100% a sundered block costs
 less than a plain one. A status names its tolerance stat (`StatusDef.tolerance`).
+**Warding (D-216):** magic defence, not a resistance: +0.1 flat MDEF per level (TODO(tuning)),
+the way Endurance grows DEF, so magic damage falls by the same formula as physical. Learned from
+magic hits taken (event `took_magic`, 30 XP at 40%, whatever the hit's damage type).
 **Precision (D-100, D-101):** learned by Great (3 XP), Perfect (9 XP) and mistimed (1 XP) strikes; +0.00048 Great and +0.0012 Perfect strike bonus per level (Perfect ×1.9 at 250, ×3.4 at 1000), plus +0.00001 / +0.000005 s strike windows. **Evasion (D-101):** learned by dodges (6 XP) and mistimed dodges (2 XP); +0.000044 s dodge window per level. **Bulwark (D-101):** learned by perfect blocks (6 XP) and blocks (2 XP); +0.000021 s perfect-block window per level. Endurance +0.24 HP/level and Recovery at 50, Fire Resistance +0.0621% fire_resist/level (100% at
 level 1000 with its ranks; past that it absorbs, D-038). **Composure (D-060):** learned by spending Focus
 (6 XP per point); +0.00087 Focus per turn/level, +1 Starting Focus at 50, +1 Max Focus at 100

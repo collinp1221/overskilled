@@ -845,6 +845,22 @@ func test_plain_damage_never_teaches_fire_resistance() -> void:
 	assert_true(hero.get_skill(&"endurance").discovered, "but Endurance learns from any hit")
 
 
+func test_magic_hits_teach_warding() -> void:
+	var m := _incoming(_hero(), AttackDef.make("Spell", AttackDef.Type.MAGIC))
+	m.update(1.5)
+	assert_eq(m._pending_counts.get(&"warding", 0), 1, "D-216: a magic hit counts toward discovery")
+	var plain := _incoming(_hero())
+	plain.update(1.5)
+	assert_eq(plain._pending_counts.get(&"warding", 0), 0, "a physical hit doesn't")
+	var hero := _hero()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	var before := hero.stats.get_value(&"mdef")
+	for i in 30:
+		CombatLearning.on_event(hero, "took_magic", &"pierce", 1.0, rng)
+	assert_true(hero.get_skill(&"warding").level > 0)
+	assert_true(hero.stats.get_value(&"mdef") > before, "it grows magic defence")
+
 func test_bigger_hits_teach_more() -> void:
 	var b := Battle.new(_hero(), [_dummy()] as Array[EnemyDef], 1)
 	assert_true(b._significance(40.0, b.hero_unit) > b._significance(5.0, b.hero_unit))

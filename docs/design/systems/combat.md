@@ -152,7 +152,7 @@ telegraphed, and the player reacts. Full design: [combat-rework.md](combat-rewor
   only barely, so dodging stays a skill check), the attack misses. Outside it the dodge fails ("Mistimed!") and the hit lands in full; there's no second
   try. Magic can't be dodged (no Stamina spent).
 - **Magic attacks (D-215):** enemies use them from stage 4 (the shard and sigil attacks). They
-  use the attacker's `matk` against the hero's `mdef` (a flat 5 for now: nothing grows it yet).
+  use the attacker's `matk` against the hero's `mdef` (5 base, grown by **Warding**, D-216).
   A block works on them, a perfect block counts as a plain one (no parry, no Riposte). The tell:
   a violet ring with glyphs riding it, "(Magic)" after the attack's name in the log, and the
   Dodge hint reading "Can't Dodge Magic". Stage 4's loop: the shards can't be dodged and bleed

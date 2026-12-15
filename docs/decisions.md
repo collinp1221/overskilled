@@ -1936,3 +1936,10 @@ as a plain one against magic. The tell (the user asked for one): a violet ring w
 "(Magic)" tag in the log, and "Can't Dodge Magic" on the Dodge hint. MATK about 0.7 × ATK, since
 the hero's `mdef` is a flat 5 that nothing grows yet (open). Numbers in balance.md.
 
+### D-216: Warding, a magic defence skill (2026-12-15)
+The user asked for a skill learned from magic hits, then for it to give magic defence rather
+than work like the elemental resistances. Warding grows flat MDEF (+0.1 a level, TODO(tuning)),
+as Endurance grows DEF, learned by taking magic hits (a new `took_magic` event, sent beside
+`took_damage`). Discovered after 10 magic hits. Named Warding, not Magic Resistance, so it isn't
+read as a percentage resistance.
+
