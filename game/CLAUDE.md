@@ -31,7 +31,9 @@ tests/           test runner + tests, mirroring source paths (tests/systems/test
 - **Avoid reference cycles** (RefCounted has no cycle collector). When connecting a
   signal, connect a bound method and bind ids, not objects. Don't use a lambda that
   captures `self` or the emitter. The test run prints `ObjectDB instances were leaked`
-  if a cycle slips in. Treat that as a bug.
+  if a cycle slips in. Treat that as a bug. One exception isn't ours: `AudioStreamWAV` plus `AudioStreamPlaybackWAV`
+  leaked at exit means the game quit while a sound was playing (the audio server still held the
+  playback; recordings that quit mid-sound always show it). Not a cycle, and harmless.
 - StringName literals (`&"foo"`) for ids and sources.
 - Placeholder numbers get `# TODO(tuning)`.
 
