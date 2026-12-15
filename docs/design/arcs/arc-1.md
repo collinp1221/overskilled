@@ -67,8 +67,9 @@ enemies do** (attack patterns, groups, statuses).
   stronger than anyone in it (the System's scans of the villagers).
 - **Teaches:** **Focus**: Flurry for shells, Cleave for packs, and target order (hit the
   summoner). **Clearing it opens Block.** The blight poisons (D-201).
-- **Shape:** the village is the camp (its hearth heals); three spokes in any order (fields, old
-  dig, rot wood), then the blight's heart.
+- **Shape:** the village is the camp (its hearth heals); three spokes in any order (fields west,
+  old dig north, rot wood east), then the blight's heart south-east by the mere (D-203: bigger
+  than stage 2, and the guardian isn't at the top).
 - **New enemies:** Blightling, Husk Beetle (shelled), Rotcaller (summoner); placeholder names.
 - **Guardian:** the Blightmother, a shelled summoner.
 - **People / System:** Elder Hollis, Bram; "Path home: 3 / ?".

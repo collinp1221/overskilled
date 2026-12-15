@@ -520,12 +520,24 @@ func _change_map(id: String, pos: Vector2i, arrive_symbol: String) -> void:
 	_enter_map(id, pos, arrive_symbol)
 
 
+## Whether the hero can stand at `p` on the current map: open ground, nothing blocking it.
+func _can_stand(p: Vector2i) -> bool:
+	if not map.is_walkable(p):
+		return false
+	for m: MapMarker in map.markers_at(p):
+		if m.blocks():
+			return false
+	return true
+
+
 func _enter_map(id: String, pos: Vector2i, arrive_symbol: String) -> void:
 	map = _load_map.call(id)
 	_steps_since_encounter = 0
 	for e: String in map.errors:
 		push_error("Map %s: %s" % [id, e])
 	world.map_id = id
+	if pos != WorldState.NO_POS and not _can_stand(pos):
+		pos = WorldState.NO_POS  # a stored spot the map no longer has (redrawn, D-203): arrive fresh
 	if pos == WorldState.NO_POS:
 		var arrival := map.find_symbol(arrive_symbol)
 		pos = arrival.pos if arrival else Vector2i.ZERO

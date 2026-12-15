@@ -142,16 +142,22 @@ Dodge opened on the Trail clear, and Stamina was raised for it (starts full at 2
 Maren's village (D-180), opened by the caves; Maren sends the hero there after the caves. It
 teaches **Focus**, opened by the caves' clear: Flurry and Cleave arrive together (D-200) (the hero
 is far past Swordplay 100 by now). **Clearing it opens Block** (taught in stage 4).
-- **The village is the camp:** the hearth (a lit `campfire`) is the only place to heal. Four
-  cottages (`prop house`), **Elder Hollis** (`data/dialogue/elder_hollis.tres`: a first meeting
+- **The map (redrawn bigger, D-203):** 60×46 tiles (was 40×32). The road comes in from the
+  south into the village; the fields lie west, the old dig north (tunnels in the mountains,
+  up a cart track), the rot wood east across a stream (one bridge), and the blight's heart
+  south-east, a marsh down by the mere, reached through the rot wood. The guardian is no longer
+  at the top of the map (stages 1 and 2 put theirs there).
+- **The village is the camp:** the hearth (a lit `campfire`) is the only place to heal. Six
+  cottages set at odd spots along a winding road, a well, barrels, the fields' hedges
+  (`prop well`, `fence`, `fence_v`, `barrels`, D-203), trees between the yards (`prop house`), **Elder Hollis** (`data/dialogue/elder_hollis.tres`: a first meeting
   and an after-clear line) and Bram, a farmer; the System scans them (Swordplay 3 to 6).
 - **Three spokes, any order,** each leaning on one use of Focus (zones, TODO(tuning)):
   1. **The fields** (`f`, west): Blightling packs of 2–4, a wolf with them. Cleave.
-  2. **The old dig** (`d`, east): Husk Beetles (shelled) and Shellbacks. Flurry, or a
+  2. **The old dig** (`d`, north): Husk Beetles (shelled) and Shellbacks. Flurry, or a
      Perfect strike, cracks a shell.
-  3. **The rot wood** (`r`, north): Rotcallers summon a Blightling on their first turn and
+  3. **The rot wood** (`r`, east, across the stream): Rotcallers summon a Blightling on their first turn and
      every 3 turns, up to 2 standing. Hit the caller first.
-  4. **The blight's heart** (past the rot wood): the **Blightmother**, a shelled summoner (two
+  4. **The blight's heart** (south-east, through the rot wood, by the mere): the **Blightmother**, a shelled summoner (two
      Blightlings every 4 turns) with a 2-hit Thorn Lash (poisons) and a heavy Rot Slam. HP 470 (650 before D-200,
      when Power Strike's stagger held back her slam; 520 before D-201's poison), ATK 22, DEF 16,
      SPD 9.
@@ -159,7 +165,8 @@ is far past Swordplay 100 by now). **Clearing it opens Block** (taught in stage 
   Blightling 80/26/6 SPD 12, Husk Beetle 200/32/16 SPD 10, Rotcaller 150/28/12 SPD 12
   (HP/ATK/DEF), TODO(tuning). The blight **poisons** (D-201): Blightlings, Rotcallers and the
   Blightmother; the hero learns Poison Resistance here.
-- **Measured** (simulated players through all three stages, [../balance.md](../balance.md)):
+- **Measured** (before the redraw; the bigger map means longer walks and more fights per
+  trip, not re-measured; simulated players through all three stages, [../balance.md](../balance.md)):
   median 21 fights to the clear, about 3 falls (1.5 at the Blightmother), with typical or good
   dodging alike: Focus decides this stage more than reactions do.
 - **Optional:** a Rotcaller + two Husk Beetles elite in the rot wood walls in a gold chest; two

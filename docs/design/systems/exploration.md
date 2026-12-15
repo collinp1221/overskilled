@@ -143,6 +143,9 @@ S = shrine swordplay 5 hidden
   no XP, loot or learning; the hero's HP restored) at full HP with 50% reactions: Negligible
   (all won, never below 85% HP), Low (95%+ won), Moderate (60%+), High (20%+), Severe. Cached by
   enemies and the hero's total level (`Explorer.threat`), so it moves as the hero grows.
+- **A stored spot the map no longer has (D-203):** if a save's position is off the map, not
+  walkable or under a blocking marker (a map redrawn since), the hero arrives at the map's
+  spawn instead (`Explorer._can_stand`).
 - **Every fight is fought (D-193):** fights resolved in passing (D-154) are gone: an encounter
   always opens the battle screen, however weak, so skills only grow from fights the player
   plays (or flees). Old saves may still hold `beaten:<enemy id>` flags; nothing reads them.
@@ -163,7 +166,7 @@ S = shrine swordplay 5 hidden
 | `trainer` | `<minigame id>` | Interact to open the minigame |
 | `stages` | none | The hub's stage board: interact to pick a stage (D-114, [stages.md](stages.md)) |
 | `trials` | none | The hub's proving ring: interact to pick a technique trial (D-192, [stages.md](stages.md)) |
-| `prop` | `<type>` | Scenery (D-133): blocks the way, nothing to interact with. Types: `dummy`, `bag_frame`, `shield_rack`, `pillar`, `broken_pillar`, `pylon`, `house` (a cottage over 3×2 tiles, it at the bottom middle; D-190) and `house_wall` (the rest of that footprint: blocks, draws nothing) (`MapMarker.PROP_TYPES`, drawn by the scene) |
+| `prop` | `<type>` | Scenery (D-133): blocks the way, nothing to interact with. Types: `dummy`, `bag_frame`, `shield_rack`, `pillar`, `broken_pillar`, `pylon`, `house` (a cottage over 3×2 tiles, it at the bottom middle; D-190), `house_wall` (the rest of that footprint: blocks, draws nothing), and the village's `well`, `fence` (across), `fence_v` (along a column) and `barrels` (D-203) (`MapMarker.PROP_TYPES`, drawn by the scene) |
 | `inn` | none | Rest: full HP, and the hero wakes here after a defeat |
 | `spring` | free text (optional) | Walk over it to restore full HP, every time; no encounter roll on it (D-145) |
 | `campfire` | `[unlit]` free text (optional) | A spring drawn as a campfire (D-187): same healing, e.g. Maren's camp. `unlit` (D-189): a cold fire pit, lit for good on the first visit (flag `opened:<map>:<x>,<y>`, kept across runs) |

@@ -728,7 +728,7 @@ func _draw_world_detail(t: String, c: Vector2, p: Vector2i) -> void:
 
 ## A soft shadow under things standing on the map.
 func _draw_marker_shadow(m: MapMarker, rect: Rect2) -> void:
-	if m.kind in ["door", "spawn", "npc"] or (m.kind == "prop" and m.arg(0) in ["house", "house_wall"]):
+	if m.kind in ["door", "spawn", "npc"] or (m.kind == "prop" and m.arg(0) in ["house", "house_wall", "fence", "fence_v"]):
 		# people and houses draw their own shadow
 		return
 	var at := rect.get_center() + Vector2(0, TILE * 0.32)
@@ -881,6 +881,9 @@ func _draw_prop(type: String, c: Vector2) -> void:
 		return  # part of a house's footprint, drawn by the house
 	if type == "house":
 		_draw_house(c)
+		return
+	if type in ["well", "fence", "fence_v", "barrels"]:
+		_draw_village_prop(type, c)  # D-203
 		return
 	var base := c + Vector2(0, TILE * 0.38)
 	draw_set_transform(base, 0.0, Vector2(1.0, 0.3))
@@ -1161,6 +1164,47 @@ func _draw_house(c: Vector2) -> void:
 		var half := t * 1.5 - (t * 0.45) * (i + 1) / 5.0
 		draw_line(Vector2(c.x - half, y), Vector2(c.x + half, y), Color(0.58, 0.43, 0.22), 1.0)
 	draw_polyline(outline, line, 1.5)
+
+
+## Village scenery (D-203): a well, fences (across or along a column) and barrels. Placeholder
+## art in the cottages' palette.
+func _draw_village_prop(type: String, c: Vector2) -> void:
+	var t := float(TILE)
+	var line := Color(0.12, 0.09, 0.08)
+	var wood := Color(0.55, 0.38, 0.22)
+	var floor_y := c.y + t * 0.4
+	match type:
+		"well":
+			var ring := Rect2(c.x - 12.0, floor_y - 14.0, 24.0, 14.0)
+			draw_rect(ring.grow(1.5), line)
+			draw_rect(ring, Color(0.55, 0.55, 0.58))
+			for k in 3:  # stone courses
+				draw_line(Vector2(ring.position.x, ring.position.y + 4.0 + k * 4.0),
+					Vector2(ring.end.x, ring.position.y + 4.0 + k * 4.0), Color(0.4, 0.4, 0.44), 1.0)
+			draw_rect(Rect2(ring.position.x + 2.0, ring.position.y - 2.0, ring.size.x - 4.0, 4.0), Color(0.12, 0.2, 0.3))
+			for dx: float in [-11.0, 9.0]:
+				draw_rect(Rect2(c.x + dx, floor_y - 30.0, 2.5, 16.0), wood)
+			var roof := PackedVector2Array([Vector2(c.x - 15.0, floor_y - 28.0), Vector2(c.x, floor_y - 38.0),
+				Vector2(c.x + 15.0, floor_y - 28.0)])
+			draw_colored_polygon(roof, Color(0.72, 0.56, 0.3))
+			roof.append(roof[0])
+			draw_polyline(roof, line, 1.5)
+		"fence":
+			for dx: float in [-t * 0.4, t * 0.4]:
+				draw_rect(Rect2(c.x + dx - 2.0, floor_y - 16.0, 4.0, 16.0), wood.darkened(0.15))
+			for y: float in [floor_y - 12.0, floor_y - 6.0]:
+				draw_rect(Rect2(c.x - t * 0.5, y, t, 2.5), wood)
+		"fence_v":
+			draw_rect(Rect2(c.x - 2.0, floor_y - 16.0, 4.0, 16.0), wood.darkened(0.15))
+			for dx: float in [-1.5, 1.5]:
+				draw_rect(Rect2(c.x + dx - 1.0, c.y - t * 0.5 - 4.0, 2.0, t), wood)
+		"barrels":
+			for at: Vector2 in [Vector2(-7, 0), Vector2(7, 0), Vector2(0, -9)]:
+				var b := Rect2(c.x + at.x - 6.0, floor_y + at.y - 14.0, 12.0, 14.0)
+				draw_rect(b.grow(1.0), line)
+				draw_rect(b, Color(0.5, 0.34, 0.2))
+				for y: float in [b.position.y + 3.0, b.end.y - 4.0]:
+					draw_line(Vector2(b.position.x, y), Vector2(b.end.x, y), Color(0.3, 0.3, 0.32), 1.5)
 
 
 ## Debug (--stage, D-189): as if every stage it needs, and theirs, were cleared, with the

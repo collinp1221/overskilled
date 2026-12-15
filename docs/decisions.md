@@ -1817,3 +1817,18 @@ Claude proposed, the user agreed:
   dodge-or-block per attack. Built (`StatusDef.block_cost`) and on the Stone Warden's Stone
   Sword; the Stone Warden itself is still the old untuned enemy until stage 4 is designed.
 - Open: Sundered's tolerance skill; the arc 2 candidates (open-questions).
+
+### D-203: Stages grow; guardians aren't always up; Hollowmere redrawn (2026-12-15)
+The user, playtesting: Hollowmere's four equidistant houses didn't read as a town, and its
+guardian was at the top of the map like stages 1 and 2, which is too predictable.
+- **Stages grow larger as the player progresses** (the user's direction). Hollowmere is now
+  60×46 (the Trail 40×41, the caves 40×36).
+- **The guardian's place varies by stage:** never the same direction three times running.
+  Hollowmere's heart is south-east, by the mere, through the rot wood.
+- **Hollowmere's village is irregular:** six cottages off a winding road, the hearth off centre,
+  a well, barrels, hedged fields, trees between yards. New props `well`, `fence`, `fence_v`,
+  `barrels` (placeholder art). Spokes: fields west, the old dig north, the rot wood east across
+  a stream.
+- A saved position the map no longer has (off the map, in rock, under a marker) falls back to
+  the spawn, so saves from the old Hollowmere load safely.
+- Not re-measured: the bigger map means more walking and more fights per trip.

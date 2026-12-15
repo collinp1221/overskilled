@@ -1004,3 +1004,19 @@ func test_calibration_bought_for_bolt_deflection_carries_over_to_brace_drill() -
 	assert_true(ex.calibrate("brace_drill"))
 	assert_eq(ex.calibration("brace_drill"), 2)
 	assert_almost_eq(ex.hero.xp_multiplier(&"shieldwork"), up.factor * up.factor, 0.0001)
+
+
+func test_a_stored_spot_the_map_no_longer_has_arrives_at_the_spawn() -> void:
+	# A save from before a map was redrawn (D-203) mustn't put the hero inside a rock.
+	var maps := {"a": MAP_A, "b": MAP_B, Explorer.HUB_MAP: MAP_B}
+	var loader := func(id: String) -> MapData: return MapData.parse(id, maps[id])
+	var hero := (load("res://data/hero/starting_hero.tres") as HeroDef).create_hero()
+	# map A: (3, 3) is rock, (6, 1) an elite, (50, 50) off the map; (2, 1) is open ground.
+	for case: Array in [[Vector2i(3, 3), Vector2i(0, 0)], [Vector2i(6, 1), Vector2i(0, 0)],
+			[Vector2i(50, 50), Vector2i(0, 0)], [Vector2i(2, 1), Vector2i(2, 1)]]:
+		var world := WorldState.new()
+		world.map_id = "a"
+		world.pos = case[0]
+		var ex := Explorer.new(world, hero, loader, 1)
+		ex.start()
+		assert_eq(ex.world.pos, case[1], "stored %s" % case[0])
