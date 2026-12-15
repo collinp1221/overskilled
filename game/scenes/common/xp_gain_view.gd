@@ -9,7 +9,7 @@ extends Control
 
 signal finished
 
-const ROW_HEIGHT := 96.0
+const ROW_HEIGHT := 102.0  # bar, then two lines of gains (D-111)
 const BAR_Y := 34.0
 const BAR_HEIGHT := 20.0
 ## Compact rows (D-111), used when the full rows don't fit.
@@ -37,6 +37,8 @@ const REVEAL_TIME := 0.6  # TODO(tuning)
 ## latest are kept and the rest counted ("+2 more"). Rows stack, so only a lone row (the
 ## training result) has room for more than one.
 var milestone_lines: int = 1
+## Between items on a gains line.
+const GAP := "   "
 
 var _gains: Array[XpGain] = []
 var _timelines: Array[XpBarTimeline] = []
@@ -326,70 +328,75 @@ func _draw_row(font: Font, i: int) -> void:
 	for k in range(1, 10):
 		var tx := bar.position.x + bar.size.x * k / 10.0
 		draw_line(Vector2(tx, bar.end.y - 4), Vector2(tx, bar.end.y), Color(SystemStyle.EDGE, 0.3 * alpha), 1.0)
-	# What the levels so far grant, and milestones crossed.
-	var parts: PackedStringArray = []
-	for s: Dictionary in g.stat_gains(level):
-		parts.append(_fmt_gain(s))
-	var line := "   ".join(parts)
+	# Under the bar: milestones crossed (gold), then what the levels so far grant (green), one flow
+	# that wraps by item and never runs past the row: what doesn't fit becomes "+N more".
+	var items: Array[Dictionary] = []
 	var shown: int = row["milestones"]
-	if shown > 0:
-		# Unlocks, plus only the latest rank reached (earlier ranks had their banner).
-		var stones: PackedStringArray = []
-		var last_rank := -1
-		for k in shown:
-			if int(g.milestones[k].get("rank", 0)) > 0:
-				last_rank = k
-		for k in shown:
-			if int(g.milestones[k].get("rank", 0)) == 0 or k == last_rank:
-				stones.append(g.milestones[k]["text"])
-		if compact:
-			line = "   ".join(_fit_lines(font, stones, width, 14, 1)[0])  # milestones win over stat gains
-		else:
-			var lines := _fit_lines(font, stones, width, 18, milestone_lines)
-			for k in lines.size():
-				draw_string(font, Vector2(x, bar.end.y + 44 + 22 * k), "   ".join(lines[k]),
-					HORIZONTAL_ALIGNMENT_LEFT, width, 18, GOLD)
-	if not line.is_empty():
-		var gold_line := compact and shown > 0
-		draw_string(font, Vector2(x, bar.end.y + (17.0 if compact else 22.0)), line, HORIZONTAL_ALIGNMENT_LEFT, width,
-			14 if compact else 16, GOLD if gold_line else Color(0.6, 1.0, 0.6, alpha))
-	# A new skill's flavour line, faded in once the row is scanned (D-141). Full rows only, and
-	# milestones take the line if any were crossed.
-	if g.discovered and not compact and shown == 0 and not g.discovery_text.is_empty():
+	# Unlocks, plus only the latest rank reached (earlier ranks had their banner).
+	var last_rank := -1
+	for k in shown:
+		if int(g.milestones[k].get("rank", 0)) > 0:
+			last_rank = k
+	for k in shown:
+		if int(g.milestones[k].get("rank", 0)) == 0 or k == last_rank:
+			items.append({"text": String(g.milestones[k]["text"]), "color": GOLD})
+	for st: Dictionary in g.stat_gains(level):
+		items.append({"text": _fmt_gain(st), "color": Color(0.6, 1.0, 0.6, alpha)})
+	var flow_size := 14 if compact else 15
+	var max_lines := 1 if compact else (2 if milestone_lines <= 1 else milestone_lines + 1)
+	var lines := _flow(font, items, width, flow_size, max_lines)
+	var line_y := bar.end.y + (17.0 if compact else 20.0)
+	for line: Array in lines:
+		var lx := x
+		for item: Dictionary in line:
+			draw_string(font, Vector2(lx, line_y), item["text"], HORIZONTAL_ALIGNMENT_LEFT, -1, flow_size, item["color"])
+			lx += font.get_string_size(String(item["text"]) + GAP, HORIZONTAL_ALIGNMENT_LEFT, -1, flow_size).x
+		line_y += 20.0
+	# A new skill's flavour line, faded in once the row is scanned (D-141). Full rows only, when
+	# the flow left it a line.
+	if g.discovered and not compact and lines.size() < max_lines and not g.discovery_text.is_empty():
 		var a := clampf((_t - REVEAL_TIME) / 0.4, 0.0, 1.0)
-		draw_string(font, Vector2(x, bar.end.y + 44), g.discovery_text, HORIZONTAL_ALIGNMENT_LEFT, width, 15,
+		draw_string(font, Vector2(x, line_y), g.discovery_text, HORIZONTAL_ALIGNMENT_LEFT, width, 15,
 			Color(SystemStyle.EDGE, 0.85 * a * alpha))
 	if g.discovered:
 		_draw_reveal(rect)
 
 
-## Wraps `items` (joined by spaces) into at most `max_lines` lines of `width`. When they don't
-## all fit, the latest are kept and the first line starts with how many were left out.
-static func _fit_lines(font: Font, items: PackedStringArray, width: float, font_size: int,
-		max_lines: int) -> Array[PackedStringArray]:
-	for skip in items.size():
-		var kept := items.slice(skip)
-		if skip > 0:
-			kept.insert(0, "+%d more" % skip)
-		var lines := _wrap(font, kept, width, font_size)
-		if lines.size() <= max_lines:
-			return lines
-	# Even the latest alone doesn't fit: show it, clipped.
-	var last: Array[PackedStringArray] = [PackedStringArray([items[-1]])]
-	return last
-
-
-static func _wrap(font: Font, items: PackedStringArray, width: float, font_size: int) -> Array[PackedStringArray]:
-	var lines: Array[PackedStringArray] = [PackedStringArray()]
-	for item in items:
-		var candidate := lines[-1].duplicate()
-		candidate.append(item)
-		if lines[-1].is_empty() or font.get_string_size("   ".join(candidate), HORIZONTAL_ALIGNMENT_LEFT, -1,
-				font_size).x <= width:
-			lines[-1] = candidate
+## Lays `items` ({text, color}) out in lines of `width`, wrapping between items, in at most
+## `max_lines` lines. What doesn't fit is dropped from the end and counted: "+2 more".
+static func _flow(font: Font, items: Array[Dictionary], width: float, font_size: int,
+		max_lines: int) -> Array[Array]:
+	var lines: Array[Array] = []
+	var line: Array[String] = []
+	for n in items.size():
+		var text := String(items[n]["text"])
+		line.append(text)
+		if lines.is_empty() or _text_w(font, GAP.join(line), font_size) > width:
+			line = [text]
+			if lines.size() == max_lines:
+				# Full: put the count of what's left on the last line, dropping items to fit it.
+				var last: Array = lines[-1]
+				var left := items.size() - n
+				while last.size() > 1 and _text_w(font, _joined(last) + GAP + "+%d more" % left, font_size) > width:
+					last.pop_back()
+					left += 1
+				last.append({"text": "+%d more" % left, "color": Color(1, 1, 1, 0.6)})
+				return lines
+			lines.append([items[n]])
 		else:
-			lines.append(PackedStringArray([item]))
+			lines[-1].append(items[n])
 	return lines
+
+
+static func _text_w(font: Font, text: String, font_size: int) -> float:
+	return font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+
+
+static func _joined(items: Array) -> String:
+	var texts: PackedStringArray = []
+	for it: Dictionary in items:
+		texts.append(String(it["text"]))
+	return GAP.join(texts)
 
 
 ## "NEW SKILL", in a small gold frame after the level, pulsing gently.
