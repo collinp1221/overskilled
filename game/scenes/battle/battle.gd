@@ -917,7 +917,7 @@ func _draw_key_prompts(font: Font) -> void:
 			# Sundered (D-202): the prompt says what a block costs now.
 			var cost := _battle.block_cost()
 			var label := "Hold to Block" if is_equal_approx(cost, 1.0) else "Hold to Block: %s Guard" % StatFormat.num(cost)
-			_draw_key(font, at + Vector2(0, 36), "Shift", label, _battle.can_block(), _battle.is_blocking())
+			_draw_key(font, at + Vector2(0, 36), "Shift", label, _battle.can_block(), _showing_block())
 	elif _battle.has_outgoing():
 		_draw_key(font, at + Vector2(0, 18), "Space", "Strike", true)
 
@@ -955,9 +955,14 @@ func _draw_ring() -> void:
 	draw_circle(from, 36.0, Color(color, 0.8), false, 3.0)
 	draw_arc(hero_pos, 34.0, 0, TAU, 48, Color(1, 1, 1, 0.5), 2.0)
 	draw_arc(hero_pos, lerpf(34.0 + start, 34.0, p), 0, TAU, 64, Color(color, 0.4 + 0.6 * p), width)
-	if _battle.is_blocking():
+	if _showing_block():
 		hero_pos += _anim_offset(Battle.HERO)
 		draw_arc(hero_pos, 42.0, -PI * 0.75, -PI * 0.25, 16, Color(0.7, 0.9, 1.0), 6.0)
+
+
+## Shift held with Guard for a block: holding it with too little Guard shows nothing.
+func _showing_block() -> bool:
+	return _battle.is_blocking() and _battle.can_block()
 
 
 func _draw_unit(font: Font, index: int, u: Combatant, color: Color, radius: float) -> void:
