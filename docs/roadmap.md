@@ -123,6 +123,7 @@ The real first region, designed and tuned, replacing the sample maps. Plan: `des
 
 ## Done log
 
+- 2026-12-15: Overworld lag fixed: marker index, cached minimap, terrain cached in chunks (Hollowmere 93 → 9 ms a frame).
 - 2026-12-15: Statuses tick at the start of the turn (D-204); auto-battle at x2, E for x4, fights you play at x1 (D-205); status damage effects.
 - 2026-12-15: Hollowmere redrawn bigger (D-203): an irregular village with a well, fences and barrels; the heart moved south-east, by the mere.
 - 2026-12-15: Status ground rules (D-202); Sundered built (blocks cost more Guard) for stage 4's guardian, Bleeding planned for stage 4's enemies.

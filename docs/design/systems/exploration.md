@@ -143,6 +143,12 @@ S = shrine swordplay 5 hidden
   no XP, loot or learning; the hero's HP restored) at full HP with 50% reactions: Negligible
   (all won, never below 85% HP), Low (95%+ won), Moderate (60%+), High (20%+), Severe. Cached by
   enemies and the hero's total level (`Explorer.threat`), so it moves as the hero grows.
+- **Drawing cost (performance, 2026-12-15):** big maps lagged (Hollowmere 93 ms a frame fully
+  explored), so: `MapData.markers_at` reads an index by position instead of scanning every
+  marker; the minimap is an image rebuilt only when the hero moves or a flag changes; the
+  terrain (ground, edges, detail) is cached in 16×16-tile chunks behind the scene, redrawn only
+  when a tile in one is revealed (water ripples, markers and fog are still drawn every frame).
+  Now about 9 ms. Keep per-frame work to what's on screen and moving.
 - **A stored spot the map no longer has (D-203):** if a save's position is off the map, not
   walkable or under a blocking marker (a map redrawn since), the hero arrives at the map's
   spawn instead (`Explorer._can_stand`).

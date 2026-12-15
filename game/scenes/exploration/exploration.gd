@@ -16,6 +16,9 @@ const STAGE_STEP_DELAY := 0.09  # TODO(tuning)
 const RETREAT_CONFIRM := 2.0
 ## Auto-map tile size in pixels.
 const MINIMAP_TILE := 4
+## The minimap, cached (see _draw_minimap): rebuilt when its key changes.
+var _minimap_tex: ImageTexture
+var _minimap_key := ""
 ## Walking speed while sneaking (D-104): 70% of normal.
 const SNEAK_SPEED := 0.7  # TODO(tuning)
 const STATUS_SCENE := "res://scenes/main/main.tscn"
@@ -112,6 +115,13 @@ var _front: Array = []
 
 func _ready() -> void:
 	Game.return_scene = scene_file_path
+	var backdrop := ColorRect.new()  # black under everything, the terrain chunks included
+	backdrop.color = Color.BLACK
+	backdrop.show_behind_parent = true
+	backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	backdrop.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(backdrop)
+	move_child(backdrop, 0)
 	_explorer = Explorer.new(Game.world, Game.hero)
 	_explorer.sneaking = Game.sneaking
 	_explorer.message.connect(_on_message)
@@ -501,11 +511,12 @@ func _on_minigame_requested(minigame_id: String) -> void:
 
 func _draw() -> void:
 	var map := _explorer.map
-	draw_rect(Rect2(Vector2.ZERO, size), Color.BLACK)
 	var center := size / 2.0
 	var origin := center - (Vector2(_explorer.world.pos) + Vector2(0.5, 0.5)) * TILE
 	var view_origin := center - (_view + Vector2(0.5, 0.5)) * TILE
 	if map.id == Explorer.HUB_MAP:
+		if not _chunks.is_empty():
+			_clear_chunks()
 		_draw_hub(map, view_origin, get_theme_default_font())
 	else:
 		_draw_world(map, view_origin, get_theme_default_font())
@@ -598,18 +609,87 @@ func _hero_part(r: Rect2, color: Color, alpha: float) -> void:
 # Same tile data and walking, but no visible squares: terrain blends at its edges, detail is
 # scattered, fog has a soft edge. Placeholder art (D-021).
 
-func _draw_world(map: MapData, origin: Vector2, font: Font) -> void:
+## The terrain, cached (performance): ground, edges and detail drawn into 16×16-tile chunks
+## behind the scene. Godot keeps a chunk's draw commands until it's told to redraw, so a chunk
+## redraws only when a tile in it (or its one-tile margin) is revealed. Each draws its margin
+## too, clipped to itself, so edges and canopies spilling over a border match a full redraw.
+class TerrainChunk extends Control:
+	var cell: Vector2i
+	var paint: Callable
+
+	func _draw() -> void:
+		paint.call(self, cell)
+
+
+const CHUNK := 16
+var _chunks: Dictionary[Vector2i, TerrainChunk] = {}
+var _chunk_map := ""
+var _chunk_seen := PackedByteArray()
+
+
+func _clear_chunks() -> void:
+	for ch: TerrainChunk in _chunks.values():
+		ch.queue_free()
+	_chunks.clear()
+	_chunk_map = ""
+
+
+func _explored_bytes(map: MapData) -> PackedByteArray:
+	if not map.fog or not _explorer.world.explored.has(map.id):
+		return PackedByteArray()
+	return _explorer.world.explored[map.id]
+
+
+## Makes the map's chunks (on a new map), redraws those whose tiles were revealed, places them.
+func _sync_chunks(map: MapData, origin: Vector2) -> void:
+	if map.id != _chunk_map:
+		_clear_chunks()
+		_chunk_map = map.id
+		for cy in ceili(map.height / float(CHUNK)):
+			for cx in ceili(map.width / float(CHUNK)):
+				var ch := TerrainChunk.new()
+				ch.cell = Vector2i(cx, cy)
+				ch.paint = _paint_chunk
+				ch.size = Vector2(CHUNK, CHUNK) * TILE
+				ch.clip_contents = true
+				ch.show_behind_parent = true
+				ch.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				add_child(ch)
+				move_child(ch, 1)  # after the backdrop
+				_chunks[ch.cell] = ch
+		_chunk_seen = _explored_bytes(map).duplicate()
+	else:
+		var now := _explored_bytes(map)
+		if now != _chunk_seen:
+			var dirty: Dictionary[Vector2i, bool] = {}
+			for i in mini(now.size(), _chunk_seen.size()):
+				if now[i] != _chunk_seen[i]:
+					var p := Vector2i(i % map.width, i / map.width)
+					for dy in [-1, 0, 1]:
+						for dx in [-1, 0, 1]:
+							var q := p + Vector2i(dx, dy)
+							dirty[Vector2i(floori(q.x / float(CHUNK)), floori(q.y / float(CHUNK)))] = true
+			for c: Vector2i in dirty:
+				if _chunks.has(c):
+					_chunks[c].queue_redraw()
+			_chunk_seen = now.duplicate()
+	for ch: TerrainChunk in _chunks.values():
+		ch.position = origin + Vector2(ch.cell * CHUNK) * TILE
+
+
+## One chunk's terrain, in its own coordinates: its tiles and a one-tile margin.
+func _paint_chunk(ci: CanvasItem, cell: Vector2i) -> void:
+	var map := _explorer.map
 	var t := float(TILE)
-	var first := Vector2i(floori(-origin.x / t) - 1, floori(-origin.y / t) - 1)
-	var last := first + Vector2i(ceili(size.x / t) + 3, ceili(size.y / t) + 3)
-	var lo := Vector2i(maxi(first.x, 0), maxi(first.y, 0))
-	var hi := Vector2i(mini(last.x, map.width), mini(last.y, map.height))
+	var origin := -Vector2(cell * CHUNK) * t
+	var lo := Vector2i(maxi(cell.x * CHUNK - 1, 0), maxi(cell.y * CHUNK - 1, 0))
+	var hi := Vector2i(mini((cell.x + 1) * CHUNK + 1, map.width), mini((cell.y + 1) * CHUNK + 1, map.height))
 	# Ground: every explored tile filled (slightly overlapping, so no seams).
 	for y in range(lo.y, hi.y):
 		for x in range(lo.x, hi.x):
 			var p := Vector2i(x, y)
 			if _explorer.is_explored(p):
-				draw_rect(Rect2(origin + Vector2(p) * t, Vector2(t, t)).grow(0.5), TerrainPalette.color(map.terrain_at(p)))
+				ci.draw_rect(Rect2(origin + Vector2(p) * t, Vector2(t, t)).grow(0.5), TerrainPalette.color(map.terrain_at(p)))
 	# Edges: layer by layer, each edge tile redrawn as an uneven disc that spills over its
 	# neighbours, so borders between terrains wave instead of stepping.
 	for layer: String in TERRAIN_LAYERS:
@@ -621,13 +701,27 @@ func _draw_world(map: MapData, origin: Vector2, font: Font) -> void:
 					continue
 				var h := hash(p * 17)
 				var c := origin + (Vector2(p) + Vector2(0.5, 0.5)) * t + _jitter(p, 2.5)
-				draw_circle(c, t * (0.71 + float(h % 12) / 100.0), col)
+				ci.draw_circle(c, t * (0.71 + float(h % 12) / 100.0), col)
 	# Detail, row by row so lower things overlap upper ones (tree canopies).
 	for y in range(lo.y, hi.y):
 		for x in range(lo.x, hi.x):
 			var p := Vector2i(x, y)
 			if _explorer.is_explored(p):
-				_draw_world_detail(map.terrain_at(p), origin + (Vector2(p) + Vector2(0.5, 0.5)) * t, p)
+				_draw_world_detail(ci, map.terrain_at(p), origin + (Vector2(p) + Vector2(0.5, 0.5)) * t, p)
+
+
+func _draw_world(map: MapData, origin: Vector2, font: Font) -> void:
+	var t := float(TILE)
+	var first := Vector2i(floori(-origin.x / t) - 1, floori(-origin.y / t) - 1)
+	var last := first + Vector2i(ceili(size.x / t) + 3, ceili(size.y / t) + 3)
+	var lo := Vector2i(maxi(first.x, 0), maxi(first.y, 0))
+	var hi := Vector2i(mini(last.x, map.width), mini(last.y, map.height))
+	_sync_chunks(map, origin)  # ground, edges and detail: cached in chunks behind this
+	for y in range(lo.y, hi.y):
+		for x in range(lo.x, hi.x):
+			var p := Vector2i(x, y)
+			if map.terrain_at(p) == "~" and _explorer.is_explored(p):
+				_draw_water_detail(origin + (Vector2(p) + Vector2(0.5, 0.5)) * t, p)
 	# Markers and sensed secrets on top (the fog comes after everything, in _draw_fog).
 	for y in range(lo.y, hi.y):
 		for x in range(lo.x, hi.x):
@@ -646,6 +740,7 @@ func _draw_world(map: MapData, origin: Vector2, font: Font) -> void:
 ## Fog: unexplored tiles next to explored ones get dark discs, softening the edge. Drawn after
 ## the markers, the hero and what stands in front of it: the discs spill over the edge tiles,
 ## and props there (fences, cottages) mustn't show on top of the dark.
+
 func _draw_fog(map: MapData, origin: Vector2) -> void:
 	var t := float(TILE)
 	var first := Vector2i(floori(-origin.x / t) - 1, floori(-origin.y / t) - 1)
@@ -675,7 +770,7 @@ func _borders_explored(map: MapData, p: Vector2i) -> bool:
 
 
 ## Scattered detail for one tile, positioned freely (not on the tile's grid).
-func _draw_world_detail(t: String, c: Vector2, p: Vector2i) -> void:
+func _draw_world_detail(ci: CanvasItem, t: String, c: Vector2, p: Vector2i) -> void:
 	var h := hash(p * 7 + Vector2i(3, 1))
 	var base := TerrainPalette.color(t)
 	match t:
@@ -685,55 +780,60 @@ func _draw_world_detail(t: String, c: Vector2, p: Vector2i) -> void:
 					continue
 				var at := c + _jitter(p + Vector2i(k * 13, 0), 12.0)
 				var g := base.lightened(0.18) if (h >> (k + 2)) % 2 else base.darkened(0.2)
-				draw_line(at, at + Vector2(-3, -5), g, 1.5)
-				draw_line(at, at + Vector2(1, -6), g, 1.5)
-				draw_line(at, at + Vector2(4, -4), g, 1.5)
+				ci.draw_line(at, at + Vector2(-3, -5), g, 1.5)
+				ci.draw_line(at, at + Vector2(1, -6), g, 1.5)
+				ci.draw_line(at, at + Vector2(4, -4), g, 1.5)
 			if h % 23 == 0:
-				draw_circle(c + _jitter(p + Vector2i(5, 5), 10.0), 2.0, Color(0.95, 0.9, 0.55))
+				ci.draw_circle(c + _jitter(p + Vector2i(5, 5), 10.0), 2.0, Color(0.95, 0.9, 0.55))
 		"\"":
 			var at := c + _jitter(p, 5.0)
-			draw_circle(at + Vector2(2, 9), 12.0, Color(0, 0, 0, 0.18))  # shadow
-			draw_circle(at + Vector2(-5, 2), 10.0, base.darkened(0.25))
-			draw_circle(at + Vector2(6, -1), 11.0, base.darkened(0.15))
-			draw_circle(at + Vector2(0, -6), 10.0, base)
-			draw_circle(at + Vector2(-3, -9), 4.0, base.lightened(0.2))
+			ci.draw_circle(at + Vector2(2, 9), 12.0, Color(0, 0, 0, 0.18))  # shadow
+			ci.draw_circle(at + Vector2(-5, 2), 10.0, base.darkened(0.25))
+			ci.draw_circle(at + Vector2(6, -1), 11.0, base.darkened(0.15))
+			ci.draw_circle(at + Vector2(0, -6), 10.0, base)
+			ci.draw_circle(at + Vector2(-3, -9), 4.0, base.lightened(0.2))
 		"^":
 			var at := c + _jitter(p, 4.0)
 			var w := 13.0 + float(h % 6)
 			var top := at + Vector2(float(h % 7) - 3.0, -15.0)
-			draw_colored_polygon(PackedVector2Array([at + Vector2(-w, 11), top, at + Vector2(w, 11)]), base.darkened(0.15))
-			draw_colored_polygon(PackedVector2Array([at + Vector2(-w, 11), top, at + Vector2(-2, 11)]), base.lightened(0.12))
-		"~":
-			for k in 2:
-				var phase := _clock * 1.5 + float(h % 100) + k * 2.0
-				var at := c + _jitter(p + Vector2i(0, k * 7), 9.0) + Vector2(sin(phase) * 3.0, 0)
-				draw_arc(at, 5.0, PI * 1.15, PI * 1.85, 6, Color(base.lightened(0.35), 0.6), 1.5)
-			if h % 9 == 0:
-				var glint := 0.5 + 0.5 * sin(_clock * 3.0 + float(h % 50))
-				draw_circle(c + _jitter(p + Vector2i(2, 2), 10.0), 1.5, Color(1, 1, 1, 0.6 * glint))
+			ci.draw_colored_polygon(PackedVector2Array([at + Vector2(-w, 11), top, at + Vector2(w, 11)]), base.darkened(0.15))
+			ci.draw_colored_polygon(PackedVector2Array([at + Vector2(-w, 11), top, at + Vector2(-2, 11)]), base.lightened(0.12))
 		"=":
 			for k in 3:
 				if (h >> k) % 2 == 0:
-					draw_circle(c + _jitter(p + Vector2i(k * 5, k), 12.0), 1.5, base.darkened(0.25))
+					ci.draw_circle(c + _jitter(p + Vector2i(k * 5, k), 12.0), 1.5, base.darkened(0.25))
 		"#":
 			var r := Rect2(c - Vector2(TILE, TILE) / 2.0, Vector2(TILE, TILE))
 			var line := base.darkened(0.3)
 			for row in 3:
 				var y := r.position.y + (row + 1) * TILE / 3.0
-				draw_line(Vector2(r.position.x, y), Vector2(r.end.x, y), line, 1.0)
+				ci.draw_line(Vector2(r.position.x, y), Vector2(r.end.x, y), line, 1.0)
 				var off := 0.0 if (row + p.x) % 2 == 0 else TILE / 2.0
 				var x := r.position.x + off + TILE / 4.0
-				draw_line(Vector2(x, y - TILE / 3.0), Vector2(x, y), line, 1.0)
+				ci.draw_line(Vector2(x, y - TILE / 3.0), Vector2(x, y), line, 1.0)
 		"_":
 			if h % 2 == 0:
 				var y := c.y + float(h % 20) - 10.0
-				draw_line(Vector2(c.x - 14, y), Vector2(c.x + 14, y), base.darkened(0.15), 1.0)
+				ci.draw_line(Vector2(c.x - 14, y), Vector2(c.x + 14, y), base.darkened(0.15), 1.0)
 		":":
 			for k in 2:
 				if (h >> k) % 2 == 0:
 					var at := c + _jitter(p + Vector2i(k * 9, 2), 12.0)
-					draw_circle(at, 2.0 + k, base.darkened(0.2))
-					draw_circle(at + Vector2(-0.5, -0.5), 1.0 + k * 0.5, base.lightened(0.12))
+					ci.draw_circle(at, 2.0 + k, base.darkened(0.2))
+					ci.draw_circle(at + Vector2(-0.5, -0.5), 1.0 + k * 0.5, base.lightened(0.12))
+
+
+## Water's ripples and glints move, so they're drawn every frame (the rest of the terrain is cached).
+func _draw_water_detail(c: Vector2, p: Vector2i) -> void:
+	var h := hash(p * 7 + Vector2i(3, 1))
+	var base := TerrainPalette.color("~")
+	for k in 2:
+		var phase := _clock * 1.5 + float(h % 100) + k * 2.0
+		var at := c + _jitter(p + Vector2i(0, k * 7), 9.0) + Vector2(sin(phase) * 3.0, 0)
+		draw_arc(at, 5.0, PI * 1.15, PI * 1.85, 6, Color(base.lightened(0.35), 0.6), 1.5)
+	if h % 9 == 0:
+		var glint := 0.5 + 0.5 * sin(_clock * 3.0 + float(h % 50))
+		draw_circle(c + _jitter(p + Vector2i(2, 2), 10.0), 1.5, Color(1, 1, 1, 0.6 * glint))
 
 
 ## A soft shadow under things standing on the map.
@@ -1304,18 +1404,27 @@ func _draw_minimap(map: MapData) -> void:
 	var area := Rect2(size.x - map.width * t - 22, HUD_HEIGHT + 48, map.width * t, map.height * t)
 	SystemStyle.draw_window(self, get_theme_default_font(), Rect2(area.position - Vector2(8, 36),
 		area.size + Vector2(16, 44)), "Map")
-	for y in map.height:
-		for x in map.width:
-			var p := Vector2i(x, y)
-			if not _explorer.is_explored(p):
-				continue
-			var c: Color = TERRAIN_COLORS.get(map.terrain_at(p), Color.MAGENTA)
-			var m := _explorer.visible_marker_at(p)
-			if m and m.kind == "guardian":
-				c = Color(0.9, 0.15, 0.2)
-			elif m and m.kind == "chest" and not _explorer.is_opened(m):
-				c = Color(0.95, 0.8, 0.2)
-			draw_rect(Rect2(area.position + Vector2(p) * t, Vector2(t, t)), c)
+	# Redrawn only when something on it can change: a step reveals tiles, a flag opens a chest
+	# or fells a guardian. Every tile every frame made big maps lag.
+	var key := "%s|%s|%d" % [map.id, Game.world.pos, Game.world.flags.size()]
+	if key != _minimap_key:
+		_minimap_key = key
+		var img := Image.create_empty(map.width, map.height, false, Image.FORMAT_RGBA8)
+		for y in map.height:
+			for x in map.width:
+				var p := Vector2i(x, y)
+				if not _explorer.is_explored(p):
+					continue
+				var c: Color = TERRAIN_COLORS.get(map.terrain_at(p), Color.MAGENTA)
+				var m := _explorer.visible_marker_at(p)
+				if m and m.kind == "guardian":
+					c = Color(0.9, 0.15, 0.2)
+				elif m and m.kind == "chest" and not _explorer.is_opened(m):
+					c = Color(0.95, 0.8, 0.2)
+				img.set_pixel(x, y, c)
+		img.resize(map.width * t, map.height * t, Image.INTERPOLATE_NEAREST)  # crisp tiles
+		_minimap_tex = ImageTexture.create_from_image(img)
+	draw_texture(_minimap_tex, area.position)
 	var hero_at := area.position + (Vector2(Game.world.pos) + Vector2(0.5, 0.5)) * t
 	draw_circle(hero_at, t * 0.9 + 1.5 * sin(_clock * 5.0), Color.WHITE)
 

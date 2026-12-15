@@ -43,6 +43,11 @@ var height: int = 0
 ## Terrain rows. Marker tiles hold `ground`.
 var rows: PackedStringArray = []
 var markers: Array[MapMarker] = []
+## markers by position (built on first lookup; markers are fixed once parsed): `markers_at` runs
+## per tile per frame, and scanning every marker made big maps lag (D-203).
+var _by_pos: Dictionary[Vector2i, Array] = {}
+var _indexed := -1
+const _NONE: Array[MapMarker] = []
 ## Problems found while parsing. Empty means valid.
 var errors: PackedStringArray = []
 
@@ -238,13 +243,20 @@ func is_walkable(p: Vector2i) -> bool:
 	return in_bounds(p) and Terrain.is_walkable(terrain_at(p))
 
 
-## All markers on a tile (usually zero or one).
+## All markers on a tile (usually zero or one). Read-only: shared, don't modify it.
 func markers_at(p: Vector2i) -> Array[MapMarker]:
-	var out: Array[MapMarker] = []
-	for m: MapMarker in markers:
-		if m.pos == p:
-			out.append(m)
-	return out
+	if _indexed != markers.size():
+		_by_pos.clear()
+		for m: MapMarker in markers:
+			if not _by_pos.has(m.pos):
+				var at: Array[MapMarker] = []
+				_by_pos[m.pos] = at
+			_by_pos[m.pos].append(m)
+		_indexed = markers.size()
+	if not _by_pos.has(p):
+		return _NONE
+	var found: Array[MapMarker] = _by_pos[p]
+	return found
 
 
 ## The first marker with this symbol, or null.
