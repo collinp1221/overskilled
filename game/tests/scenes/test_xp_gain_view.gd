@@ -52,3 +52,23 @@ func test_too_many_gains_are_counted_not_clipped() -> void:
 	for line in lines:
 		shown += line.size()
 	assert_eq(shown - 1 + int(last[-1].to_int()), ITEMS.size(), "the count is what was left out")
+
+
+func test_a_late_rank_up_banner_still_fades_after_the_bars_finish() -> void:
+	# A rank-up near a row's end outlasted the bars: the clock stopped and froze the banner.
+	var view := XpGainView.new()
+	view._banner = {"text": "X", "sub": "", "color": Color.WHITE, "row": 0, "t": 0.0}
+	view._done = true
+	assert_true(view.banner_showing())
+	for i in 40:
+		view._process(0.05)
+	assert_false(view.banner_showing(), "gone after BANNER_TIME")
+	view.free()
+
+
+func test_skip_clears_the_banner() -> void:
+	var view := XpGainView.new()
+	view._banner = {"text": "X", "sub": "", "color": Color.WHITE, "row": 0, "t": 0.0}
+	view.skip()
+	assert_false(view.banner_showing())
+	view.free()

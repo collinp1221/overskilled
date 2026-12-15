@@ -111,6 +111,7 @@ func skip() -> void:
 	if _done:
 		return
 	_t = _end_time
+	_banner = {}  # skipping jumps past any rank-up's banner too
 	_update_rows(true)
 	for row: Dictionary in _rows:
 		if int(row["ups"]) > 0:
@@ -166,8 +167,10 @@ func _finish() -> void:
 
 
 func _process(delta: float) -> void:
+	# The clock keeps running once the bars are done, so a late rank-up's banner (and the
+	# level pops) still fade out instead of freezing on screen.
+	_t += delta
 	if not _done:
-		_t += delta
 		_update_rows(false)
 		if _t >= _end_time:
 			_finish()
@@ -433,13 +436,16 @@ func _bar_color(i: int, level: int) -> Color:
 	return SkillRanks.get_default().rank_color(g.rank_at(level), SKILL_COLOR)
 
 
+## True while a rank-up's banner is on screen.
+func banner_showing() -> bool:
+	return not _banner.is_empty() and _t - float(_banner["t"]) <= BANNER_TIME
+
+
 ## The rank-up banner across the bar's row, plus a full-view flash as it appears.
 func _draw_banner(font: Font) -> void:
-	if _banner.is_empty():
+	if not banner_showing():
 		return
 	var age := _t - float(_banner["t"])
-	if age > BANNER_TIME:
-		return
 	var fade := clampf((BANNER_TIME - age) / 0.4, 0.0, 1.0)
 	var flash := exp(-age * 8.0)
 	if flash > 0.02:
