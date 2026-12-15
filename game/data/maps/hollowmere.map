@@ -35,9 +35,13 @@ o = chest gold 80
 ; Redrawn bigger (D-203): the fields west, the old dig north, the rot wood east across the
 ; stream, and the heart south-east, down by the mere (not at the top, unlike stages 1 and 2).
 ; f fields (packs: Cleave)  d old dig (shells: Flurry)  r rot wood (summoners: target order)
-f * = blightling+blightling+blightling | blightling+blightling | wolf+blightling+blightling | blightling+blightling+blightling+blightling
-d * = husk_beetle | husk_beetle+blightling | shellback+husk_beetle | husk_beetle+husk_beetle
-r * = rotcaller | rotcaller+blightling | rotcaller+husk_beetle | blightling+blightling+blightling
+; D-206: more variety. Fields: Chaff Mite swarms, the Blight Scarecrow (enrages: finish it).
+; Dig: Dig Grubs (shells in numbers), the Burrower (a heavy Cave-In). Rot wood: the Rot Wisp
+; (fragile, fast, hits twice: kill it before the summoner). Rotcaller + Husk Beetle dropped
+; (0% in the sim at every reaction level), as were the wolves and the stage-1 Shellback.
+f * = blightling+blightling+blightling | blightling+blightling | chaff_mite+chaff_mite+chaff_mite+chaff_mite | chaff_mite+chaff_mite+chaff_mite+chaff_mite+chaff_mite | blight_scarecrow+blightling+blightling | blightling+blightling+blightling+blightling
+d * = husk_beetle | husk_beetle+blightling | dig_grub+dig_grub | dig_grub+dig_grub+dig_grub | burrower | burrower+dig_grub | husk_beetle+husk_beetle
+r * = rotcaller | rotcaller+blightling | rotcaller+rot_wisp | rot_wisp+rot_wisp | blightling+blightling+rot_wisp | blightling+blightling+blightling
 
 [zones]
 ------------------------------------------------------------

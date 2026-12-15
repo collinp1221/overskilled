@@ -1844,3 +1844,17 @@ the hero before a last blow); the rest within a few points. Then (the user agree
 The user: auto-battle at x2 by default, with a toggle to x4 remembered between fights; no speed
 change in fights you play, and no speed option shown there. E toggles x2/x4 in auto only
 (`Game.auto_fast`, kept for the session like auto-battle itself).
+
+### D-206: Five more enemies for Hollowmere (2026-12-15)
+The user asked for more enemy variety in stage 3 and chose all five proposed, each leaning on
+its spoke's Focus lesson, all from existing mechanics (no new code). Placeholder names and
+numbers (stages.md, balance.md):
+- Fields: **Chaff Mite** (swarms of 4–5, Cleave fodder), **Blight Scarecrow** (with Blightlings;
+  enrages at 40%). They replace the wolf group.
+- Old dig: **Dig Grub** (small shells in twos and threes), **Burrower** (heavy Cave-In). They
+  replace the stage-1 Shellback.
+- Rot wood: **Rot Wisp** (35 HP, fast, a 2-hit Rot Lash: poison damage but no status, which made
+  it unwinnable beside a Rotcaller). Rotcaller + Husk Beetle dropped from the table (0% in the
+  sim at every reaction level).
+- Five or more enemies in battle stand in two staggered columns.
+- Not added: random fights in the heart's marsh (small, far from the hearth).

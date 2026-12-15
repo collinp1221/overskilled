@@ -30,6 +30,8 @@ const ENEMY_COLORS := {
 	&"cave_bat": Color(0.4, 0.35, 0.5), &"ashcrawler": Color(0.5, 0.45, 0.42),
 	&"blightling": Color(0.6, 0.65, 0.35), &"husk_beetle": Color(0.45, 0.35, 0.25),
 	&"rotcaller": Color(0.5, 0.3, 0.45), &"blightmother": Color(0.4, 0.25, 0.35),
+	&"chaff_mite": Color(0.85, 0.75, 0.45), &"blight_scarecrow": Color(0.7, 0.6, 0.3),
+	&"dig_grub": Color(0.75, 0.65, 0.55), &"burrower": Color(0.5, 0.4, 0.32), &"rot_wisp": Color(0.75, 0.9, 0.55),
 	# Technique trials (D-191): the System's own constructs, in its cyan.
 	&"trial_striker": Color(0.35, 0.75, 0.85), &"trial_shell": Color(0.3, 0.6, 0.75),
 	&"trial_shard": Color(0.45, 0.85, 0.9), &"trial_breaker": Color(0.25, 0.55, 0.7),
@@ -690,8 +692,12 @@ func _unit_pos(index: int) -> Vector2:
 	if index == Battle.HERO:
 		return Vector2(size.x * 0.25, size.y * 0.45)
 	var n := _battle.enemies.size()
-	var spacing := minf(124.0, 300.0 / maxf(n - 1, 1))
-	return Vector2(size.x * 0.7, size.y * 0.41 + (index - (n - 1) / 2.0) * spacing)
+	if n <= 4:
+		var spacing := minf(124.0, 300.0 / maxf(n - 1, 1))
+		return Vector2(size.x * 0.7, size.y * 0.41 + (index - (n - 1) / 2.0) * spacing)
+	# Five or more (swarms, summons): staggered left and right, so names stay clear (D-206).
+	var side := -55.0 if index % 2 == 0 else 55.0
+	return Vector2(size.x * 0.7 + side, size.y * 0.4 + (index - (n - 1) / 2.0) * 300.0 / (n - 1))
 
 
 func _draw() -> void:

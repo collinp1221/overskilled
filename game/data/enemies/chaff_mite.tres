@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://systems/combat/attack_def.gd" id="1_chaff_mite"]
+[ext_resource type="Script" path="res://systems/combat/enemy_def.gd" id="2_chaff_mite"]
+
+[sub_resource type="Resource" id="Resource_chaff_mite_0"]
+script = ExtResource("1_chaff_mite")
+display_name = "Nip"
+damage_type = &"slash"
+power = 0.6
+windup = 0.8
+
+[resource]
+script = ExtResource("2_chaff_mite")
+id = &"chaff_mite"
+display_name = "Chaff Mite"
+family = &"beast"
+stats = Dictionary[StringName, float]({
+&"atk": 24.0,
+&"def": 6.0,
+&"hp": 36.0,
+&"spd": 15.0
+})
+attacks = Array[ExtResource("1_chaff_mite")]([SubResource("Resource_chaff_mite_0")])
+xp = 5.0
+gold_min = 1
+gold_max = 3

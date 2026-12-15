@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://systems/combat/attack_def.gd" id="1_blight_scarecrow"]
+[ext_resource type="Script" path="res://systems/combat/enemy_def.gd" id="2_blight_scarecrow"]
+
+[sub_resource type="Resource" id="Resource_blight_scarecrow_0"]
+script = ExtResource("1_blight_scarecrow")
+display_name = "Flail"
+damage_type = &"blunt"
+power = 1.0
+
+[resource]
+script = ExtResource("2_blight_scarecrow")
+id = &"blight_scarecrow"
+display_name = "Blight Scarecrow"
+family = &"plant"
+stats = Dictionary[StringName, float]({
+&"fire_resist": -0.5,
+&"atk": 30.0,
+&"def": 14.0,
+&"hp": 200.0,
+&"spd": 8.0
+})
+attacks = Array[ExtResource("1_blight_scarecrow")]([SubResource("Resource_blight_scarecrow_0")])
+enrage_at = 0.4
+enrage_spd = 1.0
+xp = 16.0
+gold_min = 5
+gold_max = 10

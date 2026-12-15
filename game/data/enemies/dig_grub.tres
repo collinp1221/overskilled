@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://systems/combat/attack_def.gd" id="1_dig_grub"]
+[ext_resource type="Script" path="res://systems/combat/enemy_def.gd" id="2_dig_grub"]
+
+[sub_resource type="Resource" id="Resource_dig_grub_0"]
+script = ExtResource("1_dig_grub")
+display_name = "Gnaw"
+damage_type = &"pierce"
+power = 0.8
+
+[resource]
+script = ExtResource("2_dig_grub")
+id = &"dig_grub"
+display_name = "Dig Grub"
+family = &"beast"
+stats = Dictionary[StringName, float]({
+&"atk": 24.0,
+&"def": 12.0,
+&"hp": 75.0,
+&"spd": 11.0
+})
+attacks = Array[ExtResource("1_dig_grub")]([SubResource("Resource_dig_grub_0")])
+shell_reduction = 0.75
+xp = 8.0
+gold_min = 2
+gold_max = 5

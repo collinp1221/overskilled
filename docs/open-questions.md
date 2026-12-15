@@ -160,3 +160,8 @@ The user wants to play first, then decide these (D-020):
 - **Arc 1 grinding pace (D-184, D-185):** fight XP rates (Swordplay 8 XP per hit dealt,
   Endurance 25 per hit taken, both × the hit's size against the hero's max HP; keeping up 30% × 10, Endurance's new DEF 0.05/level) and the Rootwarden (380/13/15) are
   first guesses; simulated fresh heroes clear the Trail in 2–4 runs. Tune with playtesting.
+- **Auto tactic and glass cannons (D-206):** the auto tactic hits a summoner first, so against
+  Rotcaller + Rot Wisp it never kills the wisp and nearly always loses (2% at reactions 0.5;
+  27% wisp first). Should it finish an enemy it can kill this turn first (changes every fight's
+  numbers), or is this a fight auto-battle is meant to lose? The rot wood's Rotcaller pairings are
+  hard in general (Rotcaller + Blightling 0 / 40 / 86%).

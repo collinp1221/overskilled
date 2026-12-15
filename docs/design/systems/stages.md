@@ -152,17 +152,23 @@ is far past Swordplay 100 by now). **Clearing it opens Block** (taught in stage 
   (`prop well`, `fence`, `fence_v`, `barrels`, D-203), trees between the yards (`prop house`), **Elder Hollis** (`data/dialogue/elder_hollis.tres`: a first meeting
   and an after-clear line) and Bram, a farmer; the System scans them (Swordplay 3 to 6).
 - **Three spokes, any order,** each leaning on one use of Focus (zones, TODO(tuning)):
-  1. **The fields** (`f`, west): Blightling packs of 2–4, a wolf with them. Cleave.
-  2. **The old dig** (`d`, north): Husk Beetles (shelled) and Shellbacks. Flurry, or a
-     Perfect strike, cracks a shell.
+  1. **The fields** (`f`, west): Blightling packs of 2–4; swarms of 4–5 **Chaff Mites** (tiny,
+     fast); the **Blight Scarecrow** with two Blightlings (it enrages below 40% HP, SPD ×2:
+     Cleave while the pack is whole, then finish it). Cleave.
+  2. **The old dig** (`d`, north): Husk Beetles (shelled); **Dig Grubs**, small shells in twos
+     and threes (one Flurry can't open them all: pick); the **Burrower**, whose heavy Cave-In
+     winds up for a turn. Flurry, or a Perfect strike, cracks a shell.
   3. **The rot wood** (`r`, east, across the stream): Rotcallers summon a Blightling on their first turn and
-     every 3 turns, up to 2 standing. Hit the caller first.
+     every 3 turns, up to 2 standing. Hit the caller first, unless a **Rot Wisp** is with it:
+     fragile (35 HP) and fast, its Rot Lash hits twice, so kill it first.
   4. **The blight's heart** (south-east, through the rot wood, by the mere): the **Blightmother**, a shelled summoner (two
      Blightlings every 4 turns) with a 2-hit Thorn Lash (poisons) and a heavy Rot Slam. HP 450 (470 before D-204, 650 before D-200,
      when Power Strike's stagger held back her slam; 520 before D-201's poison), ATK 22, DEF 16,
      SPD 9.
 - **Numbers** are set for a hero fresh from the caves (HP ~169, ATK ~36, DEF ~21, SPD ~16):
-  Blightling 80/26/6 SPD 12, Husk Beetle 200/32/16 SPD 10, Rotcaller 150/28/12 SPD 12
+  Blightling 80/26/6 SPD 12, Husk Beetle 200/32/16 SPD 10, Rotcaller 150/28/12 SPD 12;
+  D-206: Chaff Mite 36/24/6 SPD 15, Blight Scarecrow 200/30/14 SPD 8, Dig Grub 75/24/12 SPD 11
+  (shelled), Burrower 260/34/15 SPD 9 (Cave-In: heavy, power 2.2), Rot Wisp 35/24/6 SPD 14
   (HP/ATK/DEF), TODO(tuning). The blight **poisons** (D-201): Blightlings, Rotcallers and the
   Blightmother; the hero learns Poison Resistance here.
 - **Measured** (before the redraw; the bigger map means longer walks and more fights per

@@ -70,7 +70,9 @@ enemies do** (attack patterns, groups, statuses).
 - **Shape:** the village is the camp (its hearth heals); three spokes in any order (fields west,
   old dig north, rot wood east), then the blight's heart south-east by the mere (D-203: bigger
   than stage 2, and the guardian isn't at the top).
-- **New enemies:** Blightling, Husk Beetle (shelled), Rotcaller (summoner); placeholder names.
+- **New enemies:** Blightling, Husk Beetle (shelled), Rotcaller (summoner); since D-206 also the
+  Chaff Mite (swarms), Blight Scarecrow (enrages), Dig Grub (small shells), Burrower (heavy),
+  Rot Wisp (glass cannon); placeholder names.
 - **Guardian:** the Blightmother, a shelled summoner.
 - **People / System:** Elder Hollis, Bram; "Path home: 3 / ?".
 

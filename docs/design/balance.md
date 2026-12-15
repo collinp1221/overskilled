@@ -44,6 +44,29 @@ Cracking at the third hit instead made the dig much harder on auto (beetle + bli
 auto, fresh). At 650 HP the Blightmother was unbeatable without the stagger (3% at 0.8). Packs
 and the Rotcaller don't use these abilities and didn't change.
 
+**D-206, Hollowmere's new enemies** (build 230/100/215, the stage's start; win % at reactions
+0 / 0.5 / 0.8, 150 seeds; for comparison 3 Blightlings 72 / 100 / 100%, Rotcaller 4 / 93 / 100%):
+
+| Group | Win % |
+|---|---|
+| 4 Chaff Mites | 100 / 100 / 100% |
+| 5 Chaff Mites | 1 / 89 / 100% |
+| Blight Scarecrow + 2 Blightlings | 1 / 90 / 100% |
+| 2 Dig Grubs | 100 / 100 / 100% |
+| 3 Dig Grubs | 0 / 77 / 100% |
+| Burrower | 100 / 100 / 100% |
+| Burrower + Dig Grub | 2 / 92 / 100% |
+| 2 Rot Wisps | 100 / 100 / 100% |
+| 2 Blightlings + Rot Wisp | 100 / 100 / 100% |
+| Rotcaller + Rot Wisp (auto tactic: the summoner first) | 0 / 2 / 8% |
+| Rotcaller + Rot Wisp (the wisp first, a patched tactic) | 0 / 27 / 81% |
+| Rotcaller + Blightling (existing) | 0 / 40 / 86% |
+| Rotcaller + Husk Beetle (existing, dropped) | 0 / 0 / 0% |
+
+The Rot Wisp first poisoned (2 stacks a turn); with a Rotcaller that was unwinnable even wisp
+first, so it hits for poison damage without the status. The auto tactic never kills the wisp
+first (see open-questions). Stage-level fights to clear not re-measured (no stage sim kept).
+
 30 simulated players through all three stages (the Trail and caves as below; Focus opens after
 the caves). Hollowmere: each trip goes out one spoke from the hearth (4 safe steps, then 10 of
 the spoke), pushed fields → dig → rot wood, then the heart. The auto tactic uses Focus (D-190).
