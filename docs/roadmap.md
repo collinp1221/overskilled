@@ -123,6 +123,7 @@ The real first region, designed and tuned, replacing the sample maps. Plan: `des
 
 ## Done log
 
+- 2026-12-15: Saving mid-stage (D-194): every map allows saving outside a fight; a save resumes the run.
 - 2026-12-15: Fights are no longer resolved in passing (D-193): every encounter is fought on screen.
 - 2026-12-15: Technique trials moved to their own spot in the Threshold, the proving ring (D-192); the console lists stages only. Test saves for the trials (`tools/make_test_saves.gd`).
 - 2026-12-15: Technique trials (D-191): a clear offers its technique (shown on the clear panel), and a guided trial fight at the console opens it; the next stage waits on it; the status screen lists techniques.

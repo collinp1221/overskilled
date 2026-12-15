@@ -1723,3 +1723,9 @@ The user, from playtesting: gaining Swordplay and the like from walking around g
 learning by doing (D-115). Fights resolved in passing (D-154) are removed: every encounter opens
 the battle screen, however weak. Supersedes D-154. The `beaten:<enemy>` flags it used are no
 longer set.
+
+### D-194: Saving in stages (2026-12-15)
+The user: allow saving within stages. Every map now allows saving outside a fight (a map can opt
+out with `save = false`); a save mid-stage resumes the run where it was, its clock and the gold
+a fall would cost included. Supersedes D-114's "save in the hub only". Reloading to undo a fall
+is possible; nothing stops it.

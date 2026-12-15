@@ -11,8 +11,9 @@ Keep progress between sessions. Everything progression-related must persist.
 
 ## Rules (agreed, D-033)
 
-- **Save only in the hub** (D-114, was "world map only"). No saving in stages.
-  A map allows saving with `save = true` in its `[map]` header: `threshold` (the hub, D-121).
+- **Save anywhere outside a fight** (D-194; was hub only, D-114): in the hub and mid-stage. A
+  save mid-stage resumes the run where it was (`stage_id`, `stage_time`, `stage_gold_start`,
+  the defeated and opened flags). A map can opt out with `save = false` in its `[map]` header.
 - **Three slots.** The title screen shows each slot's summary, with *Continue* and *New game*.
   New Game asks for the hero's name first (D-122, D-123). Saves without a name load as "Hero".
   A new game only overwrites its slot when the player saves.

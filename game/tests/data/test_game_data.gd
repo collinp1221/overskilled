@@ -364,7 +364,6 @@ func test_stages_reference_real_maps() -> void:
 			var m := Explorer.load_map_file(map_id)
 			assert_true(m != null and m.errors.is_empty(), "%s: map %s loads cleanly" % [st.id, map_id])
 			if m:
-				assert_false(m.allow_save, "%s: no saving in a stage" % map_id)
 				for mk: MapMarker in m.markers:
 					if mk.kind == "guardian":
 						guardians += 1

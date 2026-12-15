@@ -124,10 +124,36 @@ func test_v2_saves_scale_skill_levels_and_drop_caps() -> void:
 	assert_eq(int(fire["level"]), 16, "81% of old level 1 becomes 16 levels, not a found skill at Lv 0")
 
 
-func test_saving_is_hub_only() -> void:
-	# D-114: you save in the hub, never mid-stage.
+func test_saving_works_in_the_hub_and_in_stages() -> void:
+	# D-194 (was hub only, D-114).
 	assert_true(Explorer.load_map_file(Explorer.HUB_MAP).allow_save)
-	assert_false(Explorer.load_map_file("greenhollow_trail").allow_save)
+	for st: StageDef in StageDef.load_all():
+		for id: String in st.maps:
+			assert_true(Explorer.load_map_file(id).allow_save, "%s allows saving" % id)
+	assert_false(MapData.parse("x", "[map]\nname = X\nsave = false\n\n[grid]\n.\n").allow_save, "a map can opt out")
+
+
+func test_a_save_mid_stage_resumes_the_run() -> void:
+	var store := _store()
+	var hero := _def().create_hero()
+	var world := WorldState.new()
+	world.set_flag(Explorer.FLAG_ARRIVED)
+	var ex := Explorer.new(world, hero, Explorer.load_map_file, 1)
+	ex.start()
+	assert_true(ex.enter_stage(StageDef.load_by_id(&"greenhollow_trail")))
+	world.gold = 40
+	world.stage_time = 75.0
+	var pos := world.pos
+	assert_eq(store.save(1, hero, world), OK)
+	var loaded := store.load_slot(1, _def())
+	var ex2 := Explorer.new(loaded["world"], loaded["hero"], Explorer.load_map_file, 1)
+	ex2.start()
+	assert_true(ex2.in_stage())
+	assert_eq(ex2.current_stage().id, &"greenhollow_trail")
+	assert_eq(ex2.map.id, "greenhollow_trail")
+	assert_eq(ex2.world.pos, pos)
+	assert_almost_eq(ex2.world.stage_time, 75.0)
+	assert_eq(ex2.world.stage_gold_start, 0, "a fall still loses what the run gained")
 
 
 func test_stage_run_state_round_trips() -> void:

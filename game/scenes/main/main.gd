@@ -47,7 +47,7 @@ func _ready() -> void:
 	if not Game.can_save():
 		_save_button.disabled = true
 		_status.text = "No save slot (scene run directly)." if Game.current_slot == 0 \
-			else "You can only save on the world map."
+			else "You can't save here."
 	_first_row.grab_focus()
 
 

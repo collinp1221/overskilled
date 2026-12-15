@@ -35,8 +35,9 @@ var encounter_rate: float = 0.05  # TODO(tuning)
 var encounter_tables: Dictionary[String, Dictionary] = {}
 ## Zone letter per tile ("-" = none). Empty when the map has no [zones] section.
 var zones: PackedStringArray = []
-## The player may save while on this map (only the world map, D-033).
-var allow_save: bool = false
+## The player may save while on this map: every map unless its header says `save = false`
+## (D-194; the hub only before).
+var allow_save: bool = true
 var width: int = 0
 var height: int = 0
 ## Terrain rows. Marker tiles hold `ground`.

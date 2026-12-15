@@ -176,7 +176,7 @@ func _draw() -> void:
 		var empty := Game.saves.read(slot).is_empty()
 		draw_string(font, Vector2(r.position.x + 18, y + 18), Game.saves.describe(slot), HORIZONTAL_ALIGNMENT_LEFT,
 			r.size.x - 36, 18, SystemStyle.DIM_TEXT if empty else SystemStyle.TEXT)
-	draw_string(font, Vector2(80, size.y - 36), "A new game only overwrites the slot when you save. Save in the Threshold (Tab → Save).",
+	draw_string(font, Vector2(80, size.y - 36), "A new game only overwrites the slot when you save (Tab → Save).",
 		HORIZONTAL_ALIGNMENT_LEFT, -1, 15, SystemStyle.DIM_TEXT)
 
 
