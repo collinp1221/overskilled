@@ -222,7 +222,7 @@ func _draw_techniques(font: Font) -> void:
 			PANEL.size.x - PAD * 2, 16, Color.WHITE)
 		y += 62
 	draw_string(font, Vector2(PANEL.position.x + PAD, PANEL.end.y - 14),
-		"New techniques come from technique trials at the Threshold's console, after a stage clear.",
+		"New techniques come from technique trials at the Threshold's proving ring, after a stage clear.",
 		HORIZONTAL_ALIGNMENT_LEFT, PANEL.size.x - PAD * 2, 14, DIM)
 
 

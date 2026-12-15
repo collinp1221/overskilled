@@ -21,6 +21,8 @@ signal construct_opened(minigame_id: String)
 signal system_prompt(text: String)
 ## The hub's stage console was used (D-114, D-121): the scene shows the stage list.
 signal stage_board_requested
+## The hub's proving ring was used with a trial offered (D-192): the scene shows the trial list.
+signal trial_board_requested
 ## A stage run ended in a clear (D-114). result = {stage_id, name, time, best_time, new_best,
 ## first_clear, gold, secrets_found, secrets_total}. The hero is already back in the hub.
 signal stage_cleared(result: Dictionary)
@@ -62,8 +64,10 @@ const CONSTRUCT_PROMPT := "Construct unlocked: %s."
 const FIRE_LIT := "You light the cold fire pit: a place to rest. HP fully restored."
 const MECHANIC_PROMPT := "Combat technique unlocked: %s."
 ## A clear offers a technique trial (D-191); winning it opens the technique.
-const TRIAL_PROMPT := "Technique trial available: %s. Take it at the Threshold's console."
-const TRIAL_LOST := "The trial ends. %s waits at the console: try again when ready."
+const TRIAL_PROMPT := "Technique trial available: %s. Take it at the Threshold's proving ring."
+const TRIAL_LOST := "The trial ends. %s waits at the proving ring: try again when ready."
+## The proving ring before any clear has offered a trial (D-192). Placeholder wording.
+const TRIALS_DARK := "The proving ring is dark. Clearing a stage wakes it."
 const TRIAL_WON := "Technique learned: %s."
 ## Set when a clear offers a technique's trial: `trial_offered:<mechanic>`.
 const TRIAL_FLAG := "trial_offered:"
@@ -77,7 +81,7 @@ const AUTO_RESOLVE_HP := 0.5  # TODO(tuning)
 ## Time skips themselves are authored story beats, not a clock (D-181). Placeholder wording.
 const RETURN_PROMPT := "World: %s. Time elapsed: unknown."
 ## Markers the interact key works on (D-146), fights included (D-148).
-const INTERACTABLE: PackedStringArray = ["npc", "sign", "chest", "shrine", "trainer", "inn", "stages",
+const INTERACTABLE: PackedStringArray = ["npc", "sign", "chest", "shrine", "trainer", "inn", "stages", "trials",
 	"enemy", "elite", "guardian"]
 
 var world: WorldState
@@ -449,6 +453,11 @@ func _interact(m: MapMarker) -> void:
 			_use_shrine(m)
 		"stages":
 			stage_board_requested.emit()
+		"trials":
+			if offered_trials().is_empty():
+				message.emit(TRIALS_DARK)
+			else:
+				trial_board_requested.emit()
 
 
 func _open_chest(m: MapMarker) -> void:
@@ -692,16 +701,22 @@ func is_stage_open(stage: StageDef) -> bool:
 	return true
 
 
-## Technique trials waiting at the console (D-191): offered by a cleared stage, not won yet.
-func pending_trials() -> Array[TrialDef]:
+## Technique trials a clear has offered (D-191), won or not, in the order offered: the proving
+## ring's list (D-192).
+func offered_trials() -> Array[TrialDef]:
 	var out: Array[TrialDef] = []
 	for flag: String in world.flags.keys():
 		if not flag.begins_with(TRIAL_FLAG):
 			continue
 		var trial := TrialDef.load_by_id(StringName(flag.trim_prefix(TRIAL_FLAG)))
-		if trial and not hero.has_mechanic(trial.id):
+		if trial:
 			out.append(trial)
 	return out
+
+
+## Technique trials waiting at the proving ring: offered, not won yet.
+func pending_trials() -> Array[TrialDef]:
+	return offered_trials().filter(func(t: TrialDef) -> bool: return not hero.has_mechanic(t.id))
 
 
 ## Starts a technique trial (D-191): from the hub, at full HP, with the technique open for the

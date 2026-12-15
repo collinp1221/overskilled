@@ -1706,3 +1706,14 @@ played under the clear panel. Of Claude's options they chose "show it, then a tr
   **and** their techniques learned; the console says "Locked: Technique Trial First".
 - **Status screen** gets a Techniques entry: Attack plus each one learned, with how to use it.
 - A mechanic with no trial data still opens on the clear, as before.
+
+### D-192: Technique trials get their own spot, the proving ring (2026-12-15)
+The user liked the trials but wanted them apart from the stages: a new spot in the Threshold,
+or a separate menu on the console. Claude built the spot:
+- **The proving ring** (placeholder name), left of the stage console: an engraved circle with a
+  stone at its middle (marker kind `trials`). Dark until a clear offers a trial ("The proving
+  ring is dark. Clearing a stage wakes it."), lit and pulsing while one waits.
+- **Its list** shows every trial offered: the ones waiting (New) and the ones won, dimmed as
+  Learned; the cursor starts on the first one waiting. The stage console lists stages only.
+- The clear panel, prompts and status screen now point to the proving ring. Supersedes D-191's
+  "listed first on the console".

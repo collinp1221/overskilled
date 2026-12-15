@@ -165,6 +165,7 @@ S = shrine swordplay 5 hidden
 | `shrine` | `<skill> <xp factor>` | Interact once to multiply that skill's XP by the factor (default 2) |
 | `trainer` | `<minigame id>` | Interact to open the minigame |
 | `stages` | none | The hub's stage board: interact to pick a stage (D-114, [stages.md](stages.md)) |
+| `trials` | none | The hub's proving ring: interact to pick a technique trial (D-192, [stages.md](stages.md)) |
 | `prop` | `<type>` | Scenery (D-133): blocks the way, nothing to interact with. Types: `dummy`, `bag_frame`, `shield_rack`, `pillar`, `broken_pillar`, `pylon`, `house` (a cottage over 3×2 tiles, it at the bottom middle; D-190) and `house_wall` (the rest of that footprint: blocks, draws nothing) (`MapMarker.PROP_TYPES`, drawn by the scene) |
 | `inn` | none | Rest: full HP, and the hero wakes here after a defeat |
 | `spring` | free text (optional) | Walk over it to restore full HP, every time; no encounter roll on it (D-145) |

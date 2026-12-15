@@ -57,8 +57,10 @@ hand-made, some generated and meant to be repeated (not built yet).
   `training_open` silently; a save with `training_open` keeps every construct open.
 - **Clears offer combat mechanics (D-183, D-191):** `StageDef.clear_mechanics` ("dodge", "focus",
   "block") are offered on the first clear: the clear panel shows "NEW TECHNIQUE", a System Prompt
-  points to the console, and the world flag `trial_offered:<id>` lists the trial first on the
-  console (`Explorer.pending_trials`, `start_trial`). Winning the trial keeps the technique; a
+  points to the proving ring, and the world flag `trial_offered:<id>` lists the trial at the
+  hub's **proving ring** (D-192), a spot of its own left of the console: lit while a trial waits,
+  dark (with a line) before any clear offers one; its list keeps won trials, dimmed as Learned
+  (`Explorer.offered_trials`, `pending_trials`, `start_trial`). The stage console lists stages only. Winning the trial keeps the technique; a
   loss or flight closes it again at no other cost. A mechanic with no `data/trials/` file opens
   on the clear, as before (with "Combat technique unlocked: Dodge.").
 - All wording is placeholder for the user to rewrite.

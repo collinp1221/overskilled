@@ -130,7 +130,7 @@ func test_map_markers_reference_real_things() -> void:
 					if mk.text().begins_with("@"):
 						assert_true(DialogueDef.load_by_id(StringName(mk.text().trim_prefix("@"))) != null,
 							"%s: unknown dialogue '%s'" % [where, mk.text()])
-				"spawn", "sign", "inn", "stages", "spring", "campfire":
+				"spawn", "sign", "inn", "stages", "trials", "spring", "campfire":
 					pass
 				_:
 					assert_true(false, "%s: unknown marker kind" % where)

@@ -45,6 +45,8 @@ const STONE := Color(0.24, 0.23, 0.3)
 const STONE_DARK := Color(0.13, 0.12, 0.17)
 const RIM := Color(0.62, 0.55, 1.0)
 const CONSOLE_COLOR := Color(0.75, 0.55, 1.0)
+## The proving ring and its trials (D-191, D-192): the System's cyan.
+const TRIAL_COLOR := Color(0.5, 0.85, 1.0)
 const KEY_DIRS := {
 	KEY_UP: Vector2i.UP, KEY_W: Vector2i.UP,
 	KEY_DOWN: Vector2i.DOWN, KEY_S: Vector2i.DOWN,
@@ -57,7 +59,7 @@ const DIALOG_LINES := 3
 const DIALOG_FONT_SIZE := 20
 ## The interact hint over what the hero faces (D-146).
 const INTERACT_VERBS := {"npc": "Talk", "sign": "Read", "chest": "Open", "shrine": "Touch",
-	"trainer": "Train", "inn": "Rest", "stages": "Stages", "enemy": "Fight", "elite": "Fight",
+	"trainer": "Train", "inn": "Rest", "stages": "Stages", "trials": "Trials", "enemy": "Fight", "elite": "Fight",
 	"guardian": "Fight"}
 ## The placeholder hero sprite (D-146): drawn in code until real art.
 ## Threat ratings on the fight hint (D-153), Negligible to Severe.
@@ -84,7 +86,7 @@ var _step_timer := 0.0
 ## Remaining scripted steps. Static so the walk continues after a battle or minigame.
 static var _autowalk: String = ""
 static var _autowalk_read := false
-## Overlays (D-114): "" (none), "board" (stage list), "clear" (stage result) or "construct"
+## Overlays (D-114): "" (none), "board" (stage list), "trials" (the proving ring's list, D-192), "clear" (stage result) or "construct"
 ## (a training construct's menu, D-156).
 var _overlay := ""
 var _board_cursor := 0
@@ -118,6 +120,7 @@ func _ready() -> void:
 	_explorer.construct_opened.connect(_on_construct_opened)
 	_explorer.map_changed.connect(_on_map_changed)
 	_explorer.stage_board_requested.connect(_on_stage_board)
+	_explorer.trial_board_requested.connect(_on_trial_board)
 	_explorer.stage_cleared.connect(_on_stage_cleared)
 	_explorer.system_prompt.connect(Game.system_prompt)
 	_explorer.dialog.connect(_on_dialog)
@@ -186,11 +189,11 @@ func _process(delta: float) -> void:
 			_autowalk = _autowalk.substr(1)
 			_overlay = ""
 			_explorer.start_training(_construct_id)
-		elif _overlay == "board" and not _autowalk.is_empty():
+		elif _overlay in ["board", "trials"] and not _autowalk.is_empty():
 			if _autowalk[0] == ".":
 				_autowalk = _autowalk.substr(1)
 			elif _autowalk[0] == "I" and _clock > _dialog_wait:
-				_autowalk = _autowalk.substr(1)  # the console's first entry (D-191)
+				_autowalk = _autowalk.substr(1)  # the list's first entry (D-191)
 				_board_select()
 		queue_redraw()
 		return
@@ -379,29 +382,42 @@ func _draw_interact_hint(center: Vector2, font: Font) -> void:
 
 func _on_stage_board() -> void:
 	_overlay = "board"
-	_board_cursor = 0 if not _explorer.pending_trials().is_empty() \
-		else clampi(_board_cursor, 0, maxi(_board_entries().size() - 1, 0))
+	_board_cursor = clampi(_board_cursor, 0, maxi(_board_entries().size() - 1, 0))
 
 
-## Starts the console entry under the cursor: a technique trial or an open stage.
+## The proving ring's list (D-192): the cursor starts on the first trial not won.
+func _on_trial_board() -> void:
+	_overlay = "trials"
+	var entries := _board_entries()
+	_board_cursor = 0
+	for i in entries.size():
+		if not Game.hero.has_mechanic((entries[i] as TrialDef).id):
+			_board_cursor = i
+			break
+
+
+## Starts the entry under the cursor: an open stage, or a trial not won yet.
 func _board_select() -> void:
 	var entries := _board_entries()
 	if entries.is_empty():
 		return
 	var entry: Resource = entries[_board_cursor]
 	if entry is TrialDef:
-		_overlay = ""
-		_explorer.start_trial(entry as TrialDef)
+		if not Game.hero.has_mechanic((entry as TrialDef).id):
+			_overlay = ""
+			_explorer.start_trial(entry as TrialDef)
 	elif _explorer.is_stage_open(entry as StageDef):
 		_overlay = ""
 		_explorer.enter_stage(entry as StageDef)
 
 
-## The console's list (D-114, D-191): technique trials waiting, then the stages.
+## The open list: the console's stages (D-114), or the proving ring's trials (D-192).
 func _board_entries() -> Array[Resource]:
 	var out: Array[Resource] = []
-	out.append_array(_explorer.pending_trials())
-	out.append_array(StageDef.load_all())
+	if _overlay == "trials":
+		out.append_array(_explorer.offered_trials())
+	else:
+		out.append_array(StageDef.load_all())
 	return out
 
 
@@ -434,7 +450,7 @@ func _overlay_input(key: InputEventKey) -> void:
 		"clear":
 			if key.keycode in [KEY_SPACE, KEY_ENTER, KEY_ESCAPE]:
 				_overlay = ""
-		"board":
+		"board", "trials":
 			var entries := _board_entries()
 			if key.keycode in [KEY_UP, KEY_W]:
 				_board_cursor = posmod(_board_cursor - 1, maxi(entries.size(), 1))
@@ -786,6 +802,17 @@ func _draw_hub(map: MapData, origin: Vector2, font: Font) -> void:
 			draw_arc(c, t * 3.0, 0, TAU, 64, STONE_DARK, 2.0)
 			draw_arc(c, t * 3.6, 0, TAU, 72, Color(CONSOLE_COLOR, 0.25 + 0.1 * sin(_clock * 1.5)), 1.5)
 			draw_arc(c, t * 1.6, 0, TAU, 48, Color(CONSOLE_COLOR, 0.18), 1.0)
+		elif m and m.kind == "trials":
+			# The proving ring (D-192): an engraved circle, lit once a trial waits.
+			var c := origin + (Vector2(p) + Vector2(0.5, 0.5)) * t
+			var waiting := not _explorer.pending_trials().is_empty()
+			var lit := 0.35 + (0.25 + 0.15 * sin(_clock * 2.2) if waiting else 0.0)
+			draw_circle(c, t * 1.7, STONE.lightened(0.04))
+			draw_arc(c, t * 1.7, 0, TAU, 48, STONE_DARK, 2.0)
+			draw_arc(c, t * 1.45, 0, TAU, 48, Color(TRIAL_COLOR, lit), 1.5)
+			for k in 4:
+				var a := TAU * k / 4.0 + PI / 4.0
+				draw_circle(c + Vector2(cos(a), sin(a)) * t * 1.45, 3.0, Color(TRIAL_COLOR, lit + 0.1))
 	# Loose rocks, bobbing slowly.
 	for p: Vector2i in rocks:
 		_draw_rock(origin + (Vector2(p) + Vector2(0.5, 0.5)) * t, hash(p))
@@ -1008,6 +1035,20 @@ func _draw_marker(m: MapMarker, rect: Rect2, font: Font) -> void:
 			draw_rect(Rect2(c - Vector2(11, 7), Vector2(22, 10)), Color(CONSOLE_COLOR, 0.35 + 0.4 * pulse))
 			draw_rect(Rect2(c - Vector2(13, 9), Vector2(26, 16)), CONSOLE_COLOR, false, 1.5)
 			draw_line(c + Vector2(0, 7), c + Vector2(0, 13), Color(0.3, 0.25, 0.4), 3)
+			label = ""
+		"trials":
+			# The proving ring's stone (D-192): a short obelisk with a glyph, bright while a trial waits.
+			var waiting := not _explorer.pending_trials().is_empty()
+			var glow := 0.6 + 0.4 * sin(_clock * 2.2) if waiting else 0.25
+			if waiting:
+				draw_circle(c, TILE * 0.55, Color(TRIAL_COLOR, 0.12 * glow))
+			var stone := PackedVector2Array([c + Vector2(-8, 12), c + Vector2(-6, -12), c + Vector2(0, -17),
+				c + Vector2(6, -12), c + Vector2(8, 12)])
+			draw_colored_polygon(stone, Color(0.14, 0.17, 0.24))
+			stone.append(stone[0])
+			draw_polyline(stone, Color(TRIAL_COLOR, 0.35 + 0.5 * glow), 1.5)
+			draw_arc(c + Vector2(0, -3), 4.0, 0, TAU, 16, Color(TRIAL_COLOR, glow), 1.5)
+			draw_line(c + Vector2(0, -9), c + Vector2(0, 3), Color(TRIAL_COLOR, glow), 1.5)
 			label = ""
 		"prop":
 			_draw_prop(m.arg(0), c)
@@ -1243,7 +1284,8 @@ func _draw_overlay(font: Font) -> void:
 		return
 	var panel := Rect2((size.x - 720) / 2.0, 90, 720, 460)
 	# The console's own window (D-133): the System lists the stages.
-	SystemStyle.draw_window(self, font, panel, "Stage Clear" if _overlay == "clear" else "Stages")
+	SystemStyle.draw_window(self, font, panel,
+		{"clear": "Stage Clear", "trials": "Technique Trials"}.get(_overlay, "Stages"))
 	var x := panel.position.x + 32
 	var y := panel.position.y + 62
 	if _overlay == "clear":
@@ -1271,7 +1313,7 @@ func _draw_overlay(font: Font) -> void:
 			var ty := y + 130 + lines.size() * 40 + i * 52
 			draw_string(font, Vector2(panel.position.x, ty), "NEW TECHNIQUE: %s" % trials[i].to_upper(),
 				HORIZONTAL_ALIGNMENT_CENTER, panel.size.x, 24, Color(0.5, 0.85, 1.0))
-			draw_string(font, Vector2(panel.position.x, ty + 24), "Its trial waits at the Threshold's console.",
+			draw_string(font, Vector2(panel.position.x, ty + 24), "Its trial waits at the Threshold's proving ring.",
 				HORIZONTAL_ALIGNMENT_CENTER, panel.size.x, 16, SystemStyle.TEXT)
 		draw_string(font, Vector2(panel.position.x, panel.end.y - 24), "Space: Back to the Hub",
 			HORIZONTAL_ALIGNMENT_CENTER, panel.size.x, 16, SystemStyle.DIM_TEXT)
@@ -1312,18 +1354,22 @@ func _draw_overlay(font: Font) -> void:
 		HORIZONTAL_ALIGNMENT_CENTER, panel.size.x, 16, SystemStyle.DIM_TEXT)
 
 
-## A technique trial on the console's list (D-191).
+## A technique trial on the proving ring's list (D-191, D-192): dimmed once won.
 func _draw_board_trial(font: Font, trial: TrialDef, x: float, row_y: float, panel: Rect2, selected: bool) -> void:
-	var accent := Color(0.5, 0.85, 1.0)
+	var learned := Game.hero.has_mechanic(trial.id)
+	var accent := Color(TRIAL_COLOR, 0.45 if learned else 1.0)
 	if selected:
 		draw_rect(Rect2(x - 12, row_y - 24, panel.size.x - 40, 78), Color(accent, 0.1))
 		draw_rect(Rect2(x - 12, row_y - 24, panel.size.x - 40, 78), Color(accent, 0.4), false, 1.0)
 		draw_colored_polygon(PackedVector2Array([Vector2(x - 6, row_y - 12), Vector2(x + 4, row_y - 6),
 			Vector2(x - 6, row_y)]), accent)
 	draw_string(font, Vector2(x + 14, row_y), trial.display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, accent)
-	draw_string(font, Vector2(x + 14, row_y), "Technique Trial", HORIZONTAL_ALIGNMENT_RIGHT, panel.size.x - 80, 16, accent)
-	draw_string(font, Vector2(x + 14, row_y + 24), "A guided fight. Win it to keep the technique; losing costs nothing.",
-		HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(SystemStyle.TEXT, 0.7))
+	draw_string(font, Vector2(x + 14, row_y), "Learned" if learned else "New", HORIZONTAL_ALIGNMENT_RIGHT,
+		panel.size.x - 80, 16, accent)
+	var desc := "Technique learned: %s." % String(trial.id).capitalize() if learned \
+		else "A guided fight. Win it to keep the technique; losing costs nothing."
+	draw_string(font, Vector2(x + 14, row_y + 24), desc, HORIZONTAL_ALIGNMENT_LEFT, -1, 15,
+		Color(SystemStyle.TEXT, 0.4 if learned else 0.7))
 
 
 ## A stage locked only by a technique trial not won yet (D-191).

@@ -695,9 +695,10 @@ ground = .
 [markers]
 @ = spawn
 T = trainer strike_calls
+R = trials
 
 [grid]
-@...
+@..R
 ..T.
 """
 
@@ -823,6 +824,25 @@ func test_losing_or_fleeing_a_trial_costs_nothing_but_the_technique() -> void:
 	ex.start_trial(TrialDef.load_by_id(&"dodge"))
 	ex.resolve_fight(false, 0, 0.0, true)
 	assert_false(ex.hero.has_mechanic(Hero.DODGE), "fled: closed again")
+
+
+func test_the_proving_ring_wakes_once_a_trial_is_offered() -> void:
+	# D-192: the trials have their own spot in the hub, apart from the stage console.
+	var ex := _arrive()
+	var opened: Array[int] = [0]
+	ex.trial_board_requested.connect(func() -> void: opened[0] += 1)
+	ex.world.pos = Vector2i(2, 0)
+	_use(ex, Vector2i.RIGHT)
+	assert_eq(opened[0], 0)
+	assert_true(_messages.has(Explorer.TRIALS_DARK))
+	_clear_offering(ex, "dodge")
+	ex.world.pos = Vector2i(2, 0)
+	_use(ex, Vector2i.RIGHT)
+	assert_eq(opened[0], 1)
+	ex.start_trial(TrialDef.load_by_id(&"dodge"))
+	ex.resolve_fight(true)
+	assert_eq(ex.offered_trials().size(), 1, "a won trial stays on the list")
+	assert_true(ex.pending_trials().is_empty())
 
 
 func test_a_trial_not_won_locks_the_next_stage() -> void:

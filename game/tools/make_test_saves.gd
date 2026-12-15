@@ -1,6 +1,6 @@
 extends SceneTree
 ## Writes playtest saves for the technique trials (D-191), run headless (see CLAUDE.md):
-##   slot 1: the Trail cleared, the Dodge trial waiting at the console
+##   slot 1: the Trail cleared, the Dodge trial waiting at the proving ring
 ##   slot 2: the caves cleared (Dodge learned), the Focus trial waiting
 ##   slot 3: Hollowmere cleared (Dodge and Focus learned), the Block trial waiting
 ## Skill levels are the simulated medians at each clear (docs/design/balance.md). Existing slots
@@ -67,7 +67,7 @@ func _make(spec: Dictionary) -> Dictionary:
 	world.gold = spec["gold"]
 	var last := StageDef.load_by_id(spec["stage"])
 	_clear(world, hero, last)
-	# The last clear offers its technique; its trial waits at the console.
+	# The last clear offers its technique; its trial waits at the proving ring.
 	for m: String in last.clear_mechanics:
 		hero.close_mechanic(StringName(m))
 		world.set_flag(Explorer.TRIAL_FLAG + m)

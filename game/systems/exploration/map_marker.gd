@@ -6,7 +6,7 @@ extends RefCounted
 
 ## Kinds you bump into instead of stepping onto.
 const BLOCKING_KINDS: PackedStringArray = ["enemy", "elite", "guardian", "npc", "sign", "trainer", "inn", "chest", "shrine",
-	"stages", "prop"]
+	"stages", "trials", "prop"]
 ## Scenery (D-133): `prop <type>` blocks the way and does nothing when bumped; the scene draws
 ## it by type. The types it knows how to draw:
 ## `house` (D-190) is a cottage drawn over 3×2 tiles with it at the bottom middle; `house_wall`
