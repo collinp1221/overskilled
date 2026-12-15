@@ -320,3 +320,23 @@ MATK was set near 0.7 × ATK. Reactions 0 / 0.5 / 0.8:
 
 The reaction bot can't dodge magic and gets a plain block from a "perfect" one, so good
 reactions gain less against magic than against physical attacks.
+
+### Warding's pace in stage 4 (D-216)
+
+A throwaway run simulator (not kept): the stage-start build (350/170/40/300, dodge + Focus +
+block) with the ×8 guardian XP bonus (×16 after the first Warden win), walking the shortest
+route (77 steps in the outer ring, 31 middle, 11 inner; 6% a step after 6 grace steps, about 6
+fights a run) through the real encounter tables, then the Warden. Full HP every fight; learning
+kept on wins, lost on defeats; every skill learns. 20 runs of 6 runs each, averaged:
+
+| After run | Warding Lv (0.5) | MDEF + (0.5) | Warden won (0.5) | Warding Lv (0.8) | MDEF + (0.8) | Warden won (0.8) |
+|---|---|---|---|---|---|---|
+| 1 | 22 | 2.5 | 5% | 17 | 1.9 | 55% |
+| 2 | 54 | 6.4 | 10% | 77 | 9.0 | 90% |
+| 3 | 92 | 10.9 | 50% | 130 | 15.6 | 100% |
+| 4 | 121 | 14.5 | 95% | 148 | 17.8 | 100% |
+| 6 | 190 | 23.0 | 100% | 184 | 22.2 | 100% |
+
+At 0.1 MDEF a level, MDEF (5 base) passes the stage-start DEF (27) by about the sixth run. Stage
+4's MATK was tuned at MDEF 5, so by the time a typical player beats the Warden (runs 3–4, MDEF
+about 16–20) the Shard Rain hits about 35% softer than the tuning assumed.
