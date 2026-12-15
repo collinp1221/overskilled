@@ -19,3 +19,10 @@ func test_numbers() -> void:
 	assert_eq(StatFormat.value(&"perfect_strike_bonus", 1.0), "100%")
 	assert_eq(StatFormat.delta(&"parry_chance", 0.00025), "+0.025%", "tiny steps keep their digits")
 	assert_eq(StatFormat.num(0.0), "0")
+
+
+func test_slayer_bonuses_read_as_damage_to_a_family() -> void:
+	# The skill is "Beast Slayer"; its bonus says what it does.
+	assert_eq(StatFormat.stat_name(&"beast_slayer"), "Damage to Beasts")
+	assert_eq("%s %s" % [StatFormat.delta(&"plant_slayer", 0.011), StatFormat.stat_name(&"plant_slayer")],
+		"+1.1% Damage to Plants")
