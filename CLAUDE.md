@@ -26,7 +26,7 @@ the winget install folder) and forwards all arguments.
 ./tools/godot.ps1 --path game -e                 # open the editor
 ./tools/godot.ps1 --headless --path game --quit-after 30   # smoke-test the main scene for script errors
 ./tools/godot.ps1 --path game res://scenes/minigames/strike_calls/strike_calls.tscn   # run one scene directly
-./tools/godot.ps1 --headless --path game --script res://tools/balance_sim.gd   # balance report (args in the script)
+./tools/godot.ps1 --headless --path game --script res://tools/balance_sim.gd   # balance report (args in the script: builds, groups, react, --skills=precision:298, --perfect=0.7)
 ./tools/godot.ps1 --headless --path game --script res://tools/make_test_saves.gd   # slots 1-3: Dodge/Focus/Block trial waiting (backs up old slots first)
 # Play data (D-197), in %APPDATA%/Godot/app_userdata/Overskilled/: play_logs/session_<date>.jsonl
 # (the player's real play) and bug_reports/<time>/ (F9 snapshots: snapshot.json + screenshot.png).

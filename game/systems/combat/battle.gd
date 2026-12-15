@@ -72,6 +72,8 @@ var goal_count: int = 0
 var goal_progress: int = 0
 ## A what-if fight (D-153, the System's threat assessment): no XP, loot, learning or rewards.
 ## The hero's HP still changes: the caller restores it.
+## The share of the bot's well-timed strikes that are Perfect (balance sim only).
+var bot_perfect_share: float = 0.3  # TODO(tuning)
 var simulate: bool = false
 ## Dodge charges (Footwork, D-081): one per press. Fractional: each hero turn adds the
 ## stamina_regen stat (D-136), so they come back slowly. Presses need a whole point.
@@ -608,12 +610,12 @@ func _strike_events(ability: AbilityDef, target: Combatant, grade: Strike) -> Ar
 	return events
 
 
-## Off-manual strikes: the reaction bot times a strike well with chance bot_reaction; 30%
-## of those are Perfect (the same split as its blocks).
+## Off-manual strikes: the reaction bot times a strike well with chance bot_reaction;
+## bot_perfect_share of those are Perfect (by default the same split as its blocks).
 func _bot_strike() -> Strike:
 	if bot_reaction <= 0.0 or _rng.randf() >= bot_reaction:
 		return Strike.NONE
-	return Strike.PERFECT if _rng.randf() < 0.3 else Strike.GREAT
+	return Strike.PERFECT if _rng.randf() < bot_perfect_share else Strike.GREAT
 
 
 # --- reactions (D-081, D-083) -------------------------------------------------

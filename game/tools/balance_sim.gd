@@ -11,11 +11,15 @@ extends SceneTree
 ##                                   (0 = auto-battle, takes every hit). One column each.
 ##   --mechanics=dodge+block          the combat mechanics the hero has (D-183); "none" = Attack only
 ##   --no-training                   skip the training part
+##   --skills=precision:298,construct_slayer:89   more skill levels on every build
+##   --perfect=0.3                   share of the bot's well-timed strikes that are Perfect
 
 const HERO := "res://data/hero/starting_hero.tres"
 const DEFAULT_BUILDS := "0/0/0/0,60/40/0/10,120/60/0/20,200/100/40/30,300/200/100/50"  # TODO(tuning)
 const DEFAULT_GROUPS := "slime,wolf,wolf+wolf,bat+slime,ember_bat+bat,stone_warden"
 var _mechanics: PackedStringArray = ["dodge", "block"]
+var _extra_skills: Dictionary[StringName, int] = {}
+var _perfect_share := 0.3
 
 
 func _init() -> void:
@@ -25,6 +29,9 @@ func _init() -> void:
 			args[a.get_slice("=", 0).trim_prefix("--")] = a.get_slice("=", 1)
 		elif a.begins_with("--"):
 			args[a.trim_prefix("--")] = ""
+	for pair: String in String(args.get("skills", "")).split(",", false):
+		_extra_skills[StringName(pair.get_slice(":", 0))] = int(pair.get_slice(":", 1))
+	_perfect_share = float(args.get("perfect", "0.3"))
 	if args.has("mechanics"):
 		_mechanics = String(args["mechanics"]).split("+", false)
 	if not args.has("no-training"):
@@ -109,6 +116,7 @@ func _fights(builds: String, groups: String, seeds: int, reacts: Array[float]) -
 					var hero := _hero(cfg)
 					var battle := Battle.new(hero, defs, i + 1)
 					battle.bot_reaction = react
+					battle.bot_perfect_share = _perfect_share
 					battle.run_to_end()
 					if battle.won():
 						wins += 1
@@ -126,6 +134,13 @@ func _hero(cfg: Array[int]) -> Hero:
 		if s:
 			s.restore(cfg[i], 0.0, true)
 			s.apply_to(h)
+	for id: StringName in _extra_skills:
+		var extra := h.get_skill(id)
+		if extra == null:
+			push_error("Unknown skill: %s" % id)
+			continue
+		extra.restore(_extra_skills[id], 0.0, true)
+		extra.apply_to(h)
 	for m: String in _mechanics:
 		if m != "none":
 			h.open_mechanic(StringName(m))
