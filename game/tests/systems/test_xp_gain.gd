@@ -126,12 +126,12 @@ func _time_to_reach(tl: XpBarTimeline, p: float) -> float:
 
 
 func test_focus_abilities_stay_quiet_until_focus_opens() -> void:
-	# D-178: Power Strike comes with Swordplay 1, but arc 1 doesn't announce what it can't use.
+	# D-178: Flurry comes with Swordplay 1 (D-200), but arc 1 doesn't announce what it can't use.
 	var hero := (load("res://data/hero/starting_hero.tres") as HeroDef).create_hero()
 	hero.train(&"swordplay", 50.0)
 	var closed := XpGain.for_skill(hero.get_skill(&"swordplay"), 0, 0.0, hero)
 	assert_true(hero.get_skill_level(&"swordplay") >= 1)
-	assert_false(closed.milestones.any(func(m: Dictionary) -> bool: return String(m["text"]).contains("Power Strike")))
+	assert_false(closed.milestones.any(func(m: Dictionary) -> bool: return String(m["text"]).contains("Flurry")))
 	hero.open_mechanic(Hero.FOCUS)
 	var open := XpGain.for_skill(hero.get_skill(&"swordplay"), 0, 0.0, hero)
-	assert_true(open.milestones.any(func(m: Dictionary) -> bool: return String(m["text"]).contains("Power Strike")))
+	assert_true(open.milestones.any(func(m: Dictionary) -> bool: return String(m["text"]).contains("Flurry")))

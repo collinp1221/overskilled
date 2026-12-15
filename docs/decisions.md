@@ -1770,3 +1770,21 @@ The user: secrets should feel mysterious and be a surprise, so the game doesn't 
 there are or how many are found. Removed the "Secrets n/m" from the stage console and from the
 clear panel. The counts stay in the play log (D-197), which only Claude reads. Matches the
 exploration doc's "no discovery records" (earlier, region-wide only).
+
+### D-200: Flurry early; Power Strike interrupts, and comes late (2026-12-15)
+The user: Power Strike's stagger was close to a stun, too strong. Agreed:
+- **Power Strike** loses its stagger (supersedes D-081's stagger) and **interrupts** instead: hit
+  an enemy winding up a heavy attack and the attack is lost. Otherwise it's just a big hit, and it
+  still cracks shells (power ≥ 2). It **unlocks at Swordplay 500** (the user: let Dodge and Block
+  be the answer to heavy attacks for a while; 500 is the rank rung nearest "arc 2", D-078).
+- **Flurry** (Swordplay 1, the early ability in its place): 2 Focus, 3 hits at power 0.6. The
+  user wanted **a strike ring per hit**, and faster: the rings come back to back and close 1.75×
+  faster than Attack's. TODO(tuning).
+- **Shells crack on the second hit in one action** (`SHELL_BREAK_HITS` 2), which is Flurry's
+  job in Hollowmere's old dig. Three hits was tried first: the dig got much harder on auto.
+- **No new rewards for Perfects** (the user: Perfect strikes and blocks reward enough). D-142 (a
+  Perfect cracks a shell) stays.
+- **Blightmother HP 650 → 520:** without the stagger delaying her slams she was unbeatable at
+  the clear; 520 puts her back near the old win rates. TODO(tuning).
+- The default tactic follows: Flurry a shell, Power Strike a windup, Cleave packs.
+- Statuses (Poison, Burn, Bleed, Exposed) come after this; see open-questions.

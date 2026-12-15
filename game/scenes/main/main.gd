@@ -201,7 +201,7 @@ func _draw() -> void:
 const TECHNIQUE_HELP := {
 	&"attack": ["Attack", "Space as the ring closes on the enemy: a well-timed strike hits harder."],
 	&"dodge": ["Dodge", "Space as the ring closes on you: the attack misses. 1 Stamina."],
-	&"focus": ["Focus", "Builds every turn. Abilities spend it: Power Strike cracks shells, Cleave hits every enemy."],
+	&"focus": ["Focus", "Builds every turn. Abilities spend it: Flurry hits three times and cracks shells, Cleave hits every enemy."],
 	&"block": ["Block", "Hold Shift as the ring closes: half the hit, most of it if well timed. 1 Guard."],
 }
 

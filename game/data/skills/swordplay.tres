@@ -19,6 +19,11 @@ min_level = 100
 [sub_resource type="Resource" id="Resource_pwrst"]
 script = ExtResource("3_s64ky")
 ability_id = &"power_strike"
+min_level = 500
+
+[sub_resource type="Resource" id="Resource_flury"]
+script = ExtResource("3_s64ky")
+ability_id = &"flurry"
 min_level = 1
 
 [sub_resource type="Resource" id="Resource_xpdealt"]
@@ -34,6 +39,6 @@ id = &"swordplay"
 display_name = "Swordplay"
 source = 1
 starts_hidden = true
-effects = Array[ExtResource("1_05dtj")]([SubResource("Resource_jefyd"), SubResource("Resource_pwrst"), SubResource("Resource_y7ljg")])
+effects = Array[ExtResource("1_05dtj")]([SubResource("Resource_jefyd"), SubResource("Resource_flury"), SubResource("Resource_y7ljg"), SubResource("Resource_pwrst")])
 xp_triggers = Array[ExtResource("5_xptr")]([SubResource("Resource_xpdealt")])
 discovery_text = "Every blow you land teaches your arm a little more..."

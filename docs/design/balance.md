@@ -11,6 +11,20 @@ enemy groups (`--builds=`, `--groups=`, `--seeds=`).
 
 ## Stage 3, Hollowmere (2026-12-14, D-190)
 
+**D-200 (2026-12-15): Flurry replaces Power Strike here.** Not re-run through whole stages;
+fight win rates (150 seeds, Dodge and Focus) at Swordplay/Footwork/Endurance 230/100/215
+(fresh from the caves) and 350/170/300 (at the clear), reactions 0 / 0.5 / 0.8:
+
+| Fight | Before (Power Strike, stagger) | Flurry, shell at 2 hits; Blightmother 520 HP |
+|---|---|---|
+| Husk Beetle, fresh | 100 / 100 / 100% | 94 / 100 / 100% (HP left a bit lower) |
+| Husk Beetle + Blightling, fresh | 100 / 100 / 100% | 26 / 100 / 100% |
+| Blightmother, at the clear | 0 / 2 / 41% | 0 / 0 / 49% |
+
+Cracking at the third hit instead made the dig much harder on auto (beetle + blightling 0% on
+auto, fresh). At 650 HP the Blightmother was unbeatable without the stagger (3% at 0.8). Packs
+and the Rotcaller don't use these abilities and didn't change.
+
 30 simulated players through all three stages (the Trail and caves as below; Focus opens after
 the caves). Hollowmere: each trip goes out one spoke from the hearth (4 safe steps, then 10 of
 the spoke), pushed fields → dig → rot wood, then the heart. The auto tactic uses Focus (D-190).

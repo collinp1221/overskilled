@@ -28,7 +28,7 @@ stats = Dictionary[StringName, float]({
 &"fire_resist": -0.5,
 &"atk": 22.0,
 &"def": 16.0,
-&"hp": 650.0,
+&"hp": 520.0,
 &"spd": 9.0
 })
 attacks = Array[ExtResource("1_blightmother")]([SubResource("Resource_blightmother_0"), SubResource("Resource_blightmother_1")])

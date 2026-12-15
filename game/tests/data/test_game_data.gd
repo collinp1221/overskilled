@@ -252,12 +252,19 @@ func test_enemy_attacks_are_valid() -> void:
 func test_swordplay_abilities() -> void:
 	var hero := _hero_def().create_hero()
 	var s := hero.get_skill(&"swordplay")
-	for level: int in [1, 100]:
-		s.restore(level, 0.0, true)
-		s.apply_to(hero)
-	assert_true(hero.abilities.has(&"power_strike"))
+	s.restore(1, 0.0, true)
+	s.apply_to(hero)
+	assert_true(hero.abilities.has(&"flurry"), "Flurry first (D-200)")
+	assert_false(hero.abilities.has(&"power_strike"))
+	s.restore(100, 0.0, true)
+	s.apply_to(hero)
 	assert_true(hero.abilities.has(&"cleave"), "Cleave at Apprentice (D-083)")
-	assert_true(AbilityDef.load_by_id(&"power_strike").stagger > 0.0)
+	assert_false(hero.abilities.has(&"power_strike"), "Power Strike comes late (D-200)")
+	s.restore(500, 0.0, true)
+	s.apply_to(hero)
+	assert_true(hero.abilities.has(&"power_strike"))
+	assert_true(AbilityDef.load_by_id(&"power_strike").interrupts)
+	assert_eq(AbilityDef.load_by_id(&"flurry").hits, 3)
 
 
 func test_unlocks_sit_on_rank_rungs() -> void:

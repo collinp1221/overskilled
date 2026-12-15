@@ -8,4 +8,4 @@ id = &"power_strike"
 display_name = "Power Strike"
 power = 2.0
 focus_cost = 2
-stagger = 0.5
+interrupts = true

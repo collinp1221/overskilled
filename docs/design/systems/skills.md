@@ -136,7 +136,7 @@ Base values are in `game/data/hero/starting_hero.tres` (HeroDef).
 
 | Skill | File | Effects (placeholder numbers) | Training minigame idea |
 |---|---|---|---|
-| Swordplay | `data/skills/swordplay.tres` | +0.075 ATK per level. Power Strike at 1, Cleave at 100 (D-083). No timing windows (D-101) | Strike Calls |
+| Swordplay | `data/skills/swordplay.tres` | +0.075 ATK per level. Flurry at 1, Cleave at 100 (D-083), Power Strike at 500 (D-200). No timing windows (D-101) | Strike Calls |
 | Shieldwork (was Parry, D-101) | `data/skills/shieldwork.tres` | +0.06% block reduction per level. Steady Guard at 50, +1 Max Guard at 100 and 500, Riposte at 250, +0.05 Guard per Turn at each rank (D-137). No timing windows (D-101) | Bolt Deflection (D-158) |
 | Footwork | `data/skills/footwork.tres` | +0.045 SPD per level. Light Step at 50, +1 Max Stamina at 100 and 500, +0.05 Stamina per Turn at each rank (D-137). No timing windows (D-101) | Swinging Sandbags |
 

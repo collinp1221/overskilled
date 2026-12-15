@@ -26,7 +26,7 @@ gold, loot, XP multipliers (D-047), and XP for the skills learned by doing (all 
 - **Focus is the ability resource (D-088, replaces D-029):** abilities cost Focus on the
   hero's own turn, like MP. Attack is free. Items take the turn and cost no Focus.
   **Hidden until it means something (D-150):** until the hero has an ability that costs Focus
-  (Power Strike comes with Swordplay 1, so after the first training), fights don't show the
+  (Flurry comes with Swordplay 1, so after the first training), fights don't show the
   Focus pips and the status screen hides the Focus stats (`Hero.uses_focus()`).
   **Gated by the Focus mechanic (D-178, built):** skills still grant Focus abilities, but fights
   only offer them once the hero's Focus mechanic is open (`Hero.has_mechanic(Hero.FOCUS)`). Since
@@ -102,12 +102,19 @@ the turn. The menu itself is presentation only (`scenes/battle/battle.gd`).
   Auto-battle strikes untimed. Logic: `outgoing`, `begin_strike(now)`,
   `press_strike(now)`, `update(now)`; the balance bot times strikes at `bot_reaction`.
 - **Attack:** single target, power 1.0, free.
-- **Power Strike** (Swordplay 1): 2 Focus, power 2.0, staggers.
+- **Flurry** (Swordplay 1, D-200): 2 Focus, **3 hits** at power 0.6, each its own timed strike.
+  The rings come back to back and close **1.75× faster** (`AbilityDef.ring_speed`); gold pips
+  under the target show the rings still to come. If the target falls, the rest go to the weakest.
+  Its second hit cracks a shell (below).
 - **Cleave** (Swordplay 100): 2 Focus, every enemy at power 0.7, timeline cost 130.
-- **Default tactic (auto-battle, D-190):** as Focus allows, Power Strike an enemy with its shell
-  up, else Cleave 2+ enemies, else Power Strike a lone one, else Attack. Targets: a summoner
-  first, then the weakest enemy without a shell (Power Strike: the shell). (Before D-190: Cleave
-  or Attack the weakest, Power Strike left to the player; but stage 3 needs it on auto.)
+- **Power Strike** (Swordplay 500, D-200): 2 Focus, power 2.0. **Interrupts:** a hit on an enemy
+  winding up a heavy attack breaks it off (the attack is lost, Winding Up cleared). Nothing else:
+  no delay. Until it arrives, Dodge and Block are the answer to heavy attacks.
+- **Default tactic (auto-battle, D-190, D-200):** as Focus allows, Flurry an enemy with its
+  shell up (Power Strike it if there's no Flurry), else Power Strike an enemy winding up, else
+  Cleave 2+ enemies, else Power Strike or Flurry a lone one, else Attack. Targets: the shell or
+  the windup for those, otherwise a summoner first, then the weakest enemy without a shell.
+  Off manual, each of Flurry's hits is timed on its own by the bot.
 - Enemies have their own attacks, each tagged with a **type**: `weapon`, `natural`
   (claws, bites) or `magic`. Traits care about this.
 
@@ -319,11 +326,11 @@ type, element, power, `windup`, `heavy`, `hits`), XP and a gold range. Drops com
 - **Statuses** (`Combatant.statuses`, id → turns left, -1 = until removed; shown as tags
   under the name):
   - **Winding up**: holds the heavy attack.
-  - **Staggered**: from Power Strike (`AbilityDef.stagger` 0.5): the next turn comes half a
-    turn later, a windup included. Cleared when it acts.
-  - **Shelled** (`shell_reduction`, e.g. 0.75): takes 25% damage until a hit of power ≥ 2
-    (`SHELL_BREAK_POWER`, e.g. Power Strike) or any **Perfect** timed strike (D-142) cracks
-    it; the cracking hit lands in full. **Cracked** lasts
+  - *(Staggered, from Power Strike, was removed by D-200: Power Strike interrupts instead.)*
+  - **Shelled** (`shell_reduction`, e.g. 0.75): takes 25% damage until it's cracked by a hit of
+    power ≥ 2 (`SHELL_BREAK_POWER`, e.g. Power Strike), any **Perfect** timed strike (D-142), or
+    the **second hit on it in one hero action** (`SHELL_BREAK_HITS`, D-200: Flurry). The
+    cracking hit lands in full. **Cracked** lasts
     `shell_crack_turns` (2) of its turns, then the shell grows back.
   - **Enraged** (`enrage_at`): when HP first drops to that share, SPD × (1 + `enrage_spd`),
     as a `status:enraged` stat modifier.

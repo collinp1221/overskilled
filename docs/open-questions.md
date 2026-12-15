@@ -27,8 +27,11 @@ Remove an entry when it's settled, and log the answer in `decisions.md`.
   behaviors instead (e.g. a perfect-dodge trait at Footwork 3000); (c) overflow reduces
   enemies' ways around it (e.g. a "true strike" attack that ignores dodge); (d) nothing,
   and the other effects of the skill (SPD) keep it worth training.
-- **Timed strikes follow-ups (D-089):** extra effects for Perfects (e.g. Power Strike only
-  staggers on a Perfect)? Other action kinds (magic) would key off their own skill.
+- **Timed strikes follow-ups (D-089):** other action kinds (magic) would key off their own
+  skill. (Extra rewards for Perfects: no, D-200.)
+- **Combat statuses (D-200, after Flurry):** enemy-on-hero Poison, Burn and Bleed, each
+  training its resistance skill; the hero Exposed after a mistimed dodge (a punishment, not a
+  reward); hero-on-enemy statuses from abilities (e.g. Cleave applying Bleed), never from timing.
 - **Reactions in auto-battle (user idea, 2026-12-12; for the tactics discussion):** auto could
   dodge and block too, with a chance to try and a chance to succeed keyed off the skill.
   Claude's suggestion: model auto as a slightly sloppy player (a press at the impact ± random

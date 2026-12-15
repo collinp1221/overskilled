@@ -28,7 +28,7 @@ o = chest gold 80
 [encounters]
 ; The third trial (D-190): it teaches Focus. The village hearth is the only place to heal; three
 ; spokes, each leaning on one use of Focus, then the heart. Roads count via "*". TODO(tuning)
-; f fields (packs: Cleave)  d old dig (shells: Power Strike)  r rot wood (summoners: target order)
+; f fields (packs: Cleave)  d old dig (shells: Flurry)  r rot wood (summoners: target order)
 f * = blightling+blightling+blightling | blightling+blightling | wolf+blightling+blightling | blightling+blightling+blightling+blightling
 d * = husk_beetle | husk_beetle+blightling | shellback+husk_beetle | husk_beetle+husk_beetle
 r * = rotcaller | rotcaller+blightling | rotcaller+husk_beetle | blightling+blightling+blightling

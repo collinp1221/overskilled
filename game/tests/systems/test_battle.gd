@@ -157,7 +157,7 @@ func test_cleave_used_against_groups() -> void:
 func _focus_hero() -> Hero:
 	var hero := _hero()
 	hero.open_mechanic(Hero.FOCUS)
-	hero.train(&"swordplay", 1_000_000)  # Power Strike and Cleave
+	hero.train(&"swordplay", 1_000_000)  # Flurry and Cleave (and Power Strike if it's past 500)
 	return hero
 
 
@@ -171,15 +171,15 @@ func _caller(every: int, cap: int) -> EnemyDef:
 	return d
 
 
-func test_auto_tactic_power_strikes_a_shell() -> void:
+func test_auto_tactic_flurries_a_shell() -> void:
 	var shelled := _dummy({&"hp": 400})
 	shelled.shell_reduction = 0.75
 	var b := Battle.new(_focus_hero(), [_dummy(), shelled] as Array[EnemyDef], 1)
 	assert_true(b.enemies[1].has_status(&"shelled"))
 	b.focus = 2.0
 	var events := b.step()
-	assert_true(events.any(func(e: Dictionary) -> bool: return String(e["text"]).contains("Power Strike")))
-	assert_false(b.enemies[1].has_status(&"shelled"), "the shell cracked (D-190)")
+	assert_true(events.any(func(e: Dictionary) -> bool: return String(e["text"]).contains("Flurry")))
+	assert_false(b.enemies[1].has_status(&"shelled"), "the shell cracked (D-190, D-200)")
 
 
 func test_auto_tactic_hits_the_summoner_first() -> void:
@@ -590,20 +590,68 @@ func test_enemies_enrage_below_their_hp_share() -> void:
 	assert_false("enraged" in _types(b._hit(b.hero_unit, e, 0.1, AttackDef.Type.WEAPON, &"", "Poke")), "once")
 
 
-func test_power_strike_staggers() -> void:
+## A hero with Swordplay at `level`, Focus open.
+func _sword_hero(level: int) -> Hero:
 	var hero := _hero()
 	hero.open_mechanic(Hero.FOCUS)
-	hero.train(&"swordplay", hero.get_skill(&"swordplay").def.xp_to_next(0))
-	assert_true(hero.abilities.has(&"power_strike"), "Power Strike at Swordplay 1")
-	var b := Battle.new(hero, [_dummy({&"hp": 1000})] as Array[EnemyDef], 1)
+	hero.get_skill(&"swordplay").restore(level, 0.0, true)
+	hero.get_skill(&"swordplay").apply_to(hero)
+	return hero
+
+
+func test_power_strike_interrupts_a_windup_and_nothing_else() -> void:
+	# D-200: no more stagger; it breaks off a heavy attack being wound up.
+	var b := Battle.new(_sword_hero(500), [_dummy({&"hp": 100000})] as Array[EnemyDef], 1)
 	_to_hero_turn(b)
-	b.focus = 2.0
+	b.focus = 4.0
 	var before := b.enemies[0].next_time
 	var e := b.hero_act(&"power_strike", 0)
-	assert_true("staggered" in _types(e))
-	assert_almost_eq(b.enemies[0].next_time, before + 5.0, 0.001, "half a turn at SPD 10")
-	assert_true(b.enemies[0].has_status(&"staggered"))
-	assert_almost_eq(b.focus, 0.0)
+	assert_false("interrupted" in _types(e), "nothing to interrupt")
+	assert_almost_eq(b.enemies[0].next_time, before, 0.001, "no delay")
+	_to_hero_turn(b)
+	b.enemies[0].winding_attack = AttackDef.make("Slam", AttackDef.Type.NATURAL)
+	b.enemies[0].statuses[&"winding_up"] = -1
+	e = b.hero_act(&"power_strike", 0)
+	assert_true("interrupted" in _types(e))
+	assert_true(b.enemies[0].winding_attack == null)
+	assert_false(b.enemies[0].has_status(&"winding_up"))
+
+
+func test_flurry_strikes_three_times_with_a_ring_each() -> void:
+	var b := Battle.new(_sword_hero(1), [_dummy({&"hp": 100000})] as Array[EnemyDef], 1)
+	b.manual_reactions = true
+	_to_hero_turn(b)
+	b.focus = 2.0
+	b.hero_act(&"flurry", 0)
+	var hp := b.enemies[0].hp
+	var rings := 0
+	var now := 0.0
+	var uses := 0
+	while b.has_outgoing():
+		rings += 1
+		assert_eq(b.strike_hits_left(), 3 - rings)
+		assert_true(b.strike_windup() < Battle.STRIKE_WINDUP_MAX / 1.5, "faster rings")
+		b.begin_strike(now)
+		now += b.strike_windup() + 1.0
+		uses += _types(b.update(now)).count("ability")
+	assert_eq(rings, 3)
+	assert_eq(uses, 1, "announced once")
+	assert_true(b.enemies[0].hp < hp)
+	assert_false(b.is_awaiting_hero(), "the turn ends after the third")
+
+
+func test_two_hits_in_one_action_crack_a_shell() -> void:
+	var def := _dummy({&"hp": 100000})
+	def.shell_reduction = 0.75
+	var b := Battle.new(_sword_hero(1), [def] as Array[EnemyDef], 1)
+	_to_hero_turn(b)
+	b.focus = 4.0
+	b.hero_act(&"attack", 0)
+	assert_true(b.enemies[0].has_status(&"shelled"), "one hit doesn't")
+	_to_hero_turn(b)
+	var e := b.hero_act(&"flurry", 0)
+	assert_true(b.enemies[0].has_status(&"cracked"), "Flurry's second hit does")
+	assert_eq(_types(e).count("status"), 1)
 
 
 # --- focus ------------------------------------------------------------------------
@@ -663,15 +711,15 @@ func test_focus_needs_the_ability() -> void:
 	assert_true(b.can_use(&"attack"))
 
 
-func test_auto_tactic_leaves_power_strike_to_the_player() -> void:
+func test_auto_tactic_without_focus_only_attacks() -> void:
 	var hero := _hero()
+	hero.close_mechanic(Hero.FOCUS)
 	hero.train(&"swordplay", 1_000_000)
 	var b := Battle.new(hero, [_dummy({&"hp": 100000, &"spd": 1})] as Array[EnemyDef], 1)
 	var types: Array = []
 	for i in 12:
 		types.append_array(_types(b.step()))
-	assert_false("staggered" in types, "auto-battle is the weaker grinding mode (D-088)")
-	assert_almost_eq(b.focus, 3.0, 0.001, "Focus builds up unspent against one enemy")
+	assert_false("ability" in types, "no abilities before Focus opens (D-178)")
 
 
 func test_focus_comes_from_stats_not_hits() -> void:

@@ -8,6 +8,7 @@ extends Control
 ## Debug args (when run directly): --enemies=wolf+bat (or "wolf,bat")  --autoreturn  --flee (try to flee on the first hero turn)
 ##   --autoreact (dodge or block every attack on time, for recordings)  --auto (start in auto-battle)
 ##   --menu=<keys> (menu keys on the first hero turn, one every 0.5 s: U/D move, E confirm, B back)
+##   --swordplay=<level> (that Swordplay level, and full Focus: to try abilities)
 
 const TURN_TIME := 0.9  # seconds between turns at x1  # TODO(tuning)
 const SPEEDS: Array[float] = [1.0, 2.0, 4.0]
@@ -44,7 +45,7 @@ const LOG_COLORS := {
 	"dodge": Color(0.7, 0.9, 1.0), "parry": Color(0.7, 0.9, 1.0),
 	"fled": Color(0.7, 0.9, 1.0), "flee_failed": Color(1.0, 0.6, 0.4),
 	"block": Color(0.7, 0.9, 1.0), "dodge_failed": Color(1.0, 0.6, 0.4), "no_stamina": Color(1, 1, 1, 0.6),
-	"incoming": Color(1.0, 0.75, 0.45), "strike_perfect": Color(1.0, 0.86, 0.35), "strike_great": Color(0.9, 0.95, 1.0), "winding_up": Color(1.0, 0.4, 0.3), "staggered": Color(0.5, 0.85, 1.0),
+	"incoming": Color(1.0, 0.75, 0.45), "strike_perfect": Color(1.0, 0.86, 0.35), "strike_great": Color(0.9, 0.95, 1.0), "winding_up": Color(1.0, 0.4, 0.3), "interrupted": Color(0.5, 0.85, 1.0),
 	"enraged": Color(1.0, 0.4, 0.3), "status": Color(0.85, 0.85, 0.7),
 	"item": Color(0.5, 0.85, 1.0), "summon": Color(1.0, 0.6, 0.4), "loot": Color(0.9, 0.8, 0.5), "absorb": Color(0.6, 1.0, 0.6), "heal": Color(0.6, 1.0, 0.6),
 }
@@ -82,7 +83,7 @@ const RING_START := 110.0  # TODO(tuning) ring radius when it appears
 ## length in seconds. Only the body moves; HP bars and names stay put.
 ## Status tags under a unit's name (D-081): id → [label, color].
 const STATUS_TAGS := {
-	&"winding_up": ["Winding Up", Color(1.0, 0.4, 0.3)], &"staggered": ["Staggered", Color(0.5, 0.85, 1.0)],
+	&"winding_up": ["Winding Up", Color(1.0, 0.4, 0.3)],
 	&"shelled": ["Shelled", Color(0.6, 0.8, 0.7)], &"cracked": ["Cracked", Color(1.0, 0.85, 0.4)],
 	&"enraged": ["Enraged", Color(1.0, 0.4, 0.3)],
 }
@@ -116,6 +117,7 @@ var _menu_key_timer := 0.0
 func _ready() -> void:
 	var ids: Array[String] = []
 	var flee := false
+	var sword_level := -1
 	_terrain = String(Game.pending_fight.get("terrain", DEFAULT_TERRAIN))
 	if _terrain.is_empty():
 		_terrain = DEFAULT_TERRAIN
@@ -136,6 +138,12 @@ func _ready() -> void:
 			Game.auto_battle = true
 		elif arg.begins_with("--menu="):
 			_menu_keys = arg.trim_prefix("--menu=").to_upper()
+		elif arg.begins_with("--swordplay="):
+			sword_level = int(arg.trim_prefix("--swordplay="))
+	if sword_level >= 0 and Game.pending_fight.is_empty():
+		var s := Game.hero.get_skill(&"swordplay")
+		s.restore(sword_level, 0.0, true)
+		s.apply_to(Game.hero)
 	if ids.is_empty():
 		ids = ["slime", "bat"]
 	var defs: Array[EnemyDef] = []
@@ -165,6 +173,8 @@ func _ready() -> void:
 		_battle.manual_turns = true
 		_battle.stamina = float(_battle.max_stamina())
 		_battle.guard = float(_battle.max_guard())
+		_battle.focus = float(_battle.max_focus())
+	if sword_level >= 0 and Game.pending_fight.is_empty():
 		_battle.focus = float(_battle.max_focus())
 	_frame_clock = not Engine.get_write_movie_path().is_empty()
 	_start_usec = Time.get_ticks_usec()
@@ -782,6 +792,10 @@ func _draw_strike_ring() -> void:
 	draw_line(_unit_pos(Battle.HERO), pos, Color(gold, 0.15 + 0.25 * p), 2.0)
 	draw_arc(pos, 28.0, 0, TAU, 48, Color(1, 1, 1, 0.5), 2.0)
 	draw_arc(pos, lerpf(28.0 + RING_START, 28.0, p), 0, TAU, 64, Color(gold, 0.4 + 0.6 * p), 5.0)
+	# A Flurry's rings still to come (D-200): a gold pip each, under the target.
+	var left := _battle.strike_hits_left()
+	for i in left:
+		draw_circle(pos + Vector2((i - (left - 1) / 2.0) * 14.0, 44.0), 4.0, Color(gold, 0.85))
 
 
 ## Key prompts left of the hero while an attack is in motion (D-110): Dodge and Block when an

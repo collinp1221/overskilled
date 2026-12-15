@@ -35,6 +35,11 @@ const STRIKE_WINDUP_MIN := 0.55  # TODO(tuning)
 const STRIKE_WINDUP_MAX := 1.05  # TODO(tuning)
 ## A hit at least this strong cracks a shell (D-081): Power Strike does, Attack doesn't.
 const SHELL_BREAK_POWER := 2.0  # TODO(tuning)
+## This many hits on a shell in one hero action crack it (D-200): Flurry's second does, so
+## its last two land in full.
+const SHELL_BREAK_HITS := 2  # TODO(tuning)
+## Hits each enemy has taken in the hero's current action (for SHELL_BREAK_HITS).
+var _action_hits: Dictionary[Combatant, int] = {}
 ## True while a Perfect strike's hits land: they crack shells too (D-142).
 var _perfect_strike: bool = false
 
@@ -288,9 +293,14 @@ func step() -> Array[Dictionary]:
 			var ability := _choose_hero_ability()
 			cost = ability.cost
 			events.append_array(_spend_focus(ability))
-			events.append_array(_hero_act(ability, _auto_target(ability), strike_mult(_bot_strike())))
+			var t := _auto_target(ability)
+			_action_hits.clear()
+			for i in maxi(ability.hits, 1):  # each hit timed on its own (D-200)
+				if _alive_enemies().is_empty():
+					break
+				events.append_array(_hero_act(ability, t, strike_mult(_bot_strike())))
+			_action_hits.clear()
 	else:
-		actor.statuses.erase(&"staggered")
 		events.append_array(_enemy_act(actor))
 		events.append_array(_end_enemy_turn(actor))
 	actor.next_time += _turn_delay(actor, cost)
@@ -306,18 +316,33 @@ func hero_act(ability_id: StringName, target: int = -1) -> Array[Dictionary]:
 	var ability := _ability(ability_id)
 	var t: Combatant = enemies[target] if target >= 0 and target < enemies.size() else null
 	var events := _spend_focus(ability)
+	_action_hits.clear()
 	if manual_reactions:
-		# Timed strike (D-089): wait for the ring and the press.
+		# Timed strike (D-089): wait for the ring and the press. One ring per hit (D-200).
 		_awaiting_hero = false
-		outgoing = {"ability": ability, "target": t, "impact": -1.0, "press": -1.0,
-			"windup": _rng.randf_range(STRIKE_WINDUP_MIN, STRIKE_WINDUP_MAX)}
-		var e := _event("striking", "", HERO)
-		e["target_index"] = enemies.find(t) if t and t.is_alive() else enemies.find(_weakest_enemy())
-		events.append(e)
+		events.append(_arm_strike(ability, t, maxi(ability.hits, 1) - 1))
 		return events
-	events.append_array(_hero_act(ability, t))
+	for i in maxi(ability.hits, 1):
+		if _alive_enemies().is_empty():
+			break
+		events.append_array(_hero_act(ability, t))
+	_action_hits.clear()
 	events.append_array(_end_hero_turn(ability.cost))
 	return events
+
+
+## Sets up the next timed strike of `ability` and returns its "striking" event.
+func _arm_strike(ability: AbilityDef, t: Combatant, hits_left: int) -> Dictionary:
+	outgoing = {"ability": ability, "target": t, "impact": -1.0, "press": -1.0, "hits_left": hits_left,
+		"windup": _rng.randf_range(STRIKE_WINDUP_MIN, STRIKE_WINDUP_MAX) / maxf(ability.ring_speed, 0.1)}
+	var e := _event("striking", "", HERO)
+	e["target_index"] = enemies.find(t) if t and t.is_alive() else enemies.find(_weakest_enemy())
+	return e
+
+
+## Hits still to come after the waiting strike (a Flurry's rings, D-200).
+func strike_hits_left() -> int:
+	return int(outgoing.get("hits_left", 0))
 
 
 ## The hero's turn on its default tactic (auto-battle switched on mid-turn, recordings).
@@ -499,11 +524,18 @@ func _land_strike(grade: Strike) -> Array[Dictionary]:
 	var ability: AbilityDef = outgoing["ability"]
 	var target: Combatant = outgoing["target"]
 	var pressed := float(outgoing["press"]) >= 0.0
+	var hits_left := int(outgoing.get("hits_left", 0))
 	outgoing = {}
 	var events := _strike_events(ability, target, grade)
 	# A mistimed press still teaches Precision a little (D-101); no press teaches nothing.
 	if pressed and grade == Strike.NONE:
 		events.append_array(_learn("struck_missed", &"", 1.0))
+	if hits_left > 0 and not _alive_enemies().is_empty():
+		# A Flurry's next ring (D-200): the same target while it stands, else the weakest.
+		events.append(_arm_strike(ability, target if target and target.is_alive() else null, hits_left - 1))
+	else:
+		_action_hits.clear()
+		events.append_array(_end_hero_turn(ability.cost))
 	return events
 
 
@@ -520,7 +552,6 @@ func _strike_events(ability: AbilityDef, target: Combatant, grade: Strike) -> Ar
 	# Learning rolls after the hit, so a graded strike doesn't shift the damage roll.
 	if grade != Strike.NONE:
 		events.append_array(_learn("struck_perfect" if grade == Strike.PERFECT else "struck_great", &"", 1.0))
-	events.append_array(_end_hero_turn(ability.cost))
 	return events
 
 
@@ -726,23 +757,39 @@ func _try_flee() -> Array[Dictionary]:
 	return failed
 
 
-## Default tactic (auto-battle, until the tactics editor; D-190): Power Strike a shelled
-## enemy, Cleave 2+ enemies, Power Strike a lone one, else Attack (as Focus allows).
+## Default tactic (auto-battle, until the tactics editor; D-190, D-200), as Focus allows:
+## Flurry a shelled enemy (else Power Strike it), interrupt a windup with Power Strike, Cleave
+## 2+ enemies, then Power Strike or Flurry a lone one, else Attack.
 func _choose_hero_ability() -> AbilityDef:
-	if _shelled_enemy() and can_use(&"power_strike"):
+	if _shelled_enemy():
+		for id: StringName in [&"flurry", &"power_strike"]:
+			if can_use(id):
+				return _ability(id)
+	if _winding_enemy() and can_use(&"power_strike"):
 		return _ability(&"power_strike")
 	if _alive_enemies().size() >= 2 and can_use(&"cleave"):
 		return _ability(&"cleave")
-	if can_use(&"power_strike"):
-		return _ability(&"power_strike")
+	for id: StringName in [&"power_strike", &"flurry"]:
+		if can_use(id):
+			return _ability(id)
 	return _ability(&"attack")
+
+
+## A living enemy winding up a heavy attack, or null.
+func _winding_enemy() -> Combatant:
+	for e: Combatant in _alive_enemies():
+		if e.winding_attack:
+			return e
+	return null
 
 
 ## The default tactic's target (D-190): Power Strike goes to a shell; otherwise a summoner
 ## first, then the weakest enemy without a shell, then the weakest.
 func _auto_target(ability: AbilityDef) -> Combatant:
-	if ability.id == &"power_strike" and _shelled_enemy():
+	if ability.id in [&"flurry", &"power_strike"] and _shelled_enemy():
 		return _shelled_enemy()
+	if ability.interrupts and _winding_enemy():
+		return _winding_enemy()
 	var open: Array[Combatant] = []
 	for e: Combatant in _alive_enemies():
 		if e.enemy_def.is_summoner():
@@ -776,18 +823,21 @@ func _hero_act(ability: AbilityDef, target: Combatant = null, mult: float = 1.0)
 		var weakest := _weakest_enemy()
 		if weakest:
 			targets.append(weakest)
-	if ability.id != &"attack":
+	if ability.id != &"attack" and _action_hits.is_empty():  # once, not per Flurry hit
 		events.append(_event("ability", "%s uses %s!" % [hero_unit.display_name, ability.display_name], HERO))
 	# The hero's fixed sword (D-118): weapon attacks of its damage type.
 	var type := AttackDef.Type.WEAPON
 	var damage_type := hero.attack_damage_type
 	for t: Combatant in targets:
+		_action_hits[t] = _action_hits.get(t, 0) + 1
+		var winding := t.winding_attack
 		events.append_array(_hit(hero_unit, t, ability.power * mult, type, damage_type, ability.display_name))
-		if ability.stagger > 0.0 and t.is_alive():
-			# Staggered (D-081): its next turn comes later. A windup is delayed too.
-			t.next_time += _turn_delay(t, 100.0 * ability.stagger)
-			t.statuses[&"staggered"] = -1
-			events.append(_event("staggered", "%s is staggered!" % t.display_name, _index_of(t)))
+		if ability.interrupts and winding and t.is_alive():
+			# Interrupted (D-200): the heavy attack it was winding up is lost.
+			t.winding_attack = null
+			t.statuses.erase(&"winding_up")
+			events.append(_event("interrupted", "%s's %s is broken off!" % [t.display_name, winding.display_name],
+				_index_of(t)))
 	return events
 
 
@@ -909,7 +959,8 @@ func _hit(attacker: Combatant, target: Combatant, power: float, type: AttackDef.
 		return events
 	var damage := _damage(attacker, target, power, damage_type, type == AttackDef.Type.MAGIC)
 	if target.has_status(&"shelled"):
-		if power >= SHELL_BREAK_POWER - 0.0001 or (attacker.is_hero and _perfect_strike):
+		if power >= SHELL_BREAK_POWER - 0.0001 or (attacker.is_hero and _perfect_strike) \
+				or (attacker.is_hero and _action_hits.get(target, 0) >= SHELL_BREAK_HITS):
 			# The cracking hit lands in full.
 			target.statuses.erase(&"shelled")
 			target.statuses[&"cracked"] = target.enemy_def.shell_crack_turns

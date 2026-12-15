@@ -65,7 +65,7 @@ enemies do** (attack patterns, groups, statuses).
 
 - **The first people beat:** Maren's village, its fields eaten by a blight. The hero is already
   stronger than anyone in it (the System's scans of the villagers).
-- **Teaches:** **Focus**: Power Strike for shells, Cleave for packs, and target order (hit the
+- **Teaches:** **Focus**: Flurry for shells, Cleave for packs, and target order (hit the
   summoner). **Clearing it opens Block.** Statuses (poison) moved out: they don't exist yet.
 - **Shape:** the village is the camp (its hearth heals); three spokes in any order (fields, old
   dig, rot wood), then the blight's heart.

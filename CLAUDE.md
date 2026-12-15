@@ -51,7 +51,8 @@ Exploration has `--autowalk=<U/D/L/R letters>`, a scripted walk (`I` presses int
 `--nameprompt` opens the title's name prompt).
 Battle (`res://scenes/battle/battle.tscn`) has `--enemies=wolf+bat`, `--terrain=<char or name>` (the ground it's drawn on, e.g. `--terrain=forest`), `--flee` (try to flee on the first turn), `--autoreturn`
 (leave the result screen after 2 s, so autowalk recordings continue through fights), `--autoreact` (dodge or block every
-attack on time), `--auto` (auto-battle) and `--menu=<U/D/E/B keys>` (scripted command-menu keys).
+attack on time), `--auto` (auto-battle), `--menu=<U/D/E/B keys>` (scripted command-menu keys) and `--swordplay=<level>`
+(that Swordplay level with full Focus, to try abilities).
 Pass them as plain args: PowerShell strips a bare `--`, so scenes read both
 `OS.get_cmdline_args()` and `OS.get_cmdline_user_args()`. Quote args with commas
 (`'--groups=wolf,bat'`): unquoted, PowerShell splits them into separate args.

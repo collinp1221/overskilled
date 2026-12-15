@@ -16,7 +16,7 @@ var summons_done: int = 0
 ## Its own turns so far (D-190: summoners count them).
 var turns_taken: int = 0
 ## Statuses (D-081): id → turns left, -1 = until something removes it. Ids: winding_up,
-## staggered, shelled, cracked, enraged. Turn counts tick down at the end of its own turns.
+## shelled, cracked, enraged. Turn counts tick down at the end of its own turns.
 var statuses: Dictionary[StringName, int] = {}
 ## The heavy attack it's winding up (with the winding_up status).
 var winding_attack: AttackDef

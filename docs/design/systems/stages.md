@@ -96,7 +96,7 @@ kept **short** (target 15–20 minutes to the Rootwarden): the hero has the fewe
   Footwork can grow, so turns alternate evenly and "keeping up" doesn't fire here. Each enemy's
   ATK was scaled by its old SPD / 10 (slime 3.6, bat 6, wolf 13, Bristleback 10.8, Rootwarden
   7.8, sporeling 5.4, Shellback 7, Alpha Wolf 22.5; TODO(tuning)).
-- **The Shellback, softened (D-188):** HP 75, DEF 7 (was 90 / 12): without Power Strike to
+- **The Shellback, softened (D-188):** HP 75, DEF 7 (was 90 / 12): without an ability to
   crack it (Focus waits for arc 2) it took ~20 hits from a fresh hero. Still the Trail's
   highest DEF. TODO(tuning).
 - **The Rootwarden (D-183, D-178):** retuned for Attack only and no Cleave: HP 380, ATK 7.8,
@@ -139,20 +139,20 @@ Dodge opened on the Trail clear, and Stamina was raised for it (starts full at 2
 
 ### The third trial: Hollowmere (D-190)
 Maren's village (D-180), opened by the caves; Maren sends the hero there after the caves. It
-teaches **Focus**, opened by the caves' clear: Power Strike and Cleave arrive together (the hero
+teaches **Focus**, opened by the caves' clear: Flurry and Cleave arrive together (D-200) (the hero
 is far past Swordplay 100 by now). **Clearing it opens Block** (taught in stage 4).
 - **The village is the camp:** the hearth (a lit `campfire`) is the only place to heal. Four
   cottages (`prop house`), **Elder Hollis** (`data/dialogue/elder_hollis.tres`: a first meeting
   and an after-clear line) and Bram, a farmer; the System scans them (Swordplay 3 to 6).
 - **Three spokes, any order,** each leaning on one use of Focus (zones, TODO(tuning)):
   1. **The fields** (`f`, west): Blightling packs of 2–4, a wolf with them. Cleave.
-  2. **The old dig** (`d`, east): Husk Beetles (shelled) and Shellbacks. Power Strike, or a
+  2. **The old dig** (`d`, east): Husk Beetles (shelled) and Shellbacks. Flurry, or a
      Perfect strike, cracks a shell.
   3. **The rot wood** (`r`, north): Rotcallers summon a Blightling on their first turn and
      every 3 turns, up to 2 standing. Hit the caller first.
   4. **The blight's heart** (past the rot wood): the **Blightmother**, a shelled summoner (two
-     Blightlings every 4 turns) with a 2-hit Thorn Lash and a heavy Rot Slam. HP 650, ATK 22,
-     DEF 16, SPD 9.
+     Blightlings every 4 turns) with a 2-hit Thorn Lash and a heavy Rot Slam. HP 520 (650 before D-200: Power
+     Strike's stagger had been holding back her slam), ATK 22, DEF 16, SPD 9.
 - **Numbers** are set for a hero fresh from the caves (HP ~169, ATK ~36, DEF ~21, SPD ~16):
   Blightling 80/26/6 SPD 12, Husk Beetle 200/32/16 SPD 10, Rotcaller 150/28/12 SPD 12
   (HP/ATK/DEF), TODO(tuning).
