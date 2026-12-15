@@ -142,13 +142,9 @@ S = shrine swordplay 5 hidden
   no XP, loot or learning; the hero's HP restored) at full HP with 50% reactions: Negligible
   (all won, never below 85% HP), Low (95%+ won), Moderate (60%+), High (20%+), Severe. Cached by
   enemies and the hero's total level (`Explorer.threat`), so it moves as the hero grows.
-- **Fights resolved in passing (D-154):** a normal enemy or random encounter is fought off-screen
-  when the System rates it Negligible, the hero has beaten every enemy in it before (flags
-  `beaten:<enemy id>`, set on any win) and has at least half HP. It's a real battle with 50%
-  reactions, so XP, gold, loot and learning are real: a log line ("Threat negligible: dealt with
-  in passing (+14 XP, +5 gold).") and System Prompts for skills learned. Elites and guardians are
-  always fought. Measured: at Lv 3 / 100 / 60 / 40, the meadow lessons and lone wolves resolve in
-  passing; wolf + bat and Bristlebacks are still Low.
+- **Every fight is fought (D-193):** fights resolved in passing (D-154) are gone: an encounter
+  always opens the battle screen, however weak, so skills only grow from fights the player
+  plays (or flees). Old saves may still hold `beaten:<enemy id>` flags; nothing reads them.
 - **NPCs who change (D-152):** a `DialogueDef` (`data/dialogue/*.tres`) has a speaker and an
   ordered list of `DialogueLine`s, each with text, scans and conditions: a world
   `flag` (story progress, and authored time skips, D-181), `min_total_level`. The NPC says the last line whose conditions hold.

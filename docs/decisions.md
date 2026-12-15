@@ -1717,3 +1717,9 @@ or a separate menu on the console. Claude built the spot:
   Learned; the cursor starts on the first one waiting. The stage console lists stages only.
 - The clear panel, prompts and status screen now point to the proving ring. Supersedes D-191's
   "listed first on the console".
+
+### D-193: No more fights in passing (2026-12-15)
+The user, from playtesting: gaining Swordplay and the like from walking around goes against
+learning by doing (D-115). Fights resolved in passing (D-154) are removed: every encounter opens
+the battle screen, however weak. Supersedes D-154. The `beaten:<enemy>` flags it used are no
+longer set.

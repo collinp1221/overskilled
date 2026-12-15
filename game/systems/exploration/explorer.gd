@@ -74,9 +74,6 @@ const TRIAL_FLAG := "trial_offered:"
 const TRAINER_LOCKED := "The construct is dark. It doesn't answer you yet."
 ## An explicit page break in NPC and sign text (D-146). The scene also pages long text itself.
 const PAGE_BREAK := " // "
-## A Negligible fight resolves without the battle screen (D-154) only when the hero has at
-## least this share of HP, and has beaten every enemy in it before.
-const AUTO_RESOLVE_HP := 0.5  # TODO(tuning)
 ## Re-entering a stage: time has passed there, but how much the System can't say (D-155).
 ## Time skips themselves are authored story beats, not a clock (D-181). Placeholder wording.
 const RETURN_PROMPT := "World: %s. Time elapsed: unknown."
@@ -371,8 +368,6 @@ func resolve_fight(won: bool, gold: int = 0, enemy_hp_left: float = 0.0, fled: b
 		message.emit("Beaten by the %s, you wake up somewhere safe. (Lost %d gold.)" % [enemy_name, lost])
 		return
 	world.gold += gold
-	for id: String in fight["enemies"]:
-		world.set_flag("beaten:" + id)  # known foes can be resolved in passing later (D-154)
 	var key: String = fight["key"]
 	if not key.is_empty():
 		# Normal enemies come back when their map is entered again (D-040). Elites and guardians don't.
@@ -543,41 +538,8 @@ func _start_fight(enemies: Array[String], kind: String, key: String, xp_bonus: f
 	# "terrain": the ground under the hero, which the battle is drawn on (D-131).
 	_fight = {"enemies": enemies, "enemy": enemies[0], "kind": kind, "key": key, "xp_bonus": xp_bonus,
 		"terrain": map.terrain_at(world.pos)}
-	if _outclassed(enemies, kind):
-		_auto_resolve()
-		return
+	# Every fight is fought on screen (D-193): no more resolving in passing (D-154).
 	fight_started.emit(_fight.duplicate())
-
-
-## A fight the hero has long outgrown (D-154): a normal enemy or random encounter, every
-## enemy beaten before, the System rates it Negligible, and the hero isn't badly hurt.
-func _outclassed(enemies: Array[String], kind: String) -> bool:
-	if not kind in ["enemy", "random"] or hero.hp < AUTO_RESOLVE_HP * hero.max_hp():
-		return false
-	for id: String in enemies:
-		if not world.has_flag("beaten:" + id):
-			return false
-	return threat(enemies)["level"] == Threat.Level.NEGLIGIBLE
-
-
-## Fights the outclassed fight off-screen (D-154): a real battle with a typical player's
-## reactions, so the XP, loot and learning are real, shown as a log line and System Prompts.
-func _auto_resolve() -> void:
-	var defs: Array[EnemyDef] = []
-	for id: String in _fight["enemies"]:
-		defs.append(EnemyDef.load_by_id(StringName(id)))
-	var b := Battle.new(hero, defs, _rng.randi_range(1, 1 << 30))
-	b.bot_reaction = Threat.REACTION
-	var events := b.run_to_end()
-	if not b.won():
-		resolve_fight(false, 0, b.enemy_hp_left())
-		return
-	var gold := int(b.rewards.get("gold", 0))
-	message.emit("Threat negligible: dealt with in passing (+%d gold)." % gold)
-	for e: Dictionary in events:
-		if e["type"] in ["learn", "level_up"]:
-			system_prompt.emit(String(e["text"]))
-	resolve_fight(true, gold)
 
 
 ## Random encounters (D-054): the tile's zone and terrain pick a table; after a few

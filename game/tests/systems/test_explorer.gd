@@ -932,40 +932,21 @@ func test_maren_changes_with_the_story() -> void:
 	assert_true(_maren_says(cleared).begins_with("\"The Rootwarden, felled."))
 
 
-# --- outclassed fights (D-154) --------------------------------------------------------
+# --- no fights in passing (D-193) ------------------------------------------------------
 
-func test_a_negligible_fight_with_known_foes_resolves_in_passing() -> void:
+func test_a_negligible_fight_is_still_fought() -> void:
+	# D-193 (reverses D-154): skills grow from fights played, not from walking past them.
 	var ex := _explorer()
-	ex.hero.open_mechanic(Hero.DODGE)  # without reactions slime + bat aren't Negligible (D-183)
+	ex.hero.open_mechanic(Hero.DODGE)
 	ex.hero.open_mechanic(Hero.BLOCK)
-	_use(ex, Vector2i.DOWN)  # slime + bat: Negligible for a new hero, but never beaten
-	assert_eq(_fights.size(), 1, "a first meeting is always fought")
+	_use(ex, Vector2i.DOWN)  # slime + bat: Negligible for a new hero
 	ex.resolve_fight(true, 3)
-	assert_true(ex.world.has_flag("beaten:slime") and ex.world.has_flag("beaten:bat"))
 	ex._change_map("b", WorldState.NO_POS, "@")
 	ex._change_map("a", WorldState.NO_POS, "@")  # the slime and bat are back
 	ex.world.pos = Vector2i(0, 0)
-	var gold := ex.world.gold
 	_use(ex, Vector2i.DOWN)
-	assert_eq(_fights.size(), 1, "no battle screen this time")
-	assert_false(ex.is_fighting())
-	assert_true(ex.visible_marker_at(Vector2i(0, 1)) == null, "beaten")
-	assert_true(ex.world.gold > gold, "gold earned")
-
-
-func test_elites_and_hurt_heroes_still_fight() -> void:
-	var ex := _explorer()
-	ex.world.set_flag("beaten:wolf")
-	ex.world.pos = Vector2i(5, 1)
-	_use(ex, Vector2i.RIGHT)  # the elite wolf
-	assert_eq(_fights.size(), 1, "elites are never resolved in passing")
-	ex.resolve_fight(true)
-	ex.world.set_flag("beaten:slime")
-	ex.world.set_flag("beaten:bat")
-	ex.world.pos = Vector2i(0, 0)
-	ex.hero.hp = 10.0
-	_use(ex, Vector2i.DOWN)
-	assert_eq(_fights.size(), 2, "badly hurt: the fight is shown")
+	assert_eq(_fights.size(), 2, "the battle screen again")
+	assert_true(ex.is_fighting())
 
 
 # --- calibrating constructs (D-156) ----------------------------------------------------
