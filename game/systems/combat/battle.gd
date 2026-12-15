@@ -38,6 +38,9 @@ const SHELL_BREAK_POWER := 2.0  # TODO(tuning)
 ## This many hits on a shell in one hero action crack it (D-200): Flurry's second does, so
 ## its last two land in full.
 const SHELL_BREAK_HITS := 2  # TODO(tuning)
+## The auto tactic finishes off an enemy it surely kills in this many goes before anything else
+## but shells and windups (D-207).
+const FINISH_WITHIN := 2  # TODO(tuning)
 ## Hits each enemy has taken in the hero's current action (for SHELL_BREAK_HITS).
 var _action_hits: Dictionary[Combatant, int] = {}
 ## True while a Perfect strike's hits land: they crack shells too (D-142).
@@ -913,6 +916,18 @@ func _auto_target(ability: AbilityDef) -> Combatant:
 		return _shelled_enemy()
 	if ability.interrupts and _winding_enemy():
 		return _winding_enemy()
+	# Finish off an enemy this action surely kills within two goes (D-207): the fewest goes, then
+	# the most dangerous. One fewer attacker beats chipping at a summoner (a Rot Wisp beside a
+	# Rotcaller).
+	var quick: Combatant = null
+	var quick_goes := FINISH_WITHIN + 1
+	for e: Combatant in _alive_enemies():
+		var goes := _goes_to_kill(ability, e)
+		if goes < quick_goes or (goes == quick_goes and quick and e.stat(&"atk") > quick.stat(&"atk")):
+			quick = e
+			quick_goes = goes
+	if quick:
+		return quick
 	var open: Array[Combatant] = []
 	for e: Combatant in _alive_enemies():
 		if e.enemy_def.is_summoner():
@@ -924,6 +939,18 @@ func _auto_target(ability: AbilityDef) -> Combatant:
 		if best == null or e.hp < best.hp:
 			best = e
 	return best if best else _weakest_enemy()
+
+
+## How many uses of `ability` surely kill `e`, at the low end of the damage spread (a shell
+## counted): FINISH_WITHIN + 1 or more means "not soon".
+func _goes_to_kill(ability: AbilityDef, e: Combatant) -> int:
+	var per_hit := _damage_base(hero_unit, e, ability.power, hero.attack_damage_type) * (1.0 - DAMAGE_SPREAD)
+	if e.has_status(&"shelled"):
+		per_hit *= 1.0 - e.enemy_def.shell_reduction
+	var per_go := per_hit * maxi(ability.hits, 1)
+	if per_go <= 0.0:
+		return FINISH_WITHIN + 1
+	return ceili(e.hp / per_go)
 
 
 ## A living enemy with its shell up (a summoner first), or null.
@@ -1161,20 +1188,30 @@ func _check_enrage(u: Combatant) -> Array[Dictionary]:
 ## Works the same at any scale (Disgaea-style numbers). TODO(tuning)
 ## resist < 0 = weakness (more damage), 1 = immune, > 1 = absorbs: returns a negative
 ## number, the HP the target heals (D-038).
-func _damage(attacker: Combatant, target: Combatant, power: float, damage_type: StringName,
+## A hit's damage before the random spread and rounding: ATK, DEF, resistance, slayer skills.
+func _damage_base(attacker: Combatant, target: Combatant, power: float, damage_type: StringName,
 		magic: bool = false) -> float:
 	var atk := attacker.stat(&"matk" if magic else &"atk")
 	var def := target.stat(&"mdef" if magic else &"def")
-	var dmg := atk * power * atk / maxf(atk + def, 0.001) * _rng.randf_range(1.0 - DAMAGE_SPREAD, 1.0 + DAMAGE_SPREAD)
-	var resist := 0.0
-	if not damage_type.is_empty():
-		resist = target.stat(DamageTypes.resist_stat(damage_type))
-		if DamageTypes.is_physical(damage_type):
-			resist = minf(resist, 1.0)
-		dmg *= 1.0 - resist
+	var dmg := atk * power * atk / maxf(atk + def, 0.001) * (1.0 - _resist(target, damage_type))
 	# Slayer skills (D-103): the hero deals more damage to an enemy family.
 	if attacker.is_hero and target.enemy_def and not target.enemy_def.family.is_empty():
 		dmg *= 1.0 + attacker.stat(StringName("%s_slayer" % target.enemy_def.family))
+	return dmg
+
+
+func _resist(target: Combatant, damage_type: StringName) -> float:
+	if damage_type.is_empty():
+		return 0.0
+	var resist := target.stat(DamageTypes.resist_stat(damage_type))
+	return minf(resist, 1.0) if DamageTypes.is_physical(damage_type) else resist
+
+
+func _damage(attacker: Combatant, target: Combatant, power: float, damage_type: StringName,
+		magic: bool = false) -> float:
+	var dmg := _damage_base(attacker, target, power, damage_type, magic) \
+		* _rng.randf_range(1.0 - DAMAGE_SPREAD, 1.0 + DAMAGE_SPREAD)
+	var resist := _resist(target, damage_type)
 	if resist > 1.0:
 		return -maxf(roundf(-dmg), 1.0)
 	if resist == 1.0:

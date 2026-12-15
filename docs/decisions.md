@@ -1858,3 +1858,11 @@ numbers (stages.md, balance.md):
   sim at every reaction level).
 - Five or more enemies in battle stand in two staggered columns.
 - Not added: random fights in the heart's marsh (small, far from the hearth).
+
+### D-207: The auto tactic finishes off what it surely kills within two goes (2026-12-15)
+The user agreed to try it after D-206: the tactic hit a summoner first, so beside a Rotcaller a
+Rot Wisp never died. Now, after shells and windups, it targets an enemy the chosen action surely
+kills within two goes (low end of the damage spread, shells counted; fewest goes, then highest
+ATK), before a summoner. Simulated, stages 1 and 2 don't move; Rotcaller + Rot Wisp 2 → 26% (0.5),
+8 → 89% (0.8); the Blightmother 7 / 53% → 99 / 100% (her summons die as they come). Auto-battle
+itself (reactions 0) barely moves. Her tuning is an open question.

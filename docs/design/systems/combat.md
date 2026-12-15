@@ -114,7 +114,9 @@ the turn. The menu itself is presentation only (`scenes/battle/battle.gd`).
 - **Default tactic (auto-battle, D-190, D-200):** as Focus allows, Flurry an enemy with its
   shell up (Power Strike it if there's no Flurry), else Power Strike an enemy winding up, else
   Cleave 2+ enemies, else Power Strike or Flurry a lone one, else Attack. Targets: the shell or
-  the windup for those, otherwise a summoner first, then the weakest enemy without a shell.
+  the windup for those, otherwise an enemy the action surely kills within two goes (D-207: the
+  fewest goes at the low end of the damage spread, then the highest ATK), then a summoner, then
+  the weakest enemy without a shell.
   Off manual, each of Flurry's hits is timed on its own by the bot.
 - Enemies have their own attacks, each tagged with a **type**: `weapon`, `natural`
   (claws, bites) or `magic`. Traits care about this.

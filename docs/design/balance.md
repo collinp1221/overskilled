@@ -63,6 +63,20 @@ and the Rotcaller don't use these abilities and didn't change.
 | Rotcaller + Blightling (existing) | 0 / 40 / 86% |
 | Rotcaller + Husk Beetle (existing, dropped) | 0 / 0 / 0% |
 
+**D-207, the tactic finishes off what it kills within two goes** (same builds; only the groups
+that moved; stages 1 and 2 unchanged):
+
+| Group | Before | After |
+|---|---|---|
+| Rotcaller + Rot Wisp | 0 / 2 / 8% | 0 / 26 / 89% |
+| Rotcaller + Blightling | 0 / 40 / 86% | 0 / 53 / 95% |
+| 3 Blightlings | 72 / 100 / 100% | 69 / 100 / 100% |
+| Blightmother (350/170/300) | 0 / 7 / 53% | 0 / 99 / 100% |
+
+The sims stand in for a player choosing targets at every reaction level; only reactions 0 is
+auto-battle, and it barely moved. The Blightmother falls easily once her Blightlings die as they
+come: her HP (450) was tuned on summoner-first targeting (open question).
+
 The Rot Wisp first poisoned (2 stacks a turn); with a Rotcaller that was unwinnable even wisp
 first, so it hits for poison damage without the status. The auto tactic never kills the wisp
 first (see open-questions). Stage-level fights to clear not re-measured (no stage sim kept).

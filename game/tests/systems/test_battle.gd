@@ -183,10 +183,11 @@ func test_auto_tactic_flurries_a_shell() -> void:
 
 
 func test_auto_tactic_hits_the_summoner_first() -> void:
-	var b := Battle.new(_focus_hero(), [_dummy({&"hp": 5}), _caller(3, 3)] as Array[EnemyDef], 1)
+	# The other one is weaker but not killed in one blow (that would come first, D-207).
+	var b := Battle.new(_focus_hero(), [_dummy({&"hp": 300}), _caller(3, 3)] as Array[EnemyDef], 1)
 	b.focus = 0.0  # a plain Attack
 	b.step()
-	assert_almost_eq(b.enemies[0].hp, 5.0, 0.001, "the weak one is left alone")
+	assert_almost_eq(b.enemies[0].hp, 300.0, 0.001, "the weak one is left alone")
 	assert_true(b.enemies[1].hp < 400.0)
 
 
@@ -1489,3 +1490,16 @@ func test_a_dodge_avoids_being_sundered() -> void:
 	assert_false(b.hero_unit.has_status(&"sundered"))
 	b._resolve_attack(b.enemies[0], cleave, Battle.Reaction.NONE)
 	assert_true(b.hero_unit.has_status(&"sundered"))
+
+
+func test_auto_finishes_off_a_fragile_enemy_before_the_summoner() -> void:
+	# D-207: a fragile enemy dies first, even beside a summoner.
+	var b := Battle.new(_hero(), [load("res://data/enemies/rotcaller.tres"),
+		load("res://data/enemies/rot_wisp.tres")] as Array[EnemyDef], 1)
+	var attack := b._ability(&"attack")
+	var wisp := b.enemies[1]
+	wisp.hp = 2.0
+	assert_true(b._goes_to_kill(attack, wisp) <= Battle.FINISH_WITHIN)
+	assert_eq(b._auto_target(attack), wisp, "falls in a go or two: it goes first")
+	wisp.hp = wisp.max_hp() * 100.0
+	assert_eq(b._auto_target(attack), b.enemies[0], "too tough to finish: the summoner first")
