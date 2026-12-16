@@ -1966,3 +1966,8 @@ faster Pillarfall. SPD 12 → 15. New general mechanics: `EnemyPhase` (HP-trigge
 Tuned against a stage hero and the user's own hero from the play log (the sim gained `--skills`
 and `--perfect`): 18 / 72% and 52 / 95% at 0.5 / 0.8. Numbers in balance.md.
 
+### D-220: The Stone Warden a step harder (2026-12-15)
+The user beat the three-phase Warden at 25% HP and found it fun but "maybe could be a bit
+harder". HP 1000 → 1100, ATK 31 → 32, MATK 19 → 20 (the measured row in balance.md): their hero
+goes from 52 / 95% to 34 / 85% at reactions 0.5 / 0.8.
+

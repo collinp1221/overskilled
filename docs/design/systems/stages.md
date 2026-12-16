@@ -207,7 +207,7 @@ is far past Swordplay 100 by now). **Clearing it opens Block** (taught in stage 
 - **Groups:** outer adds a Hound pair and Sentinel + Splinter; middle adds Mote + Golem, two
   Motes + Shell, Sentinel + Hound, Sentinel + Mote + Splinter; the last stretch adds two Hounds +
   Splinter, Sentinel + two Splinters, and the Knight.
-- **The Stone Warden** (three phases, D-219): HP 1000, ATK 31, MATK 19, DEF 30, SPD 15, all
+- **The Stone Warden** (three phases, D-219, D-220): HP 1100, ATK 32, MATK 20, DEF 30, SPD 15, all
   TODO(tuning). The arc's final exam, a phase for each lesson:
   1. **The Keeper** (100–66%): **Stone Sword** (1.2, sunders: dodge it), **Shard Rain** (3 magic
      hits of 0.45, bleed: block them), **Pillarfall** (heavy 2.3, a turn's windup: interrupt it

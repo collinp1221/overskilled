@@ -108,10 +108,10 @@ id = &"stone_warden"
 display_name = "Stone Warden"
 family = &"construct"
 stats = Dictionary[StringName, float]({
-&"atk": 31.0,
+&"atk": 32.0,
 &"def": 30.0,
-&"hp": 1000.0,
-&"matk": 19.0,
+&"hp": 1100.0,
+&"matk": 20.0,
 &"spd": 15.0
 })
 attacks = Array[ExtResource("1_xy03l")]([SubResource("Resource_tkr7q"), SubResource("Resource_5wg5b"), SubResource("Resource_34cu3")])

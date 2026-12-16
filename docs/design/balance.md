@@ -373,8 +373,10 @@ Two heroes (dodge + Focus + block), 150 seeds, reactions 0 / 0.5 / 0.8:
 |---|---|---|
 | Old (one phase, HP 1450) | — | 79 / 100% at 0.5 / 0.8 (perfect 0.3) |
 | Three phases, HP 1450, ATK 40, MATK 25, SPD 16 | 0 / 0 / 1% | 0 / 3 / 36% |
-| HP 1100, ATK 32, MATK 20, Pillarfall 2.3, SPD 15 | 0 / 8 / 49% | 0 / 34 / 85% |
-| **HP 1000, ATK 31, MATK 19, Pillarfall 2.3, SPD 15 (kept)** | **0 / 18 / 72%** | **0 / 52 / 95%** |
+| **HP 1100, ATK 32, MATK 20, Pillarfall 2.3, SPD 15 (kept, D-220)** | **0 / 8 / 49%** | **0 / 34 / 85%** |
+| HP 1000, ATK 31, MATK 19, Pillarfall 2.3, SPD 15 (D-219) | 0 / 18 / 72% | 0 / 52 / 95% |
 
 The two heroes are far apart, so no setting fits both targets (25 / 85% and 45 / 85%); the
-kept one is a real fight for a strong hero and beatable with good play for a stage hero.
+D-219 kept the easier one. The user's first real fight against it (play log, 19:37): won in 25
+turns at 49 / 201 HP (25%), 20 attacks in, 16 afflictions, 6 blocks (5 perfect) to 4 dodges,
+both phases reached; "maybe could be a bit harder". D-220 moved to the harder row.

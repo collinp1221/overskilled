@@ -1529,7 +1529,9 @@ func _draw_overlay(font: Font) -> void:
 		_draw_construct_menu(font)
 		return
 	var panel := Rect2((size.x - 720) / 2.0, 90, 720, 460)
-	var entries := _board_entries() if _overlay != "clear" else []
+	var entries: Array[Resource] = []
+	if _overlay != "clear":
+		entries = _board_entries()
 	var worlds := _board_worlds(entries)
 	if worlds > 1:  # D-211: room for a heading per world
 		panel = Rect2((size.x - 720) / 2.0, 30, 720, 72 + entries.size() * BOARD_ROW + worlds * BOARD_HEADING + 50)
