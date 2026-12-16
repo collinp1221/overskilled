@@ -293,22 +293,30 @@ func _draw_row(font: Font, i: int) -> void:
 	var name_text := "%s" % g.label
 	draw_string(font, Vector2(x, text_y), name_text, HORIZONTAL_ALIGNMENT_LEFT, -1, text_size, Color(1, 1, 1, alpha))
 	var name_w := font.get_string_size(name_text, HORIZONTAL_ALIGNMENT_LEFT, -1, text_size).x
+	# Levels gained, right-aligned, growing a little with the count.
+	# Compact rows (narrow columns) show just "+44", so long names still fit.
+	var up_text := "" if ups <= 0 else "+%d" % ups if compact else "+%d LEVEL%s" % [ups, "S" if ups > 1 else ""]
+	var up_size := 17 if compact else 20 + mini(ups, 40) / 4
+	var up_w := font.get_string_size(up_text, HORIZONTAL_ALIGNMENT_LEFT, -1, up_size).x if ups > 0 else 0.0
 	var rank_name := SkillRanks.get_default().rank_name(g.rank_at(level))
 	var lv_text := "Lv %d" % level + ("  %s" % rank_name if not rank_name.is_empty() else "")
 	var lv_pos := Vector2(x + name_w + 14, text_y)
+	# A long name and rank shrink to stay clear of the gain, then drop the rank.
+	var room := width - (name_w + 14) - up_w - 14
+	var lv_size := text_size
+	while lv_size > text_size - 4 and font.get_string_size(lv_text, HORIZONTAL_ALIGNMENT_LEFT, -1, lv_size).x > room:
+		lv_size -= 1
+	if font.get_string_size(lv_text, HORIZONTAL_ALIGNMENT_LEFT, -1, lv_size).x > room:
+		lv_text = "Lv %d" % level
+		lv_size = text_size
 	var lv_color := Color.WHITE.lerp(GOLD, minf(pop * 1.5 + (0.6 if ups > 0 else 0.0), 1.0))
 	lv_color.a = alpha
-	_draw_scaled(font, lv_text, lv_pos, text_size, 1.0 + 0.6 * pop, lv_color)
+	_draw_scaled(font, lv_text, lv_pos, lv_size, 1.0 + 0.6 * pop, lv_color)
 	if g.discovered:
-		var lv_w := font.get_string_size(lv_text, HORIZONTAL_ALIGNMENT_LEFT, -1, text_size).x
+		var lv_w := font.get_string_size(lv_text, HORIZONTAL_ALIGNMENT_LEFT, -1, lv_size).x
 		_draw_new_tag(font, Vector2(lv_pos.x + lv_w + 14, text_y), compact)
-	# Levels gained, right-aligned, growing a little with the count.
 	if ups > 0:
-		# Compact rows (narrow columns) show just "+44", so long names still fit.
-		var up_text := "+%d" % ups if compact else "+%d LEVEL%s" % [ups, "S" if ups > 1 else ""]
-		var up_size := 17 if compact else 20 + mini(ups, 40) / 4
-		var w := font.get_string_size(up_text, HORIZONTAL_ALIGNMENT_LEFT, -1, up_size).x
-		_draw_scaled(font, up_text, Vector2(x + width - w, text_y), up_size, 1.0 + 0.35 * pop, GOLD, w)
+		_draw_scaled(font, up_text, Vector2(x + width - up_w, text_y), up_size, 1.0 + 0.35 * pop, GOLD, up_w)
 	# The bar.
 	var bar := _bar_rect(i)
 	draw_rect(bar, Color(0.06, 0.09, 0.14, 0.95 * alpha))
