@@ -1978,3 +1978,16 @@ Prompts wait while the Stage Clear window is up; a stage's `clear_last_word` com
 other prompt (the clear's, the constructs'), and an **alone** prompt waits until the screen has
 been empty for a second, then shows by itself, larger, for 5 s. Timings TODO(tuning).
 
+### D-222: What exploration hands out (direction, 2026-12-15)
+The user finds exploring weak: "nothing is worth finding", and the world feels empty (measured:
+things to find per 100 walkable tiles fall from 2.5 on the Trail to 0.33 at the Pillar, against
+the 1 per 10×10 target). Agreed direction:
+- **No skill manuals:** levels for nothing cut against learning by doing.
+- **No equipment in arc 1:** power comes from the character (gear that grows stays a later
+  layer, D-175).
+- **Combat items in chests**, and a **shop** to buy them (D-118's "no shops" is lifted for these).
+- **Found techniques:** a few new moves in chests, each its own skill learned at level 1 when
+  found and grown only by using it. List drafted for the user (open-questions.md).
+- **No remains of past candidates in arc 1:** arc 1 is about the world itself.
+Shrines' ×2 is under discussion.
+

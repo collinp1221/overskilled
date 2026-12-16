@@ -35,6 +35,15 @@ Remove an entry when it's settled, and log the answer in `decisions.md`.
   Footwork; inverts to Hasted), Chilled (stacks, 3 = Frozen, lose a turn; Burning cancels it),
   Blinded (incoming rings appear late; block, Perception), Fatigued (no Stamina regen), Dazed
   (no Focus gain). One per stage, picked as the stages are designed.
+- **Exploration rewards (D-222), drafts for the user:**
+  - **Found techniques**, one per stage, each usable the moment it's found: Follow-Through
+    (Trail: a Perfect strike lands a free extra hit), Counterstep (Ember Caves: a dodge late in
+    the window answers with a quick strike), Clear Head (Hollowmere: Focus to shake off
+    afflictions), Sunder (the Pillar: a strike that cuts the enemy's DEF). Spares: Second Wind,
+    Feint, Sweep. Names and numbers are placeholders.
+  - **Combat items** for chests and the shop: which, their prices, where the shop is.
+  - **Shrines:** ×2 is worth about +70 levels of one skill on the 1% curve (four guardians, ×16
+    on every skill, about +280). Keep ×2, or ×1.5 (+41) if shrines get more common?
 - **More statuses (after D-201):** hero-on-enemy statuses from abilities or skill traits (e.g.
   Cleave applying Bleed, a fire ability Burning), never from timing, with combinations (Flurry
   on a bleeding enemy, Burning thaws Chill); should a Field Medicine item cure statuses? (Exposed after a mistimed dodge was dropped: a mistimed
