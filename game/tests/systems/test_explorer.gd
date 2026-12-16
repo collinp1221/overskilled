@@ -984,6 +984,31 @@ func test_clear_prompts_play_on_the_first_clear_only() -> void:
 
 
 
+func test_a_last_word_comes_alone_after_every_other_prompt_on_the_first_clear() -> void:
+	var ex := _arrive()
+	ex.world.set_flag(Explorer.FLAG_TRAINING_OPEN)
+	var order: Array[String] = []
+	ex.system_prompt.connect(order.append)
+	ex.system_prompt_alone.connect(_alone_to.bind(order))
+	var st := _trial()
+	st.clear_constructs = PackedStringArray(["strike_calls"])
+	st.clear_last_word = "Excellent growth."
+	for run in 2:
+		assert_true(ex.enter_stage(st))
+		order.clear()
+		ex.world.pos = Vector2i(1, 2)
+		_use(ex, Vector2i.DOWN)  # the guardian
+		ex.resolve_fight(true, 5)
+		if run == 0:
+			assert_true(order.size() >= 3, "the clear, the construct, then the last word")
+			assert_eq(order[-1], "ALONE: Excellent growth.", "last, and alone")
+		else:
+			assert_false(order.has("ALONE: Excellent growth."), "first clear only")
+
+
+func _alone_to(text: String, order: Array[String]) -> void:
+	order.append("ALONE: " + text)
+
 func test_a_first_clear_opens_its_constructs() -> void:
 	var ex := _arrive()
 	ex.world.set_flag(Explorer.FLAG_TRAINING_OPEN)

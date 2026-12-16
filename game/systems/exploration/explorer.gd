@@ -19,6 +19,8 @@ signal construct_opened(minigame_id: String)
 ## The System tells the hero something (D-122): a skill found or levelled, an XP bonus. The
 ## scene shows it as a System Prompt, not a log line.
 signal system_prompt(text: String)
+## A System line that waits for the screen to clear and then shows alone (D-221).
+signal system_prompt_alone(text: String)
 ## The hub's stage console was used (D-114, D-121): the scene shows the stage list.
 signal stage_board_requested
 ## The hub's proving ring was used with a trial offered (D-192): the scene shows the trial list.
@@ -813,6 +815,8 @@ func _clear_stage() -> void:
 					system_prompt.emit(TRIAL_PROMPT % String(m).capitalize())
 			else:
 				open_mechanic(StringName(m))  # no trial for it: open at once
+	if first and stage and not stage.clear_last_word.is_empty():
+		system_prompt_alone.emit(stage.clear_last_word)  # after everything above (D-221)
 
 
 ## A technique trial is over (D-191): won, the technique stays open; otherwise it closes again.

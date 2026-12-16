@@ -79,16 +79,16 @@ enemies do** (attack patterns, groups, statuses).
 ### 4. The last trial: the pillar
 
 - **Teaches:** **blocking** (Guard, Shieldwork; opened by Hollowmere's clear, D-190), then
-  everything at once; a real guardian check. Weaknesses may land here too (open).
+  everything at once; a real guardian check. Weaknesses didn't land here (still open, below).
 - **Statuses (D-202):** its regular enemies **bleed** the hero (each dodge costs HP: block
   instead), and the guardian **sunders** (each block costs 2 Guard: dodge that attack
   instead). The final fight asks dodge-or-block for every attack.
 - **Place:** where the pale pillars lead: a trial site the System placed (D-125's hint grows).
 - **Built (D-210):** the Pillar, three walled rings with the Stone Warden at the centre
-  (stages.md). **New enemies:** constructs: Shard Sentry, Splinter, Plinth Golem, Warden Shell,
+  (stages.md); more encounters (D-212), magic attacks (D-215) and a three-phase Warden (D-219). **New enemies:** constructs: Shard Sentry, Splinter, Plinth Golem, Warden Shell,
   and the Stone Warden rebuilt; placeholder names. Unyielding (D-209) is learned here.
 - **Arc end (built, D-211):** "Path home: 4 / ?", "A new world is within reach.", then the
-  System's first odd line, "Excellent growth." The three constructs light up. On the Threshold a
+  System's first odd line, "Excellent growth.", alone after everything else (D-221). The three constructs light up. On the Threshold a
   rift opens over the console with another world showing through, and the console lists World 2
   with one sealed entry. The Pillar's own pillar carries marks the System can't read.
 
@@ -101,8 +101,9 @@ opening one at a time, is superseded; so is arc 1's own new minigame.)
 
 ## Open (for the user)
 
-1. **What ends arc 1:** a big guardian at the pillar, an event at the village, or the System
-   opening World 2? (Drafted: the pillar, then the console.)
+1. ~~**What ends arc 1:**~~ the Stone Warden at the pillar, then the console's World 2 (D-211).
+8. **Weaknesses:** arc 1 never gives the hero a second damage type, so weakness tiers (D-112)
+   go untaught. Teach them in stage 4, or leave them to arc 2? (open-questions.md)
 2. ~~**The settlement:**~~ Maren's people (D-180).
 3. ~~**The new skill or minigame:**~~ none: training waits for arc 2 (D-184).
 7. ~~**The unlock order:**~~ superseded (D-184).

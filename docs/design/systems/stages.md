@@ -222,15 +222,16 @@ is far past Swordplay 100 by now). **Clearing it opens Block** (taught in stage 
   outer-ring alcoves.
 - **Story:** "Trial 4", "Path home: 4 / ?". The pillar at the centre can be examined: marks the
   System can't read ("Scan: [no data].", D-211).
-- **Arc 1's ending (D-211):** the first clear adds "A new world is within reach." and the
-  System's first odd line, "Excellent growth.", then opens the three training constructs. Back
+- **Arc 1's ending (D-211):** the first clear adds "A new world is within reach.", then opens
+  the three training constructs; last, alone after a pause, the System's first odd line,
+  "Excellent growth." (its `clear_last_word`, D-221). Back
   on the Threshold, a rift hangs over the console's dais with another world showing through, and
   the console lists **World 2** under its own heading with one sealed entry, "Unknown".
 
 ## Data
 `StageDef`: `id`, `display_name`, `description`, `maps` (first = start), `requires`, `order` (board order),
 `intro_prompts` (System Prompts on the first entry, `%s` = the hero's name; flag `stage_entered:<id>`),
-`clear_prompts` (on the first clear), `clear_mechanics` (techniques it offers), `clear_constructs` (training
+`clear_prompts` (on the first clear), `clear_last_word` (one line after everything else, shown alone, D-221), `clear_mechanics` (techniques it offers), `clear_constructs` (training
 constructs its first clear opens, D-211), `world` (the console's heading for it, D-211). A world's stages are
 listed once one of them is open, so World 2 appears on the Pillar's clear. A stage with no maps is
 **sealed**: listed, not enterable (`world2_unknown`, a placeholder for arc 2).

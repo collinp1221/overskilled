@@ -137,6 +137,7 @@ func _ready() -> void:
 	_explorer.trial_board_requested.connect(_on_trial_board)
 	_explorer.stage_cleared.connect(_on_stage_cleared)
 	_explorer.system_prompt.connect(Game.system_prompt)
+	_explorer.system_prompt_alone.connect(Game.system_prompt_alone)
 	_explorer.dialog.connect(_on_dialog)
 	_log = Game.exploration_log
 	var debug_stage := ""
@@ -450,9 +451,15 @@ func _on_construct_opened(minigame_id: String) -> void:
 	_overlay = "construct"
 
 
+## Leaving with the Stage Clear window open must not keep the System quiet (D-221).
+func _exit_tree() -> void:
+	Game.prompts_held = false
+
+
 func _on_stage_cleared(result: Dictionary) -> void:
 	_clear_result = result
 	_overlay = "clear"
+	Game.prompts_held = true  # the clear's prompts wait for the window to close (D-221)
 
 
 func _overlay_input(key: InputEventKey) -> void:
@@ -473,6 +480,7 @@ func _overlay_input(key: InputEventKey) -> void:
 		"clear":
 			if key.keycode in [KEY_SPACE, KEY_ENTER, KEY_ESCAPE]:
 				_overlay = ""
+				Game.prompts_held = false
 		"board", "trials":
 			var entries := _board_entries()
 			if key.keycode in [KEY_UP, KEY_W]:

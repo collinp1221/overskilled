@@ -11,5 +11,6 @@ maps = PackedStringArray("pillar")
 requires = Array[StringName]([&"hollowmere"])
 order = 4
 intro_prompts = PackedStringArray("Trial 4. Objective: defeat the Stone Warden.", "Begin, %s.")
-clear_prompts = PackedStringArray("Trial 4 complete.", "Path home: 4 / ?", "A new world is within reach.", "Excellent growth.")
+clear_prompts = PackedStringArray("Trial 4 complete.", "Path home: 4 / ?", "A new world is within reach.")
+clear_last_word = "Excellent growth."
 clear_constructs = PackedStringArray("strike_calls", "swinging_sandbags", "brace_drill")

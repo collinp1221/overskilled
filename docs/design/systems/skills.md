@@ -119,6 +119,12 @@ System talking to the hero. They show in a framed window at the top of the scree
 exploration or battle log. **Not in battle** (D-140): skill gains there happen at the end and
 the result screen's bars already show them, so `learn` and `level_up` show only as bars, and a
 skill discovered in the fight is marked "NEW SKILL" on its bar.
+- Up to three show at a time, each for 2.6–6.5 s by length. While the Stage Clear window is up
+  they wait (`Game.prompts_held`, D-221), so a clear's lines come once it closes.
+- **Alone (D-221):** `Game.system_prompt_alone` queues a line that waits until every earlier
+  prompt has gone and the screen has been empty for a second, then shows by itself, larger and
+  a third of the way down, for 5 s; nothing else shows until it's gone. For the lines the player
+  must not miss: a stage's `clear_last_word` ("Excellent growth.").
 
 ## Data
 

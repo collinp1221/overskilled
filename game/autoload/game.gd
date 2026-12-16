@@ -36,7 +36,11 @@ var fight_result: Dictionary = {}
 
 
 ## System Prompts waiting to be shown (D-122). SystemPromptView drains it.
-var system_prompts: Array[String] = []
+## Each is {text, alone}: an alone prompt (D-221) waits for the screen to clear, then shows by
+## itself.
+var system_prompts: Array[Dictionary] = []
+## While true, queued prompts wait (D-221): the Stage Clear window holds them until it closes.
+var prompts_held: bool = false
 var _prompt_view: SystemPromptView
 ## The play log (D-197). Off for scripted, recorded and headless runs: only real play.
 var play_log := SessionLog.new()
@@ -140,7 +144,14 @@ func load_snapshot(which: String) -> String:
 ## or an XP bonus.
 func system_prompt(text: String) -> void:
 	if not text.is_empty():
-		system_prompts.append(text)
+		system_prompts.append({"text": text, "alone": false})
+		note("[System] " + text)
+
+
+## A System Prompt that waits until every other has gone, then shows alone, longer (D-221).
+func system_prompt_alone(text: String) -> void:
+	if not text.is_empty():
+		system_prompts.append({"text": text, "alone": true})
 		note("[System] " + text)
 
 
@@ -185,6 +196,7 @@ func _reset(p_hero: Hero, p_world: WorldState) -> void:
 	fight_result = {}
 	return_scene = EXPLORATION_SCENE
 	system_prompts.clear()
+	prompts_held = false
 	recent = []
 	if _prompt_view:
 		_prompt_view.clear()

@@ -1971,3 +1971,10 @@ The user beat the three-phase Warden at 25% HP and found it fun but "maybe could
 harder". HP 1000 → 1100, ATK 31 → 32, MATK 19 → 20 (the measured row in balance.md): their hero
 goes from 52 / 95% to 34 / 85% at reactions 0.5 / 0.8.
 
+### D-221: "Excellent growth." comes alone (2026-12-15)
+The user likes "Excellent growth." as the System's first odd line, but on the Pillar's clear it
+came with six other prompts (and over the Stage Clear window), so it got lost. Now: System
+Prompts wait while the Stage Clear window is up; a stage's `clear_last_word` comes after every
+other prompt (the clear's, the constructs'), and an **alone** prompt waits until the screen has
+been empty for a second, then shows by itself, larger, for 5 s. Timings TODO(tuning).
+

@@ -113,8 +113,11 @@ Remove an entry when it's settled, and log the answer in `decisions.md`.
   hasn't been timed.
 - **Stage 2, the Ember Caves (D-189):** to playtest. Does it land in 25–35 minutes, and do the
   depths read as single hits, then delayed attacks, then combos? "Ashcrawler" and "Ember Caves"
-  are placeholder names. Where do **weaknesses** get taught now (stage 3 or 4, and which second
-  weapon)? Typical dodgers fall about 4 times here, against the Trail's 2.5: too many?
+  are placeholder names. Typical dodgers fall about 4 times here, against the Trail's 2.5: too many?
+- **Weaknesses in arc 1 (D-112):** never taught: arc 1 gives the hero no second damage type
+  (the sword is fixed, D-118). Teach them at the Pillar (which second weapon, and how it's
+  found), or leave them for arc 2? Arc 1 is otherwise done.
+- **Arc 1's length:** the target is 2–3 hours (arc-1.md); nobody has timed a full playthrough.
 - **Stage 3, Hollowmere (D-190):** to playtest. The simulation says a median 21 fights, short of
   the 30–40 minute target (but its fights have more enemies and last longer). Placeholder names:
   Hollowmere, Elder Hollis, Bram, Blightling, Husk Beetle, Rotcaller, Blightmother. Block now
@@ -126,12 +129,12 @@ Remove an entry when it's settled, and log the answer in `decisions.md`.
   Sunder Sentinel, Rubble Hound, Sigil Mote, Pillar Knight. Two Hounds + Splinter (53% at 0.5) may be harsh.
 - **Magic defence (D-215 to D-217):** Warding grows MDEF from magic hits (+0.05 a level, about
   +6 by a typical Warden win; balance.md).
-- **The three-phase Stone Warden (D-219):** to playtest. Phase 3 and Verdict are tested in code,
-  not yet seen in a recording. No setting fits both a stage hero and a strong one (18 / 72% vs
-  52 / 95%); is that spread right for a finale? Phase names and Verdict are placeholders.
+- **The three-phase Stone Warden (D-219, D-220):** the user's first fight was fun and a little
+  easy (won at 25% HP); D-220 made it a step harder. Still to see: how a hero fresh to stage 4
+  fares (the sim says 8 / 49% at reactions 0.5 / 0.8). Phase names and Verdict are placeholders.
 - **Arc 1's ending (D-211):** the constructs open with their current rules, before arc 2 decides
-  how training multiplies fight-learned growth (D-184): does that need changing first? Whether
-  "Excellent growth." lands as odd or reads as praise. What the sealed World 2 entry becomes.
+  how training multiplies fight-learned growth (D-184): does that need changing first? What the
+  sealed World 2 entry becomes. ("Excellent growth." stays, shown alone: D-221.)
 - **Training progression (roadmap item 5, to discuss):** how training XP multipliers should
   grow, whether construct calibration (D-156) stays as built, and whether shrines stay.
 - **Gold beyond calibration (D-156):** construct calibration costs (60 / 180 / 450, x1.25 each)

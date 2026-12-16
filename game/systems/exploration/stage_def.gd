@@ -20,6 +20,9 @@ const DIR := "res://data/stages"
 @export var intro_prompts: PackedStringArray = []
 ## System Prompts on the first clear (D-145).
 @export var clear_prompts: PackedStringArray = []
+## A line the System says alone on the first clear, after every other prompt has gone and a
+## pause (D-221): the line the player must not miss ("Excellent growth."). "" = none.
+@export var clear_last_word: String = ""
 ## Combat mechanics its clear opens (D-183): "dodge", "block".
 @export var clear_mechanics: PackedStringArray = []
 ## Training constructs its first clear opens (D-211), by minigame id.

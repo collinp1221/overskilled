@@ -5,18 +5,22 @@
 **M2, the real opening (D-055), reshaped as a hub plus stages (D-114).** Breadth first (D-021)
 still holds: every pillar exists in rough form, with placeholder tuning.
 
-Where things stand (2026-12-14):
+Where things stand (2026-12-15): **arc 1 is built end to end** and the user has played it through the Stone Warden.
 - **Structure:** the Threshold hub (D-121, D-132, D-133) with a stage board; one stage,
   Greenhollow Trail, rebuilt as the first trial (D-145); since D-187 a short grind outward from Maren's camp to the Rootwarden.
   Stage 2, the Ember Caves (D-189), teaches dodging and opens Focus; stage 3, Hollowmere
   (D-190), teaches Focus and opens Block; stage 4, the Pillar (D-210), teaches blocking and
-  ends arc 1 (D-211: a rift over the console, World 2 listed but sealed). The old open-world maps
+  ends arc 1 (D-211: a rift over the console, World 2 listed but sealed; the System's
+  "Excellent growth." alone at the end, D-221). The old open-world maps
   were deleted (D-168).
 - **Story and look:** System Fantasy (D-120 to D-127), the opening on Earth, name entry,
   System Prompts, and a visual pass that puts every screen in the System's look (D-128 to D-135).
 - **Combat:** turn-based with timed strikes, manual Dodge/Block, Focus abilities, weaknesses
   (D-081 to D-112). Arc 1 opens Attack, then Dodge, then Focus, then Block (D-183,
   D-190). Progression is skills only, all learned in fights in arc 1 (D-184, D-185).
+  Statuses (Bleeding, Sundered, D-201, D-202) and magic attacks (undodgeable, block them;
+  Warding grows MDEF, D-215 to D-218) make each attack a dodge-or-block choice. Guardians can
+  fight in phases with mixed combos (the Stone Warden, D-219, D-220).
   Potions are the only items (D-118).
 - **Training:** Strike Calls, Swinging Sandbags and Brace Drill (Shieldwork, D-167); dark through
   arc 1, opened by its ending (D-211) with their current rules; in arc 2 they become a multiplier
@@ -24,8 +28,9 @@ Where things stand (2026-12-14):
 
 **Next, in order (2026-12-13, after the first-stage playtest):** (1) ~~first-stage follow-ups~~
 (done: D-152 to D-156); (2) ~~the Shieldwork minigame~~ (done: Brace Drill, D-161 to D-167);
-(3) the story and the game's structure, on the pacing framework (D-169, `design/pacing.md`);
-arc 1's skeleton (`design/arcs/arc-1.md`, D-179), then its stages (the old maps are deleted, D-168); (4) hub growth;
+(3) ~~the story and the game's structure, on the pacing framework (D-169, `design/pacing.md`);
+arc 1's skeleton (`design/arcs/arc-1.md`, D-179), then its stages~~ (arc 1 done, D-211; open for
+arc 1: where weaknesses are taught, and a timed full playthrough); (4) hub growth;
 (5) training progression, now arc 2's system (D-184): how the minigames multiply fight-learned
 growth, construct calibration (D-156, a first pass), and whether shrines stay.
 
@@ -125,6 +130,7 @@ The real first region, designed and tuned, replacing the sample maps. Plan: `des
 
 ## Done log
 
+- 2026-12-15: "Excellent growth." shows alone, after every other prompt (D-221); System Prompts wait while the Stage Clear window is up. Combat report skill rows no longer run into their gain. Docs tidied after arc 1.
 - 2026-12-15: The Stone Warden a step harder (D-220); the Stage Clear window draws again (broken since the arc ending's board change).
 - 2026-12-15: The Stone Warden fights in three phases (D-219): enemy phases and mixed-hit combos (Verdict), a phase banner.
 - 2026-12-15: A perfect block works on magic, without the Riposte (D-218).

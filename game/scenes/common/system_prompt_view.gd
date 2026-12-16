@@ -14,12 +14,21 @@ const PAD := Vector2(18, 12)
 const MAX_SHOWN := 3
 const FADE_IN := 0.25
 const FADE_OUT := 0.45
+## An alone prompt (D-221): this long after the last other prompt has gone, it shows by itself,
+## larger and lower, for ALONE_LIFE seconds; nothing else shows until it's gone.
+const ALONE_PAUSE := 1.0  # TODO(tuning)
+const ALONE_LIFE := 5.0  # TODO(tuning)
+const ALONE_FADE_IN := 0.9
+const ALONE_FONT_SIZE := 26
+const ALONE_WIDTH := 640.0
 const BG := SystemStyle.BG
 const EDGE := SystemStyle.EDGE
 const TEXT := SystemStyle.TEXT
 
-## Prompts on screen: {text, age, life}.
+## Prompts on screen: {text, age, life, alone}.
 var _shown: Array[Dictionary] = []
+## Seconds since the screen last had a prompt on it (for an alone prompt's pause).
+var _empty_for: float = 0.0
 
 
 func _ready() -> void:
@@ -36,15 +45,27 @@ func _process(delta: float) -> void:
 	for p: Dictionary in _shown:
 		p["age"] = float(p["age"]) + delta
 	_shown = _shown.filter(func(p: Dictionary) -> bool: return float(p["age"]) < float(p["life"]))
-	while _shown.size() < MAX_SHOWN and not Game.system_prompts.is_empty():
-		var text: String = Game.system_prompts.pop_front()
-		_shown.append({"text": text, "age": 0.0, "life": life_for(text)})
+	_empty_for = _empty_for + delta if _shown.is_empty() else 0.0
+	while not Game.prompts_held and _shown.size() < MAX_SHOWN and not Game.system_prompts.is_empty():
+		if _shown.size() == 1 and bool(_shown[0]["alone"]):
+			break  # an alone prompt keeps the screen to itself
+		var next: Dictionary = Game.system_prompts[0]
+		var text: String = next["text"]
+		if bool(next["alone"]):
+			if not _shown.is_empty() or _empty_for < ALONE_PAUSE:
+				break  # waits for the others to go, then a beat of nothing
+			Game.system_prompts.pop_front()
+			_shown.append({"text": text, "age": 0.0, "life": ALONE_LIFE, "alone": true})
+			break
+		Game.system_prompts.pop_front()
+		_shown.append({"text": text, "age": 0.0, "life": life_for(text), "alone": false})
 	if not _shown.is_empty() or visible:
 		queue_redraw()
 
 
 func clear() -> void:
 	_shown.clear()
+	_empty_for = 0.0
 
 
 func _draw() -> void:
@@ -53,6 +74,12 @@ func _draw() -> void:
 	for p: Dictionary in _shown:
 		var age: float = p["age"]
 		var life: float = p["life"]
+		if bool(p["alone"]):  # D-221: by itself, larger, a third of the way down, fading in slowly
+			var a := minf(clampf(age / ALONE_FADE_IN, 0.0, 1.0), clampf((life - age) / FADE_OUT, 0.0, 1.0))
+			var vp := get_viewport_rect().size
+			draw_prompt(self, font, String(p["text"]), Vector2((vp.x - ALONE_WIDTH) / 2.0, vp.y * 0.3),
+				ALONE_WIDTH, a, ALONE_FONT_SIZE)
+			continue
 		var alpha := minf(clampf(age / FADE_IN, 0.0, 1.0), clampf((life - age) / FADE_OUT, 0.0, 1.0))
 		var slide := (1.0 - clampf(age / FADE_IN, 0.0, 1.0)) * -10.0
 		var h := draw_prompt(self, font, String(p["text"]), Vector2((get_viewport_rect().size.x - WIDTH) / 2.0,
