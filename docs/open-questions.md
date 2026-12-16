@@ -36,11 +36,12 @@ Remove an entry when it's settled, and log the answer in `decisions.md`.
   Blinded (incoming rings appear late; block, Perception), Fatigued (no Stamina regen), Dazed
   (no Focus gain). One per stage, picked as the stages are designed.
 - **Exploration rewards (D-222), drafts for the user:**
-  - **Found techniques**, one per stage, each usable the moment it's found: Follow-Through
-    (Trail: a Perfect strike lands a free extra hit), Counterstep (Ember Caves: a dodge late in
-    the window answers with a quick strike), Clear Head (Hollowmere: Focus to shake off
-    afflictions), Sunder (the Pillar: a strike that cuts the enemy's DEF). Spares: Second Wind,
-    Feint, Sweep. Names and numbers are placeholders.
+  - **Found techniques are Focus abilities** (the user, 2026-12-15), one per stage, each its
+    own skill grown by using it: Rending Cut (Trail: makes the target bleed), Quickstep (Ember
+    Caves: 1 Focus for Stamina and a sooner next turn), Clear Head (Hollowmere: 1 Focus to shake
+    off afflictions), Sunder (the Pillar: cuts the target's DEF). The Trail's and the Caves'
+    wait for Focus (stage 2's clear). Spares: Brace, Sure Strike, Sweep. Placeholders.
+  - **Passives** (interesting to the user, source open): Follow-Through, Counterstep, Second Wind.
   - **Combat items** for chests and the shop: which, their prices, where the shop is.
   - **Shrines:** ×2 is worth about +70 levels of one skill on the 1% curve (four guardians, ×16
     on every skill, about +280). Keep ×2, or ×1.5 (+41) if shrines get more common?
